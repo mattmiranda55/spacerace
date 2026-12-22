@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SpaceRace.Drawing
 {
-    /// <summary>A grey launch pad and the ground round it. It moves through space with the turning planet.</summary>
+    /// <summary>A grey launch pad, level with the ground. It moves through space with the turning planet.</summary>
     public sealed class PadModel
     {
         public const double Width = 14;
@@ -12,14 +12,12 @@ namespace SpaceRace.Drawing
         private readonly CelestialBody _body;
         private readonly GroundSite _site;
 
-        public PadModel(CelestialBody body, GroundSite site, Material pad, Material ground)
+        public PadModel(CelestialBody body, GroundSite site, Paints paints)
         {
             _body = body;
             _site = site;
             Root = new GameObject("Pad").transform;
-            // The pad's top is ground level. It stands in ground that starts 1 m lower.
-            Shapes.Add(PrimitiveType.Cube, "Slab", Root, new Vector3(0, -1.5f, 0), new Vector3((float)Width, 3, (float)Width), pad);
-            Shapes.Add(PrimitiveType.Cube, "Ground", Root, new Vector3(0, -6, 0), new Vector3(2000, 10, 2000), ground);
+            Shapes.Add(PrimitiveType.Cube, "Slab", Root, new Vector3(0, -1.5f, 0), new Vector3((float)Width, 3, (float)Width), paints.Concrete);
         }
 
         public Placement At(double time)

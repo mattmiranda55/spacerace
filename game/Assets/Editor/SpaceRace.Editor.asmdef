@@ -1,7 +1,7 @@
 {
     "name": "SpaceRace.Editor",
     "rootNamespace": "SpaceRace.Editor",
-    "references": [ "SpaceRace.Drawing", "SpaceRace.JitterTest" ],
+    "references": [ "SpaceRace.Drawing", "SpaceRace.JitterTest", "SpaceRace.Flying" ],
     "includePlatforms": [ "Editor" ],
     "autoReferenced": false
 }

@@ -168,7 +168,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 5000
+  far clip plane: 2000000
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -330,10 +330,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SpaceRace.JitterTest::SpaceRace.JitterTest.JitterTest
   _lens: {fileID: 850059171}
   _sun: {fileID: 851422767}
-  _light: {fileID: 2100000, guid: 641611e7446564d848df717a5484b14d, type: 2}
-  _dark: {fileID: 2100000, guid: dc345f230345a40119e15a0afc6feae4, type: 2}
-  _concrete: {fileID: 2100000, guid: 846e4e8dec50a4369b7d5eb9d4efabc9, type: 2}
-  _ground: {fileID: 2100000, guid: d7c99a9f0be8942218486ef1c0dbbca6, type: 2}
+  _paints: {fileID: 11400000, guid: 27c657456fc2f46f9831d69f366561a7, type: 2}
   _dots:
   - {fileID: 2100000, guid: 647c8ccbbe9364e3895b9c7c0e8a3f8a, type: 2}
   - {fileID: 2100000, guid: d0cbcea2e011b4e0ca253c9024cc5587, type: 2}

@@ -1,8 +1,6 @@
 {
     "name": "SpaceRace.JitterTest",
     "rootNamespace": "SpaceRace.JitterTest",
-    "references": [ "SpaceRace.Flight", "SpaceRace.Drawing", "Unity.InputSystem" ],
-    "overrideReferences": true,
-    "precompiledReferences": [ "Newtonsoft.Json.dll" ],
+    "references": [ "SpaceRace.Flight", "SpaceRace.Drawing", "SpaceRace.Measuring", "Unity.InputSystem" ],
     "autoReferenced": false
 }

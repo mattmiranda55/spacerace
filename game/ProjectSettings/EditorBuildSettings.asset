@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Hopper.unity
+    guid: a691b12ff1c2e4287b3f150e3858d045
+  - enabled: 1
     path: Assets/Scenes/JitterTest.unity
     guid: d667408e95a374670ae2291250dfb1fb
   m_configObjects: {}

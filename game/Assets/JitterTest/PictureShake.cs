@@ -58,6 +58,7 @@ namespace SpaceRace.JitterTest
                 if (Math.Abs(c.r - b.r) >= Changed || Math.Abs(c.g - b.g) >= Changed || Math.Abs(c.b - b.b) >= Changed) changed++;
                 int high = Math.Max(c.r, Math.Max(c.g, c.b));
                 int second = high == c.r ? Math.Max(c.g, c.b) : high == c.g ? Math.Max(c.r, c.b) : Math.Max(c.r, c.g);
+                // Grey is no dot, and neither is the flame, whose red and green are equal.
                 if (high - second < Colored) continue;
                 int dot = high == c.r ? 0 : high == c.g ? 1 : 2;
                 weight[dot] += high - second;

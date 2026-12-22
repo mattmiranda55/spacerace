@@ -1,0 +1,8 @@
+{
+    "name": "SpaceRace.Measuring",
+    "rootNamespace": "SpaceRace.Measuring",
+    "references": [],
+    "overrideReferences": true,
+    "precompiledReferences": [ "Newtonsoft.Json.dll" ],
+    "autoReferenced": false
+}
