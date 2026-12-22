@@ -35,7 +35,7 @@ dotnet test
 
 Add a file name such as `flight.csv` after `hop`, `satellite` or `booster` to save the flight for a spreadsheet.
 
-## Fly the hopper
+## Fly the hopper or the booster
 
 You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project closed in the editor:
 
@@ -43,7 +43,7 @@ You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project close
 /Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath game -executeMethod SpaceRace.Editor.Build.Mac
 ```
 
-Then fly. The keys are on the screen:
+Then fly. The keys are on the screen. It opens on the hopper, and 1 and 2 switch between the hopper and landing the booster:
 
 ```bash
 open out/SpaceRace.app
@@ -55,15 +55,21 @@ Time it. It flies itself with pretend key presses, then saves the numbers and so
 "out/SpaceRace.app/Contents/MacOS/Space Race" -measure out/hopper/results.json
 ```
 
+The same for the booster, which takes a bit over a minute:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -booster -measure out/booster/results.json
+```
+
 ## Run the jitter test
 
-Look around. Keys 1 to 5 change place, and J switches to the old game's way of drawing, which shakes:
+Look around. Keys 1 to 7 change place, and J switches to the old game's way of drawing, which shakes:
 
 ```bash
 open out/SpaceRace.app --args -jitter
 ```
 
-Measure the shake and the speed. It takes about a minute and saves the numbers with a picture of each place:
+Measure the shake and the speed. It takes about two minutes and saves the numbers with a picture of each place:
 
 ```bash
 "out/SpaceRace.app/Contents/MacOS/Space Race" -jitter -measure out/jitter/results.json

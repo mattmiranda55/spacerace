@@ -2,115 +2,64 @@ using System;
 using System.Linq;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
-using SpaceRace.Measuring;
-using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace SpaceRace.Flying
 {
-    /// <summary>The hopper, flown by hand from the pad.</summary>
-    public sealed class HopperFlight : MonoBehaviour
+    /// <summary>The hopper, flown by hand from the pad. It's the first scene, so it also reads which scene was asked for.</summary>
+    public sealed class HopperFlight : HandFlight
     {
-        private const double LookSpeed = 0.0025, ZoomSpeed = 0.05;
-        private const double Nearest = 8, Farthest = 150;
-        /// <summary>The camera stays at least this far above the ground, in meters.</summary>
-        private const double CameraClearance = 1;
+        public const string Scene = "Hopper";
+        private const string Keys = "W A S D  move\nSpace / Ctrl  up / down\nH  hover assist on or off\n" + SharedKeys;
 
-        [SerializeField] private Camera _lens = null!;
-        [SerializeField] private Light _sun = null!;
-        [SerializeField] private Paints _paints = null!;
-        [SerializeField] private Color _sky;
+        private static bool _sceneChosen;
 
-        private Rocket _rocket = null!;
-        private RocketModel _model = null!;
-        private PadModel _pad = null!;
-        private GroundModel _ground = null!;
-        private FlightView _view = null!;
         private readonly HandPilot _pilot = new HandPilot();
-        private Instruments _instruments = null!;
+        private Rocket _rocket = null!;
 
-        public Flight.Flight Flight => _view.Clock.Flight;
-        /// <summary>Flies from this keyboard instead of whichever was used last. For measuring runs.</summary>
-        public Keyboard? OnlyKeyboard;
+        protected override HandControls Pilot => _pilot;
 
         private void Start()
         {
-            if (Environment.GetCommandLineArgs().Contains("-jitter"))
+            string[] args = Environment.GetCommandLineArgs();
+            string? other = _sceneChosen ? null : args.Contains("-jitter") ? JitterTest.JitterTest.Scene : args.Contains("-booster") ? BoosterFlight.Scene : null;
+            _sceneChosen = true;
+            if (other != null)
             {
-                SceneManager.LoadScene(JitterTest.JitterTest.Scene);
+                SceneManager.LoadScene(other);
                 enabled = false;
                 return;
             }
-            CelestialBody earth = CelestialBody.Earth;
             _rocket = StockParts.Load().Build("HP-1");
-            _model = new RocketModel(_rocket, _paints);
-            _pad = new PadModel(earth, GroundSite.Homebase, _paints);
-            _ground = new GroundModel(earth, GroundSite.Homebase, _paints);
-            _instruments = new Instruments(_pilot);
-            StartOver();
-            _view.Chase.Distance = 20;
-            _view.Chase.Pitch = 0.2;
-            _view.Frame(0);
-
-            Vec3d sun = CelestialBody.Upright(_view.Clock.Now.Base).Rotate(new Vec3d(0.5, 1, 0.6));
-            _sun.transform.rotation = Quaternion.LookRotation(-ToUnity.Vector(sun));
-
-            string? path = RunInfo.PathAfter("-measure");
-            if (path == null) Cursor.lockState = CursorLockMode.Locked;
-            else gameObject.AddComponent<HopperMeasure>().Begin(this, path);
+            Begin(_rocket, 20);
         }
 
-        private void StartOver()
-        {
-            var flight = new Flight.Flight(_rocket, CelestialBody.Earth, GroundSite.Homebase);
-            var view = new FlightView(new FlightClock(flight, _pilot), _model, _pad, _ground, _lens);
-            view.Chase.Focus = _model.Height / 2;
-            if (_view != null)
-            {
-                view.Chase.Yaw = _view.Chase.Yaw;
-                view.Chase.Pitch = _view.Chase.Pitch;
-                view.Chase.Distance = _view.Chase.Distance;
-            }
-            _view = view;
-        }
+        protected override Flight.Flight NewFlight() => new Flight.Flight(_rocket, CelestialBody.Earth, GroundSite.Homebase);
 
-        private void LateUpdate()
-        {
-            Look(Mouse.current);
-            Steer(OnlyKeyboard ?? Keyboard.current);
-            _view.Frame(Time.deltaTime);
-            Atmosphere air = CelestialBody.Earth.Air;
-            _lens.backgroundColor = Color.Lerp(Color.black, _sky, (float)(air.Density(Flight.Altitude) / air.Density(0)));
-        }
+        protected override HandControls NewPilot() => _pilot;
 
-        private void Look(Mouse mouse)
-        {
-            if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
-            ChaseCamera chase = _view.Chase;
-            if (Cursor.lockState == CursorLockMode.Locked)
-            {
-                Vector2 moved = mouse.delta.ReadValue();
-                chase.Yaw -= moved.x * LookSpeed;
-                chase.Pitch -= moved.y * LookSpeed;
-                chase.Distance = Math.Clamp(chase.Distance * Math.Exp(-mouse.scroll.ReadValue().y * ZoomSpeed), Nearest, Farthest);
-            }
-            double focusHeight = Flight.Altitude - Flight.Mass.Center + chase.Focus;
-            double lowest = Math.Asin(Math.Clamp((CameraClearance - focusHeight) / chase.Distance, -1, 1));
-            chase.Pitch = Math.Clamp(chase.Pitch, Math.Max(lowest, -1.4), 1.5);
-        }
+        protected override void Measure(string path) => gameObject.AddComponent<HopperMeasure>().Begin(this, path);
 
-        private void Steer(Keyboard keys)
+        protected override void Press(Keyboard keys)
         {
-            if (keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
-            if (keys.rKey.wasPressedThisFrame) StartOver();
             if (keys.hKey.wasPressedThisFrame) _pilot.HoverAssist = !_pilot.HoverAssist;
-            _pilot.Right = keys.dKey.ReadValue() - keys.aKey.ReadValue();
-            _pilot.Forward = keys.wKey.ReadValue() - keys.sKey.ReadValue();
-            _pilot.Climb = keys.spaceKey.ReadValue() - Math.Max(keys.leftCtrlKey.ReadValue(), keys.rightCtrlKey.ReadValue());
-            _pilot.Yaw = _view.Chase.Yaw;
         }
 
-        private void OnGUI() => _instruments.Draw(Flight);
+        protected override void DrawInstruments()
+        {
+            FlightState state = Flight.State;
+            Instruments.Readouts(Flight, $"Engine  {Instruments.Throttle(Flight)}\nHover assist  {(_pilot.HoverAssist ? "on" : "off")}");
+            Instruments.Keys(Keys);
+            Instruments.Message(Message(state.Phase));
+        }
+
+        private string Message(FlightPhase phase)
+        {
+            string? outcome = Instruments.Outcome(Flight);
+            if (phase == FlightPhase.Crashed) return $"{outcome} Press R to try again.";
+            if (phase == FlightPhase.Flying) return "";
+            return outcome == null ? "Hold Space to lift off." : $"{outcome} Hold Space to fly again.";
+        }
     }
 }

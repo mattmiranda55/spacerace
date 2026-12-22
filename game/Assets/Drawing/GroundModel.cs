@@ -18,6 +18,8 @@ namespace SpaceRace.Drawing
         private const int Sides = 96;
         private const double Tile = 100;
         private const int TilePixels = 2048;
+        /// <summary>How many tiles the big squares take to repeat. They're what shows from high up.</summary>
+        private const int BigTiles = 200;
 
         public readonly Transform Root;
         private readonly CelestialBody _body;
@@ -33,7 +35,10 @@ namespace SpaceRace.Drawing
             Root = thing.transform;
             thing.GetComponent<MeshFilter>().sharedMesh = _mesh;
             var renderer = thing.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = new Material(paints.Ground) { mainTexture = Grid() };
+            var paint = new Material(paints.Ground) { mainTexture = Grid() };
+            paint.SetTexture("_DetailAlbedoMap", BigSquares());
+            paint.SetTextureScale("_DetailAlbedoMap", Vector2.one / BigTiles);
+            renderer.sharedMaterial = paint;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             Build(origin);
         }
@@ -56,7 +61,7 @@ namespace SpaceRace.Drawing
             Quatd frame = CelestialBody.Upright(_body.PointAbove(center, 0, 0));
             // Whole tiles are taken off, because a 32-bit texture coordinate gets coarse far from the pad.
             var (east, north) = Painted(center);
-            double wholeEast = Math.Floor(east), wholeNorth = Math.Floor(north);
+            double wholeEast = Math.Floor(east / BigTiles) * BigTiles, wholeNorth = Math.Floor(north / BigTiles) * BigTiles;
 
             var points = new List<Vector3> { Vector3.zero };
             var normals = new List<Vector3> { Vector3.up };
@@ -109,6 +114,27 @@ namespace SpaceRace.Drawing
                     pixels[y * TilePixels + x] = new Color32(grey, grey, grey, 255);
                 }
             var texture = new Texture2D(TilePixels, TilePixels, TextureFormat.RGBA32, true)
+            {
+                wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 16
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            return texture;
+        }
+
+        /// <summary>1 km and 10 km squares. The ground's color is multiplied by twice this, so half leaves it alone.</summary>
+        private static Texture2D BigSquares()
+        {
+            const int kilometers = (int)(Tile * BigTiles / 1000), pixelsPerKilometer = 32, size = kilometers * pixelsPerKilometer;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    int east = x / pixelsPerKilometer, north = y / pixelsPerKilometer;
+                    int grey = 128 + ((east + north) % 2 == 0 ? 14 : -14) + ((east / 10 + north / 10) % 2 == 0 ? 22 : -22);
+                    pixels[y * size + x] = new Color32((byte)grey, (byte)grey, (byte)grey, 255);
+                }
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
             {
                 wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 16
             };

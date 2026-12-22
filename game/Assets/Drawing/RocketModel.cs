@@ -27,12 +27,18 @@ namespace SpaceRace.Drawing
         // The fairing's shell is as wide as the satellite inside it, so it's drawn 2 cm bigger all round.
         private const double ShellRoom = 0.02;
         private const double FootWidth = 0.7, FootHeight = 0.15;
+        /// <summary>How far up its part a folding leg is hinged.</summary>
+        private const double HingeHeight = 0.3;
 
         public readonly Transform Root;
+        /// <summary>The parts that stay put on the rocket. Folding legs and grid fins move, so they aren't here.</summary>
         public readonly List<Box> Boxes = new List<Box>();
         public readonly double Height;
         private readonly Rocket _rocket;
-        private readonly Transform _flame;
+        private readonly List<FoldingLeg> _legs = new List<FoldingLeg>();
+        private readonly List<GridFin> _fins = new List<GridFin>();
+        private readonly List<Transform> _flames = new List<Transform>();
+        private double _finsOut;
 
         public RocketModel(Rocket rocket, Paints paints)
         {
@@ -45,6 +51,16 @@ namespace SpaceRace.Drawing
                 {
                     double angle = 2 * Math.PI * i / part.Count;
                     var at = new Vec3d(Math.Cos(angle) * part.Offset, part.Bottom, Math.Sin(angle) * part.Offset);
+                    if (part.Spec.GridFin != null)
+                    {
+                        _fins.Add(new GridFin(Root, part.Spec, at, paints.Dark));
+                        continue;
+                    }
+                    if (part.Spec.Leg?.UnfoldTime > 0)
+                    {
+                        _legs.Add(new FoldingLeg(Root, part.Spec, at + new Vec3d(0, HingeHeight, 0), paints.Dark));
+                        continue;
+                    }
                     if (part.Spec.Leg == null)
                     {
                         Add(part.Spec.Id, at, part.Spec.Diameter, part.Spec.Length, grey);
@@ -60,19 +76,104 @@ namespace SpaceRace.Drawing
                 Add(part.Spec.Id + " shell", new Vec3d(0, part.Top, 0), part.Spec.Diameter + 2 * ShellRoom, part.Spec.Shell.Length, paints.Light);
                 Height = Math.Max(Height, part.Top + part.Spec.Shell.Length);
             }
-            _flame = Shapes.AddFlame(Root, paints.Flame);
+            int most = rocket.Stages.Max(stage => stage.Engine?.Engines ?? 0);
+            for (int i = 0; i < most; i++) _flames.Add(Shapes.AddFlame(Root, paints.Flame));
         }
 
-        /// <summary>Draws the running engine's flame, longer with more throttle.</summary>
-        public void ShowFlame(FlightState state)
+        /// <summary>Puts moving parts where they'd be by now, without swinging there.</summary>
+        public void Settle(FlightState state)
         {
-            _flame.gameObject.SetActive(state.EngineOn);
-            if (!state.EngineOn) return;
-            Rocket.PlacedPart engine = _rocket.Parts.Single(p => p.Stage == state.Stage && p.Spec.Engine != null);
-            double throttle = Math.Clamp(state.Throttle, engine.Spec.Engine!.MinThrottle, 1);
-            float width = (float)engine.Spec.Diameter * 0.75f;
-            _flame.localPosition = new Vector3(0, (float)engine.Bottom, 0);
-            _flame.localScale = new Vector3(width, (float)(engine.Spec.Diameter * 4 * throttle), width);
+            _finsOut = state.GridFinsOut ? 1 : 0;
+            Show(state, state.Time, 0);
+        }
+
+        /// <summary>Draws legs, grid fins and flames as they are at a moment, some seconds after the last one drawn.</summary>
+        public void Show(FlightState state, double time, double seconds)
+        {
+            foreach (FoldingLeg leg in _legs) leg.Swing(1 - Math.Clamp((state.LegsDownAt - time) / leg.UnfoldTime, 0, 1));
+            _finsOut = Math.Clamp(_finsOut + (state.GridFinsOut ? seconds : -seconds), 0, 1);
+            foreach (GridFin fin in _fins) fin.Swing(_finsOut);
+            ShowFlames(state);
+        }
+
+        private void ShowFlames(FlightState state)
+        {
+            Rocket.PlacedPart? part = _rocket.Parts.SingleOrDefault(p => p.Stage == state.Stage && p.Spec.Engine != null);
+            int lit = !state.EngineOn || part == null ? 0 : state.LandingEngines ? part.Spec.Engine!.LandingEngines : part.Spec.Engine!.Engines;
+            for (int i = 0; i < _flames.Count; i++)
+            {
+                _flames[i].gameObject.SetActive(i < lit);
+                if (i >= lit) continue;
+                EngineSpec engine = part!.Spec.Engine!;
+                double throttle = Math.Clamp(state.Throttle, engine.MinThrottle, 1);
+                float width = (float)part.Spec.Diameter * (engine.Engines == 1 ? 0.75f : 0.27f);
+                // The first is in the middle, with the rest in a ring round it.
+                double turn = 2 * Math.PI * i / Math.Max(engine.Engines - 1, 1), away = i == 0 ? 0 : part.Spec.Diameter * 0.33;
+                _flames[i].localPosition = ToUnity.Vector(new Vec3d(Math.Cos(turn) * away, part.Bottom, Math.Sin(turn) * away));
+                _flames[i].localScale = new Vector3(width, (float)(part.Spec.Diameter * 4 * throttle), width);
+            }
+        }
+
+        /// <summary>Lies up along the side, and swings out and down until its foot is level with the leg's reach.</summary>
+        private sealed class FoldingLeg
+        {
+            public readonly double UnfoldTime;
+            private readonly Transform _strut, _foot;
+            private readonly Vector3 _hinge, _out;
+            private readonly float _length, _down;
+
+            public FoldingLeg(Transform root, PartSpec spec, Vec3d hinge, Material material)
+            {
+                UnfoldTime = spec.Leg!.UnfoldTime;
+                _hinge = ToUnity.Vector(hinge);
+                _out = ToUnity.Vector(new Vec3d(hinge.X, 0, hinge.Z).Normalized);
+                _length = (float)spec.Length;
+                _down = (float)(Math.Acos((HingeHeight + spec.Leg.Reach - FootHeight / 2) / spec.Length) / Constants.Degree);
+                _strut = Shapes.Add(PrimitiveType.Cylinder, spec.Id, root, _hinge, new Vector3((float)spec.Diameter, _length, (float)spec.Diameter), material);
+                _foot = Shapes.Add(PrimitiveType.Cylinder, spec.Id + " foot", root, _hinge, new Vector3((float)FootWidth, (float)FootHeight, (float)FootWidth), material);
+            }
+
+            public void Swing(double part)
+            {
+                float fromDown = Mathf.Lerp(180, _down, (float)part) * Mathf.Deg2Rad;
+                Vector3 along = _out * Mathf.Sin(fromDown) - Vector3.up * Mathf.Cos(fromDown);
+                _strut.SetLocalPositionAndRotation(_hinge + along * (_length / 2), Quaternion.FromToRotation(Vector3.up, along));
+                Vector3 sole = Vector3.Slerp(_out, Vector3.up, (float)part);
+                _foot.SetLocalPositionAndRotation(_hinge + along * _length, Quaternion.FromToRotation(Vector3.up, sole));
+            }
+        }
+
+        /// <summary>A lattice that lies flat against the side and swings out square to it.</summary>
+        private sealed class GridFin
+        {
+            private const int Bars = 4;
+            private const float BarWidth = 0.05f, BarDepth = 0.12f;
+            private readonly Transform _panel;
+            private readonly Vector3 _out;
+
+            public GridFin(Transform root, PartSpec spec, Vec3d at, Material material)
+            {
+                _panel = new GameObject(spec.Id).transform;
+                _panel.SetParent(root, false);
+                _out = ToUnity.Vector(new Vec3d(at.X, 0, at.Z).Normalized);
+                // The hinge is half the part's width out, so the lattice starts that much lower to touch the side.
+                float length = (float)spec.Length, width = (float)(spec.GridFin!.Area / spec.Length), gap = (float)spec.Diameter / 2;
+                _panel.localPosition = ToUnity.Vector(at) + Vector3.up * gap;
+                for (int i = 0; i < Bars; i++)
+                {
+                    float part = i / (Bars - 1f);
+                    Shapes.Add(PrimitiveType.Cube, "bar", _panel, new Vector3((part - 0.5f) * width, (length - gap) / 2, 0), new Vector3(BarWidth, length + gap, BarDepth), material);
+                    Shapes.Add(PrimitiveType.Cube, "bar", _panel, new Vector3(0, part * length, 0), new Vector3(width, BarWidth, BarDepth * 0.9f), material);
+                }
+            }
+
+            public void Swing(double part)
+            {
+                float turn = (float)part * Mathf.PI / 2;
+                Vector3 along = Vector3.up * Mathf.Cos(turn) + _out * Mathf.Sin(turn);
+                Vector3 face = _out * Mathf.Cos(turn) - Vector3.up * Mathf.Sin(turn);
+                _panel.localRotation = Quaternion.LookRotation(face, along);
+            }
         }
 
         private void Add(string name, Vec3d bottom, double diameter, double length, Material material)

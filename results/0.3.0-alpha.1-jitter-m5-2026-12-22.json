@@ -1,0 +1,231 @@
+{
+  "Date": "2026-12-22 17:42",
+  "Version": "0.3.0-alpha.1",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "MostShakeAllowedPx": 0.1,
+  "PictureReadsLimitAsPx": 0.13188241295751171,
+  "Passed": true,
+  "Places": [
+    {
+      "Place": "On the pad",
+      "EngineOn": false,
+      "KmFromEarthCenter": 637.10950385284275,
+      "MetersPerSecond": 0.0,
+      "ShakeFrames": 300,
+      "Shake": {
+        "MovingCameraShakePx": 0.00041669622894250919,
+        "MovingCameraErrorPx": 0.00032063655863940471,
+        "PictureShakePx": 0.00018846327475698202,
+        "PictureWanderPx": 0.00039976334413397319,
+        "PictureFlickerPixels": 0
+      },
+      "OldWay": {
+        "MovingCameraShakePx": 4.0064402083988062,
+        "MovingCameraErrorPx": 2.3490526208099332,
+        "PictureShakePx": 2.0606998418939346,
+        "PictureWanderPx": 2.1551280786110456,
+        "PictureFlickerPixels": 1616
+      },
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 4826,
+        "Fps": 1206.1608809683687,
+        "AverageMs": 0.82907679711610938,
+        "Slowest1PercentMs": 4.3264101259410381,
+        "SlowestMs": 8.40912014245987,
+        "GpuMs": 7.9185795695505039
+      }
+    },
+    {
+      "Place": "Lifting off",
+      "EngineOn": true,
+      "KmFromEarthCenter": 637.10950385284275,
+      "MetersPerSecond": 0.0,
+      "ShakeFrames": 300,
+      "Shake": {
+        "MovingCameraShakePx": 0.00042179421580430582,
+        "MovingCameraErrorPx": 0.00035954482254129863,
+        "PictureShakePx": 0.00079741289763428694,
+        "PictureWanderPx": 0.00076222496037839794,
+        "PictureFlickerPixels": 19763
+      },
+      "OldWay": {
+        "MovingCameraShakePx": 3.8528137387925341,
+        "MovingCameraErrorPx": 2.3388555958744703,
+        "PictureShakePx": 2.5021473406053061,
+        "PictureWanderPx": 2.4227504847039554,
+        "PictureFlickerPixels": 21547
+      },
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 5209,
+        "Fps": 1301.7153760966539,
+        "AverageMs": 0.76821709135726524,
+        "Slowest1PercentMs": 4.3516652658581734,
+        "SlowestMs": 6.2688775360584259,
+        "GpuMs": 7.4228027176363351
+      }
+    },
+    {
+      "Place": "At 100 km, falling",
+      "EngineOn": true,
+      "KmFromEarthCenter": 737.09999999999991,
+      "MetersPerSecond": 0.0,
+      "ShakeFrames": 300,
+      "Shake": {
+        "MovingCameraShakePx": 0.00042325578423870559,
+        "MovingCameraErrorPx": 0.00031686017106797231,
+        "PictureShakePx": 0.0004586276496844457,
+        "PictureWanderPx": 0.00091508319415424522,
+        "PictureFlickerPixels": 0
+      },
+      "OldWay": {
+        "MovingCameraShakePx": 4.2173282379185695,
+        "MovingCameraErrorPx": 2.2982930281846734,
+        "PictureShakePx": 2.7399791369079067,
+        "PictureWanderPx": 2.0436525550926476,
+        "PictureFlickerPixels": 3144
+      },
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 19926,
+        "Fps": 4981.3821086093476,
+        "AverageMs": 0.20074749902676509,
+        "Slowest1PercentMs": 0.21074971300549805,
+        "SlowestMs": 1.1660855961963534,
+        "GpuMs": 0.15252346130022812
+      }
+    },
+    {
+      "Place": "In orbit at 100 km",
+      "EngineOn": true,
+      "KmFromEarthCenter": 737.09999999999991,
+      "MetersPerSecond": 2182.6433678607291,
+      "ShakeFrames": 300,
+      "Shake": {
+        "MovingCameraShakePx": 0.0003935494941822757,
+        "MovingCameraErrorPx": 0.00032365799528732384,
+        "PictureShakePx": 0.0004586276496844457,
+        "PictureWanderPx": 0.00091508319415424522,
+        "PictureFlickerPixels": 0
+      },
+      "OldWay": {
+        "MovingCameraShakePx": 4.0117889417973291,
+        "MovingCameraErrorPx": 2.4183701231995647,
+        "PictureShakePx": 2.7399791369079067,
+        "PictureWanderPx": 1.9843888346094125,
+        "PictureFlickerPixels": 3127
+      },
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 19918,
+        "Fps": 4979.2516088993088,
+        "AverageMs": 0.20083339396079555,
+        "Slowest1PercentMs": 0.21125283092260361,
+        "SlowestMs": 1.0967120761051774,
+        "GpuMs": 0.15275013395612233
+      }
+    },
+    {
+      "Place": "At Moon distance",
+      "EngineOn": true,
+      "KmFromEarthCenter": 38440.0,
+      "MetersPerSecond": 7041.2420730912672,
+      "ShakeFrames": 300,
+      "Shake": {
+        "MovingCameraShakePx": 0.00038761225602894518,
+        "MovingCameraErrorPx": 0.00029933758333691626,
+        "PictureShakePx": 0.0004586276496844457,
+        "PictureWanderPx": 0.00091508319415424522,
+        "PictureFlickerPixels": 0
+      },
+      "OldWay": {
+        "MovingCameraShakePx": 100.71301334481747,
+        "MovingCameraErrorPx": 81.191988244984444,
+        "PictureShakePx": 95.25096732042465,
+        "PictureWanderPx": 103.91557034641353,
+        "PictureFlickerPixels": 51394
+      },
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 19924,
+        "Fps": 4980.9927882148231,
+        "AverageMs": 0.20076318969303264,
+        "Slowest1PercentMs": 0.21104025654494762,
+        "SlowestMs": 1.405874383635819,
+        "GpuMs": 0.15184350833593002
+      }
+    },
+    {
+      "Place": "Booster at full speed",
+      "EngineOn": false,
+      "KmFromEarthCenter": 658.50995956803308,
+      "MetersPerSecond": 711.02605353530043,
+      "ShakeFrames": 300,
+      "Shake": {
+        "MovingCameraShakePx": 0.00034440989138383144,
+        "MovingCameraErrorPx": 0.00025335709941088497,
+        "PictureShakePx": 0.0005489700000479049,
+        "PictureWanderPx": 0.00050706396195929421,
+        "PictureFlickerPixels": 0
+      },
+      "OldWay": {
+        "MovingCameraShakePx": 3.0078051249117923,
+        "MovingCameraErrorPx": 2.3236786598244596,
+        "PictureShakePx": 2.3466085642847592,
+        "PictureWanderPx": 2.5233243771395051,
+        "PictureFlickerPixels": 1364
+      },
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 7155,
+        "Fps": 1788.6087568805181,
+        "AverageMs": 0.55909376276569445,
+        "Slowest1PercentMs": 3.2649589702486992,
+        "SlowestMs": 11.960338801145554,
+        "GpuMs": 5.5574285337558464
+      }
+    },
+    {
+      "Place": "Booster landing burn",
+      "EngineOn": true,
+      "KmFromEarthCenter": 638.47260290392228,
+      "MetersPerSecond": 140.40518018310439,
+      "ShakeFrames": 1500,
+      "Shake": {
+        "MovingCameraShakePx": 0.00044393286992763635,
+        "MovingCameraErrorPx": 0.0003181751547864267,
+        "PictureShakePx": 0.0011150080160863341,
+        "PictureWanderPx": 0.0010442007958634738,
+        "PictureFlickerPixels": 348324
+      },
+      "OldWay": {
+        "MovingCameraShakePx": 3.9214863472541182,
+        "MovingCameraErrorPx": 2.158792597097082,
+        "PictureShakePx": 2.8804632256854861,
+        "PictureWanderPx": 3.3611182432863886,
+        "PictureFlickerPixels": 350249
+      },
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 5612,
+        "Fps": 1402.8684071956814,
+        "AverageMs": 0.71282523355058591,
+        "Slowest1PercentMs": 0.86933106649667025,
+        "SlowestMs": 1.132213743403554,
+        "GpuMs": 1.8303453685556654
+      }
+    }
+  ]
+}

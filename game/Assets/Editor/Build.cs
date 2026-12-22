@@ -18,7 +18,7 @@ namespace SpaceRace.Editor
             PlayerSettings.bundleVersion = XDocument.Load(Root + "/Directory.Build.props").Root!.Element("PropertyGroup")!.Element("Version")!.Value;
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/Scenes/Hopper.unity", "Assets/Scenes/JitterTest.unity" },
+                scenes = new[] { "Assets/Scenes/Hopper.unity", "Assets/Scenes/Booster.unity", "Assets/Scenes/JitterTest.unity" },
                 locationPathName = App,
                 target = BuildTarget.StandaloneOSX,
             });

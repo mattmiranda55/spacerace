@@ -10,7 +10,9 @@ namespace SpaceRace.Measuring
         public sealed class Speed
         {
             public int Width, Height, Frames;
-            public double Fps, AverageMs, Slowest1PercentMs, SlowestMs, GpuMs;
+            public double Fps, AverageMs, Slowest1PercentMs, SlowestMs;
+            /// <summary>Null when the graphics chip reported no times.</summary>
+            public double? GpuMs;
         }
 
         private readonly List<double> _frames = new List<double>(), _gpu = new List<double>();
@@ -32,7 +34,7 @@ namespace SpaceRace.Measuring
                 Width = Screen.width, Height = Screen.height, Frames = _frames.Count,
                 Fps = 1000 / average, AverageMs = average,
                 Slowest1PercentMs = _frames[(int)(_frames.Count * 0.99)], SlowestMs = _frames[_frames.Count - 1],
-                GpuMs = _gpu.Average(),
+                GpuMs = _gpu.Count == 0 ? (double?)null : _gpu.Average(),
             };
         }
     }

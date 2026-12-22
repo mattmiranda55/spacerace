@@ -17,13 +17,13 @@ namespace SpaceRace.JitterTest
         {
             public string Place = "";
             public bool EngineOn;
-            public double KmFromEarthCenter;
+            public double KmFromEarthCenter, MetersPerSecond;
+            public int ShakeFrames;
             public Shaking Shake = new Shaking();
             public Shaking OldWay = new Shaking();
             public FrameTimer.Speed Timing = new FrameTimer.Speed();
         }
 
-        public int ShakeFrames;
         public double MostShakeAllowedPx;
         /// <summary>What the pictures measure when the rocket really is moved by the limit.</summary>
         public double PictureReadsLimitAsPx;

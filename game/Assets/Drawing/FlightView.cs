@@ -20,6 +20,7 @@ namespace SpaceRace.Drawing
         public FlightView(FlightClock clock, RocketModel rocket, PadModel pad, GroundModel ground, Camera lens)
         {
             Clock = clock; Rocket = rocket; Pad = pad; Ground = ground; Lens = lens;
+            Rocket.Settle(clock.Flight.State);
         }
 
         public void Frame(double seconds)
@@ -30,7 +31,7 @@ namespace SpaceRace.Drawing
             Lens.transform.SetPositionAndRotation(Vector3.zero, ToUnity.Rotation(Chase.Attitude));
 
             Place(Rocket.Root, Clock.Now);
-            Rocket.ShowFlame(Clock.Flight.State);
+            Rocket.Show(Clock.Flight.State, Clock.Now.Time, seconds);
             if (Pad.Root.gameObject.activeSelf) Place(Pad.Root, Pad.At(Clock.Now.Time));
             if (!Ground.Root.gameObject.activeSelf) return;
             Ground.Follow(Clock.Now.Base, Clock.Now.Time);

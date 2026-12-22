@@ -20,7 +20,6 @@ namespace SpaceRace.JitterTest
         public const string Scene = "JitterTest";
 
         private const int Width = 1920, Height = 1080;
-        private const int ShakeFrames = 300;
         private const double MostShake = 0.1;
         // Less than this from the old way would mean the test is blind.
         private const double LeastOldShake = 1;
@@ -31,8 +30,8 @@ namespace SpaceRace.JitterTest
         [SerializeField] private Paints _paints = null!;
         [SerializeField] private Material[] _dots = null!;
 
-        private Rocket _rocket = null!;
-        private RocketModel _model = null!;
+        private Catalog _parts = null!;
+        private readonly Dictionary<string, RocketModel> _models = new Dictionary<string, RocketModel>();
         private PadModel _pad = null!;
         private GroundModel _ground = null!;
         private FlightView _view = null!;
@@ -41,26 +40,36 @@ namespace SpaceRace.JitterTest
 
         private void Start()
         {
-            _rocket = StockParts.Load().Build("OR-1");
-            _model = new RocketModel(_rocket, _paints);
+            _parts = StockParts.Load();
             _pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
             _ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
-            for (int i = 0; i < _dots.Length; i++)
-                Shapes.Add(PrimitiveType.Sphere, _dots[i].name, _model.Root,
-                    ToUnity.Vector(new Vec3d(0, _model.Height * (i + 0.5) / _dots.Length, 0.8)), Vector3.one * 0.5f, _dots[i]);
             Open(_place);
 
             string? path = RunInfo.PathAfter("-measure");
             if (path != null) StartCoroutine(Measure(path));
         }
 
+        private RocketModel ModelOf(Rocket rocket)
+        {
+            if (_models.TryGetValue(rocket.Id, out RocketModel model)) return model;
+            model = new RocketModel(rocket, _paints);
+            // Between the legs and fins, which move and would cover them.
+            for (int i = 0; i < _dots.Length; i++)
+                Shapes.Add(PrimitiveType.Sphere, _dots[i].name, model.Root,
+                    ToUnity.Vector(new Vec3d(0.57, model.Height * (i + 0.5) / _dots.Length, 0.57)), Vector3.one * 0.5f, _dots[i]);
+            return _models[rocket.Id] = model;
+        }
+
         private void Open(Place place)
         {
             _place = place;
-            _pad.Root.gameObject.SetActive(place.OnPad);
-            _ground.Root.gameObject.SetActive(place.OnPad);
-            _view = new FlightView(new FlightClock(place.Start(_rocket)), _model, _pad, _ground, _lens);
-            _view.Chase.Focus = _model.Height / 2;
+            FlightClock clock = place.Start(_parts);
+            RocketModel model = ModelOf(clock.Flight.Rocket);
+            foreach (RocketModel other in _models.Values) other.Root.gameObject.SetActive(other == model);
+            _pad.Root.gameObject.SetActive(place.ShowsGround);
+            _ground.Root.gameObject.SetActive(place.ShowsGround);
+            _view = new FlightView(clock, model, _pad, _ground, _lens);
+            _view.Chase.Focus = model.Height / 2;
             _view.Chase.Distance = 30;
             _view.Chase.Pitch = 0.2;
             _view.Frame(0);
@@ -115,7 +124,7 @@ namespace SpaceRace.JitterTest
         {
             _measuring = true;
             RunInfo.RunFlatOut();
-            var results = new Results { ShakeFrames = ShakeFrames, MostShakeAllowedPx = MostShake };
+            var results = new Results { MostShakeAllowedPx = MostShake };
             yield return null;
             yield return null;
             _lens.enabled = false;
@@ -130,10 +139,12 @@ namespace SpaceRace.JitterTest
                 at.OldWay = Shake(place, OldWay.Placed, null);
                 yield return null;
                 Open(place);
-                at.EngineOn = _view.Clock.Flight.State.EngineOn;
+                at.ShakeFrames = place.Frames;
+                at.MetersPerSecond = _view.Clock.Flight.SurfaceVelocity.Length;
                 at.KmFromEarthCenter = _view.Clock.Flight.State.Position.Length / 1000;
                 _lens.enabled = true;
                 yield return TimeIt(at);
+                at.EngineOn = _view.Clock.Flight.State.EngineOn;
                 results.Places.Add(at);
             }
             bool sharp = Math.Abs(results.PictureReadsLimitAsPx - MostShake) <= MostShake / 2;
@@ -171,7 +182,7 @@ namespace SpaceRace.JitterTest
             Open(place);
             _view.Placed = placed;
             var points = new PointShake(_view);
-            foreach (double seconds in UnevenFrames())
+            foreach (double seconds in UnevenFrames(place.Frames))
             {
                 TurnCamera(seconds);
                 _view.Frame(seconds);
@@ -184,7 +195,7 @@ namespace SpaceRace.JitterTest
             _view.Placed = placed;
             _view.Chase.Bolted = true;
             using var picture = new PictureShake(Width, Height);
-            foreach (double seconds in UnevenFrames())
+            foreach (double seconds in UnevenFrames(place.Frames))
             {
                 _view.Frame(seconds);
                 picture.Sample(_lens);
@@ -197,10 +208,10 @@ namespace SpaceRace.JitterTest
         }
 
         /// <summary>Frames of 4 to 30 ms in the same order every run, because shake shows up when frames and flight steps don't line up.</summary>
-        private static IEnumerable<double> UnevenFrames()
+        private static IEnumerable<double> UnevenFrames(int frames)
         {
             var random = new System.Random(1);
-            for (int i = 0; i < ShakeFrames; i++) yield return 0.004 + 0.026 * random.NextDouble();
+            for (int i = 0; i < frames; i++) yield return 0.004 + 0.026 * random.NextDouble();
         }
 
         private IEnumerator TimeIt(Results.At at)
