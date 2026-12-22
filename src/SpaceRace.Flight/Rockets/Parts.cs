@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+
+namespace SpaceRace.Flight
+{
+    [JsonConverter(typeof(StringEnumConverter))]
+    public enum PartKind { Engine, Tank, Decoupler, Guidance, Nose, Fairing, Leg, Fin, Satellite }
+
+    [JsonConverter(typeof(StringEnumConverter))]
+    public enum RatedAt { SeaLevel, Vacuum }
+
+    /// <summary>One kind of part, as written in data/parts.json. Meters, kilograms, newtons, seconds, degrees, dollars.</summary>
+    public sealed class PartSpec
+    {
+        [JsonProperty(Required = Required.Always)] public string Id { get; set; } = "";
+        [JsonProperty(Required = Required.Always)] public string Name { get; set; } = "";
+        [JsonProperty(Required = Required.Always)] public PartKind Kind { get; set; }
+        [JsonProperty(Required = Required.Always)] public double Diameter { get; set; }
+        [JsonProperty(Required = Required.Always)] public double Length { get; set; }
+        /// <summary>Empty mass.</summary>
+        [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
+        /// <summary>Missing until the career needs it (0.4.0).</summary>
+        public double? Price { get; set; }
+        public double Propellant { get; set; }
+        /// <summary>Turning force of built-in cold-gas thrusters, about any axis. Their gas isn't counted yet.</summary>
+        public double ThrusterTorque { get; set; }
+        /// <summary>Drag of a nose at low speed, on its own cross-section.</summary>
+        public double? DragCoefficient { get; set; }
+        /// <summary>Drag of one part stuck on the side, as coefficient times area.</summary>
+        public double DragArea { get; set; }
+        public EngineSpec? Engine { get; set; }
+        public LegSpec? Leg { get; set; }
+        public FinSpec? Fin { get; set; }
+        public ShellSpec? Shell { get; set; }
+    }
+
+    public sealed class EngineSpec
+    {
+        [JsonProperty(Required = Required.Always)] public double Thrust { get; set; }
+        [JsonProperty(Required = Required.Always)] public RatedAt RatedAt { get; set; }
+        [JsonProperty(Required = Required.Always)] public double IspSeaLevel { get; set; }
+        [JsonProperty(Required = Required.Always)] public double IspVacuum { get; set; }
+        [JsonProperty(Required = Required.Always)] public double MinThrottle { get; set; }
+        /// <summary>Degrees the bell can swing.</summary>
+        [JsonProperty(Required = Required.Always)] public double Gimbal { get; set; }
+
+        /// <summary>Propellant per second at full throttle. It stays the same at every altitude; thrust follows Isp.</summary>
+        public double MassFlow =>
+            Thrust / ((RatedAt == RatedAt.Vacuum ? IspVacuum : IspSeaLevel) * Constants.StandardGravity);
+
+        public double Isp(double pressure) => IspVacuum - (IspVacuum - IspSeaLevel) * Math.Min(pressure / 101_325, 1);
+
+        public double FullThrust(double pressure) => MassFlow * Isp(pressure) * Constants.StandardGravity;
+    }
+
+    public sealed class LegSpec
+    {
+        [JsonProperty(Required = Required.Always)] public double MaxDescentSpeed { get; set; }
+        /// <summary>How far the foot stands below the bottom of the part it's on.</summary>
+        [JsonProperty(Required = Required.Always)] public double Reach { get; set; }
+    }
+
+    /// <summary>One flat fin.</summary>
+    public sealed class FinSpec
+    {
+        [JsonProperty(Required = Required.Always)] public double Span { get; set; }
+        [JsonProperty(Required = Required.Always)] public double RootChord { get; set; }
+        [JsonProperty(Required = Required.Always)] public double TipChord { get; set; }
+        /// <summary>How far the tip's front edge sits behind the root's.</summary>
+        [JsonProperty(Required = Required.Always)] public double Sweep { get; set; }
+    }
+
+    /// <summary>The part of a fairing that's thrown away in flight.</summary>
+    public sealed class ShellSpec
+    {
+        [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
+        [JsonProperty(Required = Required.Always)] public double Length { get; set; }
+        [JsonProperty(Required = Required.Always)] public double NoseLength { get; set; }
+    }
+
+    public sealed class DesignSpec
+    {
+        [JsonProperty(Required = Required.Always)] public string Id { get; set; } = "";
+        [JsonProperty(Required = Required.Always)] public string Name { get; set; } = "";
+        /// <summary>From the bottom up.</summary>
+        [JsonProperty(Required = Required.Always)] public List<StackEntry> Stack { get; set; } = new List<StackEntry>();
+    }
+
+    public sealed class StackEntry
+    {
+        [JsonProperty(Required = Required.Always)] public string Part { get; set; } = "";
+        public int Count { get; set; } = 1;
+        public List<AroundEntry> Around { get; set; } = new List<AroundEntry>();
+    }
+
+    /// <summary>Parts spaced evenly round the side of a stack part.</summary>
+    public sealed class AroundEntry
+    {
+        [JsonProperty(Required = Required.Always)] public string Part { get; set; } = "";
+        [JsonProperty(Required = Required.Always)] public int Count { get; set; }
+    }
+
+    /// <summary>Every known part and stock design. A misspelled or missing field is an error, not a silent zero.</summary>
+    public sealed class Catalog
+    {
+        private sealed class PartsFile { [JsonProperty(Required = Required.Always)] public List<PartSpec> Parts { get; set; } = new List<PartSpec>(); }
+        private sealed class DesignsFile { [JsonProperty(Required = Required.Always)] public List<DesignSpec> Designs { get; set; } = new List<DesignSpec>(); }
+
+        private static readonly JsonSerializerSettings Strict =
+            new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error };
+
+        private readonly Dictionary<string, PartSpec> _parts;
+        private readonly Dictionary<string, DesignSpec> _designs;
+
+        private Catalog(IEnumerable<PartSpec> parts, IEnumerable<DesignSpec> designs)
+        {
+            _parts = parts.ToDictionary(p => p.Id);
+            _designs = designs.ToDictionary(d => d.Id);
+        }
+
+        /// <summary>Takes the text of the files, because where files live is the game's business.</summary>
+        public static Catalog FromJson(string partsJson, string designsJson) => new Catalog(
+            JsonConvert.DeserializeObject<PartsFile>(partsJson, Strict)!.Parts,
+            JsonConvert.DeserializeObject<DesignsFile>(designsJson, Strict)!.Designs);
+
+        public IEnumerable<string> DesignIds => _designs.Keys;
+
+        public PartSpec Part(string id) =>
+            _parts.TryGetValue(id, out PartSpec? p) ? p : throw new ArgumentException($"No part called '{id}'.");
+
+        public Rocket Build(string designId) =>
+            _designs.TryGetValue(designId, out DesignSpec? d) ? Build(d) : throw new ArgumentException($"No design called '{designId}'.");
+
+        public Rocket Build(DesignSpec design) => new Rocket(design, Part);
+    }
+}

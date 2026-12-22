@@ -1,0 +1,88 @@
+using System;
+
+namespace SpaceRace.Flight
+{
+    /// <summary>
+    /// A round, turning world. The world frame is centered on it and does not turn: Z is north,
+    /// right-handed. Points on the ground move through that frame as the body turns.
+    /// </summary>
+    public sealed class CelestialBody
+    {
+        public readonly string Name;
+        public readonly double Radius;
+        /// <summary>Gravitational parameter, m^3/s^2.</summary>
+        public readonly double Mu;
+        /// <summary>Radians per second, eastward.</summary>
+        public readonly double SpinRate;
+        public readonly Atmosphere Air;
+
+        public CelestialBody(string name, double radius, double surfaceGravity, double dayLength, Atmosphere air)
+        {
+            Name = name;
+            Radius = radius;
+            Mu = surfaceGravity * radius * radius;
+            SpinRate = 2 * Math.PI / dayLength;
+            Air = air;
+        }
+
+        /// <summary>Earth at 1/10 size with full gravity. It turns once in 8 hours.</summary>
+        public static readonly CelestialBody Earth = new CelestialBody(
+            "Earth", 637_100, Constants.StandardGravity, 8 * 3600, new Atmosphere(101_325, 1.225, 5_600, 70_000));
+
+        public Vec3d Spin => new Vec3d(0, 0, SpinRate);
+
+        public double Altitude(Vec3d position) => position.Length - Radius;
+
+        public Vec3d Gravity(Vec3d position)
+        {
+            double r = position.Length;
+            return position * (-Mu / (r * r * r));
+        }
+
+        /// <summary>How fast the ground, and the air with it, moves at a point.</summary>
+        public Vec3d GroundVelocity(Vec3d position) => Vec3d.Cross(Spin, position);
+
+        public Vec3d SurfaceVelocity(Vec3d position, Vec3d velocity) => velocity - GroundVelocity(position);
+
+        public Vec3d PointAbove(GroundSite site, double altitude, double time)
+        {
+            double lon = site.Longitude + SpinRate * time;
+            double c = Math.Cos(site.Latitude);
+            return new Vec3d(c * Math.Cos(lon), c * Math.Sin(lon), Math.Sin(site.Latitude)) * (Radius + altitude);
+        }
+
+        /// <summary>The spot on the ground under a point.</summary>
+        public GroundSite SiteUnder(Vec3d position, double time)
+        {
+            double lon = Math.Atan2(position.Y, position.X) - SpinRate * time;
+            return new GroundSite(Math.Asin(position.Z / position.Length), Math.IEEERemainder(lon, 2 * Math.PI));
+        }
+
+        public static Vec3d Up(Vec3d position) => position.Normalized;
+        public static Vec3d East(Vec3d position) => Vec3d.Cross(Vec3d.UnitZ, position).Normalized;
+        public static Vec3d North(Vec3d position) => Vec3d.Cross(Up(position), East(position));
+
+        /// <summary>Speed of a circular orbit at an altitude.</summary>
+        public double CircularSpeed(double altitude) => Math.Sqrt(Mu / (Radius + altitude));
+    }
+
+    /// <summary>A fixed spot on a body, in radians.</summary>
+    public readonly struct GroundSite
+    {
+        public readonly double Latitude, Longitude;
+
+        public GroundSite(double latitude, double longitude) { Latitude = latitude; Longitude = longitude; }
+
+        public static GroundSite FromDegrees(double latitude, double longitude) =>
+            new GroundSite(latitude * Constants.Degree, longitude * Constants.Degree);
+
+        /// <summary>The homebase on Florida's Space Coast.</summary>
+        public static readonly GroundSite Homebase = FromDegrees(28.6, -80.6);
+    }
+
+    public static class Constants
+    {
+        public const double StandardGravity = 9.80665;
+        public const double Degree = Math.PI / 180;
+    }
+}

@@ -1,0 +1,63 @@
+# Design
+
+What's decided. When a decision changes, replace it here instead of adding to it.
+
+## The game
+
+- It's about launching, flying and landing rockets. Aliens and colonies are the reason to go farther. Anything that serves neither is cut.
+- Solo comes first. Co-op is a bonus after 1.0 and never pays better or holds anything solo players can't get.
+- Basic autopilot is there from the start, so one player can land the booster while it flies the other half.
+- A failed flight costs money and a quick retry. It never ends a save.
+- Pacing is open until there's a full loop to playtest.
+
+## Flight
+
+- Earth is 1/10 size (637.1 km radius) with full gravity, and turns once in 8 hours. Space starts at 70 km.
+- Orbits feel one body's gravity at a time.
+- A rocket is one rigid body. It turns according to its real weight, balance and thrust.
+- Assists are set per player.
+- Listed thrust is at the pressure an engine is tuned for. Propellant flow never changes with altitude; thrust does.
+- A decoupler leaves with the stage below it.
+- Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs), 3 m/s sideways, 10 degrees of tilt.
+
+## Engine and speed
+
+- Unity 6.7 LTS, URP, C#. Stay on 6.7 until Unity 7 settles.
+- Target: 60 fps at 1080p on an M4 Mac mini. Every version is timed on one. Speed numbers come from saved results with a date and version.
+
+## Code
+
+- The simulation doesn't know about Unity, so it can be tested on its own. It targets .NET Standard 2.1 and C# 9 because Unity does.
+- Flight steps are 0.02 s, always. A slow computer flies the same flight.
+- Everything that changes in flight is in `FlightState`. Players and autopilots use the same controls.
+- The simulation's world is right-handed with Z north; a rocket's nose is its +Y. Unity is left-handed, so the drawing code converts, in one place.
+- Files stay small.
+
+## No jitter
+
+- Real positions are 64-bit. The camera is the zero point for everything drawn, every frame. Subtract in 64-bit first, then convert to 32-bit (`CameraRelative`).
+- Rocket parts are placed relative to their rocket.
+- One order every frame: flight, then camera, then everything drawn. Smooth between flight steps.
+- Everything loads behind the loading screen.
+- Model surfaces are never in the same plane: at least 1 cm apart.
+
+## Art
+
+- Grey boxes at real size, with fixed attachment points, until the loop is fun. Then one finished scene to approve, which has to look right and hit 60 fps.
+- No code or art from the old game. Its part numbers are starting points.
+
+## Versions
+
+Each version is played or checked before the next one starts.
+
+| Version | What it adds |
+| --- | --- |
+| `0.1.0-alpha` | Flight simulation, numbers only |
+| `0.2.0-alpha.1` | Jitter test: grey rocket and camera on the pad, at 100 km, in orbit, at Moon distance |
+| `0.2.0-alpha` | Hopper you can fly, in grey boxes |
+| `0.3.0-alpha` | Launch to orbit and booster landing, 60 fps through lift-off |
+| `0.4.0-alpha` | Full loop: contract, build, launch, recover, get paid, save |
+| `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
+| `1.0.0` | First satellite in orbit, booster landed and reused |
+| `1.1.0` | Co-op |
+| `2.0.0` | Crew, docking, Moon |

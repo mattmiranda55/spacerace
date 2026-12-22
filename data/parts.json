@@ -1,0 +1,27 @@
+{
+  "parts": [
+    { "id": "engine_sl_16", "name": "Sea-level engine", "kind": "engine", "diameter": 1.6, "length": 1.4, "mass": 40, "price": 3000,
+      "engine": { "thrust": 30000, "ratedAt": "seaLevel", "ispSeaLevel": 285, "ispVacuum": 311, "minThrottle": 0.4, "gimbal": 6 } },
+    { "id": "engine_vac_16", "name": "Vacuum engine", "kind": "engine", "diameter": 1.6, "length": 1.8, "mass": 60, "price": 5000,
+      "engine": { "thrust": 30000, "ratedAt": "vacuum", "ispSeaLevel": 192, "ispVacuum": 320, "minThrottle": 0.4, "gimbal": 6 } },
+    { "id": "cluster_sl_16", "name": "Nine-engine cluster", "kind": "engine", "diameter": 1.6, "length": 1.5, "mass": 380, "price": 25000,
+      "engine": { "thrust": 270000, "ratedAt": "seaLevel", "ispSeaLevel": 285, "ispVacuum": 311, "minThrottle": 0.4, "gimbal": 6 } },
+
+    { "id": "tank_short_16", "name": "Short tank", "kind": "tank", "diameter": 1.6, "length": 1.6, "mass": 66, "propellant": 590 },
+    { "id": "tank_medium_16", "name": "Medium tank", "kind": "tank", "diameter": 1.6, "length": 3.2, "mass": 131, "propellant": 1180 },
+    { "id": "tank_long_16", "name": "Long tank", "kind": "tank", "diameter": 1.6, "length": 6.4, "mass": 262, "propellant": 2360 },
+
+    { "id": "decoupler_16", "name": "Stack decoupler", "kind": "decoupler", "diameter": 1.6, "length": 0.5, "mass": 100, "price": 1500 },
+    { "id": "release_ring_16", "name": "Satellite release ring", "kind": "decoupler", "diameter": 1.6, "length": 0.2, "mass": 15 },
+    { "id": "guidance_16", "name": "Guidance unit", "kind": "guidance", "diameter": 1.6, "length": 0.6, "mass": 150, "price": 6000, "thrusterTorque": 400 },
+    { "id": "nose_blunt_16", "name": "Blunt nose", "kind": "nose", "diameter": 1.6, "length": 0.8, "mass": 30, "dragCoefficient": 0.5 },
+    { "id": "fairing_16", "name": "Fairing", "kind": "fairing", "diameter": 1.6, "length": 0.3, "mass": 30, "price": 300, "dragCoefficient": 0.33,
+      "shell": { "mass": 260, "length": 4.6, "noseLength": 3.5 } },
+
+    { "id": "lander_leg_16", "name": "Fixed lander leg", "kind": "leg", "diameter": 0.3, "length": 1.5, "mass": 42, "dragArea": 0.12,
+      "leg": { "maxDescentSpeed": 10, "reach": 0.8 } },
+
+    { "id": "flat_bus_16", "name": "Flat satellite bus", "kind": "satellite", "diameter": 1.6, "length": 0.4, "mass": 100, "price": 5000, "thrusterTorque": 20 },
+    { "id": "flat_antenna_16", "name": "Flat relay antenna", "kind": "satellite", "diameter": 1.6, "length": 0.2, "mass": 30, "price": 3500 }
+  ]
+}

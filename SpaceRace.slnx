@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SpaceRace.Flight/SpaceRace.Flight.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SpaceRace.Flight.Tests/SpaceRace.Flight.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/FlightLog/FlightLog.csproj" />
+  </Folder>
+</Solution>

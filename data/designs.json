@@ -1,0 +1,24 @@
+{
+  "designs": [
+    { "id": "HP-1", "name": "Hopper",
+      "stack": [
+        { "part": "engine_sl_16", "around": [ { "part": "lander_leg_16", "count": 4 } ] },
+        { "part": "tank_medium_16" },
+        { "part": "guidance_16" },
+        { "part": "nose_blunt_16" }
+      ] },
+    { "id": "OR-1", "name": "Satellite launcher",
+      "stack": [
+        { "part": "cluster_sl_16" },
+        { "part": "tank_long_16", "count": 2 },
+        { "part": "decoupler_16" },
+        { "part": "engine_vac_16" },
+        { "part": "tank_short_16" },
+        { "part": "guidance_16" },
+        { "part": "fairing_16" },
+        { "part": "release_ring_16" },
+        { "part": "flat_bus_16" },
+        { "part": "flat_antenna_16" }
+      ] }
+  ]
+}
