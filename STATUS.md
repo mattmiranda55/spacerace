@@ -14,6 +14,8 @@ Matt has to fly the booster, with the assist on and off, and say:
 - Is the fall too long, or 5 times faster too fast?
 - Do the two signs help to steer? The camera has to look down to see both of them for most of the fall.
 
+Landing pilots changed after it was measured in Unity, so pull and run the booster measurement again. Both landings there touched down at about 8 degrees of tilt, and 10 is a crash. In the tests, players who steer badly right down to the ground now land under 5 degrees. Switching the assist on low down used to turn the booster for home and crash it, and now it lands.
+
 How it plays, from pretend players in the tests: letting go of the first burn up to 3 s late can still be steered out. The landing burn starts about 1.3 km up. Starting it at 90% of the right height is a crash. Starting early wastes propellant, and far too early runs out.
 
 ## Open to change
@@ -29,7 +31,7 @@ How it plays, from pretend players in the tests: letting go of the first burn up
 - Booster by hand, in Unity: it starts where it's let go, and 1 and 2 switch between it and the hopper. Pretend key presses with the assist on landed it 1.7 m from the middle of the pad. Legs swing down, grid fins fold out, and one flame of nine burns for landing. A white ring marks the pad and a yellow cross marks where it would land, at the same size from any distance.
 - The ground has 1 km and 10 km squares, so it doesn't turn plain grey from 52 km up.
 - Satellite launcher (OR-1): lifts off, drops its first stage and fairing, reaches a 100 km orbit, releases the satellite.
-- Booster on autopilot, in the simulation only: it turns round, burns back, steers on its fins and lands on the pad on one engine. 108 of 108 varied starts landed, all within 7 m of the middle.
+- Booster on autopilot, in the simulation only: it turns round, burns back, steers on its fins and lands on the pad on one engine. 108 of 108 varied starts landed, all within 4 m of the middle and under 3 degrees of tilt.
 - Time warp: a coasting craft moves any length of time in one step.
 - A flight can be saved partway and carries on identically.
 - Orbits match worked examples from Curtis and Vallado. Thrust, turning, falling, drag and the rocket equation match their formulas.

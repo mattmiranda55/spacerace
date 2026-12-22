@@ -15,6 +15,7 @@ namespace SpaceRace.Flight
         private const double Close = 5_000;
         /// <summary>Sinking this fast, it's done turning back and gets ready to land.</summary>
         private const double FallSpeed = 200;
+        private const double TooLowToTurnBack = 20_000;
         private const double DriftSpeed = 15;
 
         private readonly GroundSite _pad;
@@ -36,6 +37,10 @@ namespace SpaceRace.Flight
         {
             FlightState s = flight.State;
             if (s.Phase != FlightPhase.Flying) return;
+            // Kept up to date with the assist off too, or switching it on low down would turn it back for home.
+            double sinking = -Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(s.Position));
+            bool startsDown = !ComingDown && (sinking > FallSpeed || sinking > 0 && flight.Altitude < TooLowToTurnBack);
+            ComingDown |= startsDown;
             if (!LandingAssist)
             {
                 ByHand(flight);
@@ -43,12 +48,7 @@ namespace SpaceRace.Flight
             }
             _held = Vec3d.Zero;
             flight.PutGridFinsOut();
-            double sinking = -Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(s.Position));
-            if (!ComingDown && sinking > FallSpeed)
-            {
-                ComingDown = true;
-                flight.CutOff();
-            }
+            if (startsDown) flight.CutOff();
             if (!ComingDown) TurnBack(flight);
             else if (Climb > 0) Land(flight);
             else Fall(flight);
@@ -90,7 +90,7 @@ namespace SpaceRace.Flight
             Vec3d drift = flight.SurfaceVelocity.Without(CelestialBody.Up(flight.State.Position));
             double foot = Math.Max(flight.FootAltitude, 0);
             Vec3d wanted = Stick(flight) * Math.Min(DriftSpeed, foot * 0.25);
-            Falling.Accelerate(flight, (wanted - drift) * 0.8, Math.Min(LandingLean, (2 + foot) * Constants.Degree));
+            Falling.Accelerate(flight, (wanted - drift) * 0.8, LandingLean);
             Falling.Brake(flight);
         }
 

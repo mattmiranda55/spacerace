@@ -8,7 +8,9 @@ namespace SpaceRace.Flight
     /// </summary>
     public sealed class BoosterPilot : IPilot
     {
-        private const double MaxLean = 12 * Constants.Degree, LandingLean = 8 * Constants.Degree;
+        private const double MaxLean = 12 * Constants.Degree, LandingLean = 10 * Constants.Degree;
+        /// <summary>Below this, it only closes in on the pad as fast as it can still stop.</summary>
+        private const double SettleHeight = 12;
         /// <summary>Burns this much early, so there's time to correct.</summary>
         private const double BurnMargin = 1.1;
 
@@ -87,9 +89,10 @@ namespace SpaceRace.Flight
             // Get to the pad with no sideways speed left, both at touchdown.
             double seconds = Math.Max(Falling.SecondsLeft(flight), 4.5);
             Vec3d across = toPad * (6 / (seconds * seconds)) - drift * (4 / seconds);
-            // Stand up straight for the last few meters.
-            double lean = Math.Min(LandingLean, (2 + Math.Max(flight.FootAltitude, 0)) * Constants.Degree);
-            Falling.Accelerate(flight, across, lean);
+            // For the last few meters, standing still matters more than the middle of the pad.
+            double foot = Math.Max(flight.FootAltitude, 0);
+            if (foot < SettleHeight) across = ((toPad * 0.3).ClampedTo(foot * 0.25) - drift) * 0.8;
+            Falling.Accelerate(flight, across, LandingLean);
             Falling.Brake(flight);
         }
     }

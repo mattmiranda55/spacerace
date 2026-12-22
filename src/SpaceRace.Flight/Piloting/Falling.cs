@@ -10,6 +10,8 @@ namespace SpaceRace.Flight
         private const double PlannedThrust = 0.8;
         /// <summary>Height at which it should already be down to touchdown speed, leaving time to stop drifting.</summary>
         private const double SlowBy = 8;
+        /// <summary>The most it's ever told to tilt at the ground, and how much more is fine for every meter above it.</summary>
+        private const double LandingTilt = 2 * Constants.Degree, TiltPerMeter = 1.2 * Constants.Degree;
 
         /// <summary>
         /// Points the nose so the rocket is pushed sideways by an acceleration, on top of how it would fall anyway.
@@ -18,7 +20,10 @@ namespace SpaceRace.Flight
         /// </summary>
         public static void Push(Flight flight, Vec3d extra, double maxLean) => Lean(flight, extra, maxLean, false);
 
-        /// <summary>The same with the engine running, but for all the sideways acceleration it should have.</summary>
+        /// <summary>
+        /// The same with the engine running, but for all the sideways acceleration it should have. Close to the ground
+        /// it leans no further than it can straighten up from before it lands.
+        /// </summary>
         public static void Accelerate(Flight flight, Vec3d total, double maxLean) => Lean(flight, total, maxLean, true);
 
         private static void Lean(Flight flight, Vec3d across, double maxLean, bool total)
@@ -37,7 +42,9 @@ namespace SpaceRace.Flight
             // Where the two cancel out, leaning does nothing, so it doesn't try.
             double grip = thrust - air, weak = 0.2 * (thrust + air) + 1;
             Vec3d lean = across.Without(up) * (now.Mass * grip / (grip * grip + weak * weak));
-            s.NoseTarget = up + rest + lean.ClampedTo(Math.Tan(maxLean));
+            Vec3d tilt = rest + lean.ClampedTo(Math.Tan(maxLean));
+            if (total) tilt = tilt.ClampedTo(LandingTilt + TiltPerMeter * Math.Max(flight.FootAltitude, 0));
+            s.NoseTarget = up + tilt;
         }
 
         /// <summary>Height at which a landing burn has to start, for the feet to arrive at touchdown speed.</summary>
