@@ -1,14 +1,14 @@
 # Status
 
-**Now:** `0.2.0-alpha`, a hopper you can fly, built and measured on an M5 MacBook Pro (2026-12-22). Matt still has to fly it. **Next:** `0.3.0-alpha`, launch to orbit and booster landing.
+**Now:** `0.2.0-alpha`, a hopper you can fly, done. Matt flew it on an M5 MacBook Pro (2026-12-22) and called it a really good baseline. **Next:** `0.3.0-alpha`, launch to orbit and booster landing.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
 **Still to time on the M4:** `0.2.0-alpha.1` and `0.2.0-alpha`.
 
-## To finish `0.2.0-alpha`
+## Open to change
 
-Matt still has to judge these, which were picked without playing:
+Matt had no complaints about flying the hopper, but didn't comment on these one by one:
 
 - Controls: with the assist on, sticks ask for speed (15 m/s sideways, 12 up, 10 down) and letting go hovers. With it off, they lean the rocket up to 20 degrees and move the throttle.
 - The engine can't go below 40%. After about 90 s of hovering, HP-1 is too light to come down with the engine on, so the assist cuts and relights it: under once a second at first, four times a second when nearly empty. If that feels bad, give the hopper an engine that goes down to about 15%.
