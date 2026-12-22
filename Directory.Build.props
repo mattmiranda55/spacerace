@@ -4,5 +4,7 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
+    <!-- Runs on .NET 10 or anything newer. -->
+    <RollForward>Major</RollForward>
   </PropertyGroup>
 </Project>

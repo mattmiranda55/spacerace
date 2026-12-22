@@ -7,7 +7,7 @@ A game about launching, flying and landing rockets, on an Earth one tenth the re
 
 ## Run it
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+You need the [.NET SDK](https://dotnet.microsoft.com/download), version 10 or newer.
 
 Fly the hopper up 150 m, across and back down:
 
