@@ -23,7 +23,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 ## Engine and speed
 
 - Unity 6.7 LTS, URP, C#. Stay on 6.7 until Unity 7 settles.
-- Target: 60 fps at 1080p on an M4 Mac mini. Every version is timed on one. Speed numbers come from saved results with a date and version.
+- Target: 60 fps at 1080p on an M4 Mac mini. Every version is timed. While no M4 is free, aim for 90 fps at 1080p on the M5 MacBook Pro instead: a stand-in with room for the M4 being slower, not proof. Speed numbers come from saved results with a date, version and machine.
 
 ## Code
 

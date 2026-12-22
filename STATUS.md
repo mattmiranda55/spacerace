@@ -2,7 +2,9 @@
 
 **Now:** `0.1.0-alpha`, done and checked on an M5 MacBook Pro (2026-12-22). **Next:** `0.2.0-alpha.1`, the jitter test in Unity.
 
-**Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The 60 fps target is for an M4 Mac mini, so label every speed result with the machine it ran on. A pass on the M5 doesn't prove the M4.
+**Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
+
+**Still to time on the M4:** nothing yet; `0.2.0-alpha.1` will be the first.
 
 ## Works
 
