@@ -324,10 +324,7 @@ namespace SpaceRace.Flight
             Vec3d up = CelestialBody.Up(ground);
             _state.Position = ground + up * (Mass.Center - Rocket.Foot(_state.Stage));
             _state.Velocity = Body.GroundVelocity(_state.Position);
-            // Nose up, body X east.
-            Quatd upright = Quatd.Between(Vec3d.UnitY, up);
-            Vec3d east = upright.InverseRotate(CelestialBody.East(ground));
-            _state.Attitude = (upright * Quatd.FromAxisAngle(Vec3d.UnitY, Math.Atan2(-east.Z, east.X))).Normalized;
+            _state.Attitude = CelestialBody.Upright(ground);
             _state.TurnRate = _state.Attitude.InverseRotate(Body.Spin);
         }
 

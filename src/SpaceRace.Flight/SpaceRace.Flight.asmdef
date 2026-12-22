@@ -1,0 +1,9 @@
+{
+    "name": "SpaceRace.Flight",
+    "rootNamespace": "SpaceRace.Flight",
+    "references": [],
+    "overrideReferences": true,
+    "precompiledReferences": [ "Newtonsoft.Json.dll" ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

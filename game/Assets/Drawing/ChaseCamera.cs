@@ -1,0 +1,28 @@
+using SpaceRace.Flight;
+
+namespace SpaceRace.Drawing
+{
+    /// <summary>Looks at a rocket from a distance. Its position is 64-bit, and it's the zero point for everything drawn.</summary>
+    public sealed class ChaseCamera
+    {
+        /// <summary>Radians round the rocket, and up from level.</summary>
+        public double Yaw, Pitch;
+        public double Distance;
+        /// <summary>Height on the rocket to look at.</summary>
+        public double Focus;
+        /// <summary>Bolted to the rocket and turning with it. Otherwise it stays upright over the ground.</summary>
+        public bool Bolted;
+
+        public Vec3d Position { get; private set; }
+        /// <summary>X is right, Y is up, and it looks along -Z.</summary>
+        public Quatd Attitude { get; private set; }
+
+        public void Follow(Placement rocket)
+        {
+            Vec3d focus = rocket.PointAt(new Vec3d(0, Focus, 0));
+            Quatd frame = Bolted ? rocket.Attitude : CelestialBody.Upright(focus);
+            Attitude = (frame * Quatd.FromAxisAngle(Vec3d.UnitY, Yaw) * Quatd.FromAxisAngle(Vec3d.UnitX, -Pitch)).Normalized;
+            Position = focus + Attitude.Rotate(new Vec3d(0, 0, Distance));
+        }
+    }
+}

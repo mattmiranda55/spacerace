@@ -62,6 +62,14 @@ namespace SpaceRace.Flight
         public static Vec3d East(Vec3d position) => Vec3d.Cross(Vec3d.UnitZ, position).Normalized;
         public static Vec3d North(Vec3d position) => Vec3d.Cross(Up(position), East(position));
 
+        /// <summary>Standing upright at a point: Y up, X east.</summary>
+        public static Quatd Upright(Vec3d position)
+        {
+            Quatd upright = Quatd.Between(Vec3d.UnitY, Up(position));
+            Vec3d east = upright.InverseRotate(East(position));
+            return (upright * Quatd.FromAxisAngle(Vec3d.UnitY, Math.Atan2(-east.Z, east.X))).Normalized;
+        }
+
         /// <summary>Speed of a circular orbit at an altitude.</summary>
         public double CircularSpeed(double altitude) => Math.Sqrt(Mu / (Radius + altitude));
     }

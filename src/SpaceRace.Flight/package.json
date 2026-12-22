@@ -1,0 +1,9 @@
+{
+  "name": "com.spacerace.flight",
+  "displayName": "Space Race Flight",
+  "version": "0.0.0",
+  "description": "The flight simulation, compiled from source so Unity and the .NET tools share it.",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+  }
+}

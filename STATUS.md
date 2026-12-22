@@ -1,10 +1,10 @@
 # Status
 
-**Now:** `0.1.0-alpha`, done and checked on an M5 MacBook Pro (2026-12-22). **Next:** `0.2.0-alpha.1`, the jitter test in Unity.
+**Now:** `0.2.0-alpha.1`, the jitter test, built and measured on an M5 MacBook Pro (2026-12-22). **Next:** `0.2.0-alpha`, a hopper you can fly.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** nothing yet; `0.2.0-alpha.1` will be the first.
+**Still to time on the M4:** `0.2.0-alpha.1`.
 
 ## Works
 
@@ -13,6 +13,17 @@
 - Time warp: a coasting craft moves any length of time in one step.
 - A flight can be saved partway and carries on identically.
 - Orbits match worked examples from Curtis and Vallado. Thrust, turning, falling, drag and the rocket equation match their formulas.
+
+- No jitter in Unity. The same rocket was drawn at four distances with the camera 30 m away, for 300 uneven frames each. Numbers are the most anything moved from one frame to the next that it shouldn't have, in pixels at 1080p. The test fails above 0.1.
+
+| Place | From Earth's center | Moving camera | Real pictures | Old game's way |
+| --- | --- | --- | --- | --- |
+| On the pad | 637 km | 0.0004 | 0.0003 | 3.7 |
+| At 100 km, falling | 737 km | 0.0004 | 0.0008 | 3.8 |
+| In orbit at 100 km | 737 km | 0.0004 | 0.0008 | 3.6 |
+| At Moon distance | 38,440 km | 0.0004 | 0.0008 | 103 |
+
+- Speed: the slowest 1% of frames took 5.6 ms or less at 1080p, on battery. 90 fps allows 11.1 ms. It's one grey rocket, so this says little about the real game. Everything is in `results/0.2.0-alpha.1-m5-2026-12-22.json`.
 
 ## Not in yet
 
@@ -28,4 +39,4 @@
 - Sideways air forces are for slender rockets below the speed of sound and are only rough above it.
 - The fin formulas are in, but no stock rocket has fins and no test covers them.
 - Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
-- It hasn't run inside Unity.
+- The jitter test keeps the engine off and drops no stages. Its pictures are coarse: a real 0.1 pixel nudge reads as 0.14.

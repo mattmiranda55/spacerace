@@ -1,0 +1,6 @@
+{
+    "name": "SpaceRace.Drawing",
+    "rootNamespace": "SpaceRace.Drawing",
+    "references": [ "SpaceRace.Flight" ],
+    "autoReferenced": false
+}

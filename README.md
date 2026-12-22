@@ -29,9 +29,31 @@ dotnet test
 
 Add a file name such as `flight.csv` after `hop` or `satellite` to save the flight for a spreadsheet.
 
+## Run the jitter test
+
+You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project closed in the editor:
+
+```bash
+/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath game -executeMethod SpaceRace.Editor.Build.Mac
+```
+
+Look around. Keys 1 to 4 change place, and J switches to the old game's way of drawing, which shakes:
+
+```bash
+open out/SpaceRace.app
+```
+
+Measure the shake and the speed. It takes about a minute and saves the numbers with a picture of each place:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -measure out/jitter/results.json
+```
+
 ## Where things are
 
 - `data/`: parts and stock rockets. Change a number here and fly again; no code needed.
 - `src/SpaceRace.Flight/`: the flight simulation. Plain C#, no game engine.
+- `game/`: the Unity project. It compiles `src/SpaceRace.Flight/` from source.
+- `results/`: saved measurements, with the date, version and machine.
 - `tools/FlightLog/`: flies a stock rocket and checks it against textbook numbers.
 - `tests/`: the tests.

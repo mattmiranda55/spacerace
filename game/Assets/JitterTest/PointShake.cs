@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using SpaceRace.Drawing;
+using SpaceRace.Flight;
+using UnityEngine;
+
+namespace SpaceRace.JitterTest
+{
+    /// <summary>
+    /// Follows points on the drawn models through Unity's own 32-bit matrices to the screen, and compares them with
+    /// where 64-bit math says they belong. Works while the camera moves.
+    /// </summary>
+    public sealed class PointShake
+    {
+        private readonly struct Point
+        {
+            public readonly Transform Part;
+            public readonly Vector3 Local;
+            public readonly Vec3d Body;
+            public readonly bool OnPad;
+
+            public Point(Transform part, Vector3 local, Vec3d body, bool onPad)
+            {
+                Part = part; Local = local; Body = body; OnPad = onPad;
+            }
+        }
+
+        private readonly FlightView _view;
+        private readonly List<Point> _points = new List<Point>();
+        private readonly (double x, double y)[] _last;
+        private bool _started;
+
+        /// <summary>The most any point's error changed from one frame to the next, in pixels.</summary>
+        public double Shake { get; private set; }
+        /// <summary>The farthest any point was from where it belongs, in pixels.</summary>
+        public double Error { get; private set; }
+
+        public PointShake(FlightView view)
+        {
+            _view = view;
+            foreach (RocketModel.Box box in view.Rocket.Boxes)
+                for (int end = 0; end < 2; end++)
+                    for (int side = 0; side < 4; side++)
+                    {
+                        double c = Math.Cos(side * Math.PI / 2) / 2, s = Math.Sin(side * Math.PI / 2) / 2;
+                        _points.Add(new Point(box.Transform, new Vector3((float)c, end == 0 ? -1 : 1, (float)-s),
+                            box.Bottom + new Vec3d(c * box.Diameter, end * box.Length, s * box.Diameter), false));
+                    }
+            if (view.Pad.Root.gameObject.activeSelf)
+                foreach (int x in new[] { -1, 1 })
+                    foreach (int z in new[] { -1, 1 })
+                    {
+                        var corner = new Vec3d(x * PadModel.Width / 2, 0, z * PadModel.Width / 2);
+                        _points.Add(new Point(view.Pad.Root, ToUnity.Vector(corner), corner, true));
+                    }
+            _last = new (double, double)[_points.Count];
+        }
+
+        public void Sample(int width, int height)
+        {
+            Camera lens = _view.Lens;
+            Matrix4x4 look = lens.projectionMatrix * lens.worldToCameraMatrix;
+            double focal = height / 2.0 / Math.Tan(lens.fieldOfView * Constants.Degree / 2);
+            Placement rocket = _view.Clock.Now, pad = _view.Pad.At(rocket.Time);
+            for (int i = 0; i < _points.Count; i++)
+            {
+                Point p = _points[i];
+                Vector3 world = p.Part.localToWorldMatrix.MultiplyPoint3x4(p.Local);
+                Vector4 clip = look * new Vector4(world.x, world.y, world.z, 1);
+                double drawnX = clip.x / (double)clip.w * width / 2, drawnY = clip.y / (double)clip.w * height / 2;
+
+                Vec3d real = (p.OnPad ? pad : rocket).PointAt(p.Body) - _view.Chase.Position;
+                Vec3d seen = _view.Chase.Attitude.InverseRotate(real);
+                double x = drawnX - seen.X / -seen.Z * focal, y = drawnY - seen.Y / -seen.Z * focal;
+
+                Error = Math.Max(Error, Math.Sqrt(x * x + y * y));
+                if (_started)
+                {
+                    double dx = x - _last[i].x, dy = y - _last[i].y;
+                    Shake = Math.Max(Shake, Math.Sqrt(dx * dx + dy * dy));
+                }
+                _last[i] = (x, y);
+            }
+            _started = true;
+        }
+    }
+}

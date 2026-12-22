@@ -3,7 +3,7 @@ using static SpaceRace.Flight.Tests.Help;
 
 namespace SpaceRace.Flight.Tests;
 
-/// <summary>The numbers half of the jitter problem. The drawing half is 0.2.0's job.</summary>
+/// <summary>The numbers half of the jitter problem. The drawing half is the jitter test in game/.</summary>
 public class CameraTests
 {
     [Theory]

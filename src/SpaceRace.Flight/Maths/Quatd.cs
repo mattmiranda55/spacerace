@@ -31,6 +31,14 @@ namespace SpaceRace.Flight
             return new Quatd(1 + d, c.X, c.Y, c.Z).Normalized;
         }
 
+        /// <summary>Part of the way from one rotation to another, the short way round. 0 is the first, 1 the second.</summary>
+        public static Quatd Blend(Quatd a, Quatd b, double part)
+        {
+            double same = a.W * b.W + a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+            double p = 1 - part, q = same < 0 ? -part : part;
+            return new Quatd(a.W * p + b.W * q, a.X * p + b.X * q, a.Y * p + b.Y * q, a.Z * p + b.Z * q).Normalized;
+        }
+
         public Quatd Normalized
         {
             get
