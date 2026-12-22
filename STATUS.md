@@ -1,14 +1,33 @@
 # Status
 
-**Now:** `0.2.0-alpha.1`, the jitter test, built and measured on an M5 MacBook Pro (2026-12-22). **Next:** `0.2.0-alpha`, a hopper you can fly.
+**Now:** `0.2.0-alpha.1`, the jitter test, built and measured on an M5 MacBook Pro (2026-12-22). **Next:** `0.2.0-alpha`, a hopper you can fly. Its controls are written and tested, but nothing in Unity uses them yet.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
 **Still to time on the M4:** `0.2.0-alpha.1`.
 
+## To finish `0.2.0-alpha`
+
+This part needs Unity.
+
+- Open the project so Unity makes `.meta` files for `Hover.cs` and `HandPilot.cs` in `src/SpaceRace.Flight/Piloting/`, and commit them. They were written on a machine without Unity and haven't been compiled there.
+- Make a flying scene with HP-1. Give `FlightClock` a `HandPilot`, and before each `FlightView.Frame` set its sticks from the keys and its `Yaw` from `ChaseCamera.Yaw`; they turn the same way.
+- Keys: WASD to move, Space and Ctrl for up and down, H for the hover assist, R to try again, mouse to look. Show height, speed up and sideways, propellant, whether the assist is on, and how the landing went.
+- Fix the ground. It's drawn 1 m below the pad, but the simulation's ground is level with the pad, so a hopper landing off the pad would float. It's also flat and 2 km wide: 1 km out, the simulation's round Earth has dropped 0.8 m below it, and the hopper can fly past the edge.
+- Draw something for the engine's flame. Without it you can't see the engine cut and relight.
+- Look at HP-1's legs. Nobody has seen it in Unity.
+- Run the jitter test again with the engine on. Time the scene and save the results.
+
+Matt still has to judge these, which were picked without playing:
+
+- Controls: with the assist on, sticks ask for speed (15 m/s sideways, 12 up, 10 down) and letting go hovers. With it off, they lean the rocket up to 20 degrees and move the throttle.
+- The engine can't go below 40%. After about 90 s of hovering, HP-1 is too light to come down with the engine on, so the assist cuts and relights it: under once a second at first, four times a second when nearly empty. If that feels bad, give the hopper an engine that goes down to about 15%.
+- The jitter test's 0.1 pixel limit.
+
 ## Works
 
 - Hopper (HP-1): up 150 m, 35 m across, lands on its legs on the mark.
+- Hopper by hand, in tests only: it takes off, hovers, follows the camera's directions, and lands safely with the assist whether nearly full or nearly empty.
 - Satellite launcher (OR-1): lifts off, drops its first stage and fairing, reaches a 100 km orbit, releases the satellite.
 - Time warp: a coasting craft moves any length of time in one step.
 - A flight can be saved partway and carries on identically.
