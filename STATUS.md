@@ -8,11 +8,9 @@
 
 ## Open to change
 
-Matt had no complaints about flying the hopper, but didn't comment on these one by one:
-
-- Controls: with the assist on, sticks ask for speed (15 m/s sideways, 12 up, 10 down) and letting go hovers. With it off, they lean the rocket up to 20 degrees and move the throttle.
-- The engine can't go below 40%. After about 90 s of hovering, HP-1 is too light to come down with the engine on, so the assist cuts and relights it: under once a second at first, four times a second when nearly empty. If that feels bad, give the hopper an engine that goes down to about 15%.
-- The jitter test's 0.1 pixel limit.
+- Speed: Matt said the hopper may be a little slow but it's hard to judge. It's 15 m/s sideways, 12 up and 10 down with the assist on. There's nothing nearby to show scale, so add some grey buildings of known size round the pad before changing the numbers.
+- Engine cutting and relighting: Matt didn't notice it. It only starts after about 90 s of hovering, so check that a flight that long was flown before calling it settled. The other fix is an engine that goes down to about 15%.
+- The jitter test's 0.1 pixel limit. Matt noticed no jitter, but hasn't confirmed the number.
 
 ## Works
 
