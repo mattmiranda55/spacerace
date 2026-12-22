@@ -75,7 +75,15 @@ namespace SpaceRace.Flight
         public Vec3d PointAt(double height) => _state.Position + Nose * (height - Mass.Center);
 
         /// <summary>How far the feet (or base) are above the ground.</summary>
-        public double FootAltitude => Body.Altitude(PointAt(Rocket.Foot(_state.Stage)));
+        public double FootAltitude => Body.Altitude(PointAt(Rocket.Foot(_state.Stage, LegsDown)));
+
+        public bool LegsDown => _state.Time >= _state.LegsDownAt || Rocket.Legs(_state.Stage)?.UnfoldTime == 0;
+
+        /// <summary>Thrust here with everything that would be lit at full throttle.</summary>
+        public double FullThrust => Engine == null ? 0 : Engine.FullThrust(Body.Air.Pressure(Altitude)) * Lit;
+
+        /// <summary>How the air sees it now.</summary>
+        public AeroShape Shape => Rocket.Shape(_state.Stage, _state.Fairing);
 
         // --- What a pilot can do ---
 
@@ -94,11 +102,12 @@ namespace SpaceRace.Flight
             Record(FlightEventKind.EngineCutoff, $"stage {_state.Stage + 1}");
         }
 
-        /// <summary>Lets go of the lowest stage. The rest carries on.</summary>
-        public void Separate()
+        /// <summary>Lets go of the lowest stage and gives it back as a flight of its own. The rest carries on.</summary>
+        public Flight? Separate()
         {
-            if (_state.Phase != FlightPhase.Flying || _state.Stage + 1 >= Rocket.Stages.Count) return;
+            if (_state.Phase != FlightPhase.Flying || _state.Stage + 1 >= Rocket.Stages.Count) return null;
             CutOff();
+            Flight dropped = LowestStage();
             double before = Mass.Center;
             _state.Propellant[_state.Stage] = 0;
             _state.Stage++;
@@ -106,6 +115,21 @@ namespace SpaceRace.Flight
             if (_state.Fairing && !StageHasShell()) _state.Fairing = false;
             MoveCenter(before);
             Record(FlightEventKind.StageSeparation, $"stage {_state.Stage}");
+            return dropped;
+        }
+
+        private Flight LowestStage()
+        {
+            Rocket alone = Rocket.Alone(_state.Stage);
+            FlightState its = _state.Copy();
+            its.Stage = 0;
+            its.Propellant = new[] { _state.Propellant[_state.Stage] };
+            its.Fairing = alone.HasFairing && _state.Fairing;
+            its.NoseTarget = Vec3d.Zero;
+            var arm = new Vec3d(0, Rocket.Stages[_state.Stage].Bottom + alone.Mass(0, its.Fairing, its.Propellant).Center - Mass.Center, 0);
+            its.Position += its.Attitude.Rotate(arm);
+            its.Velocity += its.Attitude.Rotate(Vec3d.Cross(its.TurnRate, arm));
+            return new Flight(alone, Body, its);
         }
 
         public void DropFairing()
@@ -115,6 +139,21 @@ namespace SpaceRace.Flight
             _state.Fairing = false;
             MoveCenter(before);
             Record(FlightEventKind.FairingDropped);
+        }
+
+        public void PutGridFinsOut()
+        {
+            if (_state.GridFinsOut || _state.Phase == FlightPhase.Crashed) return;
+            _state.GridFinsOut = true;
+            Record(FlightEventKind.GridFinsOut);
+        }
+
+        public void UnfoldLegs()
+        {
+            LegSpec? legs = Rocket.Legs(_state.Stage);
+            if (legs == null || legs.UnfoldTime == 0 || !double.IsInfinity(_state.LegsDownAt) || _state.Phase == FlightPhase.Crashed) return;
+            _state.LegsDownAt = _state.Time + legs.UnfoldTime;
+            Record(FlightEventKind.LegsUnfolding);
         }
 
         // --- Time ---
@@ -128,7 +167,7 @@ namespace SpaceRace.Flight
             double left = StepLength;
             if (_state.EngineOn)
             {
-                double burnTime = _state.Propellant[_state.Stage] / (Engine!.MassFlow * RealThrottle);
+                double burnTime = _state.Propellant[_state.Stage] / (Engine!.MassFlow * Lit * RealThrottle);
                 if (burnTime <= left)
                 {
                     // Burn to the last drop, then finish the step without the engine.
@@ -183,12 +222,15 @@ namespace SpaceRace.Flight
 
         // --- Inside ---
 
+        /// <summary>The share of the engines in use.</summary>
+        private double Lit => _state.LandingEngines ? (double)Engine!.LandingEngines / Engine.Engines : 1;
+
         private double RealThrottle => Math.Clamp(_state.Throttle, Engine!.MinThrottle, 1);
 
         private readonly struct Steering
         {
-            public readonly Vec3d Swing, Thrusters;
-            public Steering(Vec3d swing, Vec3d thrusters) { Swing = swing; Thrusters = thrusters; }
+            public readonly Vec3d Swing, Fins, Thrusters;
+            public Steering(Vec3d swing, Vec3d fins, Vec3d thrusters) { Swing = swing; Fins = fins; Thrusters = thrusters; }
         }
 
         private struct Forces { public Vec3d Thrust, Air; }
@@ -204,7 +246,7 @@ namespace SpaceRace.Flight
         }
 
         private double ThrustNow(Vec3d position) =>
-            _state.EngineOn ? Engine!.FullThrust(Body.Air.Pressure(Body.Altitude(position))) * RealThrottle : 0;
+            _state.EngineOn ? Engine!.FullThrust(Body.Air.Pressure(Body.Altitude(position))) * Lit * RealThrottle : 0;
 
         private Steering Steer(MassProperties mass)
         {
@@ -212,9 +254,18 @@ namespace SpaceRace.Flight
             double maxSwing = stage.Engine == null ? 0
                 : ThrustNow(_state.Position) * Math.Sin(stage.Engine.Gimbal * Constants.Degree);
             Vec3d air = AirPush(_state.Position, _state.Velocity, _state.Attitude, _state.TurnRate, mass).torque;
-            var (swing, thrusters) = AttitudeControl.Solve(_state, mass, air,
-                stage.GimbalHeight - mass.Center, maxSwing, Rocket.ThrusterTorque(_state.Stage));
-            return new Steering(swing, thrusters);
+            var (swing, fins, thrusters) = AttitudeControl.Solve(_state, mass, air, stage.GimbalHeight - mass.Center, maxSwing,
+                Shape.GridFinHeight - mass.Center, MaxFinPush(), Rocket.ThrusterTorque(_state.Stage, mass.Center));
+            return new Steering(swing, fins, thrusters);
+        }
+
+        /// <summary>Fins only bite on air that comes along the rocket.</summary>
+        private double MaxFinPush()
+        {
+            if (!_state.GridFinsOut) return 0;
+            Vec3d wind = SurfaceVelocity;
+            double along = Vec3d.Dot(Nose, wind);
+            return Shape.GridFinPush(Body.Air.Density(Altitude) * Math.Abs(along) * wind.Length / 2);
         }
 
         private (Vec3d force, Vec3d torque) AirPush(Vec3d r, Vec3d v, Quatd attitude, Vec3d turn, MassProperties mass)
@@ -223,8 +274,7 @@ namespace SpaceRace.Flight
             double density = Body.Air.Density(altitude);
             if (density <= 0) return (Vec3d.Zero, Vec3d.Zero);
             Vec3d wind = attitude.InverseRotate(Body.SurfaceVelocity(r, v));
-            return Rocket.Shape(_state.Stage, _state.Fairing)
-                .Push(wind, turn, density, Atmosphere.SpeedOfSound(altitude), mass.Center);
+            return Shape.Push(wind, turn, density, Atmosphere.SpeedOfSound(altitude), mass.Center, _state.GridFinsOut);
         }
 
         private Rates Evaluate(Vec3d r, Vec3d v, Quatd attitude, Vec3d turn, MassProperties mass, Steering steering, out Forces forces)
@@ -237,7 +287,9 @@ namespace SpaceRace.Flight
             Vec3d torque = new Vec3d(arm * swing.Z, 0, -arm * swing.X) + steering.Thrusters;
 
             var (airForce, airTorque) = AirPush(r, v, attitude, turn, mass);
-            torque += airTorque;
+            double finArm = Shape.GridFinHeight - mass.Center;
+            airForce += steering.Fins;
+            torque += airTorque + new Vec3d(finArm * steering.Fins.Z, 0, -finArm * steering.Fins.X);
 
             forces.Thrust = attitude.Rotate(push);
             forces.Air = attitude.Rotate(airForce);
@@ -299,7 +351,7 @@ namespace SpaceRace.Flight
         private void BurnPropellant(double dt)
         {
             if (!_state.EngineOn) return;
-            double left = _state.Propellant[_state.Stage] - Engine!.MassFlow * RealThrottle * dt;
+            double left = _state.Propellant[_state.Stage] - Engine!.MassFlow * Lit * RealThrottle * dt;
             _state.Propellant[_state.Stage] = Math.Max(left, 0);
         }
 
@@ -322,7 +374,7 @@ namespace SpaceRace.Flight
         {
             Vec3d ground = Body.PointAbove(_state.Spot, 0, _state.Time);
             Vec3d up = CelestialBody.Up(ground);
-            _state.Position = ground + up * (Mass.Center - Rocket.Foot(_state.Stage));
+            _state.Position = ground + up * (Mass.Center - Rocket.Foot(_state.Stage, LegsDown));
             _state.Velocity = Body.GroundVelocity(_state.Position);
             _state.Attitude = CelestialBody.Upright(ground);
             _state.TurnRate = _state.Attitude.InverseRotate(Body.Spin);
@@ -331,7 +383,7 @@ namespace SpaceRace.Flight
         private void CheckGround()
         {
             Vec3d up = CelestialBody.Up(_state.Position);
-            Vec3d foot = PointAt(Rocket.Foot(_state.Stage));
+            Vec3d foot = PointAt(Rocket.Foot(_state.Stage, LegsDown));
             if (Body.Altitude(foot) > 0) return;
             Vec3d speed = SurfaceVelocity;
             double down = -Vec3d.Dot(speed, up);
@@ -340,10 +392,10 @@ namespace SpaceRace.Flight
             double drift = speed.Without(up).Length;
             double tilt = Vec3d.Angle(Nose, up);
             LegSpec? legs = Rocket.Legs(_state.Stage);
-            string how = FormattableString.Invariant(
+            string how = (legs != null && !LegsDown ? "legs not down, " : "") + FormattableString.Invariant(
                 $"{down:F1} m/s down, {drift:F1} m/s sideways, {tilt / Constants.Degree:F1} deg tilt");
             _state.EngineOn = false;
-            bool safe = legs != null && down <= legs.MaxDescentSpeed && drift <= MaxLandingDrift && tilt <= MaxLandingTilt;
+            bool safe = legs != null && LegsDown && down <= legs.MaxDescentSpeed && drift <= MaxLandingDrift && tilt <= MaxLandingTilt;
             if (!safe)
             {
                 _state.Phase = FlightPhase.Crashed;

@@ -5,13 +5,14 @@ using SpaceRace.Flight;
 // Flies a stock rocket and checks it against textbook numbers.
 //   dotnet run --project tools/FlightLog -- hop
 //   dotnet run --project tools/FlightLog -- satellite
+//   dotnet run --project tools/FlightLog -- booster
 // Add a file name to save every tenth of a second as CSV.
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 string which = args.Length > 0 ? args[0] : "";
-if (which != "hop" && which != "satellite")
+if (which != "hop" && which != "satellite" && which != "booster")
 {
-    Console.Error.WriteLine("Usage: FlightLog hop|satellite [file.csv]");
+    Console.Error.WriteLine("Usage: FlightLog hop|satellite|booster [file.csv]");
     return 2;
 }
 
@@ -21,7 +22,7 @@ using StreamWriter? csv = args.Length > 1 ? new StreamWriter(args[1]) : null;
 csv?.WriteLine("time_s,altitude_m,surface_speed_ms,orbital_speed_ms,pitch_deg,angle_of_attack_deg,mach,dynamic_pressure_pa,thrust_n,mass_kg,stage");
 
 var checks = new Checks();
-return which == "hop" ? Hop() : Satellite();
+return which == "hop" ? Hop() : which == "booster" ? Booster() : Satellite();
 
 int Hop()
 {
@@ -47,13 +48,37 @@ int Hop()
     return checks.Report();
 }
 
+int Booster()
+{
+    Flight flight = Practice.BoosterReturn(catalog);
+    CelestialBody earth = flight.Body;
+    var pilot = new BoosterPilot(GroundSite.Homebase);
+    Vec3d ToPad() => earth.PointAbove(GroundSite.Homebase, 0, flight.State.Time) - flight.State.Position;
+    Console.WriteLine($"{flight.Rocket.Id}: let go {flight.Altitude / 1000:F1} km up and {ToPad().Without(CelestialBody.Up(flight.State.Position)).Length / 1000:F1} km from the pad, with {flight.State.Propellant[0]:F0} kg left\n");
+    Header();
+    double guess = 0, guessedAt = 0;
+    Fly(flight, pilot, 10, 600, () =>
+    {
+        // Out of the air on the way down, before the fins do anything.
+        if (guess == 0 && pilot.Now == BoosterPilot.Step.Fall && flight.Altitude > 50_000) { guess = Touchdown.Predict(flight).Seconds; guessedAt = flight.State.Time; }
+        return !Ended(flight);
+    });
+    PrintEvents(flight);
+    double miss = ToPad().Without(CelestialBody.Up(flight.State.Position)).Length;
+    Console.WriteLine($"{miss:F1} m from the middle of the pad, {flight.State.Propellant[0]:F0} kg left. It would have hit the ground after {guess:F0} s and took {flight.State.Time - guessedAt:F0} s with the landing burn\n");
+    checks.Is("landed on its legs", flight.Events.Any(e => e.Kind == FlightEventKind.Landed));
+    checks.Near("distance from the pad (m)", miss, 0, 7);
+    checks.Is("propellant to spare", flight.State.Propellant[0] > 50);
+    return checks.Report();
+}
+
 int Satellite()
 {
     const double target = 100_000;
     Rocket rocket = catalog.Build("OR-1");
     CelestialBody earth = CelestialBody.Earth;
     var flight = new Flight(rocket, earth, GroundSite.Homebase);
-    var pilot = new OrbitPilot(target, boosterReserve: 0.2);
+    var pilot = new OrbitPilot(target, boosterReserve: 0.15);
     Console.WriteLine($"{rocket.Id}: {flight.Mass.Mass:F0} kg on the pad, {rocket.IdealDeltaV(0, true) + rocket.IdealDeltaV(1, true):F0} m/s in vacuum\n");
 
     MassProperties pad = flight.Mass;
@@ -118,8 +143,8 @@ void Header() => Console.WriteLine("  time   altitude    speed   pitch   lean   
 void Fly(Flight flight, IPilot pilot, double every, double limit, Func<bool> watch)
 {
     var clock = Stopwatch.StartNew();
-    double nextLine = 0, nextRow = 0;
-    while (flight.State.Time < limit)
+    double start = flight.State.Time, nextLine = start, nextRow = start;
+    while (flight.State.Time < start + limit)
     {
         if (flight.State.Time >= nextLine - 1e-9) { Line(flight); nextLine += every; }
         if (csv != null && flight.State.Time >= nextRow - 1e-9) { Row(flight); nextRow += 0.1; }
@@ -127,7 +152,7 @@ void Fly(Flight flight, IPilot pilot, double every, double limit, Func<bool> wat
         if (!watch()) break;
     }
     Line(flight);
-    Console.WriteLine($"\n{flight.State.Time:F0} s of flight in {clock.ElapsedMilliseconds} ms\n");
+    Console.WriteLine($"\n{flight.State.Time - start:F0} s of flight in {clock.ElapsedMilliseconds} ms\n");
 }
 
 double Pitch(Flight f) => 90 - Vec3d.Angle(f.Nose, CelestialBody.Up(f.State.Position)) / Constants.Degree;

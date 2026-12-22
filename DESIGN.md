@@ -17,8 +17,11 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - A rocket is one rigid body. It turns according to its real weight, balance and thrust.
 - Assists are set per player.
 - Listed thrust is at the pressure an engine is tuned for. Propellant flow never changes with altitude; thrust does.
-- A decoupler leaves with the stage below it.
-- Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs), 3 m/s sideways, 10 degrees of tilt.
+- A decoupler leaves with the stage below it, and that stage flies on as a craft of its own.
+- Stages part where the air is too thin to turn them over: the engine cuts off, the rocket coasts up nose first, then lets go.
+- The booster lands back on the launch pad, on one engine of its nine. All nine at their lowest would push with about seven times its weight.
+- The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
+- Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs, 8 for folding ones, which have to be down), 3 m/s sideways, 10 degrees of tilt.
 
 ## Engine and speed
 
@@ -55,6 +58,7 @@ Each version is played or checked before the next one starts.
 | `0.1.0-alpha` | Flight simulation, numbers only |
 | `0.2.0-alpha.1` | Jitter test: grey rocket and camera on the pad, at 100 km, in orbit, at Moon distance |
 | `0.2.0-alpha` | Hopper you can fly, in grey boxes |
+| `0.3.0-alpha.1` | Land the booster by hand, starting where it's let go |
 | `0.3.0-alpha` | Launch to orbit and booster landing, 60 fps through lift-off |
 | `0.4.0-alpha` | Full loop: contract, build, launch, recover, get paid, save |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |

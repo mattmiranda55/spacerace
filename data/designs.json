@@ -9,8 +9,9 @@
       ] },
     { "id": "OR-1", "name": "Satellite launcher",
       "stack": [
-        { "part": "cluster_sl_16" },
+        { "part": "cluster_sl_16", "around": [ { "part": "folding_leg_16", "count": 4 } ] },
         { "part": "tank_long_16", "count": 2 },
+        { "part": "probe_core_16", "around": [ { "part": "thrusters_small", "count": 4 }, { "part": "grid_fin_16", "count": 4 } ] },
         { "part": "decoupler_16" },
         { "part": "engine_vac_16" },
         { "part": "tank_short_16" },

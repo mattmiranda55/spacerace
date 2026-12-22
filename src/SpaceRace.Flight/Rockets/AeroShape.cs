@@ -23,10 +23,14 @@ namespace SpaceRace.Flight
         public readonly double Area;
         public readonly double NoseDrag;
         private readonly double _sideArea, _sideCenter, _extraDragArea;
+        private readonly double _bottom;
+        // Grid fins, which only count when they're out. Area here is slope times area, one way.
+        private double _gridArea, _gridDrag;
         private readonly List<Lifter> _lifters = new List<Lifter>();
 
-        private AeroShape(double area, double noseDrag, double sideArea, double sideCenter, double extraDragArea)
+        private AeroShape(double area, double noseDrag, double sideArea, double sideCenter, double extraDragArea, double bottom)
         {
+            _bottom = bottom;
             Area = area; NoseDrag = noseDrag; _sideArea = sideArea; _sideCenter = sideCenter; _extraDragArea = extraDragArea;
         }
 
@@ -54,7 +58,16 @@ namespace SpaceRace.Flight
 
             double sideArea = diameter * (top - bottom - noseLength / 3);
             var shape = new AeroShape(area, noseDrag, sideArea, (bottom + top - noseLength / 3) / 2,
-                parts.Sum(p => p.Spec.DragArea * p.Count));
+                parts.Sum(p => p.Spec.DragArea * p.Count), bottom);
+            foreach (Rocket.PlacedPart p in parts.Where(p => p.Spec.GridFin != null))
+            {
+                GridFinSpec g = p.Spec.GridFin!;
+                // Fins sit all round, so half of them push any one way.
+                shape._gridArea += g.Area * g.Slope * p.Count / 2;
+                shape._gridDrag += g.DragArea * p.Count;
+                shape.GridFinHeight = p.Bottom + p.Spec.Length / 2;
+                shape.GridFinMaxAngle = g.MaxAngle * Constants.Degree;
+            }
 
             // Any closed nose: slope 2 per radian. An ogive's push acts 0.466 of its length behind the tip.
             shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2));
@@ -82,6 +95,15 @@ namespace SpaceRace.Flight
         /// <summary>Where that push acts. Below the center of mass, the rocket flies straight on its own.</summary>
         public double CenterOfPressure => _lifters.Sum(l => l.Slope * l.Height) / NormalSlope;
 
+        public double GridFinHeight { get; private set; }
+        public double GridFinMaxAngle { get; private set; }
+
+        /// <summary>The most the grid fins can push sideways when the air comes along the rocket.</summary>
+        public double GridFinPush(double dynamicPressure) => dynamicPressure * _gridArea * GridFinMaxAngle;
+
+        /// <summary>Drag when falling engines first, as coefficient times area.</summary>
+        public double FallingDragArea(bool gridFins) => BluntDrag * Area + _extraDragArea + (gridFins ? _gridDrag : 0);
+
         /// <summary>Drag climbs near the speed of sound, to 1.8 times at Mach 1.1, then falls away.</summary>
         public static double WaveDrag(double mach)
         {
@@ -95,21 +117,28 @@ namespace SpaceRace.Flight
         /// Force and turning force in body axes. <paramref name="wind"/> is the craft's velocity through the air,
         /// <paramref name="turn"/> its turn rate, both in body axes; <paramref name="center"/> its center of mass.
         /// </summary>
-        public (Vec3d force, Vec3d torque) Push(Vec3d wind, Vec3d turn, double density, double speedOfSound, double center)
+        public (Vec3d force, Vec3d torque) Push(Vec3d wind, Vec3d turn, double density, double speedOfSound, double center, bool gridFins = false)
         {
             double speed = wind.Length;
             if (density <= 0 || speed < 1e-6) return (Vec3d.Zero, Vec3d.Zero);
             double q = density * speed * speed / 2;
             double along = wind.Y / speed;
 
-            double drag = (along >= 0 ? NoseDrag * WaveDrag(speed / speedOfSound) : BluntDrag) * Area + _extraDragArea;
+            double drag = (along >= 0 ? NoseDrag * WaveDrag(speed / speedOfSound) : BluntDrag) * Area + _extraDragArea + (gridFins ? _gridDrag : 0);
             var force = new Vec3d(0, -q * drag * along, 0);
             Vec3d torque = Vec3d.Zero;
 
-            foreach (Lifter l in _lifters)
+            for (int i = 0; i < _lifters.Count; i++)
             {
-                Vec3d side = SidewaysAt(wind, turn, l.Height - center) / speed;
-                Add(side * (-q * Area * l.Slope * Math.Abs(along)), l.Height - center);
+                // The body's own push acts on whichever end goes first. The rest stay where they are.
+                double height = i == 0 && along < 0 ? _bottom : _lifters[i].Height;
+                Vec3d side = SidewaysAt(wind, turn, height - center) / speed;
+                Add(side * (-q * Area * _lifters[i].Slope * Math.Abs(along)), height - center);
+            }
+            if (gridFins && _gridArea > 0)
+            {
+                Vec3d side = SidewaysAt(wind, turn, GridFinHeight - center) / speed;
+                Add(side * (-q * _gridArea * Math.Abs(along)), GridFinHeight - center);
             }
             Vec3d across = SidewaysAt(wind, turn, _sideCenter - center) / speed;
             Add(across * (-q * _sideArea * SideDrag * across.Length), _sideCenter - center);

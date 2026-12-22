@@ -21,13 +21,19 @@ Put a satellite in orbit:
 dotnet run --project tools/FlightLog -- satellite
 ```
 
+Fly a first stage back to the pad:
+
+```bash
+dotnet run --project tools/FlightLog -- booster
+```
+
 Run the tests:
 
 ```bash
 dotnet test
 ```
 
-Add a file name such as `flight.csv` after `hop` or `satellite` to save the flight for a spreadsheet.
+Add a file name such as `flight.csv` after `hop`, `satellite` or `booster` to save the flight for a spreadsheet.
 
 ## Fly the hopper
 

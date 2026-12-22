@@ -34,7 +34,7 @@ public class WholeFlightTests
     public void LauncherPutsItsSatelliteInOrbit()
     {
         Flight f = Launch("OR-1");
-        var pilot = new OrbitPilot(100_000, 0.2);
+        var pilot = new OrbitPilot(100_000, 0.15);
         double lean = 0;
         while (f.State.Time < 1500 && pilot.Now != OrbitPilot.Step.Done && f.State.Phase != FlightPhase.Crashed)
         {
@@ -77,7 +77,7 @@ public class WholeFlightTests
         static (Vec3d, Vec3d, Quatd, double) Fingerprint(int? saveAt)
         {
             Flight f = Launch("OR-1");
-            var pilot = new OrbitPilot(100_000, 0.2);
+            var pilot = new OrbitPilot(100_000, 0.15);
             for (int i = 0; i < 4000; i++)
             {
                 if (i == saveAt) f = new Flight(f.Rocket, f.Body, f.State);

@@ -84,27 +84,44 @@ namespace SpaceRace.Flight
                 // A decoupler leaves with what's below it.
                 if (spec.Kind == PartKind.Decoupler) stage++;
             }
-            if (placed.Count == 0) throw new ArgumentException($"{design.Id} has no parts.");
-            Parts = placed;
+            (Parts, Stages, HasFairing, _dry, _shapes) = Assemble(Id, placed);
+        }
+
+        /// <summary>One stage of a rocket on its own, with its bottom at 0.</summary>
+        private Rocket(Rocket whole, int stage)
+        {
+            Id = $"{whole.Id} stage {stage + 1}";
+            Name = $"{whole.Name}, stage {stage + 1}";
+            double bottom = whole.Stages[stage].Bottom;
+            List<PlacedPart> own = whole.Parts.Where(p => p.Stage == stage)
+                .Select(p => new PlacedPart(p.Spec, 0, p.Bottom - bottom, p.Count, p.Offset)).ToList();
+            (Parts, Stages, HasFairing, _dry, _shapes) = Assemble(Id, own);
+        }
+
+        /// <summary>A stage as a craft of its own, for after it's been let go.</summary>
+        public Rocket Alone(int stage) => new Rocket(this, stage);
+
+        private static (IReadOnlyList<PlacedPart>, IReadOnlyList<Stage>, bool, MassProperties[,], AeroShape[,]) Assemble(string id, List<PlacedPart> placed)
+        {
+            if (placed.Count == 0) throw new ArgumentException($"{id} has no parts.");
             var stages = new List<Stage>();
             for (int i = 0; i <= placed.Max(p => p.Stage); i++)
             {
                 List<PlacedPart> own = placed.Where(p => p.Stage == i).ToList();
                 if (own.Count(p => p.Spec.Engine != null) > 1)
-                    throw new ArgumentException($"{design.Id}: stage {i + 1} has more than one engine.");
+                    throw new ArgumentException($"{id}: stage {i + 1} has more than one engine.");
                 stages.Add(new Stage(i, own));
             }
-            Stages = stages;
-            HasFairing = placed.Any(p => p.Spec.Shell != null);
-
-            _dry = new MassProperties[Stages.Count, 2];
-            _shapes = new AeroShape[Stages.Count, 2];
-            for (int s = 0; s < Stages.Count; s++)
+            var dry = new MassProperties[stages.Count, 2];
+            var shapes = new AeroShape[stages.Count, 2];
+            for (int s = 0; s < stages.Count; s++)
                 for (int f = 0; f < 2; f++)
                 {
-                    _dry[s, f] = DryMass(s, f == 1);
-                    _shapes[s, f] = AeroShape.Of(Parts.Where(p => p.Stage >= s).ToList(), Stages[s].Bottom, f == 1);
+                    List<PlacedPart> left = placed.Where(p => p.Stage >= s).ToList();
+                    dry[s, f] = DryMass(left, f == 1);
+                    shapes[s, f] = AeroShape.Of(left, stages[s].Bottom, f == 1);
                 }
+            return (placed, stages, placed.Any(p => p.Spec.Shell != null), dry, shapes);
         }
 
         /// <summary>The air's view of the rocket from a stage up.</summary>
@@ -130,16 +147,34 @@ namespace SpaceRace.Flight
             return total;
         }
 
-        /// <summary>The lowest point: the feet if it has legs, otherwise its base.</summary>
-        public double Foot(int stage) =>
-            Parts.Where(p => p.Stage == stage && p.Spec.Leg != null).Select(p => p.Bottom - p.Spec.Leg!.Reach)
-                .DefaultIfEmpty(Stages[stage].Bottom).Min();
+        /// <summary>The lowest point: the feet if it has legs and they're down, otherwise its base.</summary>
+        public double Foot(int stage, bool legsDown)
+        {
+            double lowest = Stages[stage].Bottom;
+            if (!legsDown) return lowest;
+            foreach (PlacedPart p in Parts)
+                if (p.Stage == stage && p.Spec.Leg != null) lowest = Math.Min(lowest, p.Bottom - p.Spec.Leg.Reach);
+            return lowest;
+        }
 
         public LegSpec? Legs(int stage) =>
             Parts.Where(p => p.Stage == stage && p.Spec.Leg != null && p.Count >= 3).Select(p => p.Spec.Leg).FirstOrDefault();
 
-        public double ThrusterTorque(int stage) =>
-            Parts.Where(p => p.Stage >= stage).Select(p => p.Spec.ThrusterTorque).DefaultIfEmpty(0).Max();
+        /// <summary>The most the thrusters can pitch and roll it, about a center of mass.</summary>
+        public (double pitch, double roll) ThrusterTorque(int stage, double center)
+        {
+            double inside = 0, pitch = 0, roll = 0;
+            foreach (PlacedPart p in Parts)
+            {
+                if (p.Stage < stage) continue;
+                inside = Math.Max(inside, p.Spec.ThrusterTorque);
+                double push = p.Spec.ThrusterForce * p.Count;
+                // Blocks sit all round, so half of them can push any one way.
+                pitch += push / 2 * Math.Abs(p.Bottom + p.Spec.Length / 2 - center);
+                roll += push * p.Offset;
+            }
+            return (inside + pitch, inside + roll);
+        }
 
         public double[] FullTanks() => Stages.Select(s => s.Propellant).ToArray();
 
@@ -155,10 +190,10 @@ namespace SpaceRace.Flight
             return s.Engine.IspVacuum * Constants.StandardGravity * Math.Log(full / (full - s.Propellant));
         }
 
-        private MassProperties DryMass(int stage, bool fairing)
+        private static MassProperties DryMass(List<PlacedPart> parts, bool fairing)
         {
             var total = new MassProperties(0, 0, 0, 0);
-            foreach (PlacedPart p in Parts.Where(p => p.Stage >= stage))
+            foreach (PlacedPart p in parts)
             {
                 double mass = p.Spec.Mass * p.Count;
                 double middle = p.Bottom + p.Spec.Length / 2;

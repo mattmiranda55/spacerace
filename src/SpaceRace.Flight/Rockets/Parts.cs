@@ -7,7 +7,7 @@ using Newtonsoft.Json.Converters;
 namespace SpaceRace.Flight
 {
     [JsonConverter(typeof(StringEnumConverter))]
-    public enum PartKind { Engine, Tank, Decoupler, Guidance, Nose, Fairing, Leg, Fin, Satellite }
+    public enum PartKind { Engine, Tank, Decoupler, Guidance, Nose, Fairing, Leg, Fin, Thrusters, Satellite }
 
     [JsonConverter(typeof(StringEnumConverter))]
     public enum RatedAt { SeaLevel, Vacuum }
@@ -27,6 +27,8 @@ namespace SpaceRace.Flight
         public double Propellant { get; set; }
         /// <summary>Turning force of built-in cold-gas thrusters, about any axis. Their gas isn't counted yet.</summary>
         public double ThrusterTorque { get; set; }
+        /// <summary>Push of one jet on a block of thrusters on the side. How well it turns the rocket depends on where it sits.</summary>
+        public double ThrusterForce { get; set; }
         /// <summary>Drag of a nose at low speed, on its own cross-section.</summary>
         public double? DragCoefficient { get; set; }
         /// <summary>Drag of one part stuck on the side, as coefficient times area.</summary>
@@ -34,6 +36,7 @@ namespace SpaceRace.Flight
         public EngineSpec? Engine { get; set; }
         public LegSpec? Leg { get; set; }
         public FinSpec? Fin { get; set; }
+        public GridFinSpec? GridFin { get; set; }
         public ShellSpec? Shell { get; set; }
     }
 
@@ -46,6 +49,11 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double MinThrottle { get; set; }
         /// <summary>Degrees the bell can swing.</summary>
         [JsonProperty(Required = Required.Always)] public double Gimbal { get; set; }
+
+        /// <summary>How many engines are in it, all alike. Thrust is for all of them.</summary>
+        public int Engines { get; set; } = 1;
+        /// <summary>How many stay lit for landing.</summary>
+        public int LandingEngines { get; set; } = 1;
 
         /// <summary>Propellant per second at full throttle. It stays the same at every altitude; thrust follows Isp.</summary>
         public double MassFlow =>
@@ -61,6 +69,8 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double MaxDescentSpeed { get; set; }
         /// <summary>How far the foot stands below the bottom of the part it's on.</summary>
         [JsonProperty(Required = Required.Always)] public double Reach { get; set; }
+        /// <summary>Seconds to swing down. 0 means it's fixed and always down.</summary>
+        public double UnfoldTime { get; set; }
     }
 
     /// <summary>One flat fin.</summary>
@@ -71,6 +81,18 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double TipChord { get; set; }
         /// <summary>How far the tip's front edge sits behind the root's.</summary>
         [JsonProperty(Required = Required.Always)] public double Sweep { get; set; }
+    }
+
+    /// <summary>One steering fin that folds out to guide a falling stage.</summary>
+    public sealed class GridFinSpec
+    {
+        [JsonProperty(Required = Required.Always)] public double Area { get; set; }
+        /// <summary>Sideways push per radian, on that area.</summary>
+        [JsonProperty(Required = Required.Always)] public double Slope { get; set; }
+        /// <summary>Degrees it can turn.</summary>
+        [JsonProperty(Required = Required.Always)] public double MaxAngle { get; set; }
+        /// <summary>Drag when it's out, as coefficient times area.</summary>
+        [JsonProperty(Required = Required.Always)] public double DragArea { get; set; }
     }
 
     /// <summary>The part of a fairing that's thrown away in flight.</summary>

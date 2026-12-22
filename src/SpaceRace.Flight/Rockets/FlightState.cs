@@ -23,6 +23,11 @@ namespace SpaceRace.Flight
         public double[] Propellant = System.Array.Empty<double>();
         public bool Fairing;
         public bool EngineOn;
+        /// <summary>Burns only the engines meant for landing.</summary>
+        public bool LandingEngines;
+        public bool GridFinsOut;
+        /// <summary>When folding legs are all the way down. Infinite until they're told to unfold.</summary>
+        public double LegsDownAt = double.PositiveInfinity;
         /// <summary>What the pilot asks for, 0 to 1. The engine can't go below its own minimum.</summary>
         public double Throttle = 1;
         /// <summary>Where the pilot wants the nose, in world axes. Zero leaves the rocket alone.</summary>

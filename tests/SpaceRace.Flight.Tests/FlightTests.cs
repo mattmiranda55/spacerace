@@ -54,6 +54,8 @@ public class FlightTests
         // Falls engine first at a fixed thickness of air. Speed = sqrt(2 m g / (rho Cd A)).
         var thick = new CelestialBody("Thick", 637_100, Constants.StandardGravity, 1e18, new Atmosphere(101_325, 1.225, 1e12, 1e9));
         Flight f = Hovering("HP-1", thick, 10_000);
+        // Without fins it would tip over, so it's told to stay upright.
+        f.State.NoseTarget = f.Nose;
         for (int i = 0; i < 2500; i++) f.Step();
         double area = Math.PI * 0.8 * 0.8;
         double g = thick.Gravity(f.State.Position).Length;

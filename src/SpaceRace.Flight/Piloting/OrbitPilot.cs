@@ -15,27 +15,32 @@ namespace SpaceRace.Flight
 
         public enum Step { Climb, Coast, Trim, Circularize, Orbit, Done }
 
-        private readonly double _altitude, _boosterReserve, _handover, _turnEnd, _turnShape;
+        private readonly double _altitude, _boosterReserve, _handover, _turnEnd, _turnShape, _stagingPressure;
+        private bool _staging;
         private double _orbitAt;
         private Vec3d _lastNose;
 
         /// <param name="altitude">Height of the orbit in meters.</param>
         /// <param name="boosterReserve">Share of the first stage's propellant kept for landing it.</param>
         /// <param name="handover">
-        /// The first stage leaves once its path would top out this high. The second lights at once: without an
-        /// engine to steer with, the air would turn it over.
+        /// The first stage cuts off once its path would top out this high, then stays on until the air has thinned
+        /// to <paramref name="stagingPressure"/> (dynamic pressure, Pa).
         /// </param>
         /// <param name="turnEnd">Height where the nose reaches the horizon.</param>
         /// <param name="turnShape">Below 1 leans over early, above 1 stays steep for longer.</param>
-        public OrbitPilot(double altitude, double boosterReserve, double handover = 55_000,
-            double turnEnd = 55_000, double turnShape = 0.6)
+        public OrbitPilot(double altitude, double boosterReserve, double handover = 60_000,
+            double turnEnd = 55_000, double turnShape = 0.6, double stagingPressure = 800)
         {
             _handover = handover;
             _turnEnd = turnEnd;
             _turnShape = turnShape;
+            _stagingPressure = stagingPressure;
             _altitude = altitude;
             _boosterReserve = boosterReserve;
         }
+
+        /// <summary>The first stage once it's been let go, waiting for someone to fly it.</summary>
+        public Flight? Booster { get; private set; }
 
         public Step Now { get; private set; } = Step.Climb;
 
@@ -64,8 +69,15 @@ namespace SpaceRace.Flight
             FlightState s = flight.State;
             Rocket.Stage stage = flight.Rocket.Stages[s.Stage];
             double apoapsis = flight.Orbit.ApoapsisRadius - flight.Body.Radius;
-            if (s.Stage == 0 && (apoapsis >= _handover || s.Propellant[0] <= stage.Propellant * _boosterReserve))
-                flight.Separate();
+            if (s.Stage == 0 && (_staging || apoapsis >= _handover || s.Propellant[0] <= stage.Propellant * _boosterReserve))
+            {
+                // Coast nose first until the air is too thin to turn over either half, then let go.
+                _staging = true;
+                flight.CutOff();
+                s.NoseTarget = flight.SurfaceVelocity;
+                if (flight.Read().DynamicPressure > _stagingPressure && flight.Altitude < apoapsis - 1_000) return;
+                Booster = flight.Separate();
+            }
             if (apoapsis >= _altitude)
             {
                 flight.CutOff();
@@ -81,7 +93,7 @@ namespace SpaceRace.Flight
             Vec3d nose = up * Math.Sin(pitch) + Ahead(s) * Math.Cos(pitch);
 
             Readings now = flight.Read();
-            if (now.DynamicPressure > 500)
+            if (now.DynamicPressure > 100)
             {
                 Vec3d flow = flight.SurfaceVelocity.Normalized;
                 double lean = Vec3d.Angle(flow, nose);
@@ -89,7 +101,7 @@ namespace SpaceRace.Flight
                     nose = Quatd.FromAxisAngle(Vec3d.Cross(flow, nose), MaxLeanInAir).Rotate(flow);
             }
             // Straight into the airflow before the engine stops, or the thrusters alone can't hold it.
-            if (apoapsis > _altitude * 0.85) nose = flight.SurfaceVelocity;
+            if (apoapsis > (s.Stage == 0 ? _handover : _altitude) * 0.85) nose = flight.SurfaceVelocity;
             s.NoseTarget = nose;
 
             double full = flight.Engine!.FullThrust(flight.Body.Air.Pressure(altitude));
