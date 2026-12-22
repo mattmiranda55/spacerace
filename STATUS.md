@@ -14,15 +14,14 @@ Matt has to fly the booster, with the assist on and off, and say:
 - Is the fall too long, or 5 times faster too fast?
 - Do the two signs help to steer? The camera has to look down to see both of them for most of the fall.
 
-Landing pilots changed after it was measured in Unity, so pull and run the booster measurement again. Both landings there touched down at about 8 degrees of tilt, and 10 is a crash. In the tests, players who steer badly right down to the ground now land under 5 degrees. Switching the assist on low down used to turn the booster for home and crash it, and now it lands.
+The landing pilots changed after the first measurement, so it was measured again in Unity. Both landings touched down at 4.2 degrees of tilt, down from about 8, and 10 is a crash. In the tests, players who steer badly right down to the ground land under 5 degrees. Switching the assist on low down used to turn the booster for home and crash it, and now it lands.
 
 How it plays, from pretend players in the tests: letting go of the first burn up to 3 s late can still be steered out. The landing burn starts about 1.3 km up. Starting it at 90% of the right height is a crash. Starting early wastes propellant, and far too early runs out.
 
 ## To finish `0.3.0-alpha`
 
-This part needs Unity. It was written on a machine without it, so none of the new code has been compiled there. Matt flies `0.3.0-alpha.1` first, since what he says about the booster carries over.
+This part needs Unity. The flight side compiles there, but nothing uses it yet. Matt flies `0.3.0-alpha.1` first, since what he says about the booster carries over.
 
-- Open the project so Unity makes `.meta` files for the new files, and commit them: `Ascent`, `LaunchHandPilot` and `Mission` in `src/SpaceRace.Flight/Piloting/`, and `MissionClock` in `src/SpaceRace.Flight/Drawing/`.
 - `OrbitPilot.Booster` is gone. `Flight.Dropped` is the last stage a rocket let go of.
 - Make a scene for the whole launch, on 3. `Mission` flies both halves and `MissionClock` places both for drawing. Set the keys on `Mission.Hands`, which is a new object after every swap. R starts a new `Mission`.
 - Draw both halves whenever there are two, with the camera on `MissionClock.Now`. Use `MissionClock.Now.Time` for the ground and pad.
@@ -46,7 +45,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 
 - Hopper (HP-1): up 150 m, 35 m across, lands on its legs on the mark.
 - Hopper by hand, in Unity: keys, mouse, readouts, a flame, and round ground out to the horizon. It takes off, hovers, follows the camera's directions, and lands safely with the assist whether nearly full or nearly empty.
-- Booster by hand, in Unity: it starts where it's let go, and 1 and 2 switch between it and the hopper. Pretend key presses with the assist on landed it 1.7 m from the middle of the pad. Legs swing down, grid fins fold out, and one flame of nine burns for landing. A white ring marks the pad and a yellow cross marks where it would land, at the same size from any distance.
+- Booster by hand, in Unity: it starts where it's let go, and 1 and 2 switch between it and the hopper. Pretend key presses with the assist on landed it 2.0 m from the middle of the pad. Legs swing down, grid fins fold out, and one flame of nine burns for landing. A white ring marks the pad and a yellow cross marks where it would land, at the same size from any distance.
 - The ground has 1 km and 10 km squares, so it doesn't turn plain grey from 52 km up.
 - Satellite launcher (OR-1): lifts off, drops its first stage and fairing, reaches a 100 km orbit, releases the satellite.
 - Booster on autopilot, in the simulation only: it turns round, burns back, steers on its fins and lands on the pad on one engine. 108 of 108 varied starts landed, all within 1 m of the middle and under 2 degrees of tilt.
@@ -72,8 +71,8 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 | Flight | Slowest 1% of frames | Slowest frame |
 | --- | --- | --- |
 | Hopper, one hop | 4.4 ms | 16.0 ms |
-| Booster, first 12 s | 4.3 ms | 17.2 ms |
-| Booster, last 6 km | 5.7 ms | 12.7 ms |
+| Booster, first 12 s | 5.6 ms | 14.2 ms |
+| Booster, last 6 km | 5.8 ms | 17.4 ms |
 
 ## Not in yet
 
@@ -95,6 +94,5 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Every flight measured so far had a single slow frame of 12 to 28 ms, and nobody has looked into why.
 - OR-1 standing on the pad is sometimes over the speed limit. The slowest 1% of its frames took 10.9, 11.4 and 4.3 ms in three runs of the same scene. The saved run is the last one, after a restart.
 - Buildings are only drawn. A rocket flies straight through them.
-- Steering right up to touchdown can land the booster at 8 degrees of tilt. 10 is a crash.
 - The ground is rebuilt after every 500 m of travel, which takes 3 to 4.5 ms of one frame.
 - The jitter test drops no stages. It only counts points on screen, which 0.2.0-alpha didn't, so the two versions' moving camera numbers don't compare. Its pictures are coarse: a real 0.1 pixel nudge reads as 0.14.
