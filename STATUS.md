@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.1.0-alpha`, waiting to be checked. **Next:** `0.2.0-alpha.1`, the jitter test in Unity.
+**Now:** `0.1.0-alpha`, done and checked on the M4 Mac mini (2026-12-22). **Next:** `0.2.0-alpha.1`, the jitter test in Unity.
 
 ## Works
 
@@ -23,5 +23,5 @@
 - The guidance unit's and satellite's turning thrusters never run out of gas. Their strengths (400 and 20 N m) are first guesses.
 - Sideways air forces are for slender rockets below the speed of sound and are only rough above it.
 - The fin formulas are in, but no stock rocket has fins and no test covers them.
-- Identical flights are only proven on the same computer. Co-op will need to check that between a Mac and a PC.
+- Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
 - It hasn't run inside Unity.
