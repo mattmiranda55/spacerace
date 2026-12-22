@@ -7,45 +7,14 @@ namespace SpaceRace.Flight.Tests;
 /// <summary>The first stage flown home by a player.</summary>
 public class BoosterHandTests
 {
-    /// <summary>
-    /// Someone holding keys: decides four times a second, a quarter second behind, and every key is all or nothing.
-    /// </summary>
     private static Flight ByHand(double letGoLate = 0.5, double burnAt = 1.1, bool steer = true)
     {
         Flight f = Again();
         var pilot = new BoosterHandPilot(Pad);
-        var keys = new Queue<(double at, double right, double forward, double burn)>();
-        double next = f.State.Time, letGo = double.PositiveInfinity;
-        bool lit = false;
-        while (f.State.Phase == FlightPhase.Flying && keys.Count < 100)
+        var player = new PretendPlayer { LetGoLate = letGoLate, BurnAt = burnAt, Steers = steer };
+        while (f.State.Phase == FlightPhase.Flying)
         {
-            double t = f.State.Time;
-            if (t >= next)
-            {
-                next += 0.25;
-                Vec3d up = CelestialBody.Up(f.State.Position), miss = pilot.Miss(f);
-                double right = 0, forward = 0, burn = 0;
-                if (!pilot.ComingDown)
-                {
-                    if (miss.Length < 2_500) letGo = Math.Min(letGo, t + letGoLate);
-                    burn = t < letGo ? 1 : 0;
-                }
-                else
-                {
-                    lit |= f.Altitude < 10_000 && f.FootAltitude < BoosterHandPilot.BurnHeight(f) * burnAt;
-                    burn = lit ? 1 : 0;
-                    Vec3d want = lit
-                        ? f.Body.PointAbove(Pad, 0, t) - f.State.Position - f.SurfaceVelocity.Without(up) * 2 : miss;
-                    if (steer && f.Altitude < 25_000)
-                    {
-                        right = Key(Vec3d.Dot(want, CelestialBody.East(f.State.Position)));
-                        forward = Key(Vec3d.Dot(want, CelestialBody.North(f.State.Position)));
-                    }
-                    double Key(double meters) => Math.Abs(meters) > (lit ? 4 : 40) ? Math.Sign(meters) : 0;
-                }
-                keys.Enqueue((t + 0.25, right, forward, burn));
-            }
-            while (keys.Count > 0 && keys.Peek().at <= t) (_, pilot.Right, pilot.Forward, pilot.Climb) = keys.Dequeue();
+            player.Press(f, pilot);
             f.Step(pilot);
         }
         return f;
@@ -64,7 +33,7 @@ public class BoosterHandTests
     }
 
     /// <summary>Well inside what the legs take. The event says "2.0 m/s down, 0.3 m/s sideways, 1.2 deg tilt".</summary>
-    private static void Gentle(Flight f)
+    internal static void Gentle(Flight f)
     {
         string[] words = f.Events[^1].Detail.Split(' ');
         Assert.True(double.Parse(words[3]) < 2 && double.Parse(words[6]) < 5, f.Events[^1].Detail);

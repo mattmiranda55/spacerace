@@ -6,6 +6,7 @@ namespace SpaceRace.Flight
     internal static class Falling
     {
         private const double TouchdownSpeed = 2;
+        private const double FallSpeed = 200, RiseSpeed = 50, TooLowToTurnBack = 20_000;
         /// <summary>The share of full thrust a landing burn plans on, leaving some to correct with.</summary>
         private const double PlannedThrust = 0.8;
         /// <summary>Height at which it should already be down to touchdown speed, leaving time to stop drifting.</summary>
@@ -45,6 +46,13 @@ namespace SpaceRace.Flight
             Vec3d tilt = rest + lean.ClampedTo(Math.Tan(maxLean));
             if (total) tilt = tilt.ClampedTo(LandingTilt + TiltPerMeter * Math.Max(flight.FootAltitude, 0));
             s.NoseTarget = up + tilt;
+        }
+
+        /// <summary>It's on the way down, or so low that heading home first would fly it into the ground.</summary>
+        public static bool PastTurningBack(Flight flight)
+        {
+            double sinking = -Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(flight.State.Position));
+            return sinking > FallSpeed || sinking > -RiseSpeed && flight.Altitude < TooLowToTurnBack;
         }
 
         /// <summary>Height at which a landing burn has to start, for the feet to arrive at touchdown speed.</summary>

@@ -8,14 +8,12 @@ namespace SpaceRace.Flight
     /// </summary>
     public sealed class OrbitPilot : IPilot
     {
-        private const double TurnStart = 400;
-        private const double MaxPressure = 35_000;
-        private const double MaxLeanInAir = 3 * Constants.Degree;
         private const double PayloadWait = 10;
 
         public enum Step { Climb, Coast, Trim, Circularize, Orbit, Done }
 
-        private readonly double _altitude, _boosterReserve, _handover, _turnEnd, _turnShape, _stagingPressure;
+        private readonly double _altitude, _boosterReserve, _handover, _stagingPressure;
+        private readonly Ascent _ascent;
         private bool _staging;
         private double _orbitAt;
         private Vec3d _lastNose;
@@ -28,19 +26,15 @@ namespace SpaceRace.Flight
         /// </param>
         /// <param name="turnEnd">Height where the nose reaches the horizon.</param>
         /// <param name="turnShape">Below 1 leans over early, above 1 stays steep for longer.</param>
-        public OrbitPilot(double altitude, double boosterReserve, double handover = 60_000,
-            double turnEnd = 55_000, double turnShape = 0.6, double stagingPressure = 800)
+        public OrbitPilot(double altitude, double boosterReserve, double handover = Ascent.StagingApoapsis,
+            double turnEnd = 55_000, double turnShape = 0.6, double stagingPressure = Ascent.ThinAir)
         {
             _handover = handover;
-            _turnEnd = turnEnd;
-            _turnShape = turnShape;
+            _ascent = new Ascent(turnEnd, turnShape);
             _stagingPressure = stagingPressure;
             _altitude = altitude;
             _boosterReserve = boosterReserve;
         }
-
-        /// <summary>The first stage once it's been let go, waiting for someone to fly it.</summary>
-        public Flight? Booster { get; private set; }
 
         public Step Now { get; private set; } = Step.Climb;
 
@@ -48,6 +42,7 @@ namespace SpaceRace.Flight
         {
             FlightState s = flight.State;
             if (s.Phase == FlightPhase.Crashed) return;
+            if (flight.Engine == null) Now = Step.Done;
             if (s.Fairing && flight.Altitude > flight.Body.Air.Top) flight.DropFairing();
             switch (Now)
             {
@@ -57,6 +52,8 @@ namespace SpaceRace.Flight
                 case Step.Circularize: Circularize(flight); break;
                 case Step.Orbit:
                     if (s.Time - _orbitAt < PayloadWait) break;
+                    // Out of propellant too soon. There's no point letting the satellite go.
+                    if (!Ascent.InOrbit(flight)) { Now = Step.Done; break; }
                     flight.Separate();
                     s.NoseTarget = Vec3d.Zero;
                     Now = Step.Done;
@@ -68,15 +65,15 @@ namespace SpaceRace.Flight
         {
             FlightState s = flight.State;
             Rocket.Stage stage = flight.Rocket.Stages[s.Stage];
-            double apoapsis = flight.Orbit.ApoapsisRadius - flight.Body.Radius;
+            double apoapsis = Ascent.Apoapsis(flight);
             if (s.Stage == 0 && (_staging || apoapsis >= _handover || s.Propellant[0] <= stage.Propellant * _boosterReserve))
             {
                 // Coast nose first until the air is too thin to turn over either half, then let go.
                 _staging = true;
-                flight.CutOff();
-                s.NoseTarget = flight.SurfaceVelocity;
+                if (Ascent.ReadyToStop(flight)) flight.CutOff();
+                if (s.EngineOn) return;
                 if (flight.Read().DynamicPressure > _stagingPressure && flight.Altitude < apoapsis - 1_000) return;
-                Booster = flight.Separate();
+                flight.Separate();
             }
             if (apoapsis >= _altitude)
             {
@@ -84,35 +81,24 @@ namespace SpaceRace.Flight
                 Now = Step.Coast;
                 return;
             }
-            flight.Ignite();
-
-            double altitude = flight.Altitude;
-            double turned = Math.Clamp((altitude - TurnStart) / (_turnEnd - TurnStart), 0, 1);
-            double pitch = Math.PI / 2 * (1 - Math.Pow(turned, _turnShape));
-            Vec3d up = CelestialBody.Up(s.Position);
-            Vec3d nose = up * Math.Sin(pitch) + Ahead(s) * Math.Cos(pitch);
-
-            Readings now = flight.Read();
-            if (now.DynamicPressure > 100)
-            {
-                Vec3d flow = flight.SurfaceVelocity.Normalized;
-                double lean = Vec3d.Angle(flow, nose);
-                if (lean > MaxLeanInAir)
-                    nose = Quatd.FromAxisAngle(Vec3d.Cross(flow, nose), MaxLeanInAir).Rotate(flow);
-            }
             // Straight into the airflow before the engine stops, or the thrusters alone can't hold it.
-            if (apoapsis > (s.Stage == 0 ? _handover : _altitude) * 0.85) nose = flight.SurfaceVelocity;
-            s.NoseTarget = nose;
-
-            double full = flight.Engine!.FullThrust(flight.Body.Air.Pressure(altitude));
-            double limit = MaxAcceleration(altitude) * now.Mass / full;
-            double ease = 1 - (now.DynamicPressure - MaxPressure * 0.9) / (MaxPressure * 0.2);
-            s.Throttle = Math.Clamp(Math.Min(limit, ease), 0, 1);
+            bool stopping = apoapsis > (s.Stage == 0 ? _handover : _altitude) * 0.85;
+            s.NoseTarget = stopping ? flight.SurfaceVelocity : _ascent.Nose(flight);
+            s.Throttle = Ascent.Throttle(flight);
+            LightWhenLinedUp(flight);
         }
 
-        /// <summary>A stately liftoff, building to 4 g once it's high.</summary>
-        private static double MaxAcceleration(double altitude) =>
-            Constants.StandardGravity * Math.Min(1.7 + altitude / 10_000, 4);
+        /// <summary>
+        /// Whoever flew it last may have left the nose pointing anywhere. In the air it can't wait for that, because
+        /// swinging the engine is the only thing strong enough to turn it.
+        /// </summary>
+        private static bool LightWhenLinedUp(Flight flight)
+        {
+            FlightState s = flight.State;
+            bool linedUp = s.EngineOn || s.Phase == FlightPhase.Grounded || flight.Read().DynamicPressure > 20 || Vec3d.Angle(flight.Nose, s.NoseTarget) < 20 * Constants.Degree;
+            if (linedUp) flight.Ignite();
+            return linedUp;
+        }
 
         private void Coast(Flight flight)
         {
@@ -123,26 +109,23 @@ namespace SpaceRace.Flight
                 s.NoseTarget = flight.SurfaceVelocity;
                 return;
             }
-            s.NoseTarget = Ahead(s);
-            Orbit orbit = flight.Orbit;
+            s.NoseTarget = Ascent.Ahead(s);
             // Air on the way up takes a little off the top. Put it back once there's no more air to take it.
-            if (orbit.ApoapsisRadius - flight.Body.Radius < _altitude - 300) { Now = Step.Trim; return; }
-            double atTop = orbit.AngularMomentum / orbit.ApoapsisRadius;
-            double needed = Math.Sqrt(flight.Body.Mu / orbit.ApoapsisRadius) - atTop;
-            double push = flight.Engine!.FullThrust(0) / flight.Mass.Mass;
-            double left = orbit.TimeToApoapsis;
-            if (left > needed / push / 2 && left < orbit.Period / 2) return;
-            _lastNose = Missing(flight);
+            if (Ascent.Apoapsis(flight) < _altitude - 300) { Now = Step.Trim; return; }
+            // Handed over in orbit at the right height, tidying up now beats waiting half a lap for the top.
+            bool there = Ascent.InOrbit(flight) && Math.Abs(flight.Altitude - _altitude) < 2_000;
+            if (!there && Ascent.SecondsToRounding(flight) > 0) return;
+            _lastNose = Ascent.Missing(flight);
             Now = Step.Circularize;
         }
 
         private void Trim(Flight flight)
         {
             FlightState s = flight.State;
-            s.NoseTarget = Ahead(s);
+            s.NoseTarget = Ascent.Ahead(s);
             s.Throttle = 0;
             if (Vec3d.Angle(flight.Nose, s.NoseTarget) < 3 * Constants.Degree) flight.Ignite();
-            if (flight.Orbit.ApoapsisRadius - flight.Body.Radius < _altitude) return;
+            if (Ascent.Apoapsis(flight) < _altitude) return;
             flight.CutOff();
             Now = Step.Coast;
         }
@@ -150,28 +133,18 @@ namespace SpaceRace.Flight
         private void Circularize(Flight flight)
         {
             FlightState s = flight.State;
-            Vec3d missing = Missing(flight);
+            Vec3d missing = Ascent.Missing(flight);
             double push = flight.Engine!.FullThrust(0) / flight.Mass.Mass;
             // The direction swings wildly over the last few m/s, so it stays where it was.
             if (missing.Length > 5) _lastNose = missing;
             s.NoseTarget = _lastNose;
             s.Throttle = Math.Clamp(missing.Length / push, 0, 1);
-            flight.Ignite();
+            if (!LightWhenLinedUp(flight)) return;
             double perStep = push * Math.Max(s.Throttle, flight.Engine.MinThrottle) * Flight.StepLength;
             if (s.EngineOn && Vec3d.Dot(missing, flight.Nose) > perStep / 2) return;
             flight.CutOff();
             _orbitAt = s.Time;
             Now = Step.Orbit;
         }
-
-        /// <summary>The change in speed that would make the orbit round right here.</summary>
-        private static Vec3d Missing(Flight flight)
-        {
-            FlightState s = flight.State;
-            return Ahead(s) * Math.Sqrt(flight.Body.Mu / s.Position.Length) - s.Velocity;
-        }
-
-        /// <summary>Level with the horizon, the way it's going.</summary>
-        private static Vec3d Ahead(FlightState s) => s.Velocity.Without(CelestialBody.Up(s.Position)).Normalized;
     }
 }

@@ -7,6 +7,10 @@ namespace SpaceRace.Flight
     {
         /// <summary>Seconds for the throttle to go from bottom to top.</summary>
         private const double ThrottleTime = 1.5;
+        /// <summary>How fast the stick swings the nose, in radians per second.</summary>
+        private const double SwingRate = 10 * Constants.Degree;
+
+        private Vec3d _held;
 
         /// <summary>-1 to 1, seen from the camera.</summary>
         public double Right, Forward;
@@ -23,6 +27,22 @@ namespace SpaceRace.Flight
             Quatd view = CelestialBody.Upright(flight.State.Position) * Quatd.FromAxisAngle(Vec3d.UnitY, Yaw);
             return view.Rotate(new Vec3d(Right, 0, -Forward)).ClampedTo(1);
         }
+
+        /// <summary>The stick swings the nose, and it stays where it's left.</summary>
+        protected void SwingNose(Flight flight)
+        {
+            FlightState s = flight.State;
+            if (_held.LengthSquared == 0) _held = flight.Nose;
+            Vec3d stick = Stick(flight);
+            // Pushed straight back over the nose, it goes up and over.
+            if (Vec3d.Dot(stick, _held) < 0) stick += CelestialBody.Up(s.Position) * (stick.Length * 0.1);
+            Vec3d way = stick.Without(_held);
+            if (way.Length > 0.02) _held = (_held + way.Normalized * (SwingRate * Math.Min(stick.Length, 1) * Flight.StepLength)).Normalized;
+            s.NoseTarget = _held;
+        }
+
+        /// <summary>Next time the stick swings the nose, it starts from wherever that is by then.</summary>
+        protected void LetGoOfNose() => _held = Vec3d.Zero;
 
         /// <summary>Moves the throttle. It runs from the least the engine can do to full, and below the bottom is off.</summary>
         protected void MoveThrottle(Flight flight)

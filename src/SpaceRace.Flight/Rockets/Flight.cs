@@ -63,6 +63,8 @@ namespace SpaceRace.Flight
 
         public FlightState State => _state;
         public IReadOnlyList<FlightEvent> Events => _events;
+        /// <summary>The last stage it let go of, as a craft of its own.</summary>
+        public Flight? Dropped { get; private set; }
 
         public MassProperties Mass => Rocket.Mass(_state.Stage, _state.Fairing, _state.Propellant);
         public EngineSpec? Engine => Rocket.Stages[_state.Stage].Engine;
@@ -115,6 +117,7 @@ namespace SpaceRace.Flight
             if (_state.Fairing && !StageHasShell()) _state.Fairing = false;
             MoveCenter(before);
             Record(FlightEventKind.StageSeparation, $"stage {_state.Stage}");
+            Dropped = dropped;
             return dropped;
         }
 

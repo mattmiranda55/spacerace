@@ -8,8 +8,8 @@ namespace SpaceRace.Flight
         {
             var launch = new Flight(catalog.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase);
             var pilot = new OrbitPilot(100_000, 0.15);
-            while (pilot.Booster == null && launch.State.Phase != FlightPhase.Crashed) launch.Step(pilot);
-            return pilot.Booster ?? throw new System.InvalidOperationException("The launch never let its first stage go.");
+            while (launch.Dropped == null && launch.State.Phase != FlightPhase.Crashed) launch.Step(pilot);
+            return launch.Dropped ?? throw new System.InvalidOperationException("The launch never let its first stage go.");
         }
     }
 }

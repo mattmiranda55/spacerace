@@ -6,13 +6,14 @@ using SpaceRace.Flight;
 //   dotnet run --project tools/FlightLog -- hop
 //   dotnet run --project tools/FlightLog -- satellite
 //   dotnet run --project tools/FlightLog -- booster
-// Add a file name to save every tenth of a second as CSV.
+//   dotnet run --project tools/FlightLog -- mission
+// Add a file name to any but the last to save every tenth of a second as CSV.
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 string which = args.Length > 0 ? args[0] : "";
-if (which != "hop" && which != "satellite" && which != "booster")
+if (which != "hop" && which != "satellite" && which != "booster" && which != "mission")
 {
-    Console.Error.WriteLine("Usage: FlightLog hop|satellite|booster [file.csv]");
+    Console.Error.WriteLine("Usage: FlightLog hop|satellite|booster [file.csv], or FlightLog mission");
     return 2;
 }
 
@@ -22,7 +23,7 @@ using StreamWriter? csv = args.Length > 1 ? new StreamWriter(args[1]) : null;
 csv?.WriteLine("time_s,altitude_m,surface_speed_ms,orbital_speed_ms,pitch_deg,angle_of_attack_deg,mach,dynamic_pressure_pa,thrust_n,mass_kg,stage");
 
 var checks = new Checks();
-return which == "hop" ? Hop() : which == "booster" ? Booster() : Satellite();
+return which switch { "hop" => Hop(), "booster" => Booster(), "mission" => WholeMission(), _ => Satellite() };
 
 int Hop()
 {
@@ -69,6 +70,36 @@ int Booster()
     checks.Is("landed on its legs", flight.Events.Any(e => e.Kind == FlightEventKind.Landed));
     checks.Near("distance from the pad (m)", miss, 0, 7);
     checks.Is("propellant to spare", flight.State.Propellant[0] > 50);
+    return checks.Report();
+}
+
+int WholeMission()
+{
+    var mission = new Mission(catalog.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase) { Autopilot = true };
+    Console.WriteLine("OR-1, both halves on autopilot\n\n  time     upper    speed  engine   booster    speed  engine");
+    double next = 0, apart = 0;
+    while (mission.Time < 700 && !(mission.SatelliteInOrbit && mission.BoosterLanded))
+    {
+        mission.Step();
+        if (mission.Booster != null) apart = Math.Max(apart, Math.Abs(mission.Upper.State.Time - mission.Booster.State.Time));
+        if (mission.Time < next) continue;
+        next += 15;
+        Console.WriteLine($"{mission.Time,6:F1} {Row(mission.Upper)} {(mission.Booster == null ? "" : Row(mission.Booster))}");
+    }
+    static string Row(Flight f) => $"{f.Altitude / 1000,6:F2} km {f.SurfaceVelocity.Length,8:F1} {(f.State.EngineOn ? "on" : "off"),7}";
+    if (mission.Booster == null) { checks.Is("let the booster go", false); return checks.Report(); }
+    Console.WriteLine("\nUpper half");
+    PrintEvents(mission.Upper);
+    Console.WriteLine("Booster");
+    PrintEvents(mission.Booster);
+    Flight booster = mission.Booster;
+    Vec3d toPad = booster.Body.PointAbove(GroundSite.Homebase, 0, booster.State.Time) - booster.State.Position;
+    checks.Is("satellite is flying free in orbit", mission.SatelliteInOrbit);
+    checks.Near("apoapsis (km)", Ascent.Apoapsis(mission.Upper) / 1000, 100, 1.5);
+    checks.Near("periapsis (km)", Ascent.Periapsis(mission.Upper) / 1000, 100, 1.5);
+    checks.Is("booster landed on its legs", mission.BoosterLanded);
+    checks.Near("distance from the pad (m)", toPad.Without(CelestialBody.Up(booster.State.Position)).Length, 0, 7);
+    checks.Near("halves out of step (s)", apart, 0, 1e-9);
     return checks.Report();
 }
 

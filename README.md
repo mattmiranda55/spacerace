@@ -27,6 +27,12 @@ Fly a first stage back to the pad:
 dotnet run --project tools/FlightLog -- booster
 ```
 
+Fly the whole launch, satellite to orbit and booster back to the pad:
+
+```bash
+dotnet run --project tools/FlightLog -- mission
+```
+
 Run the tests:
 
 ```bash

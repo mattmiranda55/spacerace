@@ -20,6 +20,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - A decoupler leaves with the stage below it, and that stage flies on as a craft of its own.
 - Stages part where the air is too thin to turn them over: the engine cuts off, the rocket coasts up nose first, then lets go.
 - The booster lands back on the launch pad, on one engine of its nine. All nine at their lowest would push with about seven times its weight.
+- The player can swap between the two halves at any moment. The autopilot flies the other one, and takes over from wherever it was left.
+- On the way up, burns start with one press and stop with another. With the assist on, the first stage waits to stop until the air is thin enough, because in thicker air it always tumbles.
 - The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
 - Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs, 8 for folding ones, which have to be down), 3 m/s sideways, 10 degrees of tilt.
 

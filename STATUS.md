@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.3.0-alpha.1`, landing the booster by hand, built and measured on an M5 MacBook Pro (2026-12-22). Matt still has to fly it. **Next:** `0.3.0-alpha`, launch to orbit and booster landing.
+**Now:** `0.3.0-alpha.1`, landing the booster by hand, built and measured on an M5 MacBook Pro (2026-12-22). Matt still has to fly it. **Next:** `0.3.0-alpha`, launch to orbit and booster landing. Its flight side is written and tested, but nothing in Unity uses it yet.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -18,6 +18,24 @@ Landing pilots changed after it was measured in Unity, so pull and run the boost
 
 How it plays, from pretend players in the tests: letting go of the first burn up to 3 s late can still be steered out. The landing burn starts about 1.3 km up. Starting it at 90% of the right height is a crash. Starting early wastes propellant, and far too early runs out.
 
+## To finish `0.3.0-alpha`
+
+This part needs Unity. It was written on a machine without it, so none of the new code has been compiled there. Matt flies `0.3.0-alpha.1` first, since what he says about the booster carries over.
+
+- Open the project so Unity makes `.meta` files for the new files, and commit them: `Ascent`, `LaunchHandPilot` and `Mission` in `src/SpaceRace.Flight/Piloting/`, and `MissionClock` in `src/SpaceRace.Flight/Drawing/`.
+- `OrbitPilot.Booster` is gone. `Flight.Dropped` is the last stage a rocket let go of.
+- Make a scene for the whole launch, on 3. `Mission` flies both halves and `MissionClock` places both for drawing. Set the keys on `Mission.Hands`, which is a new object after every swap. R starts a new `Mission`.
+- Draw both halves whenever there are two, with the camera on `MissionClock.Now`. Use `MissionClock.Now.Time` for the ground and pad.
+- Keys: Tab swaps halves (`SwitchTo`), P turns the autopilot on or off for the half being flown (`Autopilot`), X lets the next stage go (`Separate`), H switches the assist (`Assist`).
+- Going up with the assist on: tap Space to light the engine and Ctrl to stop it, WASD to steer off the path. With it off, it's the same as the booster: throttle, and a nose that stays where it's put. Going down, the booster's keys are unchanged.
+- Hold T to go faster only while both engines are off, the booster is landed, crashed or above 25 km, and it's more than 10 s to the next burn.
+- Readouts going up: how high the path tops out and bottoms out (`Ascent.Apoapsis`, `Periapsis`), dynamic pressure, seconds to the burn that rounds out the orbit (`SecondsToRounding`), booster propellant with a mark at `Mission.BoosterReserve`, and `Stopping` while the engine waits to stop. Always show what the other half is doing and how it ended.
+- Hints, in order: light the engine; stop it when the path tops out at 60 km (`StagingApoapsis`); let the booster go below 800 Pa (`ThinAir`); light the next stage; stop when it tops out at 100 km; light it again when the seconds run out; let the satellite go once `InOrbit`.
+- It ends when `SatelliteInOrbit` is settled and the booster is down. Say how each went.
+- Time it from lift-off, and run the jitter test at the moment the halves part and right after a swap.
+
+How it plays, from pretend players in the tests: one player can fly every burn of both halves by swapping. The booster burns home from T+103 to 114, the orbit is rounded out from T+243 to 268, and the landing burn starts at T+298. A player who was up to 5 s late with each step, and up to 8 s early or late rounding out the orbit, still made it 30 times out of 30, and 56 of 60 with random steering all the way up. Leaving the booster alone during its landing burn crashes it, even for 1 s.
+
 ## Open to change
 
 - Speed: Matt said the hopper may be a little slow but it's hard to judge. It's 15 m/s sideways, 12 up and 10 down with the assist on. There are now grey buildings round the pad to judge it by, so ask again before changing the numbers: a 60 m tower, a 15 m hangar, a 50 m assembly hall, 10 m light poles every 50 m going north, and a person 1.8 m tall.
@@ -31,7 +49,8 @@ How it plays, from pretend players in the tests: letting go of the first burn up
 - Booster by hand, in Unity: it starts where it's let go, and 1 and 2 switch between it and the hopper. Pretend key presses with the assist on landed it 1.7 m from the middle of the pad. Legs swing down, grid fins fold out, and one flame of nine burns for landing. A white ring marks the pad and a yellow cross marks where it would land, at the same size from any distance.
 - The ground has 1 km and 10 km squares, so it doesn't turn plain grey from 52 km up.
 - Satellite launcher (OR-1): lifts off, drops its first stage and fairing, reaches a 100 km orbit, releases the satellite.
-- Booster on autopilot, in the simulation only: it turns round, burns back, steers on its fins and lands on the pad on one engine. 108 of 108 varied starts landed, all within 4 m of the middle and under 3 degrees of tilt.
+- Booster on autopilot, in the simulation only: it turns round, burns back, steers on its fins and lands on the pad on one engine. 108 of 108 varied starts landed, all within 1 m of the middle and under 2 degrees of tilt.
+- Whole launch, in the simulation only: both halves fly at once, on autopilot or with a player on either one. The autopilot can take over anywhere except in the middle of a landing burn that was let go.
 - Time warp: a coasting craft moves any length of time in one step.
 - A flight can be saved partway and carries on identically.
 - Orbits match worked examples from Curtis and Vallado. Thrust, turning, falling, drag and the rocket equation match their formulas.
@@ -58,7 +77,6 @@ How it plays, from pretend players in the tests: letting go of the first burn up
 
 ## Not in yet
 
-- Flying one half while the autopilot flies the other. Both halves can be flown, but nothing runs them together.
 - Heat and breaking up. The booster hits 22 kPa on the way down and takes no harm.
 - Side boosters. Parts can go round the side; whole stacks can't.
 - Wind.
@@ -67,6 +85,8 @@ How it plays, from pretend players in the tests: letting go of the first burn up
 ## Known limits
 
 - OR-1 can't be let go in thick air. At 24 km the booster tumbled at 200 degrees a second, so the autopilot now coasts to about 37 km first. A player who separates early will still see that.
+- The first stage tumbles if its engine stops above 9 kPa of dynamic pressure, which is about the first 80 s. The assist waits that out, but running out of propellant or turning the assist off doesn't.
+- The used second stage disappears once the satellite is let go.
 - Turning thrusters never run out of gas. The strengths of the guidance unit's and satellite's (400 and 20 N m) are first guesses, and so are the grid fins' size and grip.
 - A rocket with no fins tips over in a long fall if nothing steers it, engines first or not. That's what the air does, but the hopper used to be wrongly steady.
 - Sideways air forces are for slender rockets below the speed of sound and are only rough above it.

@@ -31,6 +31,13 @@ namespace SpaceRace.Flight
             {
                 case Step.TurnRound:
                     flight.PutGridFinsOut();
+                    // It can be handed over at any point.
+                    if (Falling.PastTurningBack(flight))
+                    {
+                        StartFalling(flight);
+                        Fall(flight);
+                        break;
+                    }
                     _home = Home(flight, _pad);
                     s.NoseTarget = _home;
                     if (Vec3d.Angle(flight.Nose, _home) > 10 * Constants.Degree) break;
@@ -63,8 +70,13 @@ namespace SpaceRace.Flight
             s.Throttle = Math.Clamp(left / 20_000, 0, 1);
             if (left < 3_000) s.LandingEngines = true;
             if (left > 0 && s.EngineOn) return;
+            StartFalling(flight);
+        }
+
+        private void StartFalling(Flight flight)
+        {
             flight.CutOff();
-            s.LandingEngines = true;
+            flight.State.LandingEngines = true;
             Now = Step.Fall;
         }
 

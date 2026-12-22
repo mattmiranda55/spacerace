@@ -1,0 +1,116 @@
+using System;
+
+namespace SpaceRace.Flight
+{
+    /// <summary>The two craft a launch turns into: what goes to orbit, and the booster that comes back.</summary>
+    public enum MissionHalf { Upper, Booster }
+
+    /// <summary>
+    /// A whole launch. The player flies one half and the autopilot flies the other, and they can swap at any moment.
+    /// Before the booster is let go there's only the upper half, and that's the whole rocket.
+    /// </summary>
+    public sealed class Mission
+    {
+        /// <summary>Share of the booster's propellant that gets it home with some to spare.</summary>
+        public const double BoosterReserve = 0.15;
+        public const double OrbitAltitude = 100_000;
+
+        private readonly GroundSite _pad;
+        private OrbitPilot? _orbitPilot;
+        private BoosterPilot? _boosterPilot;
+        private bool _ascentAssist = true, _landingAssist = true, _autopilot;
+
+        public Mission(Rocket rocket, CelestialBody body, GroundSite pad)
+        {
+            _pad = pad;
+            Upper = new Flight(rocket, body, pad);
+            TakeControls();
+        }
+
+        /// <summary>The whole rocket, then what's left of it. In the end, the satellite.</summary>
+        public Flight Upper { get; }
+        /// <summary>Null until it's let go.</summary>
+        public Flight? Booster { get; private set; }
+        /// <summary>The half the player is with.</summary>
+        public MissionHalf Flown { get; private set; } = MissionHalf.Upper;
+        /// <summary>The player's controls for that half. New ones after every swap.</summary>
+        public HandControls Hands { get; private set; } = null!;
+
+        public Flight Current => Of(Flown)!;
+        public Flight? Of(MissionHalf half) => half == MissionHalf.Upper ? Upper : Booster;
+        /// <summary>A crashed half stops, so this is the later of the two.</summary>
+        public double Time => Math.Max(Upper.State.Time, Booster?.State.Time ?? 0);
+
+        /// <summary>The satellite is on its own and staying up.</summary>
+        public bool SatelliteInOrbit => Upper.State.Stage == Upper.Rocket.Stages.Count - 1 && Ascent.InOrbit(Upper);
+        public bool BoosterLanded => Booster?.State.Phase == FlightPhase.Grounded;
+
+        /// <summary>The autopilot flies the player's half too. It's still theirs to take back.</summary>
+        public bool Autopilot
+        {
+            get => _autopilot;
+            set
+            {
+                if (_autopilot == value) return;
+                _autopilot = value;
+                TakeControls();
+            }
+        }
+
+        /// <summary>The assist for the half being flown. Each half remembers its own.</summary>
+        public bool Assist
+        {
+            get => Flown == MissionHalf.Upper ? _ascentAssist : _landingAssist;
+            set
+            {
+                if (Flown == MissionHalf.Upper) _ascentAssist = value;
+                else _landingAssist = value;
+                if (Hands is LaunchHandPilot launch) launch.AscentAssist = _ascentAssist;
+                if (Hands is BoosterHandPilot landing) landing.LandingAssist = _landingAssist;
+            }
+        }
+
+        /// <summary>Goes to the other half. The autopilot takes over the one that's left.</summary>
+        public bool SwitchTo(MissionHalf half)
+        {
+            if (half == Flown || Of(half) == null) return false;
+            Flown = half;
+            TakeControls();
+            return true;
+        }
+
+        /// <summary>Lets the next stage of the upper half go: the booster first, and the satellite last.</summary>
+        public bool Separate()
+        {
+            Flight? dropped = Upper.Separate();
+            Booster ??= dropped;
+            return dropped != null;
+        }
+
+        /// <summary>One flight step for both halves, so they stay at the same moment.</summary>
+        public void Step()
+        {
+            Upper.Step(PilotOf(MissionHalf.Upper));
+            Booster ??= Upper.Dropped;
+            Booster?.Step(PilotOf(MissionHalf.Booster));
+        }
+
+        private IPilot PilotOf(MissionHalf half)
+        {
+            if (half == Flown && !Autopilot) return Hands;
+            // Made when it takes over, so it starts by looking at where things are.
+            if (half == MissionHalf.Upper) return _orbitPilot ??= new OrbitPilot(OrbitAltitude, BoosterReserve);
+            return _boosterPilot ??= new BoosterPilot(_pad);
+        }
+
+        private void TakeControls()
+        {
+            Hands = Flown == MissionHalf.Upper
+                ? new LaunchHandPilot(OrbitAltitude) { AscentAssist = _ascentAssist }
+                : (HandControls)new BoosterHandPilot(_pad) { LandingAssist = _landingAssist };
+            if (Autopilot) return;
+            if (Flown == MissionHalf.Upper) _orbitPilot = null;
+            else _boosterPilot = null;
+        }
+    }
+}
