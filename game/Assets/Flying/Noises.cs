@@ -10,21 +10,23 @@ namespace SpaceRace.Flying
         /// <summary>The end of a loop fades into its start over this many seconds.</summary>
         private const double Seam = 0.5;
 
-        /// <summary>A deep rumble under a rough roar, with crackle on top.</summary>
+        /// <summary>A deep rumble under a rough roar that surges. Sharp, high crackle sounds like loose metal, so there's none.</summary>
         public static AudioClip Engine() => Loop("Engine", 6, random =>
         {
-            var deep = new Band(40, 160);
-            var roar = new Band(150, 900);
-            var hiss = new Band(1_000, 4_000);
+            var deep = new Band(35, 130);
+            var roar = new Band(80, 260);
+            var breath = new Band(300, 900);
             var swell = new Band(1, 6);
-            double crackle = 0;
+            double surge = 0, heard = 0;
             return () =>
             {
                 double white = Next(random);
-                if (random.NextDouble() < 60.0 / Rate) crackle = 0.4 + 0.6 * random.NextDouble();
-                crackle *= 0.9985;
-                double rough = 1 + Math.Clamp(swell.Pass(Next(random)) * 25, -0.4, 0.4);
-                return (deep.Pass(white) * 5 + roar.Pass(white) * 2.2) * rough + hiss.Pass(white) * (0.25 + crackle);
+                if (random.NextDouble() < 14.0 / Rate) surge = 0.3 + 0.5 * random.NextDouble();
+                surge *= 0.9996;
+                // Eased in, because a sudden start clicks.
+                heard += (surge - heard) * 0.004;
+                double rough = 1 + Math.Clamp(swell.Pass(Next(random)) * 25, -0.3, 0.3) + heard;
+                return (deep.Pass(white) * 5 + roar.Pass(white) * 3 + breath.Pass(white) * 0.3) * rough;
             };
         });
 

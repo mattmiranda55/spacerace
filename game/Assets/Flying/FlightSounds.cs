@@ -106,7 +106,7 @@ namespace SpaceRace.Flying
                 Exhaust exhaust = Exhaust.Of(flight, view.NowOf(i));
                 double near = Effects.Near(view, i), heard = ThroughTheHull + (1 - ThroughTheHull) * Math.Sqrt(Math.Min(exhaust.Air, 1));
                 // One engine is higher than nine.
-                _engines[i].Turn(exhaust.Power * near * heard * 0.65, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15);
+                _engines[i].Turn(exhaust.Power * near * heard * 0.9, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15);
                 if (flight.State.Phase != FlightPhase.Flying) continue;
                 wind = Math.Max(wind, near * Math.Sqrt(Math.Min(flight.Read().DynamicPressure / HardWind, 1)));
                 air = Math.Max(air, exhaust.Air);

@@ -8,7 +8,7 @@
 
 ## Matt on `0.4.1-alpha`
 
-Flown and merged. The sound is good in space, but tinny near the ground, like something metallic banging around. That's being fixed next. Matt hasn't said anything about the camera shake, or whether dust hides too much of the pad while landing.
+Flown and merged. The sound is good in space, but tinny near the ground, like something metallic banging around. The engine sound has since lost its high crackle and most of what's above 300 Hz. Matt hasn't heard the new one yet. Matt hasn't said anything about the camera shake, or whether dust hides too much of the pad while landing.
 
 ## Still to hear from Matt about `0.4.0-alpha`
 
