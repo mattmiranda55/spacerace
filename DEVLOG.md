@@ -50,7 +50,7 @@ Matt hasn't flown this one yet. Only pretend players have.
 
 A reason to launch. You take a contract, change the rocket to suit the satellite, pay for it, fly it and get paid. A booster that lands gives most of its price back, so landing it is where the money is. The base screen flies your rocket on autopilot in the background and tells you how it would go.
 
-Matt hasn't played it yet.
+Matt's verdict: a good baseline coming together.
 
 ![The base after the first contract](devlog/0.4.0-alpha-base.jpg)
 ![A rocket that's too small for its contract](devlog/0.4.0-alpha-too-small.jpg)

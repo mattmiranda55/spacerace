@@ -1,20 +1,20 @@
 # Status
 
-**Now:** `0.4.0-alpha`, the full loop: contract, build, launch, recover, get paid, save. Built and checked on an M5 MacBook Pro (2026-12-22), and waiting for Matt to play it. **Next:** a small pass on flame, smoke, sound and camera shake.
+**Now:** `0.4.0-alpha`, the full loop: contract, build, launch, recover, get paid, save. Built and checked on an M5 MacBook Pro (2026-12-22). Matt called it a good baseline. **Next:** a small pass on flame, smoke, sound and camera shake.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
 **Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha` and `0.4.0-alpha`.
 
-## To finish `0.4.0-alpha`
+## Still to hear from Matt about `0.4.0-alpha`
 
-Matt has to play it, and say:
+They said it's a good baseline coming together, without going into these:
 
 - Is there a reason to do another contract after the first?
 - Do the rocket choices feel like choices, or is there one right answer the autopilot line gives away?
 - Is a crash a fair loss of money?
 
-They haven't flown a whole launch by hand yet either, and skipped it in `0.3.0-alpha` because the flight mechanics hadn't changed. From that one:
+About flying a whole launch by hand, which they skipped in `0.3.0-alpha` because the flight mechanics hadn't changed:
 
 - Is it too guided? They said the booster was, a bit. Is it the hints on screen, the assist doing the pointing and the throttle, or both? H turns both off together, for each half on its own.
 - Is it clear when to swap halves, and does swapping ever leave them lost?
