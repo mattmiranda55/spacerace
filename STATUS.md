@@ -110,6 +110,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
 - The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it. Five runs of `0.4.1-alpha` were the same mix: landing took 16.7, 9.3, 40.0, 8.9 and 9.4 ms, and parting took 16.7, 16.7, 8.9, 8.8 and 16.7 ms. The last three lost focus.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
+- Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.
 - Letting the satellite go before it's in orbit loses it, and nothing stops a player pressing X twice.
 - Buildings are only drawn. A rocket flies straight through them.
