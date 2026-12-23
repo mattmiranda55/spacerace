@@ -16,10 +16,12 @@ internal sealed class PretendPlayer
     private readonly Queue<(double at, double right, double forward, double climb)> _keys = new();
     private double _next = double.NegativeInfinity, _letGo = double.PositiveInfinity, _since = double.NaN;
     private bool _landing, _separate;
+    private double _orbit, _reserve;
 
     /// <summary>Flies whichever half they're with, for one step.</summary>
     public void Fly(Mission m)
     {
+        (_orbit, _reserve) = (m.OrbitAltitude, m.BoosterReserve);
         Press(m.Current, m.Hands);
         if (_separate) m.Separate();
         _separate = false;
@@ -34,7 +36,7 @@ internal sealed class PretendPlayer
         if (t >= _next)
         {
             _next = t + Every;
-            (double right, double forward, double climb) = hands is BoosterHandPilot b ? ComeHome(f, b) : (0, 0, GoToOrbit(f));
+            (double right, double forward, double climb) = hands is BoosterHandPilot b ? ComeHome(f, b) : (0, 0, GoToOrbit(f, hands is LaunchHandPilot { Rounding: true }));
             _keys.Enqueue((t + Behind, right, forward, climb));
         }
         while (_keys.Count > 0 && _keys.Peek().at <= t) (_, hands.Right, hands.Forward, hands.Climb) = _keys.Dequeue();
@@ -60,7 +62,7 @@ internal sealed class PretendPlayer
     }
 
     /// <summary>Follows the readouts: how high the path tops out, how thick the air is, and when to round it out.</summary>
-    private double GoToOrbit(Flight f)
+    private double GoToOrbit(Flight f, bool rounding)
     {
         FlightState s = f.State;
         if (f.Engine == null) return 0;
@@ -68,7 +70,8 @@ internal sealed class PretendPlayer
         if (s.EngineOn)
         {
             if (Ascent.InOrbit(f)) return 0;
-            bool enough = top > (s.Stage == 0 ? Ascent.StagingApoapsis : Mission.OrbitAltitude) && f.Altitude < f.Body.Air.Top;
+            bool saving = s.Stage == 0 && s.Propellant[0] < f.Rocket.Stages[0].Propellant * _reserve;
+            bool enough = saving || top > (s.Stage == 0 ? Ascent.StagingApoapsis : _orbit) && !rounding;
             return Late(enough) ? -1 : 0;
         }
         if (s.Phase == FlightPhase.Grounded) return 1;
@@ -78,7 +81,8 @@ internal sealed class PretendPlayer
             return 0;
         }
         if (Ascent.InOrbit(f)) { _separate = true; return 0; }
-        if (f.Altitude < f.Body.Air.Top) return top < Mission.OrbitAltitude * 0.98 ? 1 : 0;
+        if (f.Altitude < f.Body.Air.Top) return top < _orbit * 0.98 ? 1 : 0;
+        if (top < _orbit * 0.95) return 1;
         return Late(Ascent.SecondsToRounding(f) <= 0) ? 1 : 0;
 
         bool Late(bool due)

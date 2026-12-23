@@ -1,19 +1,14 @@
-using System;
-using System.Linq;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace SpaceRace.Flying
 {
-    /// <summary>The hopper, flown by hand from the pad. It's the first scene, so it also reads which scene was asked for.</summary>
+    /// <summary>The hopper, flown by hand from the pad.</summary>
     public sealed class HopperFlight : HandFlight
     {
         public const string Scene = "Hopper";
         private const string Keys = "W A S D  move\nSpace / Ctrl  up / down\nH  hover assist on or off\n" + SharedKeys;
-
-        private static bool _sceneChosen;
 
         private readonly HandPilot _pilot = new HandPilot();
         private Rocket _rocket = null!;
@@ -23,16 +18,6 @@ namespace SpaceRace.Flying
 
         private void Start()
         {
-            string[] args = Environment.GetCommandLineArgs();
-            string? other = _sceneChosen ? null : args.Contains("-jitter") ? JitterTest.JitterTest.Scene : args.Contains("-booster") ? BoosterFlight.Scene
-                : args.Contains("-launch") ? LaunchFlight.Scene : null;
-            _sceneChosen = true;
-            if (other != null)
-            {
-                SceneManager.LoadScene(other);
-                enabled = false;
-                return;
-            }
             _rocket = StockParts.Load().Build("HP-1");
             _model = new RocketModel(_rocket, Paints);
             Begin(20);

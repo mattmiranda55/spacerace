@@ -1,0 +1,22 @@
+.base { flex-grow: 1; width: 58%; padding: 32px 40px; background-color: rgb(30, 32, 36); }
+.base Label { color: rgb(225, 228, 232); font-size: 22px; white-space: normal; margin: 0; padding: 0; }
+.base .title { font-size: 34px; -unity-font-style: bold; margin-bottom: 8px; }
+.base .heading { font-size: 24px; -unity-font-style: bold; margin-top: 22px; margin-bottom: 8px; }
+.base .quiet { color: rgb(160, 165, 172); }
+.base .warning { color: rgb(255, 180, 90); }
+.row { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.row > Label { width: 170px; }
+.choice, .action {
+    font-size: 20px; color: rgb(225, 228, 232); background-color: rgb(58, 62, 69); padding: 8px 14px; margin: 0 8px 0 0;
+    border-width: 2px; border-color: rgb(58, 62, 69); border-radius: 4px; -unity-text-align: middle-left; white-space: normal;
+}
+.choice:hover, .action:hover { background-color: rgb(76, 81, 90); }
+.choice:focus, .action:focus { border-color: rgb(150, 156, 165); }
+.choice.picked { border-color: rgb(255, 180, 90); }
+.contract { width: 48%; }
+.launch { font-size: 26px; -unity-font-style: bold; background-color: rgb(196, 112, 36); padding: 14px 24px; align-self: flex-start; margin-top: 18px; }
+.launch:hover { background-color: rgb(218, 130, 48); }
+.launch:disabled { opacity: 0.4; }
+.foot { margin-top: auto; }
+.gap { flex-grow: 1; }
+.base > .action { align-self: flex-start; margin-top: 18px; }

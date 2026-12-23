@@ -12,22 +12,30 @@ namespace SpaceRace.Flight
     public sealed class Mission
     {
         /// <summary>Share of the booster's propellant that gets it home with some to spare.</summary>
-        public const double BoosterReserve = 0.15;
-        public const double OrbitAltitude = 100_000;
+        public const double ReserveToLand = 0.15;
+        /// <summary>For a booster that isn't coming back. Running dry stops the engine before the air is thin enough.</summary>
+        public const double ReserveToDrop = 0.02;
 
         private readonly GroundSite _pad;
         private OrbitPilot? _orbitPilot;
         private BoosterPilot? _boosterPilot;
         private bool _autopilot;
 
-        public Mission(Rocket rocket, CelestialBody body, GroundSite pad, bool ascentAssist = true, bool landingAssist = true)
+        public Mission(Rocket rocket, CelestialBody body, GroundSite pad, double orbitAltitude = 100_000, bool ascentAssist = true, bool landingAssist = true)
         {
+            OrbitAltitude = orbitAltitude;
+            BoosterReserve = rocket.Legs(0) == null ? ReserveToDrop : ReserveToLand;
             _pad = pad;
             AscentAssist = ascentAssist;
             LandingAssist = landingAssist;
             Upper = new Flight(rocket, body, pad);
             TakeControls();
         }
+
+        /// <summary>Height of the orbit to reach, in meters.</summary>
+        public double OrbitAltitude { get; }
+        /// <summary>Share of the first stage's propellant to leave in it.</summary>
+        public double BoosterReserve { get; }
 
         /// <summary>The whole rocket, then what's left of it. In the end, the satellite.</summary>
         public Flight Upper { get; }
@@ -45,6 +53,9 @@ namespace SpaceRace.Flight
 
         /// <summary>The satellite is on its own and staying up.</summary>
         public bool SatelliteInOrbit => Upper.State.Stage == Upper.Rocket.Stages.Count - 1 && Ascent.InOrbit(Upper);
+        /// <summary>Neither half has anything left to do.</summary>
+        public bool Over => (Upper.State.Phase == FlightPhase.Crashed || Upper.State.Stage == Upper.Rocket.Stages.Count - 1)
+            && Booster?.State.Phase != FlightPhase.Flying;
         public bool BoosterLanded => Booster?.State.Phase == FlightPhase.Grounded;
 
         /// <summary>The autopilot flies the player's half too. It's still theirs to take back.</summary>
@@ -111,7 +122,7 @@ namespace SpaceRace.Flight
         private void TakeControls()
         {
             Hands = Flown == MissionHalf.Upper
-                ? new LaunchHandPilot(OrbitAltitude) { AscentAssist = AscentAssist }
+                ? new LaunchHandPilot(OrbitAltitude, BoosterReserve) { AscentAssist = AscentAssist }
                 : (HandControls)new BoosterHandPilot(_pad) { LandingAssist = LandingAssist };
             if (Autopilot) return;
             if (Flown == MissionHalf.Upper) _orbitPilot = null;

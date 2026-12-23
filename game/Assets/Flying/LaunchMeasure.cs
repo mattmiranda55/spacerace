@@ -147,21 +147,22 @@ namespace SpaceRace.Flying
             bool boosterBusy = Mission.Booster != null && (Mission.SatelliteInOrbit || Mission.Time < BoosterBusyUntil);
             if (boosterBusy != (Mission.Flown == MissionHalf.Booster)) Hold(Key.Tab);
             else if (Mission.Hands is BoosterHandPilot landing) Hold(_boosterPlayer.Keys(Mission.Current, landing, _launch.View.Chase.Yaw));
-            else if (GoUp(Mission.Upper) is Key key) Hold(key);
+            else if (GoUp(Mission) is Key key) Hold(key);
             else Hold();
         }
 
-        private static Key? GoUp(Flight.Flight f)
+        private static Key? GoUp(Mission mission)
         {
+            Flight.Flight f = mission.Upper;
             FlightState s = f.State;
             double top = Ascent.Apoapsis(f);
             bool inAir = f.Altitude < f.Body.Air.Top, inOrbit = Ascent.InOrbit(f);
             if (s.EngineOn)
-                return !inOrbit && inAir && top > (s.Stage == 0 ? Ascent.StagingApoapsis : Mission.OrbitAltitude) ? Key.LeftCtrl : (Key?)null;
+                return !inOrbit && inAir && top > (s.Stage == 0 ? Ascent.StagingApoapsis : mission.OrbitAltitude) ? Key.LeftCtrl : (Key?)null;
             if (s.Phase == FlightPhase.Grounded) return Key.Space;
             if (s.Stage == 0) return f.Read().DynamicPressure < Ascent.ThinAir ? Key.X : (Key?)null;
             if (inOrbit) return Key.X;
-            bool light = inAir ? top < Mission.OrbitAltitude * 0.98 : Ascent.SecondsToRounding(f) <= 0;
+            bool light = inAir ? top < mission.OrbitAltitude * 0.98 : Ascent.SecondsToRounding(f) <= 0;
             return light ? Key.Space : Key.T;
         }
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.IO;
 using SpaceRace.Flight;
@@ -11,27 +12,50 @@ namespace SpaceRace.Flying
     /// <summary>Flies by pressing keys on a pretend keyboard, so a run goes through everything a player does.</summary>
     public abstract class MeasureRun : MonoBehaviour
     {
-        private HandFlight _flight = null!;
+        /// <summary>The run going on now. It takes over flights that start while it does.</summary>
+        public static MeasureRun? Going { get; private set; }
+
+        private HandFlight? _flight;
         private Keyboard _keyboard = null!;
+        private bool _lostFocus;
 
         protected string SavePath { get; private set; } = "";
-        protected bool LostFocus { get; private set; }
+        /// <summary>Another window was in front, at some point or all along.</summary>
+        protected bool LostFocus => _lostFocus || !Application.isFocused;
 
         protected void Begin(HandFlight flight, string path)
         {
-            _flight = flight;
-            SavePath = path;
-            _keyboard = InputSystem.AddDevice<Keyboard>("Pretend keyboard");
-            flight.OnlyKeyboard = _keyboard;
-            // Otherwise clicking another window lets go of every key.
-            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            Application.focusChanged += focused => LostFocus |= !focused;
+            Prepare(path);
+            Take(flight);
             StartCoroutine(Run());
+        }
+
+        /// <summary>For a run that starts before there's a flight.</summary>
+        protected void Begin(string path)
+        {
+            Prepare(path);
+            StartCoroutine(Run());
+        }
+
+        public virtual void Take(HandFlight flight)
+        {
+            _flight = flight;
+            flight.OnlyKeyboard = _keyboard;
+        }
+
+        private void Prepare(string path)
+        {
+            Going = this;
+            SavePath = path;
+            // Before the keyboard, because Unity switches off a keyboard that's added while another window is in front.
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            _keyboard = InputSystem.AddDevice<Keyboard>("Pretend keyboard");
+            Application.focusChanged += focused => _lostFocus |= !focused;
         }
 
         protected abstract IEnumerator Run();
 
-        protected string LastEvent() => Last(_flight.Flight);
+        protected string LastEvent() => Last(_flight!.Flight);
 
         protected static string Last(Flight.Flight flight)
         {
@@ -52,6 +76,7 @@ namespace SpaceRace.Flying
         {
             Hold(key);
             yield return null;
+            if (!_keyboard[key].isPressed) throw new InvalidOperationException($"The game didn't get the {key} key.");
             Hold();
             yield return null;
             yield return null;
@@ -59,7 +84,7 @@ namespace SpaceRace.Flying
 
         protected IEnumerator Picture(string name)
         {
-            _flight.WriteTextNow();
+            if (_flight != null) _flight.WriteTextNow();
             yield return new WaitForEndOfFrame();
             Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes($"{Path.ChangeExtension(SavePath, null)} {name}.png", picture.EncodeToPNG());

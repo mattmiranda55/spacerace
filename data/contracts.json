@@ -1,0 +1,14 @@
+{
+  "contracts": [
+    { "id": "first_relay", "name": "First relay", "customer": "Northline Radio", "orbit": 100000, "pays": 60000,
+      "satellite": [ "flat_bus_16", "flat_antenna_16" ] },
+    { "id": "high_relay", "name": "Higher relay", "customer": "Northline Radio", "orbit": 200000, "pays": 65000,
+      "satellite": [ "flat_bus_16", "flat_antenna_16" ] },
+    { "id": "crop_camera", "name": "Crop camera", "customer": "Fieldwatch", "orbit": 150000, "pays": 75000,
+      "satellite": [ "camera_bus_16" ] },
+    { "id": "storm_radar", "name": "Storm radar", "customer": "Coastal Weather Office", "orbit": 100000, "pays": 90000,
+      "satellite": [ "radar_bus_16" ] },
+    { "id": "high_radar", "name": "Wide radar", "customer": "Coastal Weather Office", "orbit": 200000, "pays": 110000,
+      "satellite": [ "radar_bus_16" ] }
+  ]
+}

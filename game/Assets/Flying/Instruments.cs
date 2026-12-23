@@ -77,6 +77,8 @@ namespace SpaceRace.Flying
         public static string Distance(double meters) => meters < 10_000
             ? FormattableString.Invariant($"{meters:F1} m") : FormattableString.Invariant($"{meters / 1000:F1} km");
 
+        public static string Dollars(double dollars) => (dollars < 0 ? "-$" : "$") + Math.Abs(dollars).ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+
         public static string Throttle(Flight.Flight flight) => !flight.State.EngineOn ? "off"
             : FormattableString.Invariant($"{Math.Clamp(flight.State.Throttle, flight.Engine!.MinThrottle, 1) * 100:F0}%");
 

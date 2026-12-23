@@ -1,12 +1,20 @@
 # Status
 
-**Now:** `0.3.0-alpha`, launch to orbit and booster landing in one flight, built and measured on an M5 MacBook Pro (2026-12-22). Matt hasn't flown the whole launch yet. They chose to move on because the flight mechanics haven't changed since the booster they flew. **Next:** `0.4.0-alpha`, the full loop.
+**Now:** `0.4.0-alpha`, the full loop: contract, build, launch, recover, get paid, save. Built and checked on an M5 MacBook Pro (2026-12-22), and waiting for Matt to play it. **Next:** a small pass on flame, smoke, sound and camera shake.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1` and `0.3.0-alpha`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha` and `0.4.0-alpha`.
 
-## To ask when Matt flies the whole launch
+## To finish `0.4.0-alpha`
+
+Matt has to play it, and say:
+
+- Is there a reason to do another contract after the first?
+- Do the rocket choices feel like choices, or is there one right answer the autopilot line gives away?
+- Is a crash a fair loss of money?
+
+They haven't flown a whole launch by hand yet either, and skipped it in `0.3.0-alpha` because the flight mechanics hadn't changed. From that one:
 
 - Is it too guided? They said the booster was, a bit. Is it the hints on screen, the assist doing the pointing and the throttle, or both? H turns both off together, for each half on its own.
 - Is it clear when to swap halves, and does swapping ever leave them lost?
@@ -16,6 +24,8 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 
 ## Open to change
 
+- Prices, pay, the $150,000 to start with, the 90% back for a booster and the 15% of room on orbits are first guesses. With the stock rocket, the first contract makes $37,240 with the booster landed and loses $6,410 without.
+- Only the two radar contracts need a changed rocket. The stock one does the other three.
 - Guidance: Matt flew `0.3.0-alpha.1` and said it flies good but feels a bit too guided, maybe because it's a test. Hints and the assist share one switch. If the hints are the problem, give them their own.
 - Speed: Matt said the hopper may be a little slow but it's hard to judge. It's 15 m/s sideways, 12 up and 10 down with the assist on. There are now grey buildings round the pad to judge it by, so ask again before changing the numbers: a 60 m tower, a 15 m hangar, a 50 m assembly hall, 10 m light poles every 50 m going north, and a person 1.8 m tall.
 - Engine cutting and relighting: Matt didn't notice it. It only starts after about 90 s of hovering, so check that a flight that long was flown before calling it settled. The other fix is an engine that goes down to about 15%.
@@ -23,6 +33,9 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 
 ## Works
 
+- The full loop in Unity. A test plays it with a career of its own: it changes the rocket, calls a launch off and gets the money back, flies a contract on autopilot, gets paid, crashes the next one and buys another. The money and the save matched at every step.
+- Changed rockets: all five contracts can be done on autopilot with the booster coming home. Pretend players flew six changed rockets by hand, to orbits from 100 to 200 km.
+- The build screen's line about the autopilot comes from flying the whole launch in the background.
 - Hopper (HP-1): up 150 m, 35 m across, lands on its legs on the mark.
 - Hopper by hand, in Unity: keys, mouse, readouts, a flame, and round ground out to the horizon. It takes off, hovers, follows the camera's directions, and lands safely with the assist whether nearly full or nearly empty.
 - Booster by hand, in Unity: it starts where it's let go. Pretend key presses with the assist on landed it 2.0 m from the middle of the pad. Legs swing down, grid fins fold out, and one flame of nine burns for landing. A white ring marks the pad and a yellow cross marks where it would land, at the same size from any distance.
@@ -49,26 +62,32 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 | Halves parting | on | 673 km | 0.0005 | 0.0006 | 5.3 |
 | Just swapped to the booster | on | 675 km | 0.0003 | 0.0015 | 3.9 |
 
-- Speed at 1080p, on battery, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
+- Speed at 1080p in `0.4.0-alpha`, plugged in, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
 
 | Flight | Slowest 1% of frames | Slowest frame | Frames over 11.1 ms |
 | --- | --- | --- | --- |
-| Hopper, one hop | 9.3 ms | 14.4 ms | 2 of 4,182 |
-| Booster, first 12 s | 9.3 ms | 16.1 ms | 2 of 1,438 |
-| Booster, last 6 km | 9.3 ms | 17.5 ms | 3 of 5,714 |
-| Launch, first 15 s | 9.1 ms | 21.7 ms | 4 of 1,781 |
-| Launch, halves parting | 9.3 ms | 16.7 ms | 2 of 1,634 |
-| Launch, booster's last 6 km | 16.7 ms | 17.6 ms | 182 of 5,437 |
+| Hopper, one hop | 9.3 ms | 25.1 ms | 6 of 4,176 |
+| Booster, first 12 s | 9.3 ms | 25.0 ms | 3 of 1,437 |
+| Booster, last 6 km | 9.3 ms | 16.7 ms | 2 of 5,715 |
+| Launch, first 15 s | 9.3 ms | 10.3 ms | 0 of 1,790 |
+| Launch, halves parting | 16.7 ms | 18.4 ms | 23 of 1,612 |
+| Launch, booster's last 6 km | 16.7 ms | 25.0 ms | 198 of 5,433 |
 
 ## Not in yet
 
 - Heat and breaking up. The booster hits 22 kPa on the way down and takes no harm.
+- More than five contracts, and anything to spend money on besides rockets.
+- Keeping a landed booster to fly again. It turns into money.
 - Side boosters. Parts can go round the side; whole stacks can't.
 - Wind.
-- Tank prices.
 
 ## Known limits
 
+- A booster with one long tank, or one long and one medium, can't get home on autopilot. Three long tanks crash or miss the pad by over 200 m, so they aren't offered.
+- The ascent assist used to round out orbits too early when they were higher than 100 km. It now waits, and only tests have flown it that way.
+- Quitting during a flight loses the rocket.
+- The loop test stalled once in about 80 starts, right after the first launch was bought, and the cause isn't known. It didn't come back in 50 more. The test now stops after 15 s and says which scene it was in.
+- The loop test needs its window in front, because Unity's menus ignore the mouse otherwise. It fails with `LostFocus` set to `true`.
 - OR-1 can't be let go in thick air. At 24 km the booster tumbled at 200 degrees a second, so the autopilot now coasts to about 37 km first. A player who separates early will still see that.
 - The first stage tumbles if its engine stops above 9 kPa of dynamic pressure, which is about the first 80 s. The assist waits that out, but running out of propellant or turning the assist off doesn't.
 - The used second stage disappears once the satellite is let go.
@@ -77,7 +96,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Sideways air forces are for slender rockets below the speed of sound and are only rough above it.
 - The formulas for fixed fins are in, but no stock rocket has them and no test covers them.
 - Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
-- The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9 and 16.7 ms in three runs, and 41 ms in a fourth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6 and 9.3 ms. The cause isn't known. Losing focus doesn't explain it: the 16.7 ms run kept it.
+- The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.
 - Letting the satellite go before it's in orbit loses it, and nothing stops a player pressing X twice.

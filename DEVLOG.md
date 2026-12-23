@@ -45,3 +45,12 @@ Matt hasn't flown this one yet. Only pretend players have.
 
 ![Lifting off on nine engines](devlog/0.3.0-alpha-lifting-off.jpg)
 ![The booster just after it's let go, with the second stage pulling away](devlog/0.3.0-alpha-parted.jpg)
+
+## 0.4.0-alpha: full loop (2026-12-22)
+
+A reason to launch. You take a contract, change the rocket to suit the satellite, pay for it, fly it and get paid. A booster that lands gives most of its price back, so landing it is where the money is. The base screen flies your rocket on autopilot in the background and tells you how it would go.
+
+Matt hasn't played it yet.
+
+![The base after the first contract](devlog/0.4.0-alpha-base.jpg)
+![A rocket that's too small for its contract](devlog/0.4.0-alpha-too-small.jpg)

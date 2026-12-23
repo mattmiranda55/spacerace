@@ -25,6 +25,16 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
 - Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs, 8 for folding ones, which have to be down), 3 m/s sideways, 10 degrees of tilt.
 
+## The loop
+
+- Take a contract, change a stock rocket to suit it, launch, bring the booster back, get paid. The game saves itself.
+- Building is a few choices on a stock rocket: tanks for each stage, and whether the booster has legs and fins. A full editor can come later if this turns out too thin.
+- The build screen shows what the autopilot would manage with that rocket, by flying it. Nobody has to know rocket equations to find out it's too small.
+- The satellite belongs to the customer. The player pays for the rocket and its propellant.
+- A contract pays when the satellite is let go in the right orbit, give or take 15% of its height.
+- A booster that lands in one piece gives back 90% of its price, wherever it lands.
+- Money can go below zero, with no interest, and the player can always launch again.
+
 ## Engine and speed
 
 - Unity 6.7 LTS, URP, C#. Stay on 6.7 until Unity 7 settles.
@@ -48,7 +58,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 ## Art
 
-- Grey boxes at real size, with fixed attachment points, until the loop is fun. Then one finished scene to approve, which has to look right and hit 60 fps.
+- Grey boxes at real size, with fixed attachment points, until the loop is fun. After `0.4.0-alpha` comes a small pass on flame, smoke, sound and camera shake, because they change how flying feels. Then one finished scene to approve, which has to look right and hit 60 fps.
 - No code or art from the old game. Its part numbers are starting points.
 
 ## Versions

@@ -3,23 +3,31 @@ using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace SpaceRace.Flying
 {
-    /// <summary>A whole launch: the satellite goes to orbit and the booster comes back to the pad. The player flies one and can swap.</summary>
+    /// <summary>A whole launch: the satellite goes to orbit and the booster comes back to the pad. The player flies one and can swap. On a contract, every rocket is paid for.</summary>
     public sealed class LaunchFlight : HandFlight
     {
         public const string Scene = "Launch";
 
         /// <summary>Seconds the camera takes to look at the middle of what's left when part of the rocket goes.</summary>
         private const double FocusLag = 0.5;
+        private const double PracticeOrbit = 100_000;
         /// <summary>Going faster stops this long before the next burn, in seconds.</summary>
         private const double SlowBeforeBurn = 10;
 
+        /// <summary>Seconds a question about leaving a flight stays up.</summary>
+        private const double AskFor = 4;
+
+        private Contract? _contract;
         private Rocket _rocket = null!;
         private RocketModel _upper = null!, _booster = null!;
         private LaunchPanel _panel = null!;
         private bool _fast;
+        private Key _askedAbout;
+        private double _askedUntil;
 
         public Mission? Mission { get; private set; }
         protected override HandControls Pilot => Mission!.Hands;
@@ -27,19 +35,67 @@ namespace SpaceRace.Flying
 
         private void Start()
         {
-            _rocket = StockParts.Load().Build("OR-1");
+            _contract = CareerGame.Flying;
+            _rocket = _contract == null ? CareerGame.Parts.Build(RocketPlan.Stock) : CareerGame.Build(CareerGame.Career!.Plan, _contract);
             _upper = new RocketModel(_rocket, Paints);
             _booster = new RocketModel(_rocket.Alone(0), Paints);
-            _panel = new LaunchPanel(GroundSite.Homebase);
+            _panel = new LaunchPanel(GroundSite.Homebase, _contract);
             Begin(45);
         }
 
         protected override FlightView NewView()
         {
             _panel.Restart();
-            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, Mission?.AscentAssist != false, Mission?.LandingAssist != false);
+            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, _contract?.Orbit ?? PracticeOrbit, Mission?.AscentAssist != false, Mission?.LandingAssist != false);
             return new MissionView(new MissionClock(Mission), _upper, _booster, Pad, Ground, Lens);
         }
+
+        /// <summary>On a contract that's another rocket to pay for, unless this one is still on the pad.</summary>
+        public override void StartOver()
+        {
+            if (_contract != null && !OnThePad)
+            {
+                if (!Sure(Key.R)) return;
+                if (Paid)
+                {
+                    GoToBase();
+                    return;
+                }
+                CareerGame.Launch(_contract, CareerGame.Career!.Plan);
+            }
+            _askedUntil = 0;
+            base.StartOver();
+        }
+
+        private bool OnThePad => Mission!.Upper.State.Phase == FlightPhase.Grounded && !Mission.Upper.State.EngineOn;
+        private static bool Paid => CareerGame.Career!.Last!.Paid > 0;
+
+        protected override void GoElsewhere(Keyboard keys)
+        {
+            if (_contract == null) base.GoElsewhere(keys);
+            else if (keys.bKey.wasPressedThisFrame && (OnThePad || Sure(Key.B))) GoToBase();
+        }
+
+        private void GoToBase()
+        {
+            if (OnThePad) CareerGame.CallOff();
+            else CareerGame.Leave();
+            SceneManager.LoadScene(CareerGame.BaseScene);
+        }
+
+        /// <summary>Asks before giving up something that's still flying. The same key again means yes.</summary>
+        private bool Sure(Key key)
+        {
+            if (Mission!.Over || _askedAbout == key && Time.timeAsDouble < _askedUntil) return true;
+            _askedAbout = key;
+            _askedUntil = Time.timeAsDouble + AskFor;
+            WriteTextNow();
+            return false;
+        }
+
+        private string Question => Time.timeAsDouble >= _askedUntil ? "" : _askedAbout == Key.R && !Paid
+            ? $"Press R again to give this rocket up and buy another for {Instruments.Dollars(CareerGame.Career!.Last!.Cost)}."
+            : $"Press {_askedAbout} again to go back to base. Whatever is still flying is lost.";
 
         protected override void Measure(string path) => gameObject.AddComponent<LaunchMeasure>().Begin(this, path);
 
@@ -54,6 +110,8 @@ namespace SpaceRace.Flying
             _fast = keys.tKey.isPressed && !keys.spaceKey.isPressed && NothingToDo(mission);
 
             ChaseCamera chase = View.Chase;
+            // Null once the player has left, which can be earlier in this same frame.
+            if (CareerGame.Flying != null) CareerGame.Settle(mission);
             chase.Focus += (View.Rocket.Middle(Flight.State) - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
         }
 
@@ -80,7 +138,7 @@ namespace SpaceRace.Flying
 
         protected override void DrawInstruments()
         {
-            if (Mission != null) _panel.Write(Mission, Instruments, _fast ? FastText : "");
+            if (Mission != null) _panel.Write(Mission, Instruments, _fast ? FastText : "", Question);
         }
     }
 }

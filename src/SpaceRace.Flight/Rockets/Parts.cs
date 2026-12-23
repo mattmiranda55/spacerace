@@ -22,8 +22,7 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double Length { get; set; }
         /// <summary>Empty mass.</summary>
         [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
-        /// <summary>Missing until the career needs it (0.4.0).</summary>
-        public double? Price { get; set; }
+        [JsonProperty(Required = Required.Always)] public double Price { get; set; }
         public double Propellant { get; set; }
         /// <summary>Turning force of built-in cold-gas thrusters, about any axis. Their gas isn't counted yet.</summary>
         public double ThrusterTorque { get; set; }
@@ -131,7 +130,7 @@ namespace SpaceRace.Flight
         private sealed class PartsFile { [JsonProperty(Required = Required.Always)] public List<PartSpec> Parts { get; set; } = new List<PartSpec>(); }
         private sealed class DesignsFile { [JsonProperty(Required = Required.Always)] public List<DesignSpec> Designs { get; set; } = new List<DesignSpec>(); }
 
-        private static readonly JsonSerializerSettings Strict =
+        internal static readonly JsonSerializerSettings Strict =
             new JsonSerializerSettings { MissingMemberHandling = MissingMemberHandling.Error };
 
         private readonly Dictionary<string, PartSpec> _parts;
@@ -153,8 +152,10 @@ namespace SpaceRace.Flight
         public PartSpec Part(string id) =>
             _parts.TryGetValue(id, out PartSpec? p) ? p : throw new ArgumentException($"No part called '{id}'.");
 
-        public Rocket Build(string designId) =>
-            _designs.TryGetValue(designId, out DesignSpec? d) ? Build(d) : throw new ArgumentException($"No design called '{designId}'.");
+        public DesignSpec Design(string id) =>
+            _designs.TryGetValue(id, out DesignSpec? d) ? d : throw new ArgumentException($"No design called '{id}'.");
+
+        public Rocket Build(string designId) => Build(Design(designId));
 
         public Rocket Build(DesignSpec design) => new Rocket(design, Part);
     }

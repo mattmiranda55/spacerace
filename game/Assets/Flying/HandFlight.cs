@@ -11,7 +11,7 @@ namespace SpaceRace.Flying
     /// <summary>A rocket flown by hand: the camera, the keys every flight shares, and starting again.</summary>
     public abstract class HandFlight : MonoBehaviour
     {
-        public const string SharedKeys = "R  try again\nMouse  look, scroll to zoom\nEsc  free the mouse\n1 / 2 / 3  hopper / booster / launch";
+        public const string SharedKeys = "R  try again\nMouse  look, scroll to zoom\nEsc  free the mouse\n1 / 2 / 3  hopper / booster / launch\nB  back to base";
 
         protected const double FastPace = 5;
         protected static readonly string FastText = FormattableString.Invariant($"\n{FastPace:F0} times faster");
@@ -60,7 +60,7 @@ namespace SpaceRace.Flying
         {
             Pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
             Ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
-            StartOver();
+            Show(NewView());
             View.Chase.Distance = cameraDistance;
             View.Chase.Pitch = 0.2;
 
@@ -69,10 +69,11 @@ namespace SpaceRace.Flying
 
             string? path = RunInfo.PathAfter("-measure");
             if (path == null) Cursor.lockState = CursorLockMode.Locked;
+            else if (MeasureRun.Going != null) MeasureRun.Going.Take(this);
             else Measure(path);
         }
 
-        public void StartOver() => Show(NewView());
+        public virtual void StartOver() => Show(NewView());
 
         protected void Show(FlightView view)
         {
@@ -100,15 +101,21 @@ namespace SpaceRace.Flying
         private void LateUpdate()
         {
             Keyboard keys = OnlyKeyboard ?? Keyboard.current;
-            if (keys.digit1Key.wasPressedThisFrame) SceneManager.LoadScene(HopperFlight.Scene);
-            if (keys.digit2Key.wasPressedThisFrame) SceneManager.LoadScene(BoosterFlight.Scene);
-            if (keys.digit3Key.wasPressedThisFrame) SceneManager.LoadScene(LaunchFlight.Scene);
             if (_view == null) return;
+            GoElsewhere(keys);
             Look(Mouse.current);
             Steer(keys);
             View.Frame(Time.deltaTime * Pace);
             Atmosphere air = CelestialBody.Earth.Air;
             _lens.backgroundColor = Color.Lerp(Color.black, _sky, (float)(air.Density(Flight.Altitude) / air.Density(0)));
+        }
+
+        protected virtual void GoElsewhere(Keyboard keys)
+        {
+            if (keys.digit1Key.wasPressedThisFrame) SceneManager.LoadScene(HopperFlight.Scene);
+            if (keys.digit2Key.wasPressedThisFrame) SceneManager.LoadScene(BoosterFlight.Scene);
+            if (keys.digit3Key.wasPressedThisFrame) SceneManager.LoadScene(LaunchFlight.Scene);
+            if (keys.bKey.wasPressedThisFrame) SceneManager.LoadScene(CareerGame.BaseScene);
         }
 
         private void Look(Mouse mouse)

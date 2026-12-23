@@ -42,7 +42,7 @@ dotnet test
 
 Add a file name such as `flight.csv` after `hop`, `satellite` or `booster` to save the flight for a spreadsheet.
 
-## Fly the hopper, the booster or a whole launch
+## Play
 
 You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project closed in the editor:
 
@@ -52,16 +52,24 @@ You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project close
 
 With the project open in the editor, use **Space Race > Build Mac app** instead.
 
-Then fly. The keys are on the screen. It opens on the hopper. Press 2 to land the booster, 3 for a whole launch and 1 to come back:
+Then play. It opens at the base, where you pick a contract, change the rocket and launch. Practice flights are at the bottom and cost nothing. In flight, the keys are on the screen:
 
 ```bash
 open out/SpaceRace.app
 ```
 
-Time it. It flies itself with pretend key presses, then saves the numbers and some pictures:
+Your career is saved in `~/Library/Application Support/Space Race/Space Race/career.json`.
+
+Check the whole loop. It plays itself with a career of its own, checks the money and saves some pictures. It takes about 25 seconds:
 
 ```bash
-"out/SpaceRace.app/Contents/MacOS/Space Race" -measure out/hopper/results.json
+"out/SpaceRace.app/Contents/MacOS/Space Race" -measure out/loop/results.json
+```
+
+Time the hopper. It flies itself with pretend key presses, then saves the numbers and some pictures:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -hopper -measure out/hopper/results.json
 ```
 
 The same for the booster, which takes a bit over a minute, and the whole launch, which takes a minute and a half:
@@ -92,8 +100,8 @@ Measure the shake and the speed. It takes about two minutes and saves the number
 
 ## Where things are
 
-- `data/`: parts and stock rockets. Change a number here and fly again; no code needed.
-- `src/SpaceRace.Flight/`: the flight simulation. Plain C#, no game engine.
+- `data/`: parts, stock rockets and contracts. Change a number here and fly again; no code needed.
+- `src/SpaceRace.Flight/`: the flight simulation, contracts and money. Plain C#, no game engine.
 - `game/`: the Unity project. It compiles `src/SpaceRace.Flight/` from source.
 - `devlog/`: the pictures in DEVLOG.md.
 - `results/`: saved measurements, with the date, version and machine.

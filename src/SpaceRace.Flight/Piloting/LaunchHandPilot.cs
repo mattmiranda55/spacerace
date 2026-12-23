@@ -17,14 +17,22 @@ namespace SpaceRace.Flight
         /// <summary>Share of the wanted height that's worth rounding out at, instead of climbing on.</summary>
         private const double HighEnough = 0.85;
 
+        /// <summary>Seconds before the best moment that a burn already going counts as rounding out.</summary>
+        private const double NearlyTime = 20;
+
         private readonly Ascent _ascent = new Ascent();
-        private readonly double _altitude;
+        private readonly double _altitude, _boosterReserve;
         private Vec3d _toRound;
         // As if already held, so a key that was down for the other half doesn't light this one.
         private bool _keyDown = true;
 
         /// <param name="altitude">Height of the orbit to help with, in meters.</param>
-        public LaunchHandPilot(double altitude) { _altitude = altitude; }
+        /// <param name="boosterReserve">Share of the first stage's propellant to leave in it.</param>
+        public LaunchHandPilot(double altitude, double boosterReserve)
+        {
+            _altitude = altitude;
+            _boosterReserve = boosterReserve;
+        }
 
         public bool AscentAssist = true;
 
@@ -35,8 +43,12 @@ namespace SpaceRace.Flight
         public bool Stopping { get; private set; }
 
         /// <summary>High enough at the top, and out of the air. All that's left is to round out the orbit.</summary>
-        public bool Rounding(Flight flight) =>
-            flight.Altitude > flight.Body.Air.Top && Ascent.Apoapsis(flight) > _altitude * HighEnough;
+        public bool Rounding { get; private set; }
+
+        /// <summary>A burn that started on the way up is still a climb out of the air, until it's nearly time to round out.</summary>
+        private bool IsRounding(Flight flight) =>
+            flight.Altitude > flight.Body.Air.Top && Ascent.Apoapsis(flight) > _altitude * HighEnough
+            && (Rounding || !flight.State.EngineOn || Ascent.InOrbit(flight) || Ascent.SecondsToRounding(flight) < NearlyTime);
 
         public override void Fly(Flight flight)
         {
@@ -59,10 +71,11 @@ namespace SpaceRace.Flight
             }
             LetGoOfNose();
             if (flight.Altitude > flight.Body.Air.Top) flight.DropFairing();
+            Rounding = IsRounding(flight);
             // Pressed once, not held: these burns are long.
             if (pressed) flight.Ignite();
             Stopping = s.EngineOn && !pressed && (Stopping || Climb < 0);
-            if (Rounding(flight)) RoundOut(flight);
+            if (Rounding) RoundOut(flight);
             else GoUp(flight);
             // It keeps to its path until the air has nearly thinned enough.
             if (!Stopping || flight.Read().DynamicPressure > Ascent.ThickAir * 1.2) return;
@@ -70,9 +83,9 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Nearly high enough for the first stage, or nearly out of propellant for it.</summary>
-        private static bool StopsSoon(Flight flight) => flight.State.Stage == 0
+        private bool StopsSoon(Flight flight) => flight.State.Stage == 0
             && (Ascent.Apoapsis(flight) > Ascent.StagingApoapsis * 0.85
-                || flight.State.Propellant[0] < flight.Rocket.Stages[0].Propellant * (Mission.BoosterReserve + 0.05));
+                || flight.State.Propellant[0] < flight.Rocket.Stages[0].Propellant * (_boosterReserve + 0.05));
 
         private void GoUp(Flight flight)
         {
