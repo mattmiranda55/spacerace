@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and flown by Matt. **Next:** real recordings for the engines, crashes and stages parting, then one finished scene to approve.
+**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and flown by Matt. **Next:** choose the look and build one finished scene to approve, then real recordings for the engines, crashes and stages parting.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -9,6 +9,15 @@
 ## Matt on `0.4.1-alpha`
 
 Flown and merged. The sound is good in space, but tinny near the ground, like something metallic banging around. The engine sound has since lost its high crackle and most of what's above 300 Hz. Matt hasn't heard the new one yet. Matt hasn't said anything about the camera shake, or whether dust hides too much of the pad while landing.
+
+## Sound recordings, for later
+
+Matt wants real recordings, but graphics come first. The search has only started, nothing is downloaded, and no license has been checked on the file's own page. To look at first:
+
+- NASA's Artemis audio library, https://www.nasa.gov/artemisaudio. Search results say it's free to use if it doesn't look like NASA endorses the game.
+- Freesound launch recordings: Atlas V (https://freesound.org/s/244181), Falcon 9 (https://freesound.org/people/CocoaBeachProductions/sounds/248111) and a distant rumble from Canaveral (https://freesound.org/people/felix.blume/sounds/613855). Their licenses didn't show in the search.
+- Sonniss GDC bundles, https://sonniss.com/gdc-bundle-license. Reported as free for commercial games. Check for engines and explosions in the file list.
+- For a crash, "mechanical explosion" on OpenGameArt, https://opengameart.org/content/mechanical-explosion, listed as CC0.
 
 ## Still to hear from Matt about `0.4.0-alpha`
 
