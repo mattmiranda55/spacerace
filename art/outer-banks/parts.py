@@ -100,6 +100,30 @@ def engine_vac(b, L):
     for a in (math.pi / 4, -math.pi * .75): door(b, a, 1.17, .3, .22, cream)
     nozzle(b, 0, 0, .6, .72, 48, 5, .3); plumbing(b, .9, .72, .6, .72)
 
+def solid(b, L):
+    """Segments pinned together over a flared skirt, with small rockets on the skirt that pull it clear once it's let go."""
+    skirt = SIZES['solid_long_16']['skirt']; wide, z0, z1 = skirt['diameter'] / 2, skirt['bottom'], skirt['top']; hi = L - .5; n = round((hi - z1) / 2.6); each = (hi - z1) / n
+    front = round((CABLE + 1) / (2 * math.pi) * 96) % 96; joints = [z1 + each * k for k in range(n + 1)]; courses = []
+    for j in range(n):
+        lo, up = joints[j] + .06, joints[j + 1] - .06; mid = (lo + up) / 2; tall = each * .24
+        check = lambda k, _, j=j: black if (k - front + 5 + 24 * (j % 2)) % 48 < 10 else cream
+        courses += [(lo - (.12 if j else .06), lo, .022, metal), (lo, mid - tall, 0, cream), (mid - tall, mid + tall, 0, check), (mid + tall, up, 0, cream)]
+    skin(b, courses + [(hi - .06, hi + .06, .022, metal), (hi + .06, hi + .09, 0, brass), (hi + .09, L - .06, 0, orange), (L - .06, L - GAP, .014, metal)], joints[1:] + [L - .06])
+    for z in joints[1:]:
+        for k in range(24): p = on(2 * math.pi * k / 24, z, R + .022); plate(b, p, .035, .075, .014, black, .008)
+    for a in (CABLE + 1, CABLE + 1 + math.pi): letters(b, 'SOLID', a, (hi + .03 + L) / 2, .14, cream)
+    cable(b, z1 + .12, hi - .12, cream)
+    at = lambda z: wide + (R - wide) * (z - z0) / (z1 - z0); steep = (wide - R) / (z1 - z0)
+    b.lathe([(at(z), z) for z in (z0 + .1, z0 + .4, z1 - .3, z1 - .06)] + [(R + .022, z1 - .06), (R + .022, z1)], 96, cream, cap=False, sure=True, grime=grimy(z1, z0 + .1))
+    b.lathe([(wide - .06, z0), (wide + .015, z0), (wide + .015, z0 + .1), (at(z0 + .1), z0 + .1)], 96, black, cap=False, sure=True); b.lathe([(.3, z0 + .1), (wide - .06, z0 + .1), (wide - .06, z0)], 96, inside, cap=False)
+    for k in range(24):
+        a = 2 * math.pi * (k + .5) / 24; b.beam(*[((at(z) + .004) * math.cos(a), (at(z) + .004) * math.sin(a), z) for z in (z0 + .16, z1 - .12)], .016, cream)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2; p = lambda x, z, up: ((at(z) + up) * math.cos(a) - x * math.sin(a), (at(z) + up) * math.sin(a) + x * math.cos(a), z + up * steep)
+        lo, up = z0 + .38, z0 + .94; ring = lambda w, c, d: [p(x, z, d) for x, z in ((-w, lo + c), (-w + c, lo), (w - c, lo), (w, lo + c), (w, up - c), (w - c, up), (-w + c, up), (-w, up - c))]
+        b.hull(ring(.13, .04, -.02) + ring(.13, .04, .1) + ring(.09, .03, .15), [tuple(range(16, 24))] + [(8 * j + k, 8 * j + (k + 1) % 8, 8 * j + 8 + (k + 1) % 8, 8 * j + 8 + k) for j in (0, 1) for k in range(8)], metal)
+        for x in (-.055, .055): b.beam(p(x, lo + .03, .07), p(x, lo - .11, .085), .02, bell, 14, .042)
+    b.lathe([(.44, z0 + .12), (.44, z0 + .04), (.38, z0 + .02), (.38, z0 - .05), (.31, z0 - .07), (.31, z0 - .14), (.24, z0 - .16)], 48, black, cap=False); nozzle(b, 0, 0, .5, .72, 48, 3, .42)
 def tank(b, L, paint, checks):
     """A band where the two tanks inside meet. Checks go under the top edge of a tank with nothing on it."""
     edge = .05; skirt = min(.34, L * .12); lo, hi = edge + skirt, L - edge - skirt; split = lo + (hi - lo) * .42; band = min(.34, (hi - lo) * .16); rows, tall = {6.4: (3, .55), 3.2: (2, .4)}.get(L, (0, 0)) if checks else (0, 0); clear = hi - .06 - rows * tall if rows else hi
@@ -158,6 +182,15 @@ def vents(b, z, r):
     for k in range(8): p = on(k * math.pi / 4 + math.pi / 8, z, r); stud(b, p, 0, 0, .055, .01, metal, 14); stud(b, p, 0, 0, .038, .013, inside, 14)
 def nose_blunt(b, L):
     prof = [(max(R * math.cos(math.pi / 2 * j / 18), .02), .07 + (L - .16) * math.sin(math.pi / 2 * j / 18)) for j in range(19)]; b.lathe([(R + .012, GAP), (R + .012, .06), (R, .07)], 96, metal); shell_of(b, prof, 10, .06, cream); latches(b, prof, (.2, .4)); b.lathe([(.04, L - .12), (.012, L - GAP)], 12, brass)
+def pointed(b, L, curve, tip):
+    """A nose with a metal foot, a painted band, and an orange tip from a point on its outline."""
+    prof = [(R, .07), (R - .001, .11), (R - .002, .19), (R - .003, .2)] + curve; b.lathe([(R + .012, GAP), (R + .012, .06), (R, .07)], 96, metal); end = shell_of(b, prof, tip, .06, lambda k, j: black if j == 1 else cream)
+    top = prof[end][1]; latches(b, prof, [.32 + (top - .5) * k / 4 for k in range(5)]); b.lathe([(prof[-1][0], prof[-1][1] - .02), (.012, L - GAP)], 16, brass)
+def nose_ogive(b, L):
+    H = L - .3; rho = (R * R + H * H) / (2 * R); pointed(b, L, [(math.sqrt(rho * rho - h * h) + R - rho, .2 + h) for h in (H * k / 20 for k in range(1, 20))] + [(.02, L - .1)], 18)
+def nose_cone(b, L): pointed(b, L, [(R + (.03 - R) * k / 16, .2 + (L - .3) * k / 16) for k in range(1, 17)], 15)
+def nose_two_cone(b, L):
+    knee = (R * .68, .2 + (L - .3) * .52); low = [(R + (knee[0] - R) * k / 8, .2 + (knee[1] - .2) * k / 8) for k in range(1, 9)]; pointed(b, L, low + [(knee[0] + (.03 - knee[0]) * k / 8, knee[1] + (L - .1 - knee[1]) * k / 8) for k in range(1, 9)], 11)
 def fairing(b, L):
     skin(b, [(GAP, .06, .014, metal), (.06, .16, 0, cream), (.16, .185, 0, orange), (.185, L - GAP, 0, black)], (.06,))
     for k in range(12): p = on(k * math.pi / 6 + math.pi / 12, .24); plate(b, p, .09, .09, .024, metal, .015)
@@ -264,7 +297,7 @@ def side_coupler(b, L):
         for a, c in ((.2, L - .2), (L - .2, .2)): b.beam((x * .15, y + .004, a), (x * .15, -y - .004, c), .018, redlead, 8)
 
 MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
-    nose_blunt_16=nose_blunt, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
+    solid_short_16=solid, solid_long_16=solid, nose_blunt_16=nose_blunt, nose_ogive_16=nose_ogive, nose_cone_16=nose_cone, nose_two_cone_16=nose_two_cone, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
 MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')})
 missing = set(SIZES) - set(MAKERS)
 if missing: raise ValueError(f'No model for {missing}')

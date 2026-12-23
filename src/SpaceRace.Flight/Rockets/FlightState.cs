@@ -19,9 +19,10 @@ namespace SpaceRace.Flight
         public Vec3d TurnRate;
         /// <summary>Lowest stage still attached.</summary>
         public int Stage;
-        /// <summary>Kilograms left in each stage, or in each section of a rocket from the VAB.</summary>
+        /// <summary>Kilograms left in each stage. For a rocket from the VAB, in the tanks of each section and then in each solid booster.</summary>
         public double[] Propellant = System.Array.Empty<double>();
         public bool Fairing;
+        /// <summary>For every engine that can be shut down.</summary>
         public bool EngineOn;
         /// <summary>Burns only the engines meant for landing.</summary>
         public bool LandingEngines;

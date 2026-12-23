@@ -147,3 +147,14 @@ A small rocket with nothing to steer it tumbles 5 s after lift-off. With four fi
 Booster landings sometimes went from 120 frames a second to about 55 and stayed there until touchdown. The game was only working for 3 ms of each slow frame. The rest was spent waiting for macOS to take it, and the long stutters all started at about 9 or 39 seconds past the minute.
 
 Unity has a setting for pacing frames on Macs that comes switched off. With it on, all ten landings held 120. Nothing looks different, so there's no picture for this one.
+
+## 0.6.0-alpha.7: solid boosters and noses (2026-12-23)
+
+Two solid boosters and three noses, modeled from the old game's shapes in this game's colors. A solid booster is segments pinned together over a flared skirt. Once it's lit it burns flat out until it's empty: no throttle, no off switch. Two long ones on side couplers lift a rocket that can't get off the pad on its own engine.
+
+The noses are a curve, a cone and two cones stacked. They all drag less than the blunt one.
+
+![Two long boosters burning](devlog/0.6.0-alpha.7-burning.jpg)
+![Building it in the VAB, with the new noses in the list](devlog/0.6.0-alpha.7-vab.jpg)
+![Empty boosters let go](devlog/0.6.0-alpha.7-parting.jpg)
+![The boosters and noses in Blender](devlog/0.6.0-alpha.7-blender.jpg)

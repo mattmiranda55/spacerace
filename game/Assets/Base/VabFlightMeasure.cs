@@ -13,14 +13,14 @@ using Pose = SpaceRace.Flight.Pose;
 
 namespace SpaceRace.Base
 {
-    /// <summary>Launches two rockets from the VAB with key presses, a stock one and one with side boosters. Saves pictures, times frames and quits.</summary>
+    /// <summary>Launches three rockets from the VAB with key presses: a stock one, one with side boosters and one with solid boosters. Saves pictures, times frames and quits.</summary>
     public sealed class VabFlightMeasure : ScreenMeasure
     {
         private sealed class Results : RunInfo
         {
-            public FrameTimer.Speed LiftOff = new FrameTimer.Speed(), Parting = new FrameTimer.Speed();
+            public FrameTimer.Speed LiftOff = new FrameTimer.Speed(), Parting = new FrameTimer.Speed(), Solids = new FrameTimer.Speed();
             public double SteeredTo, StockHighestKm, BoosterApart;
-            public bool EmptyStays, OnThePad, LiftedOff, Steered, StageParted, FairingGone, SatelliteGone, StillInTheVab, BoostersLit, BoostersParted, CoreLit, FlewStraight, BoostersCrashed, StartedAgain, LostFocus, Passed;
+            public bool EmptyStays, OnThePad, LiftedOff, Steered, StageParted, FairingGone, SatelliteGone, StillInTheVab, BoostersLit, BoostersParted, CoreLit, FlewStraight, BoostersCrashed, StartedAgain, SolidsStageFirst, SolidsLit, SolidsKeptBurning, SolidsBurntOut, SolidsParted, LostFocus, Passed;
         }
 
         private readonly Results _results = new Results();
@@ -138,12 +138,64 @@ namespace SpaceRace.Base
             yield return Frames(20);
             _results.StartedAgain = Built.Pieces.Count == 0 && Rocket.State.Phase == FlightPhase.Grounded && Rocket.State.NextStage == 0;
             yield return Picture("14 started again");
+            yield return Solids();
 
             _results.LostFocus = LostFocus;
             _results.Passed = typeof(Results).GetFields().Where(check => check.FieldType == typeof(bool) && check.Name != "Passed" && check.Name != "LostFocus").All(check => (bool)check.GetValue(_results));
             _results.Save(SavePath);
             Debug.Log($"VAB flight {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(_results.Passed ? 0 : 1);
+        }
+
+        private IEnumerator Solids()
+        {
+            yield return Press(Key.Escape);
+            yield return Frames(20);
+            yield return Click("Back to the VAB");
+            yield return AtVab();
+            _shop.Open(WithSolids());
+            _results.SolidsStageFirst = _shop.Staging.Stages[0].Single().Spec.Engine!.Solid && _shop.Staging.Stages.Count == 2;
+            yield return ClickWithMouse("Engines");
+            yield return Frames(60);
+            yield return Picture("15 solids in the VAB");
+            yield return ClickWithMouse("Aero");
+            yield return ClickWithMouse("Split rocket");
+            yield return Frames(30);
+            yield return Picture("16 solids apart");
+            yield return ClickWithMouse("Icon stack");
+            yield return ToThePad();
+            yield return Picture("17 solids on the pad");
+            RealTime(true);
+            yield return Frames(30);
+            Vec3d up = Rocket.Nose;
+            yield return Press(Key.X);
+            double lit = Built.Time;
+            _results.SolidsLit = Rocket.EnginesLit == 2;
+            var timer = new FrameTimer();
+            while (Built.Time < lit + 3)
+            {
+                yield return null;
+                timer.Tick();
+            }
+            yield return Picture("18 solids lifting off");
+            yield return Frames(5);
+            Hold(Key.LeftCtrl);
+            while (Built.Time < lit + 10)
+            {
+                yield return null;
+                timer.Tick();
+            }
+            Hold();
+            _results.Solids = timer.Read();
+            _results.SolidsKeptBurning = Rocket.EnginesLit == 2;
+            yield return Picture("19 solids burning");
+            RealTime(false);
+            while (Rocket.Burning && Built.Time < lit + 60) yield return null;
+            _results.SolidsBurntOut = Math.Abs(Built.Time - lit - 41.7) < 0.5;
+            yield return Press(Key.X);
+            yield return FlyTo(Built.Time + 0.7);
+            _results.SolidsParted = Built.Pieces.Count == 2 && Rocket.EnginesLit == 9 && Vec3d.Angle(up, Rocket.Nose) < 2 * Constants.Degree;
+            yield return Picture("20 solids parted");
         }
 
         private IEnumerator AtVab()
@@ -173,32 +225,52 @@ namespace SpaceRace.Base
 
         private static Craft WithBoosters()
         {
-            var parts = new List<CraftPart>();
-            double height = 3;
-            foreach (string id in new[] { "engine_sl_16", "tank_long_16", "guidance_16", "nose_blunt_16" })
-            {
-                PartSpec spec = CareerGame.Parts.Part(id);
-                parts.Add(new CraftPart(parts.Count + 1, spec, parts.Count == 0 ? (int?)null : parts.Count, new Pose(new Vec3d(0, height, 0), Quatd.Identity), Quatd.Identity, 0));
-                height += spec.Length;
-            }
+            List<CraftPart> parts = Stacked("engine_sl_16", "tank_long_16", "guidance_16", "nose_blunt_16");
             foreach (int side in new[] { 1, -1 })
             {
                 int first = parts.Count + 1;
-                Add("side_coupler_16", 2, new Vec3d(0.95 * side, 6.05, 0), Out(side * 90), 1);
-                Add("tank_medium_16", first, new Vec3d(1.9 * side, 4.9, 0), Quatd.Identity, 2);
-                Add("engine_sl_16", first + 1, new Vec3d(1.9 * side, 3.5, 0), Quatd.Identity, 3);
-                Add("nose_blunt_16", first + 1, new Vec3d(1.9 * side, 8.1, 0), Quatd.Identity, 4);
+                Add(parts, "side_coupler_16", 2, new Vec3d(0.95 * side, 6.05, 0), Out(side * 90), 1);
+                Add(parts, "tank_medium_16", first, new Vec3d(1.9 * side, 4.9, 0), Quatd.Identity, 2);
+                Add(parts, "engine_sl_16", first + 1, new Vec3d(1.9 * side, 3.5, 0), Quatd.Identity, 3);
+                Add(parts, "nose_blunt_16", first + 1, new Vec3d(1.9 * side, 8.1, 0), Quatd.Identity, 4);
                 foreach (int around in new[] { 0, 120, 240 })
                 {
                     Quatd turn = Out(side * 90 + around);
-                    Add("fin_16", first + 1, new Vec3d(1.9 * side, 4, 0) + turn.Rotate(Fit.Front) * 0.9, turn, 5);
+                    Add(parts, "fin_16", first + 1, new Vec3d(1.9 * side, 4, 0) + turn.Rotate(Fit.Front) * 0.9, turn, 5);
                 }
             }
             return new Craft("Boosters", parts);
-
-            static Quatd Out(double degrees) => Quatd.FromAxisAngle(Vec3d.UnitY, -degrees * Constants.Degree);
-
-            void Add(string id, int on, Vec3d at, Quatd turn, int set) => parts.Add(new CraftPart(parts.Count + 1, CareerGame.Parts.Part(id), on, new Pose(at, turn), turn, set));
         }
+
+        private static Craft WithSolids()
+        {
+            List<CraftPart> parts = Stacked("cluster_sl_16", "tank_long_16", "tank_long_16", "guidance_16", "nose_ogive_16");
+            foreach (int side in new[] { 1, -1 })
+            {
+                int first = parts.Count + 1;
+                Add(parts, "side_coupler_16", 2, new Vec3d(0.95 * side, 9.4, 0), Out(side * 90), 1);
+                Add(parts, "solid_long_16", first, new Vec3d(1.9 * side, 3, 0), Quatd.Identity, 2);
+                Add(parts, "nose_cone_16", first + 1, new Vec3d(1.9 * side, 16, 0), Quatd.Identity, 3);
+            }
+            return new Craft("Solids", parts);
+        }
+
+        /// <summary>Parts from the bottom up, numbered from 1.</summary>
+        private static List<CraftPart> Stacked(params string[] ids)
+        {
+            var parts = new List<CraftPart>();
+            double height = 3;
+            foreach (string id in ids)
+            {
+                Add(parts, id, parts.Count == 0 ? (int?)null : parts.Count, new Vec3d(0, height, 0), Quatd.Identity, 0);
+                height += parts[parts.Count - 1].Spec.Length;
+            }
+            return parts;
+        }
+
+        private static Quatd Out(double degrees) => Quatd.FromAxisAngle(Vec3d.UnitY, -degrees * Constants.Degree);
+
+        private static void Add(List<CraftPart> parts, string id, int? on, Vec3d at, Quatd turn, int set) =>
+            parts.Add(new CraftPart(parts.Count + 1, CareerGame.Parts.Part(id), on, new Pose(at, turn), turn, set));
     }
 }

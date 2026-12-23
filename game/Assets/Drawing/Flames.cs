@@ -65,7 +65,7 @@ namespace SpaceRace.Drawing
                 double turn = 2 * Math.PI * i / Math.Max(engines - 1, 1), away = i == 0 ? 0 : across * 0.33;
                 _flames[i].transform.localPosition = ToUnity.Vector(new Vec3d(Math.Cos(turn) * away, engine.Bottom, Math.Sin(turn) * away));
                 double throttle = exhaust.Lit > 0 ? exhaust.Throttle : engine.Spec.Engine.MinThrottle;
-                double length = Lengths * across * Math.Sqrt(throttle) * (engines == 1 || exhaust.Lit <= 1 ? 0.7 : 1);
+                double length = Lengths * across * Math.Sqrt(throttle) * (engine.Spec.Engine.Solid ? 1.5 : engines == 1 || exhaust.Lit <= 1 ? 0.7 : 1);
                 double glow = i > 0 ? 0 : across * (exhaust.Lit > 1 ? 3 : 1.8);
                 _block.SetVector(Shape, new Vector4((float)width, (float)length, (float)air, (float)glow));
                 // The seconds start again now and then, because a 32-bit clock gets coarse.

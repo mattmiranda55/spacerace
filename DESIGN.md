@@ -123,6 +123,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.4` | Rocket parts modeled again from the old game's shapes, with dirt and streaks |
 | `0.6.0-alpha.5` | Fixed fins that steady a rocket, and side couplers for boosters |
 | `0.6.0-alpha.6` | Steady frames on Macs, with Unity's Metal display link |
+| `0.6.0-alpha.7` | Two solid boosters and three more noses |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

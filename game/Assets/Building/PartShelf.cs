@@ -106,8 +106,8 @@ namespace SpaceRace.Building
         private Outline Shape(PartSpec spec)
         {
             if (CraftPart.IsOnSide(spec)) return Boxed(spec);
-            // The others have pipes and rims that would make parts stick out unevenly.
-            if (spec.Kind == PartKind.Engine || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite) return Wrapped(spec.Id);
+            // The others have pipes, rims and skirts that would make parts stick out unevenly.
+            if (spec.Kind == PartKind.Engine && !spec.Engine!.Solid || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite) return Wrapped(spec.Id);
             return Flight.Outline.Round((0, spec.Diameter / 2), (spec.Length, spec.Diameter / 2));
         }
 

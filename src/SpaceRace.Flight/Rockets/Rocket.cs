@@ -71,6 +71,7 @@ namespace SpaceRace.Flight
             foreach (StackEntry entry in design.Stack)
             {
                 PartSpec spec = find(entry.Part);
+                if (spec.Engine?.Solid == true) throw new ArgumentException($"{design.Id} has a solid booster, which only rockets from the VAB can fly with.");
                 for (int i = 0; i < entry.Count; i++)
                 {
                     placed.Add(new PlacedPart(spec, stage, height, 1, 0));

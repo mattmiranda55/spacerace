@@ -20,6 +20,8 @@ namespace SpaceRace.Flight
         /// <summary>The top of the rocket, in meters above the ground.</summary>
         public readonly double Height;
         private readonly double[] _tanks;
+        /// <summary>The parts that hold their own propellant.</summary>
+        private readonly List<int> _solids;
 
         public int StageCount => Stages.Count;
 
@@ -38,12 +40,17 @@ namespace SpaceRace.Flight
             var numbers = Enumerable.Range(0, Parts.Count).ToDictionary(i => Parts[i].Id);
             Stages = staging.Stages.Select(stage => (IReadOnlyList<int>)stage.SelectMany(item => item.Parts).Select(part => numbers[part.Id]).ToList()).ToList();
             Last = Sections.Last(Parts);
-            _tanks = new double[Sections.Count];
-            foreach (CraftPart part in Parts) _tanks[Sections.Of(part)] += part.Spec.Propellant;
+            _solids = Enumerable.Range(0, Parts.Count).Where(i => Parts[i].Spec.Engine?.Solid == true).ToList();
+            _tanks = new double[Sections.Count + _solids.Count];
+            for (int i = 0; i < Parts.Count; i++) _tanks[TankOf(i)] += Parts[i].Spec.Propellant;
         }
 
-        /// <summary>Kilograms a section holds when it's full.</summary>
-        public double FullTank(int section) => _tanks[section];
+        /// <summary>Which of <see cref="FlightState.Propellant"/> a part fills or burns: its section's, or a solid booster's own.</summary>
+        internal int TankOf(int part) => Parts[part].Spec.Engine?.Solid == true ? Sections.Count + _solids.IndexOf(part) : Sections.Of(Parts[part]);
+        internal int SectionOf(int tank) => tank < Sections.Count ? tank : Sections.Of(Parts[_solids[tank - Sections.Count]]);
+
+        /// <summary>Kilograms it holds at the start.</summary>
+        public double FullTank(int tank) => _tanks[tank];
 
         internal FlightState OnPad(GroundSite site, double time) => new FlightState
         {

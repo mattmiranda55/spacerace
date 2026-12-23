@@ -32,13 +32,14 @@ namespace SpaceRace.Flight
         public double? DragCoefficient { get; set; }
         /// <summary>A decoupler that goes on the side of something and holds a booster by its side.</summary>
         public bool Sideways { get; set; }
-        /// <summary>Drag of one part stuck on the side, as coefficient times area.</summary>
+        /// <summary>Drag of one part stuck on the side, or of a skirt, as coefficient times area.</summary>
         public double DragArea { get; set; }
         public EngineSpec? Engine { get; set; }
         public LegSpec? Leg { get; set; }
         public FinSpec? Fin { get; set; }
         public GridFinSpec? GridFin { get; set; }
         public ShellSpec? Shell { get; set; }
+        public SkirtSpec? Skirt { get; set; }
     }
 
     public sealed class EngineSpec
@@ -53,6 +54,8 @@ namespace SpaceRace.Flight
 
         /// <summary>How many engines are in it, all alike. Thrust is for all of them.</summary>
         public int Engines { get; set; } = 1;
+        /// <summary>Burns its own propellant, flat out from the moment it lights until there's none left.</summary>
+        public bool Solid { get; set; }
         /// <summary>How many stay lit for landing.</summary>
         public int LandingEngines { get; set; } = 1;
 
@@ -118,6 +121,21 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
         [JsonProperty(Required = Required.Always)] public double Length { get; set; }
         [JsonProperty(Required = Required.Always)] public double NoseLength { get; set; }
+    }
+
+    /// <summary>The flared bottom of a booster. Heights are from the bottom of the part.</summary>
+    public sealed class SkirtSpec
+    {
+        /// <summary>At its widest, which is the bottom.</summary>
+        [JsonProperty(Required = Required.Always)] public double Diameter { get; set; }
+        [JsonProperty(Required = Required.Always)] public double Bottom { get; set; }
+        [JsonProperty(Required = Required.Always)] public double Top { get; set; }
+
+        /// <summary>Sideways push for each radian of lean and each pascal of dynamic pressure, by Barrowman's method.</summary>
+        /// <param name="body">Diameter of the part above it.</param>
+        public double Slope(double body) => Math.PI / 2 * (Diameter * Diameter - body * body);
+        /// <summary>The height where that push acts.</summary>
+        public double PushAt(double body) => Top - (Top - Bottom) / 3 * (1 + Diameter / (Diameter + body));
     }
 
     public sealed class DesignSpec

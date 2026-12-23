@@ -72,6 +72,8 @@ namespace SpaceRace.Flight
 
             // Any closed nose: slope 2 per radian. An ogive's push acts 0.466 of its length behind the tip.
             shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2));
+            foreach (Rocket.PlacedPart p in stack.Where(p => p.Spec.Skirt != null))
+                shape._lifters.Add(new Lifter(p.Bottom + p.Spec.Skirt!.PushAt(p.Spec.Diameter), p.Spec.Skirt.Slope(p.Spec.Diameter) / area));
             // Three or more all round, so half of them push any one way.
             foreach (Rocket.PlacedPart p in parts.Where(p => flatFins && p.Spec.Fin != null))
                 shape._lifters.Add(new Lifter(p.Top - p.Spec.Fin!.PushBehindFront, p.Spec.Fin.Slope(diameter / 2) * p.Count / 2 / area));

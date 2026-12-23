@@ -48,8 +48,18 @@ namespace SpaceRace.Flight
 
         // --- Engines ---
 
-        private bool CanBurn(in BuiltPiece.Motor motor) => motor.Free && State.Asked[motor.Part] && State.Propellant[motor.Section] > 0;
-        private bool Burns(in BuiltPiece.Motor motor) => State.EngineOn && CanBurn(motor);
+        private bool CanBurn(in BuiltPiece.Motor motor) => motor.Free && State.Asked[motor.Part] && State.Propellant[motor.Tank] > 0;
+        private bool Burns(in BuiltPiece.Motor motor) => (State.EngineOn || motor.Spec.Solid && State.Phase != FlightPhase.Crashed) && CanBurn(motor);
+
+        public override bool Burning
+        {
+            get
+            {
+                foreach (BuiltPiece.Motor motor in _now.Motors)
+                    if (Burns(motor)) return true;
+                return false;
+            }
+        }
 
         /// <summary>Whether an engine is burning, by its number in the rocket's parts.</summary>
         public bool Burns(int part)
@@ -69,7 +79,7 @@ namespace SpaceRace.Flight
             }
         }
 
-        /// <summary>One that's burning or could be, or on the pad one from the first stage. The throttle goes as low as the best of them can.</summary>
+        /// <summary>One that's burning or could be, or on the pad one from the first stage. The throttle goes as low as the best of them can, and a solid booster only counts by itself.</summary>
         public override EngineSpec? Engine
         {
             get
@@ -151,7 +161,7 @@ namespace SpaceRace.Flight
                 double left = 0, full = 0, all = 0, most = 0;
                 for (int i = 0; i < State.Propellant.Length; i++)
                 {
-                    if (!State.Attached[i]) continue;
+                    if (!State.Attached[Built.SectionOf(i)]) continue;
                     all += State.Propellant[i];
                     most += Built.FullTank(i);
                     if (!Feeds(i)) continue;
@@ -162,19 +172,19 @@ namespace SpaceRace.Flight
             }
         }
 
-        private bool Feeds(int section)
+        private bool Feeds(int tank)
         {
             foreach (BuiltPiece.Motor motor in _now.Motors)
-                if (motor.Section == section && motor.Free && State.Asked[motor.Part]) return true;
+                if (motor.Tank == tank && motor.Free && State.Asked[motor.Part]) return true;
             return false;
         }
 
-        /// <summary>Kilograms a second out of a section.</summary>
-        private double Flow(int section)
+        /// <summary>Kilograms a second out of a section's tanks or a solid booster.</summary>
+        private double Flow(int tank)
         {
             double flow = 0;
             foreach (BuiltPiece.Motor motor in _now.Motors)
-                if (motor.Section == section && Burns(motor)) flow += motor.Spec.MassFlow * Lit(motor.Spec) * RealThrottle(motor.Spec);
+                if (motor.Tank == tank && Burns(motor)) flow += motor.Spec.MassFlow * Lit(motor.Spec) * RealThrottle(motor.Spec);
             return flow;
         }
 
@@ -205,7 +215,7 @@ namespace SpaceRace.Flight
 
         private protected override void BurnPropellant(double dt)
         {
-            if (!State.EngineOn) return;
+            if (!Burning) return;
             Span<double> burned = stackalloc double[State.Propellant.Length];
             for (int i = 0; i < burned.Length; i++) burned[i] = Flow(i) * dt;
             // Never quite 0 here, because an engine without propellant isn't burning and RunDry couldn't tell it from one that never was.

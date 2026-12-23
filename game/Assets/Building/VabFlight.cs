@@ -59,7 +59,7 @@ namespace SpaceRace.Building
             if (keys.Pressed(Act.Engines)) rocket.State.LandingEngines = !rocket.State.LandingEngines;
             if (keys.Pressed(Act.Legs)) rocket.UnfoldLegs();
             if (keys.Pressed(Act.Fins)) rocket.PutGridFinsOut();
-            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && !rocket.State.EngineOn && rocket.State.Phase == FlightPhase.Flying;
+            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && !rocket.Burning && rocket.State.Phase == FlightPhase.Flying;
             View.Chase.Focus += (rocket.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
         }
 
@@ -68,7 +68,7 @@ namespace SpaceRace.Building
             BuiltFlight rocket = Launch.Rocket;
             double bottom = Ascent.Periapsis(rocket);
             var (left, full) = rocket.Supply;
-            string more = $"Engines  {(rocket.State.EngineOn ? Instruments.Throttle(rocket) : "off")}\nStage  {rocket.State.NextStage} / {rocket.Built.StageCount}\n"
+            string more = $"Engines  {(rocket.State.EngineOn ? Instruments.Throttle(rocket) : rocket.Burning ? "solid boosters only" : "off")}\nStage  {rocket.State.NextStage} / {rocket.Built.StageCount}\n"
                 + $"Path tops out at  {Instruments.Distance(Math.Max(Ascent.Apoapsis(rocket), 0))}\nPath bottoms out  {(bottom < 0 ? "underground" : "at  " + Instruments.Distance(bottom))}";
             if (!rocket.Guided) more += "\nNothing aboard to steer it";
             Instruments.Readouts(rocket, left, full, more + (_fast ? FastText : ""));
@@ -80,7 +80,7 @@ namespace SpaceRace.Building
         {
             if (Instruments.Outcome(rocket) is string outcome) return $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again.";
             if (rocket.State.Phase != FlightPhase.Grounded) return "";
-            if (rocket.State.EngineOn) return rocket.State.Throttle == 1 ? "Too heavy to lift off." : "";
+            if (rocket.Burning) return rocket.State.Throttle == 1 ? "Too heavy to lift off." : "";
             return Settings.Hints.On ? $"Press {Controls.Name(Act.LetGo)} to launch." : "";
         }
     }

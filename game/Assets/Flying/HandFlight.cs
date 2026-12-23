@@ -73,7 +73,7 @@ namespace SpaceRace.Flying
             View.Chase.Pitch = 0.2;
 
             string? path = RunInfo.PathAfter("-measure");
-            if (path == null) Cursor.lockState = CursorLockMode.Locked;
+            if (path == null) HoldMouse();
             else if (MeasureRun.Going != null) MeasureRun.Going.Take(this);
             else Measure(path);
         }
@@ -128,7 +128,7 @@ namespace SpaceRace.Flying
             _pause = null;
             Time.timeScale = 1;
             AudioListener.pause = false;
-            Cursor.lockState = CursorLockMode.Locked;
+            HoldMouse();
         }
 
         protected void Show(FlightView view)
@@ -188,9 +188,15 @@ namespace SpaceRace.Flying
             if (keys.Pressed(Act.Leave)) GoHome();
         }
 
+        /// <summary>Not in a measuring run, because someone else is using the computer.</summary>
+        private static void HoldMouse()
+        {
+            if (RunInfo.PathAfter("-measure") == null) Cursor.lockState = CursorLockMode.Locked;
+        }
+
         private void Look(Mouse mouse)
         {
-            if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+            if (mouse.leftButton.wasPressedThisFrame) HoldMouse();
             ChaseCamera chase = View.Chase;
             if (Cursor.lockState == CursorLockMode.Locked)
             {

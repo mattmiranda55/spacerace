@@ -110,6 +110,8 @@ namespace SpaceRace.Flight
             }
         }
 
+        /// <summary>Whether anything is burning. Solid boosters go on when the engines are off.</summary>
+        public virtual bool Burning => _state.EngineOn;
         /// <summary>How many engines are burning.</summary>
         public virtual int EnginesLit => !_state.EngineOn ? 0 : _state.LandingEngines ? Engine!.LandingEngines : Engine!.Engines;
         /// <summary>What they push with, going by what the engines are rated at.</summary>
@@ -204,7 +206,7 @@ namespace SpaceRace.Flight
             double left = StepLength;
             while (left > 0)
             {
-                double burnTime = _state.EngineOn ? TimeToDry() : double.PositiveInfinity;
+                double burnTime = Burning ? TimeToDry() : double.PositiveInfinity;
                 if (burnTime > left)
                 {
                     Advance(left);
@@ -224,11 +226,11 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>
-        /// Whether the craft can skip ahead: engine off, above the air, and staying above it for that long.
+        /// Whether the craft can skip ahead: nothing burning, above the air, and staying above it for that long.
         /// </summary>
         public bool CanCoast(double seconds)
         {
-            if (_state.Phase != FlightPhase.Flying || _state.EngineOn || Altitude < Body.Air.Top) return false;
+            if (_state.Phase != FlightPhase.Flying || Burning || Altitude < Body.Air.Top) return false;
             return Orbit.TimeToFallBelow(Body.Radius + Body.Air.Top) > seconds;
         }
 

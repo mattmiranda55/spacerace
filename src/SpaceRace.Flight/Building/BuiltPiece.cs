@@ -9,7 +9,8 @@ namespace SpaceRace.Flight
     {
         public readonly struct Motor
         {
-            public readonly int Part, Section;
+            /// <summary>The number of the part, and of what it burns in <see cref="FlightState.Propellant"/>.</summary>
+            public readonly int Part, Tank;
             public readonly EngineSpec Spec;
             /// <summary>The bell's opening, and where it swings from.</summary>
             public readonly Vec3d Bottom, Pivot;
@@ -17,9 +18,9 @@ namespace SpaceRace.Flight
             /// <summary>Nothing is joined below it.</summary>
             public readonly bool Free;
 
-            public Motor(int part, int section, CraftPart own, bool free)
+            public Motor(int part, int tank, CraftPart own, bool free)
             {
-                Part = part; Section = section; Spec = own.Spec.Engine!; Free = free;
+                Part = part; Tank = tank; Spec = own.Spec.Engine!; Free = free;
                 Bottom = own.Pose.At;
                 Up = own.Up;
                 Pivot = own.Pose.Point(new Vec3d(0, own.Spec.Length, 0));
@@ -33,25 +34,31 @@ namespace SpaceRace.Flight
         {
             public readonly Vec3d Bottom, Up;
             public readonly PartSpec Spec;
+            public readonly bool Solid;
+            /// <summary>Where the propellant starts, above the bottom.</summary>
+            public readonly double Foot;
 
             public Tank(CraftPart part)
             {
-                // Propellant runs to the low end, whichever way up the tank is.
-                bool upright = part.Up.Y >= 0;
+                // A solid booster's propellant burns from the middle outward, so it stays as tall as it was.
+                Solid = part.Spec.Engine?.Solid == true;
+                // In a tank it runs to the low end, whichever way up that is.
+                bool upright = Solid || part.Up.Y >= 0;
+                Foot = part.Spec.Skirt == null ? 0 : part.Spec.Skirt.Top;
                 Bottom = upright ? part.Pose.At : part.Pose.Point(new Vec3d(0, part.Spec.Length, 0));
                 Up = upright ? part.Up : -part.Up;
                 Spec = part.Spec;
             }
         }
 
-        /// <summary>Tanks of one section that are level with each other. They drain together, so side tanks stay balanced.</summary>
+        /// <summary>Tanks that share propellant and are level with each other. They drain together, so side tanks stay balanced.</summary>
         private readonly struct Level
         {
-            public readonly int Section;
+            public readonly int Number;
             public readonly Tank[] Tanks;
             public readonly double Propellant;
 
-            public Level(int section, Tank[] tanks) { Section = section; Tanks = tanks; Propellant = tanks.Sum(tank => tank.Spec.Propellant); }
+            public Level(int number, Tank[] tanks) { Number = number; Tanks = tanks; Propellant = tanks.Sum(tank => tank.Spec.Propellant); }
         }
 
         /// <summary>Parts in a straight line, end to end, with what's stuck on their sides. The air sees each one as a rocket of its own.</summary>
@@ -98,7 +105,7 @@ namespace SpaceRace.Flight
         private readonly BuiltRocket _rocket;
         private readonly bool[] _on;
         private readonly MassProperties _dry;
-        /// <summary>By section, and in each the lowest first, which is also the last to run dry.</summary>
+        /// <summary>By what they share, and in each the lowest first, which is also the last to run dry.</summary>
         private readonly Level[] _levels;
         private readonly Column[] _columns;
         private readonly Fin[] _fins;
@@ -117,7 +124,7 @@ namespace SpaceRace.Flight
             _rocket = rocket;
             _on = rocket.Parts.Select(part => state.Attached[rocket.Sections.Of(part)]).ToArray();
             var ends = Enumerable.Range(0, _on.Length).Where(i => _on[i]).SelectMany(i => rocket.Parts[i].Ends).ToList();
-            var tanks = new List<(int section, Tank tank)>();
+            var tanks = new List<(int number, Tank tank)>();
             var motors = new List<Motor>();
             for (int i = 0; i < _on.Length; i++)
             {
@@ -127,18 +134,18 @@ namespace SpaceRace.Flight
                 _dry = _dry.Plus(MassProperties.Cylinder(spec.Mass, spec.Diameter / 2, spec.Length, part.Middle, part.Up));
                 if (state.Shells[i])
                     _dry = _dry.Plus(MassProperties.Tube(spec.Shell!.Mass, spec.Diameter / 2, spec.Shell.Length, part.Pose.Point(new Vec3d(0, spec.Length + spec.Shell.Length / 2, 0)), part.Up));
-                if (spec.Propellant > 0) tanks.Add((rocket.Sections.Of(part), new Tank(part)));
+                if (spec.Propellant > 0) tanks.Add((rocket.TankOf(i), new Tank(part)));
                 if (spec.Engine != null)
                 {
                     PartEnd bell = part.Ends.First();
-                    motors.Add(new Motor(i, rocket.Sections.Of(part), part, !ends.Any(end => end.Part != part.Id && end.Meets(bell))));
+                    motors.Add(new Motor(i, rocket.TankOf(i), part, !ends.Any(end => end.Part != part.Id && end.Meets(bell))));
                 }
                 _builtInTorque = Math.Max(_builtInTorque, spec.ThrusterTorque);
                 if (spec.ThrusterForce > 0) _jets.Add((part.Middle, spec.ThrusterForce));
                 Guided |= spec.Kind == PartKind.Guidance || spec.ThrusterTorque > 0;
             }
             Motors = motors.ToArray();
-            _levels = tanks.GroupBy(tank => tank.section).OrderBy(section => section.Key).SelectMany(section => Levels(section.Key, section.Select(tank => tank.tank))).ToArray();
+            _levels = tanks.GroupBy(tank => tank.number).OrderBy(shared => shared.Key).SelectMany(shared => Levels(shared.Key, shared.Select(tank => tank.tank))).ToArray();
             _columns = Columns(state.Shells).ToArray();
             _fins = rocket.Parts.Where((part, i) => _on[i] && part.Spec.Fin != null)
                 .Select(part => new Fin(part, rocket.Parts.Where(holder => holder.Id == part.On && !holder.OnSide).Select(holder => holder.Spec.Diameter / 2).FirstOrDefault())).ToArray();
@@ -147,37 +154,37 @@ namespace SpaceRace.Flight
             (Low, High) = Reach(_rims);
         }
 
-        private static IEnumerable<Level> Levels(int section, IEnumerable<Tank> tanks)
+        private static IEnumerable<Level> Levels(int number, IEnumerable<Tank> tanks)
         {
             var level = new List<Tank>();
             foreach (Tank tank in tanks.OrderBy(tank => tank.Bottom.Y))
             {
                 if (level.Count > 0 && tank.Bottom.Y - level[0].Bottom.Y > SameHeight)
                 {
-                    yield return new Level(section, level.ToArray());
+                    yield return new Level(number, level.ToArray());
                     level.Clear();
                 }
                 level.Add(tank);
             }
-            yield return new Level(section, level.ToArray());
+            yield return new Level(number, level.ToArray());
         }
 
         public MassProperties Mass(double[] propellant)
         {
             MassProperties total = _dry;
-            int section = -1;
+            int number = -1;
             double left = 0;
             foreach (Level level in _levels)
             {
-                if (level.Section != section) left = propellant[section = level.Section];
+                if (level.Number != number) left = propellant[number = level.Number];
                 if (left <= 0) continue;
                 double full = Math.Min(left / level.Propellant, 1);
                 left -= full * level.Propellant;
                 foreach (Tank tank in level.Tanks)
                 {
-                    // The column of propellant gets shorter as it drains.
-                    double depth = tank.Spec.Length * full;
-                    total = total.Plus(MassProperties.Cylinder(tank.Spec.Propellant * full, tank.Spec.Diameter / 2, depth, tank.Bottom + tank.Up * (depth / 2), tank.Up));
+                    // The column of propellant gets shorter as a tank drains.
+                    double depth = (tank.Spec.Length - tank.Foot) * (tank.Solid ? 1 : full);
+                    total = total.Plus(MassProperties.Cylinder(tank.Spec.Propellant * full, tank.Spec.Diameter / 2, depth, tank.Bottom + tank.Up * (tank.Foot + depth / 2), tank.Up));
                 }
             }
             return total;
