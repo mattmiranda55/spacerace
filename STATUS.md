@@ -1,10 +1,10 @@
 # Status
 
-**Now:** `0.6.0-alpha.5`, fixed fins and side couplers, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something with them and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.6`, with the stutter in booster landings fixed, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something with the fins and side couplers and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4` and `0.6.0-alpha.5`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5` and `0.6.0-alpha.6`.
 
 ## The VAB
 
@@ -175,7 +175,11 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Lifting off with side boosters took from 9.3 to 16.7 ms in ten runs, and was over 11.1 ms in six. The slow frames are single missed refreshes spread over the whole lift-off. The graphics chip took 6.0 to 7.8 ms in the slow runs and 5.4 to 5.9 ms in the good ones, and why it varies isn't known. Dropping the boosters took 9.2 to 9.4 ms every time.
 - `0.6.0-alpha.4` had one run of each flight, on battery, and all of them kept their slowest 1% under 11.1 ms. The VAB run lost focus.
 - The new parts don't explain the slow lift-offs with side boosters. That flight was run with `0.6.0-alpha.3` and `0.6.0-alpha.4` in turn, four times each, and both averaged 27 slow frames. Both were slow in all eight runs, from 12.7 to 20.7 ms. In the full set of runs right after, the same app took 9.3 ms, so it depends on something about the computer. A first try at the parts, with 75,000 triangles, looked slightly slower, so they were trimmed.
-- `0.6.0-alpha.5` had one full set of runs, on battery and in focus. Everything kept its slowest 1% under 11.1 ms except the booster landings, at 33.4 ms alone and 41.7 ms after a whole launch. Three more runs were as slow. The version before is no better: landing the booster with each in turn, twice, took 41.7 and 42.4 ms with `0.6.0-alpha.4`, and 41.6 and 16.3 ms with this one. The graphics chip was busy for 3.8 to 5.6 ms a frame in all of these, so something else is holding frames up. This is the next speed problem to find.
+- The stutter in booster landings hasn't come back since `0.6.0-alpha.6`, which turns on Unity's "Use MetalDisplayLink". Without it, frames sometimes began to take 16 to 42 ms and mostly kept doing so until the flight ended. The game needed about 3 ms of that. The rest was waiting for macOS to take the frame.
+- The long stutters all began at about 9 or 39 seconds past the minute, so something outside the game probably sets them off. What that is isn't known. They happened on battery and on mains, with the game started as an app or directly.
+- Landing with and without the display link in turn, 3 of 8 runs without it went over 11.1 ms and none of 8 with it. Neither did the two landings in the full set of runs. Those 10 all kept its slowest 1% at 8.3 ms. Only two of them were on battery, where the stutter was most common.
+- With the display link, a limit of 60 on a 120 Hz screen draws about 1 frame in 11 a refresh early or late. It was 1 in 220 without. The default limit of 120 is fine. Unity's own 60 fps target was just as uneven, and skipping every second drawing broke the flight's time steps.
+- `0.6.0-alpha.6` had one full set of runs, on mains and in focus. Everything timed kept its slowest 1% at 8.3 ms.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.

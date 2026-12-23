@@ -141,3 +141,9 @@ A small rocket with nothing to steer it tumbles 5 s after lift-off. With four fi
 ![Two boosters with fins on the pad](devlog/0.6.0-alpha.5-pad.jpg)
 ![Building it in the VAB](devlog/0.6.0-alpha.5-vab.jpg)
 ![A side coupler up close, in Blender](devlog/0.6.0-alpha.5-coupler.jpg)
+
+## 0.6.0-alpha.6: the landing stutter (2026-12-23)
+
+Booster landings sometimes went from 120 frames a second to about 55 and stayed there until touchdown. The game was only working for 3 ms of each slow frame. The rest was spent waiting for macOS to take it, and the long stutters all started at about 9 or 39 seconds past the minute.
+
+Unity has a setting for pacing frames on Macs that comes switched off. With it on, all ten landings held 120. Nothing looks different, so there's no picture for this one.
