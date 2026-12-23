@@ -44,8 +44,8 @@ namespace SpaceRace.Base
 
         protected static Button Find(string text)
         {
-            Button? found = Everything<Button>().FirstOrDefault(button => button.text.StartsWith(text, StringComparison.Ordinal));
-            return found ?? throw new InvalidOperationException($"No button says {text}. These do: {string.Join(", ", Everything<Button>().Select(button => button.text))}.");
+            Button? found = Everything<Button>().FirstOrDefault(button => button.name == text || button.text.StartsWith(text, StringComparison.Ordinal));
+            return found ?? throw new InvalidOperationException($"No button says {text}. These do: {string.Join(", ", Everything<Button>().Select(button => button.text == "" ? button.name : button.text))}.");
         }
 
         protected static IEnumerator Click(string text)
@@ -79,6 +79,24 @@ namespace SpaceRace.Base
             using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = middle, clickCount = 1 })) button.panel.visualTree.SendEvent(down);
             for (int i = 0; i < 3; i++) yield return null;
             using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = middle, clickCount = 1 })) button.panel.visualTree.SendEvent(up);
+            for (int i = 0; i < 3; i++) yield return null;
+        }
+
+        /// <summary>Drags something from its middle to a point of the panel.</summary>
+        /// <param name="held">Runs with the button still down, or null.</param>
+        protected static IEnumerator DragWithMouse(VisualElement thing, Vector2 to, Func<IEnumerator>? held = null)
+        {
+            Vector2 from = thing.worldBound.center;
+            VisualElement tree = thing.panel.visualTree;
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = from, clickCount = 1 })) tree.SendEvent(down);
+            for (int i = 1; i <= 10; i++)
+            {
+                yield return null;
+                using (PointerMoveEvent move = PointerMoveEvent.GetPooled(new Event { type = EventType.MouseDrag, mousePosition = Vector2.Lerp(from, to, i / 10f) })) tree.SendEvent(move);
+            }
+            yield return null;
+            if (held != null) yield return held();
+            using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = to, clickCount = 1 })) tree.SendEvent(up);
             for (int i = 0; i < 3; i++) yield return null;
         }
 

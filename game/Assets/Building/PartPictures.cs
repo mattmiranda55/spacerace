@@ -10,7 +10,6 @@ namespace SpaceRace.Building
     {
         private const int Size = 256;
         private static readonly Vector3 Studio = new Vector3(0, -500, 0);
-        private static readonly Color Backdrop = new Color(0.03f, 0.13f, 0.16f);
 
         public static Dictionary<PartSpec, RenderTexture> Take(IEnumerable<PartSpec> parts, PartShelf shelf)
         {
@@ -19,7 +18,7 @@ namespace SpaceRace.Building
             camera.enabled = false;
             camera.orthographic = true;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Backdrop;
+            camera.backgroundColor = Color.clear;
             camera.nearClipPlane = 1;
             camera.farClipPlane = 60;
             thing.transform.rotation = Quaternion.Euler(14, 215, 0);

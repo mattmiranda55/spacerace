@@ -1,43 +1,70 @@
-.part-list { position: absolute; left: 0; top: 0; bottom: 0; width: 322px; }
-.parts-sign { left: 14px; top: 12px; width: 220px; height: 78px; font-size: 48px; }
-.part-groups { position: absolute; left: 14px; top: 100px; width: 292px; flex-direction: row; flex-wrap: wrap; }
-.part-groups > .small { height: 32px; padding: 0 12px; margin: 0 5px 6px 0; font-size: 16px; border-width: 0; }
-.part-tiles { position: absolute; left: 14px; top: 218px; width: 292px; flex-direction: row; flex-wrap: wrap; }
-.tile { width: 140px; height: 150px; margin: 0 6px 8px 0; border-radius: 12px; border-width: 3px; border-color: rgba(255, 255, 255, 0); background-color: rgb(20, 66, 77); align-items: center; }
+.part-list { position: absolute; left: 0; top: 0; bottom: 0; width: 268px; background-color: var(--teal); border-right-width: 8px; border-right-color: var(--mustard); }
+.part-groups { position: absolute; left: 0; top: 0; bottom: 0; width: 68px; padding: 8px 6px; background-color: rgb(6, 37, 45); }
+.group { width: 56px; height: 56px; margin: 0 0 6px 0; padding: 0; border-width: 0; border-radius: 11px; background-color: rgb(20, 66, 77); align-items: center; justify-content: center; }
+.group:hover { background-color: rgb(37, 88, 100); }
+.group.pick { background-color: var(--mustard); }
+.group-picture { width: 48px; height: 48px; }
+.part-tiles { position: absolute; left: 78px; top: 8px; width: 180px; flex-direction: row; flex-wrap: wrap; }
+.tile { width: 83px; height: 88px; margin: 0 6px 6px 0; border-radius: 12px; border-width: 3px; border-color: rgba(255, 255, 255, 0); background-color: rgb(20, 66, 77); align-items: center; justify-content: center; }
 .tile:hover { border-color: var(--mustard); }
-.tile-picture { width: 104px; height: 104px; margin-top: 5px; border-radius: 9px; }
-.page .tile-name { width: 132px; font-size: 14px; white-space: normal; -unity-text-align: upper-center; margin-top: 3px; }
-.part-about { position: absolute; left: 14px; bottom: 16px; width: 276px; }
-.page .about-name { font-size: 20px; margin-bottom: 4px; -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
-.line { flex-direction: row; justify-content: space-between; height: 25px; align-items: center; }
-.page .line-name { font-size: 17px; color: rgb(191, 227, 226); }
-.page .line-value { font-size: 17px; }
+.tile-picture { width: 76px; height: 76px; }
+.bin { position: absolute; left: 0; top: 0; bottom: 0; width: 260px; background-color: rgb(125, 42, 22); align-items: center; justify-content: center; display: none; }
+.bin:hover { background-color: rgb(160, 52, 27); }
+.bin > .icon { width: 84px; height: 84px; }
+.holding > .bin { display: flex; }
 
-.files { position: absolute; right: 18px; top: 18px; width: 322px; padding: 14px 16px; border-radius: 16px; background-color: rgba(8, 48, 58, 0.94); }
-.files .unity-base-text-field { margin: 0 0 9px 0; height: 40px; }
-.files .unity-base-text-field__input { background-color: rgb(247, 246, 239); color: rgb(26, 26, 26); border-width: 0; border-radius: 8px; padding: 0 12px; font-size: 20px; -unity-font-definition: url("project://database/Assets/Menus/Fonts/CourierPrime-Bold.ttf"); }
-.file-buttons { flex-direction: row; }
-.file-buttons > .small { height: 36px; padding: 0 12px; margin-right: 6px; font-size: 17px; }
-.page .said { font-size: 16px; color: rgb(255, 211, 107); white-space: normal; margin-top: 7px; }
-.sums { margin-top: 5px; }
-.key-line { flex-direction: row; align-items: center; height: 25px; }
+.icon { width: 26px; height: 26px; color: rgb(255, 255, 255); }
+.round { width: 50px; height: 50px; margin: 0 7px 0 0; padding: 0; border-width: 0; border-radius: 25px; background-color: var(--teal); align-items: center; justify-content: center; }
+.round:hover { background-color: rgb(15, 69, 82); }
+.round.pick { background-color: var(--mustard); }
+.round.pick:hover { background-color: var(--light-mustard); }
+.round.pick > .icon, .page .round.pick > .copies { color: var(--teal); }
+.round.spent > .icon { opacity: 0.35; }
+.page .copies { font-size: 23px; color: rgb(255, 255, 255); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.page .tag { position: absolute; padding: 3px 12px 5px 12px; border-radius: 8px; background-color: rgb(247, 246, 239); color: rgb(26, 26, 26); font-size: 17px; display: none; }
 
-.tools { position: absolute; left: 322px; right: 0; bottom: 50px; height: 44px; flex-direction: row; justify-content: center; }
-.tools > .small { height: 42px; margin: 0 3px; padding: 0 16px; font-size: 18px; background-color: var(--teal); }
-.tools > .small:hover { background-color: rgb(15, 69, 82); }
-.tools > .pick { background-color: var(--mustard); }
-.tools > .pick:hover { background-color: var(--light-mustard); }
-.tool-gap { width: 22px; }
-.page .hint { position: absolute; left: 340px; right: 18px; bottom: 16px; font-size: 16px; -unity-text-align: middle-center; text-shadow: 0 1px 4px rgb(0, 0, 0); }
+.files { position: absolute; left: 288px; top: 14px; flex-direction: row; }
+.files > .unity-base-text-field { width: 262px; height: 50px; margin: 0 7px 0 0; }
+.files .unity-base-text-field__input { background-color: rgb(247, 246, 239); color: rgb(26, 26, 26); border-width: 0; border-radius: 10px; padding: 0 14px; font-size: 20px; -unity-font-definition: url("project://database/Assets/Menus/Fonts/CourierPrime-Bold.ttf"); }
+.said { position: absolute; left: 288px; top: 74px; padding: 6px 16px 8px 16px; border-radius: 10px; background-color: var(--teal); flex-direction: row; align-items: center; }
+.page .said-text { font-size: 18px; }
+.said > .small { height: 36px; margin-left: 14px; padding: 0 14px; font-size: 17px; }
+.rockets { position: absolute; left: 288px; top: 74px; width: 290px; max-height: 720px; padding: 10px 10px 4px 10px; border-radius: 12px; background-color: var(--teal); }
+.rockets .small { height: 40px; margin: 0 0 6px 0; font-size: 18px; -unity-text-align: middle-left; }
+.rockets ScrollView { max-height: 560px; margin-bottom: 6px; border-bottom-width: 2px; border-bottom-color: rgb(29, 75, 86); }
+.corner { position: absolute; right: 7px; top: 14px; flex-direction: row; }
+
+.tools { position: absolute; left: 288px; bottom: 16px; height: 50px; flex-direction: row; }
+.tool-gap { width: 14px; }
+.sums { position: absolute; right: 14px; bottom: 16px; height: 50px; padding: 0 10px; border-radius: 25px; background-color: var(--teal); flex-direction: row; align-items: center; }
+.page .sum { margin: 0 12px; font-size: 21px; -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.splits > .sums { right: 240px; }
 
 .dots { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .dot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 9px; border-width: 3px; border-color: rgb(8, 48, 58); opacity: 0; }
 .balance { background-color: rgb(245, 184, 46); }
 .push { background-color: rgb(205, 110, 235); }
 .end { left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 6px; border-width: 2px; background-color: rgb(90, 220, 110); }
-.in-key { position: relative; left: 0; top: 0; margin-right: 9px; border-width: 0; width: 14px; height: 14px; border-radius: 7px; opacity: 1; }
 
-.rockets { position: absolute; right: 18px; top: 18px; width: 322px; max-height: 760px; padding: 16px; border-radius: 16px; background-color: var(--teal); }
-.rockets .small { height: 38px; margin-bottom: 6px; font-size: 18px; -unity-text-align: middle-left; }
-.rockets ScrollView { max-height: 420px; margin-bottom: 14px; }
-.stock { margin-bottom: 14px; }
+.stack { position: absolute; right: 0; bottom: 84px; align-items: flex-end; transform-origin: right bottom; }
+.splits > .stack { display: none; }
+.stack-row { flex-direction: row; margin-top: 9px; }
+.stack-parts { padding: 5px 5px 1px 5px; border-top-left-radius: 12px; border-bottom-left-radius: 12px; background-color: var(--teal); }
+.stack-part { width: 62px; height: 56px; margin-bottom: 4px; border-radius: 9px; background-color: rgb(20, 66, 77); -unity-background-scale-mode: scale-to-fit; }
+.stack-part:hover { background-color: rgb(37, 88, 100); }
+.page .stack-count { position: absolute; right: 5px; bottom: 1px; font-size: 16px; text-shadow: 0 0 4px rgb(0, 0, 0); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.stack-flag { width: 48px; justify-content: center; }
+.page .stack-number { font-size: 28px; -unity-text-align: middle-center; -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.dragged { opacity: 0.3; }
+.ghost { position: absolute; left: 0; top: 0; }
+.into > .stack-parts { background-color: var(--mustard); }
+.stack-line { position: absolute; right: 0; width: 120px; height: 5px; border-radius: 2px; background-color: var(--mustard); }
+
+.split { position: absolute; right: 0; top: 0; bottom: 0; width: 226px; background-color: var(--teal); border-left-width: 8px; border-left-color: var(--mustard); display: none; }
+.splits > .split { display: flex; }
+.split-picture { position: absolute; left: 0; right: 0; bottom: 0; height: 826px; }
+.splits > .corner > .round { background-color: var(--lighter-teal); }
+.splits > .corner > .round:hover { background-color: rgb(42, 94, 107); }
+.badge { position: absolute; width: 38px; height: 38px; border-radius: 19px; background-color: var(--mustard); align-items: center; justify-content: center; }
+.badge:hover, .badge.into { background-color: rgb(255, 255, 255); }
+.page .badge-number { font-size: 23px; color: var(--teal); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }

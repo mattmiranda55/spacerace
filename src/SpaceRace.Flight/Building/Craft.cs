@@ -16,15 +16,18 @@ namespace SpaceRace.Flight
         public readonly Quatd Twist;
         /// <summary>Parts placed together by symmetry share a number. 0 is on its own.</summary>
         public readonly int Set;
+        /// <summary>The stage the player gave it. 0 lets the rocket decide.</summary>
+        public readonly int Stage;
 
-        public CraftPart(int id, PartSpec spec, int? on, Pose pose, Quatd twist, int set)
+        public CraftPart(int id, PartSpec spec, int? on, Pose pose, Quatd twist, int set, int stage = 0)
         {
-            Id = id; Spec = spec; On = on; Pose = pose; Twist = twist; Set = set;
+            Id = id; Spec = spec; On = on; Pose = pose; Twist = twist; Set = set; Stage = stage;
         }
 
-        public CraftPart With(Pose pose) => new CraftPart(Id, Spec, On, pose, Twist, Set);
-        public CraftPart With(Pose pose, Quatd twist) => new CraftPart(Id, Spec, On, pose, twist, Set);
-        public CraftPart With(int id, int? on, int set) => new CraftPart(id, Spec, on, Pose, Twist, set);
+        public CraftPart With(Pose pose) => new CraftPart(Id, Spec, On, pose, Twist, Set, Stage);
+        public CraftPart With(Pose pose, Quatd twist) => new CraftPart(Id, Spec, On, pose, twist, Set, Stage);
+        public CraftPart With(int id, int? on, int set) => new CraftPart(id, Spec, on, Pose, Twist, set, Stage);
+        public CraftPart WithStage(int stage) => new CraftPart(Id, Spec, On, Pose, Twist, Set, stage);
 
         /// <summary>Goes on the side of something. Every other part also joins end to end.</summary>
         public bool OnSide => IsOnSide(Spec);
@@ -123,6 +126,17 @@ namespace SpaceRace.Flight
                 Pose shift = part.Pose * step * part.Pose.Inverse;
                 foreach (CraftPart own in Branch(part.Id))
                     Replace(own.Id == part.Id ? own.With(shift * own.Pose, (own.Twist * step.Turn).Normalized) : own.With(shift * own.Pose));
+            }
+        }
+
+        /// <summary>Fixes which stage each part goes in, the first one first. Empty stages are left out.</summary>
+        public void Arrange(IEnumerable<IReadOnlyList<StageItem>> stages)
+        {
+            int number = 0;
+            foreach (IReadOnlyList<StageItem> stage in stages.Where(stage => stage.Count > 0))
+            {
+                number++;
+                foreach (CraftPart part in stage.SelectMany(item => item.Parts)) Replace(Find(part.Id).WithStage(number));
             }
         }
 

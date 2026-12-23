@@ -10,7 +10,7 @@ namespace SpaceRace.Building
     public sealed class CraftModel
     {
         private readonly PartShelf _shelf;
-        private readonly Transform _root;
+        public readonly Transform Root;
         private readonly Dictionary<int, PartModel> _models = new Dictionary<int, PartModel>();
         private IReadOnlyList<CraftPart> _parts = new List<CraftPart>();
         private bool _shells;
@@ -18,7 +18,7 @@ namespace SpaceRace.Building
         public CraftModel(PartShelf shelf, string name)
         {
             _shelf = shelf;
-            _root = new GameObject(name).transform;
+            Root = new GameObject(name).transform;
         }
 
         public void Show(IReadOnlyList<CraftPart> parts, bool shells)
@@ -31,16 +31,27 @@ namespace SpaceRace.Building
             foreach (CraftPart part in parts)
             {
                 if (_models.TryGetValue(part.Id, out PartModel model) && model.Spec != part.Spec) Remove(part.Id);
-                if (!_models.ContainsKey(part.Id)) _models.Add(part.Id, _shelf.Make(part.Spec, _root));
+                if (!_models.ContainsKey(part.Id)) _models.Add(part.Id, _shelf.Make(part.Spec, Root));
                 model = _models[part.Id];
                 model.Place(part.Pose);
                 if (part.Spec.Kind == PartKind.Tank) model.Cap(!tanks.Any(other => other.Part != part.Id && other.Meets(part.Ends.Last())));
-                if (model.Shell != null) model.Shell.gameObject.SetActive(shells);
+                if (model.Shell == null) continue;
+                model.Shell.gameObject.SetActive(shells);
+                LiftShell(part.Id, part.Spec.Length);
             }
         }
 
+        /// <summary>How far a part's model reaches up from its bottom, before it's turned.</summary>
+        public double Top(int id) => _models[id].Root.GetComponentsInChildren<MeshFilter>()
+            .Max(filter => _models[id].Root.InverseTransformPoint(filter.transform.TransformPoint(filter.sharedMesh.bounds.max)).y);
+
+        /// <summary>Holds a fairing's shell some way above the bottom of its base.</summary>
+        public void LiftShell(int id, double height) => _models[id].Shell!.localPosition = new Vector3(0, (float)height, 0);
+
         private void Remove(int id)
         {
+            // It's only gone at the end of the frame, and a picture may be taken before that.
+            _models[id].Root.gameObject.SetActive(false);
             Object.Destroy(_models[id].Root.gameObject);
             _models.Remove(id);
         }

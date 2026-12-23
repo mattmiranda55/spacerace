@@ -59,9 +59,12 @@ namespace SpaceRace.Menus
         public static readonly Setting Assist = new Setting("Assist", 1);
         public static readonly Setting Hints = new Setting("Hints", 1);
 
+        /// <summary>Stages in the VAB show on a rocket pulled apart, instead of as a stack of pictures.</summary>
+        public static readonly Setting SplitRocket = new Setting("Split rocket", 0);
+
         private static readonly IReadOnlyList<Setting> All = new[]
         {
-            Everything, Engines, Wind, Buttons, QuietInBackground, Sound, FullScreen, FrameLimit, Shake, MouseSpeed, InvertMouse, Assist, Hints,
+            Everything, Engines, Wind, Buttons, QuietInBackground, Sound, FullScreen, FrameLimit, Shake, MouseSpeed, InvertMouse, Assist, Hints, SplitRocket,
         };
 
         /// <summary>Everything back to normal, keys too.</summary>

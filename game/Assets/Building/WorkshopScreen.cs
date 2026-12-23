@@ -9,60 +9,75 @@ using UnityEngine.UIElements;
 
 namespace SpaceRace.Building
 {
-    /// <summary>The parts list, the tools and the numbers round the edges of the VAB.</summary>
+    /// <summary>The parts on the left edge of the VAB, the stages on the right, and the tools between them.</summary>
     public sealed class WorkshopScreen
     {
-        private static readonly (string name, PartKind[] kinds)[] Groups =
+        /// <summary>Seconds a message stays up.</summary>
+        private const float Stays = 6;
+
+        private static readonly (string name, string picture, PartKind[] kinds)[] Groups =
         {
-            ("Tanks", new[] { PartKind.Tank }), ("Engines", new[] { PartKind.Engine }), ("Couplers", new[] { PartKind.Decoupler }),
-            ("Control", new[] { PartKind.Guidance, PartKind.Thrusters }), ("Aero", new[] { PartKind.Nose, PartKind.Fin, PartKind.Fairing }),
-            ("Landing", new[] { PartKind.Leg }), ("Satellites", new[] { PartKind.Satellite }),
+            ("Tanks", "tank_medium_16", new[] { PartKind.Tank }), ("Engines", "engine_sl_16", new[] { PartKind.Engine }), ("Couplers", "decoupler_16", new[] { PartKind.Decoupler }),
+            ("Control", "guidance_16", new[] { PartKind.Guidance, PartKind.Thrusters }), ("Aero", "nose_blunt_16", new[] { PartKind.Nose, PartKind.Fin, PartKind.Fairing }),
+            ("Landing", "folding_leg_16", new[] { PartKind.Leg }), ("Satellites", "camera_bus_16", new[] { PartKind.Satellite }),
         };
 
         private readonly Workshop _shop;
         private readonly Dictionary<PartSpec, RenderTexture> _pictures;
-        private readonly VisualElement _page, _groups = Widgets.Box("part-groups"), _tiles = Widgets.Box("part-tiles"), _about = Widgets.Box("part-about"),
-            _tools = Widgets.Box("tools"), _numbers = Widgets.Box("sums"), _dots = Widgets.Box("dots"), _rockets = Widgets.Box("rockets");
+        private readonly VisualElement _page, _groups = Widgets.Box("part-groups"), _tiles = Widgets.Box("part-tiles"), _bin = Widgets.Box("bin", new Icon(Icon.Bin)),
+            _files = Widgets.Box("files"), _tools = Widgets.Box("tools"), _numbers = Widgets.Box("sums"), _dots = Widgets.Box("dots"), _rockets = Widgets.Box("rockets"),
+            _said = Widgets.Box("said"), _corner = Widgets.Box("corner");
         private readonly VisualElement _balance = Dot("balance"), _push = Dot("push");
         private readonly List<VisualElement> _ends = new List<VisualElement>();
-        private readonly Label _hint = Widgets.Text("", "hint"), _said = Widgets.Text("", "said");
         private readonly TextField _name = new TextField { maxLength = 40 };
-        private readonly Button _save;
+        private readonly Tag _tag;
+        private readonly StageStack _stack;
+        private readonly SplitRocket _split;
         private string _group = Groups[0].name, _openedAs = "";
-        private PartSpec? _told;
-        private bool _sureToReplace;
+        private float _saidUntil;
 
         private IPanel Panel => _page.panel;
         public bool Typing => Panel.focusController.focusedElement is VisualElement focused && (focused == _name || _name.Contains(focused));
 
-        public WorkshopScreen(Workshop shop, StyleSheet style, Dictionary<PartSpec, RenderTexture> pictures)
+        public WorkshopScreen(Workshop shop, StyleSheet style, PartShelf shelf)
         {
             _shop = shop;
-            _pictures = pictures;
+            _pictures = PartPictures.Take(CareerGame.Parts.Parts, shelf);
             VisualElement root = MenuLook.NewScreen("VAB screen", 0).rootVisualElement;
             root.styleSheets.Add(style);
             _page = Through(Widgets.Box("page"));
             root.Add(_page);
+            _tag = new Tag(_page);
 
             Through(_dots).Add(_push);
             _dots.Add(_balance);
             _page.Add(_dots);
 
-            VisualElement list = Widgets.Box("part-list", Widgets.SidePanel(330, 306), Widgets.Sign("Parts", "parts-sign"), _groups, _tiles, _about);
-            list.RegisterCallback<PointerDownEvent>(down => { if (down.button == 0) _shop.ThrowAway(); });
-            _page.Add(list);
+            _page.Add(Widgets.Box("part-list", _groups, _tiles));
+            _bin.RegisterCallback<PointerDownEvent>(down => { if (down.button == 0) _shop.ThrowAway(); });
+            _page.Add(_bin);
 
             _name.selectAllOnFocus = false;
-            _name.RegisterValueChangedCallback(change => { _shop.Craft.Name = change.newValue; _sureToReplace = false; Refresh(); });
+            _name.textEdition.placeholder = "Rocket name";
+            _name.RegisterValueChangedCallback(change => { _shop.Craft.Name = change.newValue; Say(""); });
             _name.RegisterCallback<KeyDownEvent>(key => { if (key.keyCode == KeyCode.Return || key.keyCode == KeyCode.Escape) _name.Blur(); }, TrickleDown.TrickleDown);
-            _save = Small("Save", Save);
-            VisualElement files = Widgets.Box("files", _name, Widgets.Box("file-buttons", _save, Small("Open", ShowRockets), Small("New", () => OpenRocket(new Craft(""), "")),
-                Small("Leave", () => LoadingScreen.Go(CareerGame.Home))), _said, _numbers);
-            _page.Add(files);
-            _page.Add(Through(_tools));
-            _page.Add(_hint);
-            _rockets.style.display = DisplayStyle.None;
+            Through(_files).Add(_name);
+            _files.Add(Round("Save", Icon.Save, Side.Below, () => Save(false)));
+            _files.Add(Round("Open", Icon.Open, Side.Below, ShowRockets));
+            _files.Add(Round("New", Icon.New, Side.Below, () => OpenRocket(new Craft(""), "")));
+            _page.Add(_files);
+            _page.Add(_said);
             _page.Add(_rockets);
+            _page.Add(Through(_tools));
+            _page.Add(_numbers);
+
+            _stack = new StageStack(shop, _tag, _pictures);
+            _split = new SplitRocket(shop, shelf);
+            _page.Add(_stack.Root);
+            _page.Add(_split.Root);
+            _page.Add(Through(_corner));
+            Say("");
+            Back();
             ShowParts();
         }
 
@@ -80,11 +95,22 @@ namespace SpaceRace.Building
         }
 
         /// <summary>It never takes the keyboard, because space and the letters turn parts.</summary>
-        private static Button Small(string text, Action act, bool picked = false)
+        private static Button Small(string text, Action act)
         {
             Button button = Widgets.Press(text, act, "small");
             button.focusable = false;
+            return button;
+        }
+
+        /// <param name="key">What to press instead, for the name tag, or "".</param>
+        private Button Round(string name, string icon, Side side, Action act, bool picked = false, string key = "")
+        {
+            Button button = Widgets.Press("", act, "round");
+            button.name = name;
+            button.focusable = false;
             button.EnableInClassList("pick", picked);
+            if (icon != "") button.Add(new Icon(icon));
+            _tag.Name(button, key == "" ? name : $"{name}  {key}", side);
             return button;
         }
 
@@ -99,93 +125,94 @@ namespace SpaceRace.Building
             if (Typing && !(Panel.Pick(OnPanel(mouse)) is VisualElement clicked && _name.Contains(clicked))) _name.Blur();
         }
 
-        public void Say(string text) => _said.text = text;
+        /// <param name="answer">A button after the message, or null.</param>
+        public void Say(string text, Button? answer = null)
+        {
+            _said.Clear();
+            _said.style.display = text == "" ? DisplayStyle.None : DisplayStyle.Flex;
+            _said.Add(Widgets.Text(text, "said-text"));
+            if (answer != null) _said.Add(answer);
+            _saidUntil = answer == null && text != "" ? Time.unscaledTime + Stays : float.PositiveInfinity;
+        }
 
         private void ShowParts()
         {
             _groups.Clear();
-            foreach (var (name, _) in Groups) _groups.Add(Small(name, () => { _group = name; ShowParts(); }, name == _group));
+            foreach (var (name, picture, _) in Groups)
+            {
+                Button group = Widgets.Press("", () => { _group = name; ShowParts(); }, "group");
+                group.name = name;
+                group.focusable = false;
+                group.EnableInClassList("pick", name == _group);
+                group.Add(Picture(CareerGame.Parts.Part(picture), "group-picture"));
+                _tag.Name(group, name, Side.Right);
+                _groups.Add(group);
+            }
             _tiles.Clear();
             PartKind[] kinds = Groups.Single(group => group.name == _group).kinds;
             foreach (PartSpec spec in _pictures.Keys.Where(spec => kinds.Contains(spec.Kind)))
             {
-                VisualElement picture = Through(Widgets.Box("tile-picture"));
-                picture.style.backgroundImage = Background.FromRenderTexture(_pictures[spec]);
-                VisualElement tile = Widgets.Box("tile", picture, Widgets.Text(spec.Name, "tile-name"));
+                VisualElement tile = Widgets.Box("tile", Picture(spec, "tile-picture"));
                 tile.name = spec.Id;
                 tile.RegisterCallback<PointerDownEvent>(down =>
                 {
                     if (down.button != 0) return;
-                    // Otherwise the list under it would throw the part away again.
-                    down.StopPropagation();
                     SettingsAtWork.Click();
                     _shop.Take(spec);
                 });
-                tile.RegisterCallback<PointerEnterEvent>(_ => About(spec));
+                _tag.Name(tile, spec.Name, Side.Right);
                 _tiles.Add(tile);
             }
         }
 
-        /// <summary>Says what a part is, until another one is pointed at.</summary>
-        public void Tell(PartSpec? spec)
+        private VisualElement Picture(PartSpec spec, string style)
         {
-            if (spec != null && spec != _told) About(spec);
+            VisualElement picture = Through(Widgets.Box(style));
+            picture.style.backgroundImage = Background.FromRenderTexture(_pictures[spec]);
+            return picture;
         }
-
-        private void About(PartSpec spec)
-        {
-            _told = spec;
-            _about.Clear();
-            _about.Add(Widgets.Text(spec.Name, "about-name"));
-            _about.Add(Line("Price", Instruments.Dollars(spec.Price)));
-            _about.Add(Line(spec.Propellant > 0 ? "Weight, full" : "Weight", Weight(spec.Mass + spec.Propellant + (spec.Shell == null ? 0 : spec.Shell.Mass))));
-            if (spec.Engine != null)
-            {
-                _about.Add(Line("Push at sea level", FormattableString.Invariant($"{spec.Engine.FullThrust(101_325) / 1000:F0} kN")));
-                _about.Add(Line("Push in space", FormattableString.Invariant($"{spec.Engine.FullThrust(0) / 1000:F0} kN")));
-            }
-            if (spec.Leg != null) _about.Add(Line("Lands at up to", FormattableString.Invariant($"{spec.Leg.MaxDescentSpeed:F0} m/s")));
-        }
-
-        private static VisualElement Line(string name, string value) => Widgets.Box("line", Widgets.Text(name, "line-name"), Widgets.Text(value, "line-value"));
 
         private static string Weight(double kilograms) => kilograms < 1000 ? FormattableString.Invariant($"{kilograms:F0} kg") : FormattableString.Invariant($"{kilograms / 1000:F1} t");
 
         public void Refresh()
         {
             _tools.Clear();
-            foreach (Tool tool in new[] { Tool.Place, Tool.Move, Tool.Turn }) _tools.Add(Small(tool.ToString(), () => _shop.Use(tool), _shop.Tool == tool));
+            _tools.Add(Round("Place", Icon.Place, Side.Above, () => _shop.Use(Tool.Place), _shop.Tool == Tool.Place, "1"));
+            _tools.Add(Round("Move", Icon.Move, Side.Above, () => _shop.Use(Tool.Move), _shop.Tool == Tool.Move, "2"));
+            _tools.Add(Round("Turn", Icon.Turn, Side.Above, () => _shop.Use(Tool.Turn), _shop.Tool == Tool.Turn, "3"));
             _tools.Add(Widgets.Box("tool-gap"));
-            _tools.Add(Small($"Symmetry {_shop.Copies}", () => _shop.NextSymmetry(1), _shop.Copies > 1));
-            _tools.Add(Small("Snap", _shop.SwitchSnap, _shop.Snaps));
-            _tools.Add(Small("Fairings", _shop.SwitchShells, _shop.ShellsOn));
+            Button symmetry = Round("Symmetry", "", Side.Above, () => _shop.NextSymmetry(1), _shop.Copies > 1, "X");
+            symmetry.Add(Widgets.Text($"x{_shop.Copies}", "copies"));
+            _tools.Add(symmetry);
+            _tools.Add(Round("Snap", Icon.Snap, Side.Above, _shop.SwitchSnap, _shop.Snaps, "C"));
+            _tools.Add(Round("Fairings", Icon.Fairing, Side.Above, _shop.SwitchShells, _shop.ShellsOn, "V"));
             _tools.Add(Widgets.Box("tool-gap"));
-            _tools.Add(Small("Undo", _shop.Undo));
-            _tools.Add(Small("Redo", _shop.Redo));
+            Button undo = Round("Undo", Icon.Undo, Side.Above, _shop.Undo), redo = Round("Redo", Icon.Redo, Side.Above, _shop.Redo);
+            undo.EnableInClassList("spent", !_shop.CanUndo);
+            redo.EnableInClassList("spent", !_shop.CanRedo);
+            _tools.Add(undo);
+            _tools.Add(redo);
             _name.SetValueWithoutNotify(_shop.Craft.Name);
-            _save.text = _sureToReplace ? "Replace it" : "Save";
 
             CraftSums sums = _shop.Sums;
             _numbers.Clear();
-            int loose = _shop.Craft.Parts.Count - _shop.Craft.Rocket.Count;
-            _numbers.Add(Line("Parts", _shop.Craft.Rocket.Count.ToString()));
-            if (loose > 0) _numbers.Add(Line("Loose, not in the rocket", loose.ToString()));
-            _numbers.Add(Line("Cost, empty", Instruments.Dollars(sums.Price)));
-            _numbers.Add(Line("Weight, full", Weight(sums.Mass)));
-            _numbers.Add(Line("Height", FormattableString.Invariant($"{sums.Height:F1} m")));
-            if (sums.Thrust > 0) _numbers.Add(Line("Push for its weight", FormattableString.Invariant($"{sums.ThrustToWeight:F2}")));
-            _numbers.Add(Key("balance", "Where it balances"));
-            _numbers.Add(Key("push", "Where the engines push"));
-
-            static VisualElement Key(string style, string text)
-            {
-                VisualElement dot = Dot(style);
-                dot.AddToClassList("in-key");
-                return Widgets.Box("key-line", dot, Widgets.Text(text, "line-name"));
-            }
+            _numbers.style.display = sums.Mass > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            foreach (string number in new[] { FormattableString.Invariant($"{sums.Height:F1} m"), Weight(sums.Mass), Instruments.Dollars(sums.Price) }) _numbers.Add(Widgets.Text(number, "sum"));
+            ShowStages();
         }
 
-        /// <summary>Puts the dots over the rocket and says which keys work. Every frame.</summary>
+        private void ShowStages()
+        {
+            bool split = Settings.SplitRocket.On;
+            _corner.Clear();
+            _corner.Add(Round(split ? "Icon stack" : "Split rocket", split ? Icon.Stack : Icon.Split, Side.Below, () => { Settings.SplitRocket.On = !split; ShowStages(); }));
+            _corner.Add(Round("Leave", Icon.Leave, Side.Below, () => LoadingScreen.Go(CareerGame.Home)));
+            _page.EnableInClassList("splits", split);
+            if (split) _split.Show(_shop.Craft, _shop.Staging);
+            else _stack.Show(_shop.Staging);
+        }
+
+        /// <summary>Puts the dots over the rocket. Every frame.</summary>
         public void Follow()
         {
             CraftSums sums = _shop.Sums;
@@ -199,12 +226,8 @@ namespace SpaceRace.Building
                 _ends.Add(dot);
             }
             for (int i = 0; i < _ends.Count; i++) Put(_ends[i], i < ends.Count ? ends[i].At : (Vec3d?)null);
-
-            string hint = _shop.Hand != null ? "Click to put it down.  Q E W S A D turn it, with Shift a little.  X symmetry.  C snap.  Delete throws it away.  Esc puts it back."
-                : _shop.Tool != Tool.Place ? "Click a part, then pull a handle.  C switches snapping.  1 goes back to placing."
-                : _shop.Craft.Parts.Count == 0 ? "Pick a part from the list to start."
-                : "Click a part to pick it up, or Alt-click to copy it.  Right-drag looks round.  Scroll goes up and down, Shift-scroll closer.";
-            if (_hint.text != hint) _hint.text = hint;
+            _page.EnableInClassList("holding", _shop.Hand != null);
+            if (Time.unscaledTime > _saidUntil) Say("");
         }
 
         private void Put(VisualElement dot, Vec3d? at)
@@ -215,7 +238,7 @@ namespace SpaceRace.Building
             dot.style.translate = new Translate(place.x, place.y);
         }
 
-        private void Save()
+        private void Save(bool replace)
         {
             _shop.PutBack();
             Craft craft = _shop.Craft;
@@ -229,34 +252,28 @@ namespace SpaceRace.Building
                 Say(problem);
                 return;
             }
-            if (SavedRockets.Exists(craft.Name) && craft.Name != _openedAs && !_sureToReplace)
+            if (SavedRockets.Exists(craft.Name) && craft.Name != _openedAs && !replace)
             {
-                _sureToReplace = true;
-                Say($"You already have a rocket called {craft.Name}.");
-                Refresh();
+                Say($"You already have a rocket called {craft.Name}.", Small("Replace it", () => Save(true)));
                 return;
             }
             SavedRockets.Save(craft);
             _openedAs = craft.Name;
-            _sureToReplace = false;
-            Say($"Saved {craft.Name}.");
-            Refresh();
+            Say("Saved.");
         }
 
         private void ShowRockets()
         {
+            if (Back()) return;
+            Say("");
             _rockets.Clear();
             _rockets.style.display = DisplayStyle.Flex;
             var names = new ScrollView();
             foreach (string name in SavedRockets.Names) names.Add(Small(name, () => TryOpen(name)));
-            if (names.childCount == 0) names.Add(Widgets.Text("You haven't saved a rocket yet.", "line-name"));
             VisualElement stock = Widgets.Box("stock");
             foreach (string id in CareerGame.Parts.DesignIds) stock.Add(Small(CareerGame.Parts.Design(id).Name, () => OpenRocket(SavedRockets.OpenStock(id), "")));
-            _rockets.Add(Widgets.Text("Your rockets", "about-name"));
-            _rockets.Add(names);
-            _rockets.Add(Widgets.Text("Stock rockets", "about-name"));
+            if (names.childCount > 0) _rockets.Add(names);
             _rockets.Add(stock);
-            _rockets.Add(Small("Close", () => Back()));
         }
 
         private void TryOpen(string name)
@@ -277,7 +294,6 @@ namespace SpaceRace.Building
         {
             Back();
             _openedAs = savedAs;
-            _sureToReplace = false;
             Say("");
             _shop.Open(craft);
         }

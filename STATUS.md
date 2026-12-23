@@ -1,10 +1,10 @@
 # Status
 
-**Now:** `0.6.0-alpha.1`, a rough VAB to build in, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something in it and says what's wrong. Then flight physics for a rocket of any shape, so what's built there can fly. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.2`, a new VAB screen with staging, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something in it and says what's wrong. Then flight physics for a rocket of any shape, so what's built there can fly. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha` and `0.6.0-alpha.1`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1` and `0.6.0-alpha.2`.
 
 ## The VAB
 
@@ -12,11 +12,15 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 
 - Building works: pick parts from a list, join them end to end or stick them anywhere, turn them, place copies by symmetry, slide and turn placed parts with handles, copy, undo, save and open. What's standing in the VAB is still there next time.
 - **Rockets built here can't fly yet.** The simulation only knows one straight stack with one engine a stage. It needs real balance, turning and drag from where each part sits, several engines at once, and side boosters that drop.
-- There's no staging yet, and nothing says which engine lights first. The push shown is for engines with nothing joined under them.
+- Matt picked the layout from drawings: parts on the left edge, stages on the right, almost no text, and both staging views with a button to switch.
+- Stages can be put in any order, but nothing flies them yet. In the split view a number can only swap with another one. Putting two parts in one stage needs the picture view.
+- Side boosters can't be dropped, because there's no side coupler part. Their engines light with the stage they're in.
+- There's no button to take a rocket to the pad. It comes with flight for any shape.
+- The push for its weight isn't shown anymore, and neither is what a part weighs or costs on its own.
 - The hall is made of plain boxes in code. It gets modeled in Blender once Matt likes how it works.
 - Every part but the small side ones is 1.6 m wide. Wider and narrower ones are still to come, and so are solid boosters, side couplers, fixed fins, parachutes, adapters and more noses.
 - Not checked by a person: how the mouse feels, and scrolling on a trackpad.
-- A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. That was two of three runs. The other took 17 ms, over the 11.1 ms limit, and the cause isn't known.
+- A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. Three of seven runs went over the 11.1 ms limit, up to 17 ms. The Unity editor was busy during at least one of those, but it isn't proven to be the cause.
 
 ## Screens
 

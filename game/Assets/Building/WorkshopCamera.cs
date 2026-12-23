@@ -7,10 +7,10 @@ namespace SpaceRace.Building
     /// <summary>Goes round the rocket and up and down the hall, and never through a wall.</summary>
     public sealed class WorkshopCamera
     {
-        private const float Nearest = 2.5f, Farthest = 33, Soft = 0.09f, FromDoor = 1.6f;
+        private const float Nearest = 2.5f, Farthest = 37, Soft = 0.09f, FromDoor = 1.6f;
 
-        /// <summary>How far across the screen the rocket stands: the middle of what the parts list leaves free.</summary>
-        private const float Across = 0.6f;
+        /// <summary>How far across the screen the rocket stands: near the middle of what the parts and stages leave free.</summary>
+        private const float Across = 0.52f;
 
         private readonly Camera _camera;
         private readonly Transform _lens;

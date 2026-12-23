@@ -44,6 +44,9 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Symmetry places 1, 2, 3, 4, 6 or 8 copies round the part they're on. Whatever goes on one copy goes on the others.
 - Snapping rounds angles to 15 degrees and slides to 10 cm. It can be switched off.
 - Keys follow Kerbal Space Program where it has one: Q E W S A D turn, Shift for small turns, X symmetry, C snapping, Alt-click copies, scroll goes up and down.
+- Parts are on the left edge and stages on the right. Pictures and numbers do the talking: names only show on hover, and there are no descriptions.
+- The rocket works out its own stages: lower engines first, then each split with the engine above it, then the fairing, then the satellite. Once the player moves something, their order is kept and saved, and new parts find a place in it.
+- Stages have two views with a button to switch: a stack of pictures, and the rocket pulled apart where it splits.
 - Two dots show where the rocket balances and where its engines push.
 - The rules for sticking parts together are in the simulation's code, not Unity's, because flying a free-form rocket needs the same places.
 - The parts come from Matt's list. Solar panels, batteries, heat shields, capsules and docking gear come in when power, heat, crew and docking do something.
@@ -108,6 +111,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.5.0-alpha.2` | Painted rockets, launch site, planet and sky in every flight |
 | `0.5.1-alpha` | Title, loading, settings, keys and pause screens |
 | `0.6.0-alpha.1` | VAB you can go into and build in freely. Its rockets don't fly yet |
+| `0.6.0-alpha.2` | New VAB screen with almost no text, and staging in two views |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

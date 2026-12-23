@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SpaceRace.Flight
+{
+    /// <summary>The pieces a rocket comes apart into. A decoupler stays with what's below it.</summary>
+    public sealed class Sections
+    {
+        public sealed class Cut
+        {
+            public readonly CraftPart Decoupler;
+            public readonly int Below, Above;
+
+            public Cut(CraftPart decoupler, int below, int above) { Decoupler = decoupler; Below = below; Above = above; }
+        }
+
+        private readonly Dictionary<int, int> _of = new Dictionary<int, int>();
+
+        /// <summary>From the start of the rocket outward, so one side of each cut has already come up.</summary>
+        public readonly List<Cut> Cuts = new List<Cut>();
+        public int Count { get; private set; }
+
+        public int Of(CraftPart part) => _of[part.Id];
+
+        public Sections(IReadOnlyList<CraftPart> rocket)
+        {
+            var parts = rocket.ToDictionary(part => part.Id);
+            foreach (CraftPart part in rocket)
+            {
+                if (part.Id == rocket[0].Id)
+                {
+                    _of[part.Id] = Count++;
+                    continue;
+                }
+                CraftPart holder = parts[part.On!.Value];
+                int held = _of[holder.Id];
+                if (StandsOn(part, holder)) Cuts.Add(new Cut(holder, held, _of[part.Id] = Count++));
+                else if (StandsOn(holder, part)) Cuts.Add(new Cut(part, _of[part.Id] = Count++, held));
+                else _of[part.Id] = held;
+            }
+        }
+
+        private static bool StandsOn(CraftPart part, CraftPart decoupler)
+        {
+            if (decoupler.Spec.Kind != PartKind.Decoupler || part.OnSide) return false;
+            Vec3d own = decoupler.Pose.Own(part.Middle);
+            return own.Y > decoupler.Spec.Length && own.Without(Vec3d.UnitY).Length < decoupler.Spec.Diameter / 2;
+        }
+
+        /// <summary>How many cuts each piece is from the last one flying: the one with the highest part.</summary>
+        public int[] CutsFromLast(IReadOnlyList<CraftPart> rocket)
+        {
+            var away = Enumerable.Repeat(-1, Count).ToArray();
+            var next = new Queue<int>();
+            next.Enqueue(Of(rocket.OrderByDescending(part => Math.Max(part.Pose.At.Y, part.Pose.Point(new Vec3d(0, part.Spec.Length, 0)).Y)).First()));
+            away[next.Peek()] = 0;
+            while (next.Count > 0)
+            {
+                int here = next.Dequeue();
+                foreach (Cut cut in Cuts.Where(cut => cut.Below == here || cut.Above == here))
+                {
+                    int there = cut.Below == here ? cut.Above : cut.Below;
+                    if (away[there] >= 0) continue;
+                    away[there] = away[here] + 1;
+                    next.Enqueue(there);
+                }
+            }
+            return away;
+        }
+    }
+}

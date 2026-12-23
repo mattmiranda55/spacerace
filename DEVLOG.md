@@ -105,3 +105,10 @@ A hall you go into to build rockets in 3D, after Kerbal Space Program. Parts sti
 
 ![Side tanks and fins on a rocket, with a loose part in the air](devlog/0.6.0-alpha.1-building.jpg)
 ![The satellite launcher in the VAB](devlog/0.6.0-alpha.1-launcher.jpg)
+
+## 0.6.0-alpha.2: staging, and a VAB with less text (2026-12-23)
+
+Matt liked the VAB enough to work with, but wanted parts on the left edge, stages on the right, and no more explaining everything. Two ways to show stages were both good, so there's a button to switch between them. Rockets sort themselves into stages, and dragging changes the order.
+
+![Stages as a stack of pictures](devlog/0.6.0-alpha.2-stack.jpg)
+![Stages on a rocket pulled apart](devlog/0.6.0-alpha.2-split.jpg)

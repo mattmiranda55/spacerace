@@ -42,8 +42,10 @@ namespace SpaceRace.Building
         private WorkshopScreen _screen = null!;
         private Craft? _beforeDrag;
         private int _symmetry, _selected = -1;
+        private int[] _pointedAt = new int[0];
 
         public Craft Craft { get; private set; } = new Craft("");
+        public Staging Staging { get; private set; } = null!;
         public CraftSums Sums { get; private set; } = null!;
         public Hand? Hand { get; private set; }
         public Fit? Fit { get; private set; }
@@ -66,7 +68,7 @@ namespace SpaceRace.Building
             _inHand = new CraftModel(_shelf, "In hand");
             _handles = new Handles(_lens, _paints);
             View = new WorkshopCamera(_lens);
-            _screen = new WorkshopScreen(this, _style, PartPictures.Take(CareerGame.Parts.Parts, _shelf));
+            _screen = new WorkshopScreen(this, _style, _shelf);
             Craft? standing = SavedRockets.Standing(out string? problem);
             if (standing != null) Stand(standing);
             else Changed();
@@ -162,8 +164,7 @@ namespace SpaceRace.Building
         private void Point(Mouse mouse, Keyboard keys, Vector2 at, bool onScreen)
         {
             CraftPart? part = onScreen ? null : Under(at)?.part;
-            _model.Light(part == null ? new int[0] : Craft.Branch(part.Id).Select(own => own.Id).ToArray(), Pointed);
-            _screen.Tell(part?.Spec);
+            _model.Light(part == null ? _pointedAt : Craft.Branch(part.Id).Select(own => own.Id).ToArray(), Pointed);
             if (part == null || !mouse.leftButton.wasPressedThisFrame) return;
             Craft before = Craft.Copy();
             Vec3d grip = part.Pose.Own(OnPlane(at, part.Middle));
@@ -188,7 +189,6 @@ namespace SpaceRace.Building
             _inHand.Show(shown.Add(Hand!.Branch, drawn, Copies), false);
             _inHand.LightAll(drawn.On == null ? Free : Joined);
             _model.Light(drawn.On == null ? new int[0] : new[] { drawn.On.Value }, Pointed);
-            _screen.Tell(Hand.First.Spec);
             bool dragged = mouse.leftButton.wasReleasedThisFrame && (at - Hand.From).magnitude > DragsAfter * Screen.height / 1080f;
             if (Fit != null && (mouse.leftButton.wasPressedThisFrame || dragged)) PutDown(Fit);
         }
@@ -248,7 +248,6 @@ namespace SpaceRace.Building
             int handle = _handles.Hover(onScreen ? new Vector2(-1e5f, 0) : at);
             CraftPart? under = onScreen || handle >= 0 ? null : Under(at)?.part;
             _model.Light(selected != null ? new[] { selected.Id } : under != null ? new[] { under.Id } : new int[0], selected != null ? Picked : Pointed);
-            _screen.Tell((under ?? selected)?.Spec);
             if (onScreen || !mouse.leftButton.wasPressedThisFrame) return;
             if (handle < 0)
             {
@@ -334,6 +333,23 @@ namespace SpaceRace.Building
             Changed(false);
         }
 
+        /// <summary>Lights up parts from the list of stages.</summary>
+        public void PointAt(int[] parts) => _pointedAt = parts;
+
+        /// <summary>Puts the stages in the player's order.</summary>
+        public void Arrange(List<List<StageItem>> stages)
+        {
+            stages.RemoveAll(stage => stage.Count == 0);
+            if (Hand != null || Same(stages, Staging.Stages)) return;
+            Remember(Craft.Copy());
+            Craft.Arrange(stages);
+            SettingsAtWork.Click();
+            Changed();
+
+            static bool Same(IReadOnlyList<IReadOnlyList<StageItem>> a, IReadOnlyList<IReadOnlyList<StageItem>> b) =>
+                a.Count == b.Count && a.Zip(b, (one, other) => one.Count == other.Count && !one.Except(other).Any()).All(same => same);
+        }
+
         private void Remember(Craft before)
         {
             _undo.Add(before);
@@ -394,6 +410,8 @@ namespace SpaceRace.Building
                 SavedRockets.LeaveStanding(Craft);
             }
             Sums = new CraftSums(Craft);
+            Staging = new Staging(Craft);
+            _pointedAt = new int[0];
             _screen.Refresh();
         }
     }

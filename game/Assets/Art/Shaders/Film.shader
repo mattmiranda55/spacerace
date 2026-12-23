@@ -22,13 +22,15 @@ Shader "Space Race/Film"
 
             half4 Fragment(Varyings p) : SV_Target
             {
-                float3 light = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, p.texcoord, 0).rgb;
+                float4 seen = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, p.texcoord, 0);
+                // Only pictures of parts have see-through pixels, and there the light is already dimmed by how solid they are.
+                float3 light = seen.rgb / max(seen.a, 1e-3);
                 float3 at = saturate((log2(max(light, 1e-7) / 0.18) + 12.47393) / 16.5) * (Size - 1);
                 float slice = floor(at.b);
                 float2 uv = float2((at.r + 0.5) / (Size * Size), (at.g + 0.5) / Size);
                 half3 low = SAMPLE_TEXTURE2D_LOD(_Film, sampler_LinearClamp, uv + float2(slice / Size, 0), 0).rgb;
                 half3 high = SAMPLE_TEXTURE2D_LOD(_Film, sampler_LinearClamp, uv + float2(min(slice + 1, Size - 1) / Size, 0), 0).rgb;
-                return half4(lerp(low, high, at.b - slice), 1);
+                return half4(lerp(low, high, at.b - slice), seen.a);
             }
             ENDHLSL
         }

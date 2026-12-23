@@ -23,6 +23,8 @@ namespace SpaceRace.Flight
             [JsonProperty(Required = Required.Always)] public double[] Turn = { };
             [JsonProperty(Required = Required.Always)] public double[] Twist = { };
             [JsonProperty(Required = Required.Always)] public int Set;
+            /// <summary>Left out for parts the player never moved to another stage.</summary>
+            [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public int Stage;
         }
 
         public static string ToJson(Craft craft) => JsonConvert.SerializeObject(new Saved
@@ -30,7 +32,7 @@ namespace SpaceRace.Flight
             Name = craft.Name,
             Parts = craft.Parts.Select(part => new SavedPart
             {
-                Id = part.Id, Part = part.Spec.Id, On = part.On, Set = part.Set,
+                Id = part.Id, Part = part.Spec.Id, On = part.On, Set = part.Set, Stage = part.Stage,
                 At = new[] { part.Pose.At.X, part.Pose.At.Y, part.Pose.At.Z },
                 Turn = Numbers(part.Pose.Turn), Twist = Numbers(part.Twist),
             }).ToList(),
@@ -40,7 +42,7 @@ namespace SpaceRace.Flight
         {
             Saved saved = JsonConvert.DeserializeObject<Saved>(json, Catalog.Strict)!;
             return new Craft(saved.Name, saved.Parts.Select(part => new CraftPart(part.Id, catalog.Part(part.Part), part.On,
-                new Pose(new Vec3d(part.At[0], part.At[1], part.At[2]), Turn(part.Turn)), Turn(part.Twist), part.Set)));
+                new Pose(new Vec3d(part.At[0], part.At[1], part.At[2]), Turn(part.Turn)), Turn(part.Twist), part.Set, part.Stage)));
         }
 
         private static double[] Numbers(Quatd turn) => new[] { turn.W, turn.X, turn.Y, turn.Z };

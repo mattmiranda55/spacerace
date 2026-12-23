@@ -22,7 +22,7 @@ namespace SpaceRace.Base
         {
             public FrameTimer.Speed Looking = new FrameTimer.Speed(), Placing = new FrameTimer.Speed();
             public bool FirstPartStands, EngineJoined, BoostersStuck, NosesMatched, FinsStuckAtOddHeight, LooseStaysLoose, TurnedInHand, PickedUpWithAll, PutBack, Copied, KeysBackAfterTyping, SavedWithPartInHand,
-                Undone, Redone, Slid, TurnedByRing, Saved, Cleared, OpenedAgain, StockOpened, LeftStanding, LostFocus, Passed;
+                Undone, Redone, Slid, TurnedByRing, StagedItself, PartJoinedStage, PartGotOwnStage, StageMoved, StagingUndone, NumbersSwapped, StagesSaved, Saved, Cleared, OpenedAgain, StockOpened, LeftStanding, LostFocus, Passed;
         }
 
         private readonly Results _results = new Results();
@@ -159,6 +159,8 @@ namespace SpaceRace.Base
             yield return Picture("13 stock rocket");
             yield return Press(Key.V);
             yield return Picture("14 fairing off");
+            yield return Press(Key.V);
+            yield return Stage();
 
             RunInfo.PaceToScreen(true);
             yield return Wait(0.5f);
@@ -200,6 +202,37 @@ namespace SpaceRace.Base
             _results.Save(SavePath);
             Debug.Log($"VAB {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(_results.Passed ? 0 : 1);
+        }
+
+        private string Stages => string.Join(" | ", _shop.Staging.Stages.Select(stage => string.Join(" ", stage.Select(item => item.Spec.Id))));
+
+        private static VisualElement Named(string name) => Everything<VisualElement>().Single(thing => thing.name == name);
+
+        private IEnumerator Stage()
+        {
+            const string own = "cluster_sl_16 | decoupler_16 engine_vac_16 | fairing_16 | release_ring_16";
+            _results.StagedItself = Stages == own;
+            yield return DragWithMouse(Named("Staged fairing_16"), Named("Staged decoupler_16").worldBound.center + new Vector2(-20, 20), () => Picture("17 fairing into stage 2"));
+            _results.PartJoinedStage = Stages == "cluster_sl_16 | decoupler_16 engine_vac_16 fairing_16 | release_ring_16";
+            yield return Undo();
+            _results.StagingUndone = Stages == own;
+            yield return DragWithMouse(Named("Staged engine_vac_16"), new Vector2(Named("Stage 3").worldBound.center.x - 50, Named("Stage 3").worldBound.yMax + 3), () => Picture("18 engine between stages"));
+            _results.PartGotOwnStage = Stages == "cluster_sl_16 | decoupler_16 | engine_vac_16 | fairing_16 | release_ring_16";
+            yield return Undo();
+            yield return DragWithMouse(Named("Stage 4"), Named("Stage 1").worldBound.center + new Vector2(0, 40));
+            _results.StageMoved = Stages == "release_ring_16 | cluster_sl_16 | decoupler_16 engine_vac_16 | fairing_16";
+            yield return Undo();
+            yield return ClickWithMouse("Split rocket");
+            yield return Wait(0.2f);
+            yield return Picture("19 split rocket");
+            yield return DragWithMouse(Named("Split 3"), Named("Split 4").worldBound.center, () => Picture("20 swapping numbers"));
+            _results.NumbersSwapped = Stages == "cluster_sl_16 | decoupler_16 engine_vac_16 | release_ring_16 | fairing_16";
+            string set = Stages;
+            Everything<TextField>().Single().value = "Staged rocket";
+            yield return ClickWithMouse("Save");
+            _results.StagesSaved = string.Join(" | ", new Staging(SavedRockets.Open("Staged rocket")).Stages.Select(stage => string.Join(" ", stage.Select(item => item.Spec.Id)))) == set;
+            yield return Undo();
+            yield return ClickWithMouse("Icon stack");
         }
 
         private IEnumerator EnterVab()
