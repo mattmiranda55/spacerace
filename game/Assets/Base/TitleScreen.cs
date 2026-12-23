@@ -79,7 +79,8 @@ namespace SpaceRace.Base
         private VisualElement Practice()
         {
             var page = new TitlePage(null);
-            page.Choices.Add(Widgets.Pill("Hopper", "", () => LoadingScreen.Go(HopperFlight.Scene), "pick"));
+            page.Choices.Add(Widgets.Pill("Build in the VAB", "", () => LoadingScreen.Go(CareerGame.WorkshopScene), "pick"));
+            page.Choices.Add(Widgets.Pill("Hopper", "", () => LoadingScreen.Go(HopperFlight.Scene)));
             page.Choices.Add(Widgets.Pill("Booster landing", "", () => LoadingScreen.Go(BoosterFlight.Scene)));
             page.Choices.Add(Widgets.Pill("Whole launch", "", () => LoadingScreen.Go(LaunchFlight.Scene)));
             page.Choices.Add(Widgets.Pill("Back", "", () => _pages!.Back()));

@@ -17,6 +17,7 @@ namespace SpaceRace.Flying
 
         private HandFlight? _flight;
         private Keyboard _keyboard = null!;
+        protected Keyboard PretendKeyboard => _keyboard;
         private bool _lostFocus;
 
         protected string SavePath { get; private set; } = "";

@@ -72,6 +72,12 @@ Check the menus. It clicks through every screen, changes settings, pauses a flig
 "out/SpaceRace.app/Contents/MacOS/Space Race" -menus -measure out/menus/results.json
 ```
 
+Check the VAB. It builds a rocket with a pretend mouse, saves it, opens it again and saves pictures. It takes about 40 seconds, and leaves your own rockets alone:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -vab -measure out/vab/results.json
+```
+
 Time the hopper. It flies itself with pretend key presses, then saves the numbers and some pictures:
 
 ```bash

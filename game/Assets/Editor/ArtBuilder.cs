@@ -44,7 +44,7 @@ namespace SpaceRace.Editor
             List<Paint> list = JsonConvert.DeserializeObject<List<Paint>>(File.ReadAllText(Folder + "materials.json"))!;
             Dictionary<string, Material> made = MakeSurfaces(list, noise);
             paints.Site = ImportModel("Outer Banks.fbx", made);
-            paints.Parts = ImportModel("Rocket parts.fbx", made);
+            paints.Parts = ImportModel("Rocket parts.fbx", made, readable: true);
             Vector3 arm = paints.Site.transform.Find("Arm low").localPosition;
             if (Vector3.Distance(arm, new Vector3(10.9f, 0, -5.4f)) > 0.01f) throw new Exception($"The tower came out at {arm}, so the axes aren't what the game expects.");
 
@@ -151,13 +151,15 @@ namespace SpaceRace.Editor
             return planet;
         }
 
-        private static GameObject ImportModel(string file, Dictionary<string, Material> paints)
+        private static GameObject ImportModel(string file, Dictionary<string, Material> paints, bool readable = false)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(Folder + file);
             importer.importAnimation = importer.importCameras = importer.importLights = false;
             importer.animationType = ModelImporterAnimationType.None;
             importer.importNormals = ModelImporterNormals.Import;
             importer.importTangents = ModelImporterTangents.None;
+            // The workshop works out what the mouse can touch from the points of a part.
+            importer.isReadable = readable;
             foreach (KeyValuePair<string, Material> paint in paints)
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), paint.Key), paint.Value);
             importer.SaveAndReimport();

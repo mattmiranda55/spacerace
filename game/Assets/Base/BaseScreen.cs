@@ -87,6 +87,7 @@ namespace SpaceRace.Base
             VisualElement gap = new VisualElement();
             gap.AddToClassList("gap");
             foot.Add(gap);
+            foot.Add(Action("Enter the VAB", () => LoadingScreen.Go(CareerGame.WorkshopScene)));
             foot.Add(Action("Title screen", () => LoadingScreen.Go(CareerGame.TitleScene)));
             page.Add(foot);
         }

@@ -1,10 +1,22 @@
 # Status
 
-**Now:** `0.5.1-alpha`, title, loading, settings, keys and pause screens, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt tries the screens and flies. After that, real recordings for the engines, crashes and stages parting. How building a rocket and launching should work waits until Matt brings it up.
+**Now:** `0.6.0-alpha.1`, a rough VAB to build in, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something in it and says what's wrong. Then flight physics for a rocket of any shape, so what's built there can fly. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2` and `0.5.1-alpha`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha` and `0.6.0-alpha.1`.
+
+## The VAB
+
+Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, with no set places for parts. This is a first try to react to. Get there from Practice on the title, or from the base.
+
+- Building works: pick parts from a list, join them end to end or stick them anywhere, turn them, place copies by symmetry, slide and turn placed parts with handles, copy, undo, save and open. What's standing in the VAB is still there next time.
+- **Rockets built here can't fly yet.** The simulation only knows one straight stack with one engine a stage. It needs real balance, turning and drag from where each part sits, several engines at once, and side boosters that drop.
+- There's no staging yet, and nothing says which engine lights first. The push shown is for engines with nothing joined under them.
+- The hall is made of plain boxes in code. It gets modeled in Blender once Matt likes how it works.
+- Every part but the small side ones is 1.6 m wide. Wider and narrower ones are still to come, and so are solid boosters, side couplers, fixed fins, parachutes, adapters and more noses.
+- Not checked by a person: how the mouse feels, and scrolling on a trackpad.
+- A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. That was two of three runs. The other took 17 ms, over the 11.1 ms limit, and the cause isn't known.
 
 ## Screens
 
@@ -122,7 +134,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Heat and breaking up. The booster hits 22 kPa on the way down and takes no harm.
 - More than five contracts, and anything to spend money on besides rockets.
 - Keeping a landed booster to fly again. It turns into money.
-- Side boosters. Parts can go round the side; whole stacks can't.
+- Side boosters in flight. The VAB can build them.
 - Wind.
 
 ## Known limits

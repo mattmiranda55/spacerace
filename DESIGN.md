@@ -28,12 +28,25 @@ What's decided. When a decision changes, replace it here instead of adding to it
 ## The loop
 
 - Take a contract, change a stock rocket to suit it, launch, bring the booster back, get paid. The game saves itself.
-- Building is a few choices on a stock rocket: tanks for each stage, and whether the booster has legs and fins. A full editor can come later if this turns out too thin.
+- Rockets are built in the VAB, in 3D, the way Kerbal Space Program does it. Nothing has a set place: a part joins another end to end, or sticks anywhere on its surface, at any height and angle. See "Building" below.
+- Until free-form rockets can fly, career launches still use the base screen's few choices on a stock rocket: tanks for each stage, and whether the booster has legs and fins.
 - The build screen shows what the autopilot would manage with that rocket, by flying it. Nobody has to know rocket equations to find out it's too small.
 - The satellite belongs to the customer. The player pays for the rocket and its propellant.
 - A contract pays when the satellite is let go in the right orbit, give or take 15% of its height.
 - A booster that lands in one piece gives back 90% of its price, wherever it lands.
 - Money can go below zero, with no interest, and the player can always launch again.
+
+## Building
+
+- The VAB is a hall you go into. The camera goes round the rocket, up and down, and closer. The rocket hangs in the air while it's built.
+- The first part starts the rocket, and every other part holds on to the one it was stuck to. Picking up a part takes everything it holds.
+- Parts left in the air stay there, but aren't in the rocket.
+- Symmetry places 1, 2, 3, 4, 6 or 8 copies round the part they're on. Whatever goes on one copy goes on the others.
+- Snapping rounds angles to 15 degrees and slides to 10 cm. It can be switched off.
+- Keys follow Kerbal Space Program where it has one: Q E W S A D turn, Shift for small turns, X symmetry, C snapping, Alt-click copies, scroll goes up and down.
+- Two dots show where the rocket balances and where its engines push.
+- The rules for sticking parts together are in the simulation's code, not Unity's, because flying a free-form rocket needs the same places.
+- The parts come from Matt's list. Solar panels, batteries, heat shields, capsules and docking gear come in when power, heat, crew and docking do something.
 
 ## Engine and speed
 
@@ -71,7 +84,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 ## Menus
 
-- Title, loading, settings, keys and pause use the poster look. The base and the text in flight keep their plain look until building rockets gets its own design.
+- Title, loading, settings, keys and pause use the poster look. The VAB uses it too. The base and the text in flight keep their plain look for now.
 - Everything in flight stops while paused, sound too. Each way out of a flight says what it costs.
 - Full screen draws 1,080 lines whatever the screen has, because that's the size the speed target is for.
 - A setting counts at once. There's no button to apply it.
@@ -94,6 +107,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.5.0-alpha.1` | Look test: the launch site in Unity, standing still, timed |
 | `0.5.0-alpha.2` | Painted rockets, launch site, planet and sky in every flight |
 | `0.5.1-alpha` | Title, loading, settings, keys and pause screens |
+| `0.6.0-alpha.1` | VAB you can go into and build in freely. Its rockets don't fly yet |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

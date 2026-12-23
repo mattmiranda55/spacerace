@@ -24,7 +24,7 @@ namespace SpaceRace.Drawing
 
         private const double FootHeight = 0.15;
         /// <summary>How far up its part a folding leg is hinged.</summary>
-        private const double HingeHeight = 0.3;
+        public const double HingeHeight = 0.3;
 
         public readonly Transform Root;
         /// <summary>The parts that stay put on the rocket. Folding legs and grid fins move, so they aren't here.</summary>

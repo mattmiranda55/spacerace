@@ -13,7 +13,7 @@ namespace SpaceRace.Flying
     /// <summary>The career being played, its save file, and the contract being flown. It outlives scenes.</summary>
     public static class CareerGame
     {
-        public const string BaseScene = "Base", TitleScene = "Title";
+        public const string BaseScene = "Base", TitleScene = "Title", WorkshopScene = "VAB";
 
         /// <summary>Where a practice flight goes back to: whichever of those it was picked from.</summary>
         public static string Home = TitleScene;

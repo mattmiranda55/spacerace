@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using SpaceRace.Drawing;
+using SpaceRace.Flight;
+using UnityEngine;
+using Pose = SpaceRace.Flight.Pose;
+
+namespace SpaceRace.Building
+{
+    /// <summary>One part's model in the workshop, folded up the way it leaves the ground.</summary>
+    public sealed class PartModel
+    {
+        private static readonly int Glow = Shader.PropertyToID("_Glow");
+        private static readonly MaterialPropertyBlock Paint = new MaterialPropertyBlock();
+
+        public readonly Transform Root;
+        /// <summary>The half of a fairing that's thrown away.</summary>
+        public readonly Transform? Shell;
+        public readonly PartSpec Spec;
+        private readonly Transform? _capped, _open;
+        private readonly Renderer[] _renderers;
+        private Color _glow = Color.black;
+
+        public PartModel(PartSpec spec, Func<string, Transform, Transform> copy, Transform parent)
+        {
+            Spec = spec;
+            Root = new GameObject(spec.Id).transform;
+            Root.SetParent(parent, false);
+            Transform main = copy(spec.Id, Root);
+            main.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            if (spec.Kind == PartKind.Tank)
+            {
+                _open = main;
+                _capped = copy(spec.Id + " top", Root);
+                _capped.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
+            if (spec.Leg?.UnfoldTime > 0)
+            {
+                main.localPosition = new Vector3(0, (float)RocketModel.HingeHeight, 0);
+                copy(spec.Id + " foot", Root).SetLocalPositionAndRotation(main.localPosition + Vector3.up * (float)spec.Length, Quaternion.FromToRotation(Vector3.up, Vector3.forward));
+            }
+            else if (spec.Leg != null) main.localPosition = new Vector3(0, -(float)spec.Leg.Reach, 0);
+            if (spec.Shell != null)
+            {
+                Shell = copy(spec.Id + " shell", Root);
+                Shell.SetLocalPositionAndRotation(new Vector3(0, (float)spec.Length, 0), Quaternion.identity);
+            }
+            _renderers = Root.GetComponentsInChildren<Renderer>(true);
+        }
+
+        public void Place(Pose pose) => Root.SetLocalPositionAndRotation(ToUnity.Vector(pose.At), ToUnity.Rotation(pose.Turn));
+
+        /// <summary>A tank shows its rounded top unless another tank stands on it.</summary>
+        public void Cap(bool capped)
+        {
+            if (_capped == null) return;
+            _capped.gameObject.SetActive(capped);
+            _open!.gameObject.SetActive(!capped);
+        }
+
+        public void Light(Color glow)
+        {
+            if (glow == _glow) return;
+            _glow = glow;
+            Paint.SetColor(Glow, glow);
+            foreach (Renderer renderer in _renderers) renderer.SetPropertyBlock(glow == Color.black ? null : Paint);
+        }
+    }
+
+    /// <summary>Makes models of parts, and knows the shape of each.</summary>
+    public sealed class PartShelf
+    {
+        private readonly Transform _shelf;
+        private readonly Dictionary<string, Outline> _outlines = new Dictionary<string, Outline>();
+
+        public PartShelf(Paints paints) { _shelf = paints.Parts.transform; }
+
+        public PartModel Make(PartSpec spec, Transform parent) => new PartModel(spec, Copy, parent);
+
+        public Outline Outline(PartSpec spec)
+        {
+            if (!_outlines.TryGetValue(spec.Id, out Outline outline)) _outlines.Add(spec.Id, outline = Shape(spec));
+            return outline;
+        }
+
+        /// <summary>The closed shell of a fairing, standing on 0.</summary>
+        public Outline Shell(PartSpec spec)
+        {
+            string id = spec.Id + " shell";
+            if (!_outlines.TryGetValue(id, out Outline outline)) _outlines.Add(id, outline = Wrapped(id));
+            return outline;
+        }
+
+        private Outline Shape(PartSpec spec)
+        {
+            if (CraftPart.IsOnSide(spec)) return Boxed(spec);
+            // The others have pipes and rims that would make parts stick out unevenly.
+            if (spec.Kind == PartKind.Engine || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite) return Wrapped(spec.Id);
+            return Flight.Outline.Round((0, spec.Diameter / 2), (spec.Length, spec.Diameter / 2));
+        }
+
+        private Outline Boxed(PartSpec spec)
+        {
+            PartModel model = Make(spec, null!);
+            var points = new List<Vec3d>();
+            foreach (MeshFilter filter in model.Root.GetComponentsInChildren<MeshFilter>())
+            {
+                Matrix4x4 own = model.Root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                foreach (Vector3 point in filter.sharedMesh.vertices) points.Add(ToUnity.Back(own.MultiplyPoint3x4(point)));
+            }
+            UnityEngine.Object.Destroy(model.Root.gameObject);
+            return Flight.Outline.Box(new Vec3d(points.Min(p => p.X), points.Min(p => p.Y), points.Min(p => p.Z)),
+                new Vec3d(points.Max(p => p.X), points.Max(p => p.Y), points.Max(p => p.Z)));
+        }
+
+        /// <summary>The model's points spun round its axis, with string pulled tight over the outside.</summary>
+        private Outline Wrapped(string id)
+        {
+            var tight = new List<(double height, double radius)>();
+            foreach (var next in Find(id).GetComponentsInChildren<MeshFilter>(true).SelectMany(filter => filter.sharedMesh.vertices)
+                .GroupBy(point => Math.Round(point.y, 2)).Select(ring => (height: ring.Key, radius: ring.Max(point => (double)new Vector2(point.x, point.z).magnitude))).OrderBy(ring => ring.height))
+            {
+                while (tight.Count > 1 && Inside(tight[tight.Count - 2], tight[tight.Count - 1], next)) tight.RemoveAt(tight.Count - 1);
+                tight.Add(next);
+            }
+            return Flight.Outline.Round(tight.ToArray());
+        }
+
+        private static bool Inside((double height, double radius) a, (double height, double radius) b, (double height, double radius) c) =>
+            (b.radius - a.radius) * (c.height - a.height) <= (c.radius - a.radius) * (b.height - a.height);
+
+        private Transform Find(string id)
+        {
+            Transform model = _shelf.Find(id);
+            return model != null ? model : throw new MissingReferenceException($"There's no model for {id}. Add it to art/outer-banks/parts.py.");
+        }
+
+        private Transform Copy(string id, Transform parent)
+        {
+            Transform copy = UnityEngine.Object.Instantiate(Find(id), parent);
+            copy.name = id;
+            return copy;
+        }
+    }
+}

@@ -148,6 +148,8 @@ namespace SpaceRace.Flight
             JsonConvert.DeserializeObject<DesignsFile>(designsJson, Strict)!.Designs);
 
         public IEnumerable<string> DesignIds => _designs.Keys;
+        /// <summary>In the order they're written in the file.</summary>
+        public IEnumerable<PartSpec> Parts => _parts.Values;
 
         public PartSpec Part(string id) =>
             _parts.TryGetValue(id, out PartSpec? p) ? p : throw new ArgumentException($"No part called '{id}'.");

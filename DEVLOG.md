@@ -98,3 +98,10 @@ Matt saw the loading screen first and it wasn't good: "it flickers like crazy". 
 ![Loading](devlog/0.5.1-alpha-loading.jpg)
 ![Paused on the way up](devlog/0.5.1-alpha-pause.jpg)
 ![Changing keys](devlog/0.5.1-alpha-keys.jpg)
+
+## 0.6.0-alpha.1: the VAB (2026-12-23)
+
+A hall you go into to build rockets in 3D, after Kerbal Space Program. Parts stick end to end or anywhere on another part, at any height and angle, with copies round the rocket. It's a first try: the hall is plain boxes, and rockets built here can't fly yet.
+
+![Side tanks and fins on a rocket, with a loose part in the air](devlog/0.6.0-alpha.1-building.jpg)
+![The satellite launcher in the VAB](devlog/0.6.0-alpha.1-launcher.jpg)
