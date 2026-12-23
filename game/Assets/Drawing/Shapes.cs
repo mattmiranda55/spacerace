@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace SpaceRace.Drawing
 {
-    /// <summary>Grey boxes, and the round ones.</summary>
+    /// <summary>Plain shapes, and flames.</summary>
     public static class Shapes
     {
         public static Transform Add(PrimitiveType type, string name, Transform parent, Vector3 position, Vector3 size, Material material)

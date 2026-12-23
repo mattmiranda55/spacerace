@@ -85,7 +85,7 @@ namespace SpaceRace.Flight
             new GroundSite(latitude * Constants.Degree, longitude * Constants.Degree);
 
         /// <summary>The homebase on Florida's Space Coast.</summary>
-        public static readonly GroundSite Homebase = FromDegrees(28.6, -80.6);
+        public static readonly GroundSite Homebase = FromDegrees(35.25, -75.53);
     }
 
     public static class Constants

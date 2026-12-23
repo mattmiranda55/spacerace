@@ -47,7 +47,7 @@ namespace SpaceRace.Flying
         {
             _panel.Restart();
             Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, _contract?.Orbit ?? PracticeOrbit, Mission?.AscentAssist != false, Mission?.LandingAssist != false);
-            return new MissionView(new MissionClock(Mission), _upper, _booster, Pad, Ground, Lens);
+            return new MissionView(new MissionClock(Mission), _upper, _booster, Scenery);
         }
 
         /// <summary>On a contract that's another rocket to pay for, unless this one is still on the pad.</summary>

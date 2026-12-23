@@ -61,7 +61,9 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - The look is 1960s space age with realistic light and materials: red lattice towers, saucers and domes, cream and bare metal rockets with orange tips and a black and white check. It should look like a place that could have existed.
 - The launch site is a made-up space coast in North Carolina, where the game is made: Outer Banks dunes, sea oats, pines, sand fences, and a lighthouse with a black and white spiral.
 - Blender scripts in `art/` make the models, and Unity draws them with one shader that mixes two colors by noise. The sky and the film look are pictures saved from Blender, so Unity does no work for clouds. The scripts are the source: change them and export again, don't edit the exported files.
-- Grey boxes at real size, with fixed attachment points, until the loop is fun. `0.4.1-alpha` adds flame, smoke, sound and camera shake, because they change how flying feels. Then the launch site gets its finished look, which has to look right and hit 60 fps.
+- Every rocket part has its own model, made to stack with any other. Folded landing legs double as tail fins. A new part in `data/parts.json` needs a model in `art/outer-banks/parts.py`, or the game stops with an error.
+- It's always late afternoon under the camera, all the way round the planet. The sky, its light and the haze are worked out from the camera's height, so the air turns bluer on the way up and black with stars in space.
+- The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
 - Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn.
 - Engines, crashes and stages parting will use real recordings, because the ones made in code sound tinny near the ground. Wind stays in code. Code also sets how loud and how muffled everything is, from throttle, distance and air. Each recording needs a license that allows selling the game, and its source and license get written down here in the repo.
 - No code or art from the old game. Its part numbers are starting points.
@@ -80,6 +82,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.4.0-alpha` | Full loop: contract, build, launch, recover, get paid, save |
 | `0.4.1-alpha` | Flame, smoke, sound and camera shake |
 | `0.5.0-alpha.1` | Look test: the launch site in Unity, standing still, timed |
+| `0.5.0-alpha.2` | Painted rockets, launch site, planet and sky in every flight |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

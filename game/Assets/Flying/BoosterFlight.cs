@@ -53,7 +53,7 @@ namespace SpaceRace.Flying
         {
             _panel.Restart();
             _pilot = new BoosterHandPilot(_pad) { LandingAssist = _pilot == null || _pilot.LandingAssist };
-            return new SoloView(new FlightClock(new Flight.Flight(_start!.Rocket, _start.Body, state), _pilot), _model, Pad, Ground, Lens);
+            return new SoloView(new FlightClock(new Flight.Flight(_start!.Rocket, _start.Body, state), _pilot), _model, Scenery);
         }
 
         protected override void Measure(string path) => gameObject.AddComponent<BoosterMeasure>().Begin(this, path);

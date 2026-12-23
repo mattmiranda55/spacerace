@@ -35,14 +35,12 @@ namespace SpaceRace.JitterTest
         /// <summary>What a place needs to draw with.</summary>
         public sealed class Stage
         {
-            public readonly PadModel Pad;
-            public readonly GroundModel Ground;
-            public readonly Camera Lens;
+            public readonly Scenery Scenery;
             private readonly Func<Rocket, RocketModel> _model;
 
-            public Stage(PadModel pad, GroundModel ground, Camera lens, Func<Rocket, RocketModel> model)
+            public Stage(Scenery scenery, Func<Rocket, RocketModel> model)
             {
-                Pad = pad; Ground = ground; Lens = lens; _model = model;
+                Scenery = scenery; _model = model;
             }
 
             public RocketModel Model(Rocket rocket) => _model(rocket);
@@ -58,7 +56,7 @@ namespace SpaceRace.JitterTest
                 started ??= start(parts);
                 var (flight, pilot) = started.Value;
                 model ??= stage.Model(flight.Rocket);
-                return new SoloView(new FlightClock(new Flight.Flight(flight.Rocket, flight.Body, flight.State), pilot), model, stage.Pad, stage.Ground, stage.Lens);
+                return new SoloView(new FlightClock(new Flight.Flight(flight.Rocket, flight.Body, flight.State), pilot), model, stage.Scenery);
             };
         }
 
@@ -75,7 +73,7 @@ namespace SpaceRace.JitterTest
                 var clock = new MissionClock(mission);
                 while (!there(mission)) clock.Advance(Flight.Flight.StepLength);
                 mission.SwitchTo(seen);
-                return new MissionView(clock, upper, booster, stage.Pad, stage.Ground, stage.Lens);
+                return new MissionView(clock, upper, booster, stage.Scenery);
             };
         }
 

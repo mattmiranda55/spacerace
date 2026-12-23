@@ -16,6 +16,7 @@ Shader "Space Race/Smoke"
             #pragma vertex Vertex
             #pragma fragment Fragment
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../Art/Shaders/Air.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -56,9 +57,9 @@ Shader "Space Race/Smoke"
                 float2 out2 = input.place.zw;
                 float3 bulge = float3(out2, sqrt(saturate(1 - dot(out2, out2))));
                 float3 sun = mul((float3x3)UNITY_MATRIX_V, _MainLightPosition.xyz);
-                float light = saturate(dot(bulge, sun) * 0.35 + 0.6) * (0.65 + 0.7 * cloud.g);
-                half3 color = lerp(half3(0.85, 0.85, 0.87), half3(0.66, 0.61, 0.54), input.look.z) * light;
-                half3 fire = half3(1.3, 0.55, 0.14) * (0.5 + cloud.g);
+                half3 light = (_MainLightColor.rgb * saturate(dot(bulge, sun) * 0.4 + 0.4) + half3(0.27, 0.31, 0.38) * _Height.w) * (0.65 + 0.7 * cloud.g);
+                half3 color = lerp(half3(0.8, 0.8, 0.82), half3(0.6, 0.52, 0.42), input.look.z) * light;
+                half3 fire = half3(4.5, 1.7, 0.35) * (0.5 + cloud.g);
                 color = lerp(color, fire, saturate(input.look.y));
                 return half4(color * alpha, alpha);
             }

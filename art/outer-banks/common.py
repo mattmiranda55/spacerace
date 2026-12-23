@@ -5,7 +5,7 @@ OUT = ROOT + 'out/looks/'
 # Heights of the stock rocket's parts in meters, from data/parts.json.
 ENGINE, TANKS, PROBE, DECOUPLER, VACUUM, TANK2, GUIDE, RING, SHELL, TOP = 0, 1.5, 14.3, 14.6, 15.1, 16.9, 18.5, 19.1, 19.4, 24.0
 R = 0.8
-BASE = 2.2
+BASE = .17  # The top of the pad.
 
 def linear(h):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]

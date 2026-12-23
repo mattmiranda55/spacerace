@@ -74,3 +74,16 @@ Matt's verdict on the mockup, before the move to North Carolina: "thats it. that
 ![The launch site from the dunes](devlog/0.5.0-alpha.1-postcard.jpg)
 ![From above, with the sea behind](devlog/0.5.0-alpha.1-from-above.jpg)
 ![Looking up from the pad](devlog/0.5.0-alpha.1-on-the-pad.jpg)
+
+## 0.5.0-alpha.2: the painted game (2026-12-23)
+
+The grey boxes are gone. Every rocket part has a painted model, and every flight starts from the launch site on the Outer Banks. Two tower arms and four posts hold the rocket, then let go when the engines light. On the way up you see Pamlico Sound and the coast, the sky turns dark, and space has stars and a blue line of air round the planet.
+
+The launch site moved from Cape Canaveral's latitude to Cape Hatteras. Nothing else about how rockets fly has changed.
+
+Matt hasn't flown this one yet.
+
+![The base, with the rocket held by the tower](devlog/0.5.0-alpha.2-base.jpg)
+![Climbing past 7 km, with Pamlico Sound below](devlog/0.5.0-alpha.2-climbing.jpg)
+![The second stage on its way to orbit](devlog/0.5.0-alpha.2-space.jpg)
+![The booster landing by the lighthouse](devlog/0.5.0-alpha.2-landing.jpg)

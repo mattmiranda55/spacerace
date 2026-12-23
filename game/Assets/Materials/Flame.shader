@@ -71,7 +71,7 @@ Shader "Space Race/Flame"
                 {
                     float near = saturate(1 - length(input.place.zw));
                     float strength = near * near * near * 0.55 * burning * lerp(0.35, 1, air);
-                    return half4(half3(1, 0.55, 0.22) * strength, 0);
+                    return half4(half3(2.6, 1.2, 0.4) * strength, 0);
                 }
                 float along = input.place.x;
                 float facing = abs(dot(normalize(input.normal), normalize(input.toEye)));
@@ -84,7 +84,7 @@ Shader "Space Race/Flame"
                 color = lerp(color, half3(0.75, 0.8, 1), 0.6 * (1 - air));
                 color = lerp(color, half3(1, 0.97, 0.88), saturate(core * 1.3 + diamonds * facing));
                 float strength = soft * ripple * fade * burning * lerp(0.24, 0.9, air);
-                return half4(color * strength, strength * lerp(0.2, 0.8, air));
+                return half4(color * color * strength * lerp(3, 9, air), strength * lerp(0.2, 0.8, air));
             }
             ENDHLSL
         }

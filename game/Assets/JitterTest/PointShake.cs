@@ -43,9 +43,9 @@ namespace SpaceRace.JitterTest
                     for (int end = 0; end < 2; end++)
                         for (int side = 0; side < 4; side++)
                         {
-                            double c = Math.Cos(side * Math.PI / 2) / 2, s = Math.Sin(side * Math.PI / 2) / 2;
-                            _points.Add(new Point(box.Transform, new Vector3((float)c, end == 0 ? -1 : 1, (float)-s),
-                                box.Bottom + new Vec3d(c * box.Diameter, end * box.Length, s * box.Diameter), rocket));
+                            double turn = side * Math.PI / 2;
+                            var corner = new Vec3d(Math.Cos(turn) * box.Diameter / 2, end * box.Length, Math.Sin(turn) * box.Diameter / 2);
+                            _points.Add(new Point(box.Transform, Quaternion.Inverse(box.Transform.localRotation) * ToUnity.Vector(corner), box.Bottom + corner, rocket));
                         }
             if (view.Pad.Root.gameObject.activeSelf)
                 foreach (int x in new[] { -1, 1 })

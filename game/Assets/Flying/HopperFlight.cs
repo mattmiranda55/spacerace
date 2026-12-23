@@ -24,7 +24,7 @@ namespace SpaceRace.Flying
         }
 
         protected override FlightView NewView() => new SoloView(
-            new FlightClock(new Flight.Flight(_rocket, CelestialBody.Earth, GroundSite.Homebase), _pilot), _model, Pad, Ground, Lens);
+            new FlightClock(new Flight.Flight(_rocket, CelestialBody.Earth, GroundSite.Homebase), _pilot), _model, Scenery);
 
         protected override void Measure(string path) => gameObject.AddComponent<HopperMeasure>().Begin(this, path);
 

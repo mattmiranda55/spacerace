@@ -61,7 +61,7 @@ public class DrawingTests
     }
 
     [Theory]
-    [InlineData(28.6, -80.6)]
+    [InlineData(35.25, -75.53)]
     [InlineData(-45, 170)]
     public void UprightHasYUpAndXEast(double latitude, double longitude)
     {

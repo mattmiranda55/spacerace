@@ -20,7 +20,4 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/JitterTest.unity
     guid: d667408e95a374670ae2291250dfb1fb
-  - enabled: 1
-    path: Assets/Scenes/LookTest.unity
-    guid: 9de795c5edc4c400d93660d37d9ace36
   m_configObjects: {}

@@ -158,7 +158,7 @@ int Satellite()
     checks.Near("most lean in the air (deg)", maxLean / Constants.Degree, 0, 10);
     checks.Near("apoapsis (km)", apoapsis, 100, 1.5);
     checks.Near("periapsis (km)", periapsis, 100, 1.5);
-    checks.Near("tilt = launch latitude (deg)", orbit.Inclination / Constants.Degree, 28.6, 0.3);
+    checks.Near("tilt = launch latitude (deg)", orbit.Inclination / Constants.Degree, 35.25, 0.3);
     checks.Near("liftoff push = T/m - g (m/s2)", firstPush, firstExpected, 0.05);
     checks.Near("speed = sqrt(mu/r) (m/s)", speed, Math.Sqrt(earth.Mu / r), 5);
     checks.Near("last burn = rocket equation (m/s)", burnV, exhaust * Math.Log(burnStartMass / burnEndMass), 0.5);

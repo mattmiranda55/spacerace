@@ -10,11 +10,12 @@ namespace SpaceRace.Drawing
     {
         public readonly ChaseCamera Chase = new ChaseCamera();
         public readonly IReadOnlyList<RocketModel> Rockets;
-        public readonly PadModel Pad;
-        public readonly GroundModel Ground;
-        public readonly Camera Lens;
+        private readonly Scenery _scenery;
+        public PadModel Pad => _scenery.Pad;
+        public Camera Lens => _scenery.Lens;
         private readonly bool[] _drawn;
         private readonly int[] _eventsSeen;
+        private bool _padSettled;
 
         /// <summary>Flame, smoke and camera shake. Null leaves them out, for measuring how steady the rest is.</summary>
         public Effects? Effects;
@@ -24,9 +25,9 @@ namespace SpaceRace.Drawing
         /// <summary>Turns a 64-bit position into a drawn one. The jitter test swaps in the old game's mistake.</summary>
         public Func<Vec3d, Vec3d, Vector3> Placed = ToUnity.Position;
 
-        protected FlightView(PadModel pad, GroundModel ground, Camera lens, params RocketModel[] rockets)
+        protected FlightView(Scenery scenery, params RocketModel[] rockets)
         {
-            Pad = pad; Ground = ground; Lens = lens; Rockets = rockets;
+            _scenery = scenery; Rockets = rockets;
             _drawn = new bool[rockets.Length];
             _eventsSeen = new int[rockets.Length];
         }
@@ -37,6 +38,8 @@ namespace SpaceRace.Drawing
         public abstract Flight.Flight? FlightOf(int rocket);
         public abstract Placement NowOf(int rocket);
         protected abstract void Advance(double seconds);
+        /// <summary>The tower's arms and the posts have hold of the first rocket.</summary>
+        protected abstract bool HeldByPad { get; }
 
         public Flight.Flight Flight => FlightOf(Followed)!;
         public Placement Now => NowOf(Followed);
@@ -54,10 +57,20 @@ namespace SpaceRace.Drawing
 
             for (int i = 0; i < Rockets.Count; i++) DrawRocket(i, seconds);
             Effects?.Draw(Chase.Position, Now.Time);
-            if (Pad.Root.gameObject.activeSelf) Place(Pad.Root, Pad.At(Now.Time));
-            if (!Ground.Root.gameObject.activeSelf) return;
-            Ground.Follow(Now.Base, Now.Time);
-            Place(Ground.Root, Ground.At(Now.Time));
+            _scenery.Daylight.Follow(Chase.Position);
+            if (Pad.Root.gameObject.activeSelf) DrawPad(seconds);
+            GroundModel ground = _scenery.Ground;
+            if (!ground.Root.gameObject.activeSelf) return;
+            ground.Follow(Now.Base, Now.Time);
+            Place(ground.Root, ground.At(Now.Time));
+        }
+
+        private void DrawPad(double seconds)
+        {
+            if (!_padSettled) Pad.Settle(HeldByPad ? Rockets[0].Height : 0);
+            else if (!HeldByPad) Pad.Release(seconds);
+            _padSettled = true;
+            Place(Pad.Root, Pad.At(Now.Time));
         }
 
         private void ReadNews()
@@ -89,10 +102,12 @@ namespace SpaceRace.Drawing
     public sealed class SoloView : FlightView
     {
         private readonly FlightClock _clock;
+        private readonly bool _held;
 
-        public SoloView(FlightClock clock, RocketModel rocket, PadModel pad, GroundModel ground, Camera lens)
-            : base(pad, ground, lens, rocket) { _clock = clock; }
+        public SoloView(FlightClock clock, RocketModel rocket, Scenery scenery, bool held = false)
+            : base(scenery, rocket) { _clock = clock; _held = held; }
 
+        protected override bool HeldByPad => _held;
         protected override int Followed => 0;
         public override Flight.Flight? FlightOf(int rocket) => _clock.Flight;
         public override Placement NowOf(int rocket) => _clock.Now;
@@ -104,9 +119,10 @@ namespace SpaceRace.Drawing
     {
         private readonly MissionClock _clock;
 
-        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, PadModel pad, GroundModel ground, Camera lens)
-            : base(pad, ground, lens, upper, booster) { _clock = clock; }
+        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, Scenery scenery)
+            : base(scenery, upper, booster) { _clock = clock; }
 
+        protected override bool HeldByPad => _clock.Mission.Upper.State.Phase == FlightPhase.Grounded && !_clock.Mission.Upper.State.EngineOn;
         protected override int Followed => (int)_clock.Mission.Flown;
         public override Flight.Flight? FlightOf(int rocket) => _clock.Mission.Of((MissionHalf)rocket);
         public override Placement NowOf(int rocket) => (MissionHalf)rocket == MissionHalf.Upper ? _clock.Upper : _clock.Booster;

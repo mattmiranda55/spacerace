@@ -98,21 +98,9 @@ Measure the shake and the speed. It takes about two minutes and saves the number
 "out/SpaceRace.app/Contents/MacOS/Space Race" -jitter -measure out/jitter/results.json
 ```
 
-## Run the look test
+## Change the art
 
-Walk around the launch site. Drag to look, W A S D to move, and keys 1 to 4 change view:
-
-```bash
-open out/SpaceRace.app --args -look
-```
-
-Time it. It takes about 50 seconds and saves the numbers with a picture of each view:
-
-```bash
-"out/SpaceRace.app/Contents/MacOS/Space Race" -look -measure out/look/results.json
-```
-
-To change the site, edit the scripts in `art/outer-banks/`, run `export.py` in Blender the way its first line says, then pick Space Race > Build look test in Unity.
+Edit the scripts in `art/outer-banks/`: `scene.py` for the launch site, `parts.py` for the rocket parts, `coast.py` for the map. Run `export.py` in Blender the way its first line says, then pick Space Race > Build art in Unity.
 
 ## Where things are
 

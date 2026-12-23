@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 namespace SpaceRace.JitterTest
 {
     /// <summary>
-    /// A grey rocket and a camera at several distances. Start the app with -jitter to look around, or with
+    /// A rocket and a camera at several distances. Start the app with -jitter to look around, or with
     /// "-jitter -measure results.json" to measure the shake, time it, and quit.
     /// </summary>
     public sealed class JitterTest : MonoBehaviour
@@ -21,9 +21,11 @@ namespace SpaceRace.JitterTest
 
         private const int Width = 1920, Height = 1080;
         private const double MostShake = 0.1;
-        // Less than this from the old way would mean the test is blind.
-        private const double LeastOldShake = 1;
+        // Less than this from the old way would mean the test is blind. At Cape Hatteras its rounding steps are 3 cm, which is about 1 pixel.
+        private const double LeastOldShake = 0.5;
         private const double WarmUp = 1, TimedSeconds = 4;
+        private const int DotLayer = 8, SceneryLayer = 9;
+        private const int FlickerFrames = 60;
 
         [SerializeField] private Camera _lens = null!;
         [SerializeField] private Light _sun = null!;
@@ -42,8 +44,9 @@ namespace SpaceRace.JitterTest
         private void Start()
         {
             _parts = StockParts.Load();
-            _stage = new Place.Stage(new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints),
-                new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints), _lens, NewModel);
+            _stage = new Place.Stage(new Scenery(_lens, _sun, _paints), NewModel);
+            foreach (Transform root in new[] { _stage.Scenery.Pad.Root, _stage.Scenery.Ground.Root })
+                foreach (Transform thing in root.GetComponentsInChildren<Transform>(true)) thing.gameObject.layer = SceneryLayer;
             _effects = new Effects(CelestialBody.Earth, 2, _paints);
             Open(_place);
 
@@ -67,8 +70,11 @@ namespace SpaceRace.JitterTest
             double bottom = rocket.Stages[view.Rockets.Count > 1 && rocket.Stages.Count > 1 ? 1 : 0].Bottom;
             // Between the legs and fins, which move and would cover them.
             for (int i = 0; i < _dots.Length; i++)
+            {
                 _dotted.Add(Shapes.Add(PrimitiveType.Sphere, _dots[i].name, view.Rocket.Root,
                     ToUnity.Vector(new Vec3d(0.57, bottom + (view.Rocket.Height - bottom) * (i + 0.5) / _dots.Length, 0.57)), Vector3.one * 0.5f, _dots[i]));
+                _dotted[i].gameObject.layer = DotLayer;
+            }
         }
 
         private void Open(Place place)
@@ -76,8 +82,8 @@ namespace SpaceRace.JitterTest
             _place = place;
             _view = place.Start(_parts, _stage);
             foreach (RocketModel model in _models) model.Root.gameObject.SetActive(false);
-            _stage.Pad.Root.gameObject.SetActive(place.ShowsGround);
-            _stage.Ground.Root.gameObject.SetActive(place.ShowsGround);
+            _stage.Scenery.Pad.Root.gameObject.SetActive(place.ShowsGround);
+            _stage.Scenery.Ground.Root.gameObject.SetActive(place.ShowsGround);
             PaintDots(_view);
             _effects.Clear();
             _view.Effects = _effects;
@@ -85,9 +91,6 @@ namespace SpaceRace.JitterTest
             _view.Chase.Distance = 30;
             _view.Chase.Pitch = 0.2;
             _view.Frame(0);
-            // Over the camera's right shoulder, so flickering surfaces are lit well enough to see.
-            Vec3d sun = CelestialBody.Upright(_view.Now.Base).Rotate(new Vec3d(0.6, 0.7, 1));
-            _sun.transform.rotation = Quaternion.LookRotation(-ToUnity.Vector(sun));
         }
 
         /// <summary>Without flame, smoke or camera shake, which move on purpose.</summary>
@@ -185,13 +188,29 @@ namespace SpaceRace.JitterTest
             _view.Placed = (point, camera) =>
                 ToUnity.Position(point + _view.Chase.Attitude.Rotate(new Vec3d(aside ? MostShake * metersPerPixel : 0, 0, 0)), camera);
             using var picture = new PictureShake(Width, Height);
+            SeeOnly(1 << DotLayer);
             for (int i = 0; i < 20; i++)
             {
                 aside = !aside;
                 _view.Frame(0.01);
-                picture.Sample(_lens);
+                picture.FindDots(_lens);
             }
+            SeeEverything();
             return picture.Shake;
+        }
+
+        /// <summary>Some layers, on black.</summary>
+        private void SeeOnly(int layers)
+        {
+            _lens.cullingMask = layers;
+            _lens.clearFlags = CameraClearFlags.SolidColor;
+            _lens.backgroundColor = Color.black;
+        }
+
+        private void SeeEverything()
+        {
+            _lens.cullingMask = -1;
+            _lens.clearFlags = CameraClearFlags.Skybox;
         }
 
         private Results.Shaking Shake(Place place, Func<Vec3d, Vec3d, Vector3> placed, string? picturePath)
@@ -214,15 +233,21 @@ namespace SpaceRace.JitterTest
             _view.Placed = placed;
             _view.Chase.Bolted = true;
             using var picture = new PictureShake(Width, Height);
+            int frame = 0;
             foreach (double seconds in UnevenFrames(place.Frames))
             {
                 _view.Frame(seconds);
-                picture.Sample(_lens);
+                SeeOnly(1 << DotLayer);
+                picture.FindDots(_lens);
+                if (frame++ >= FlickerFrames) continue;
+                SeeOnly(~(1 << SceneryLayer | 1 << DotLayer));
+                picture.FindFlicker(_lens);
             }
+            SeeEverything();
             shaking.PictureShakePx = picture.Shake;
             shaking.PictureWanderPx = picture.Wander;
             shaking.PictureFlickerPixels = picture.Flicker;
-            if (picturePath != null) picture.Save(picturePath);
+            if (picturePath != null) picture.Save(_lens, picturePath);
             return shaking;
         }
 

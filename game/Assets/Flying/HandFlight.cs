@@ -27,7 +27,6 @@ namespace SpaceRace.Flying
         [SerializeField] private Camera _lens = null!;
         [SerializeField] private Light _sun = null!;
         [SerializeField] private Paints _paints = null!;
-        [SerializeField] private Color _sky;
 
         private const int MostRockets = 2;
 
@@ -37,9 +36,7 @@ namespace SpaceRace.Flying
         private float _writeTextAt;
 
         protected readonly Instruments Instruments = new Instruments();
-        protected PadModel Pad { get; private set; } = null!;
-        protected GroundModel Ground { get; private set; } = null!;
-        protected Camera Lens => _lens;
+        protected Scenery Scenery { get; private set; } = null!;
         protected Paints Paints => _paints;
 
         public FlightView View => _view!;
@@ -63,16 +60,12 @@ namespace SpaceRace.Flying
 
         protected void Begin(double cameraDistance)
         {
-            Pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
-            Ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
+            Scenery = new Scenery(_lens, _sun, _paints);
             _sounds = _lens.gameObject.AddComponent<FlightSounds>();
             _effects = new Effects(CelestialBody.Earth, MostRockets, _paints);
             Show(NewView());
             View.Chase.Distance = cameraDistance;
             View.Chase.Pitch = 0.2;
-
-            Vec3d sun = Pad.At(View.Now.Time).Attitude.Rotate(new Vec3d(0.5, 1, 0.6));
-            _sun.transform.rotation = Quaternion.LookRotation(-ToUnity.Vector(sun));
 
             string? path = RunInfo.PathAfter("-measure");
             if (path == null) Cursor.lockState = CursorLockMode.Locked;
@@ -116,8 +109,6 @@ namespace SpaceRace.Flying
             Steer(keys);
             View.Frame(Time.deltaTime * Pace);
             _sounds.Follow(View);
-            Atmosphere air = CelestialBody.Earth.Air;
-            _lens.backgroundColor = Color.Lerp(Color.black, _sky, (float)(air.Density(Flight.Altitude) / air.Density(0)));
         }
 
         protected virtual void GoElsewhere(Keyboard keys)

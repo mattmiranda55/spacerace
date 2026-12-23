@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8908e07624f344646b21b1b52c1c5601, type: 3}
   m_Name: Paints
   m_EditorClassIdentifier: SpaceRace.Drawing::SpaceRace.Drawing.Paints
-  Light: {fileID: 2100000, guid: 641611e7446564d848df717a5484b14d, type: 2}
-  Dark: {fileID: 2100000, guid: dc345f230345a40119e15a0afc6feae4, type: 2}
-  Concrete: {fileID: 2100000, guid: 846e4e8dec50a4369b7d5eb9d4efabc9, type: 2}
-  Ground: {fileID: 2100000, guid: d7c99a9f0be8942218486ef1c0dbbca6, type: 2}
+  Parts: {fileID: 919132149155446097, guid: 470c4f45ca73847fd8f65f5b74775734, type: 3}
+  Site: {fileID: 919132149155446097, guid: 7337cff94496f40388680c152aea27f9, type: 3}
+  Planet: {fileID: 2100000, guid: 692602d3cb3c84203ac574a5ee5c50fe, type: 2}
+  Sky: {fileID: 2100000, guid: 8a5816a0cf12740ba8010a4e462146e5, type: 2}
   Flame: {fileID: 2100000, guid: ed8e7f22a37064636bd7cb2dcf69a578, type: 2}
   Smoke: {fileID: 2100000, guid: 4384a666522b740b5a94cd4688b7d371, type: 2}
+  SkyPicture: {fileID: 2800000, guid: d80d5d16390f84c7aa446933eb8fdc00, type: 3}
+  ClearSky: {fileID: 2800000, guid: e83e76e6ae238409f893f2b237eed4ec, type: 3}
+  SkyLight: {fileID: 2800000, guid: d811f566ca136443aa2ce0216bd38b4f, type: 3}

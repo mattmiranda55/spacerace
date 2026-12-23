@@ -1,24 +1,26 @@
 # Status
 
-**Now:** `0.5.0-alpha.1`, a look test: the launch site in Unity, standing still, timed on an M5 MacBook Pro (2026-12-22). Flights still use the grey boxes. **Next:** hear from Matt on the look, then put the site and the painted rocket into the game, then real recordings for the engines, crashes and stages parting.
+**Now:** `0.5.0-alpha.2`, painted rockets, launch site, planet and sky in every flight, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt flies it, then real recordings for the engines, crashes and stages parting.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha` and `0.5.0-alpha.1`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1` and `0.5.0-alpha.2`.
 
-## Look test
+## The painted game
 
-At 1080p on the M5, on battery, every view ran at 120 fps and the slowest 1% of frames took 8.6 to 9.3 ms, against 11.1 allowed. The graphics chip was busy for 3.0 to 4.2 ms a frame. Turning off shadows, creases, smooth edges or plants, one at a time, saved less than 0.5 ms each, so nothing stands out as expensive. The site has about 313,000 triangles before rounded edges are counted.
+Every flight and the base screen now use the look Matt picked: a model for each rocket part, the launch site, the coast, the sky and the light. The look test's own scene is gone, because the game shows the same place.
 
-Not covered: flame and smoke in front of this scene, a moving sun, clouds seen from above, and the M4.
+- The launch site moved from Cape Canaveral to Cape Hatteras, 35.25 north and 75.53 west. The ground there turns 8.5 m/s slower in this game, and all the flight tests still pass.
+- The pad has a flame pit. Four posts and two tower arms hold the rocket until its engines light, then they get out of the way. A lid covers the pit after that, and in the hopper and booster flights.
+- An arm higher than 4 m below the rocket's tip stays swung away, so rockets under about 20 m are held by one arm.
+- The noise in the look test's materials was saved wrong, so its mean was 0.26 instead of 0.5. Surfaces came out flatter than in Blender, with a few pale specks. They now match.
 
-Before it goes in the game:
+Not finished:
 
-- The launch site is still at Cape Canaveral's latitude in `GroundSite.Homebase`. Cape Hatteras is at 35.25 north, 75.53 west. The ground there turns 8.5 m/s slower in this game (113.5 instead of 122), so rockets carry slightly less. Move it, then run the tests again.
-- The painted rocket is one fixed model. Changed rockets need painted parts that stack.
-- The painted rocket has fixed fins. The flying one has folding legs and grid fins, so decide how both fit the look.
-- The site is one 900 m patch. It has to meet the game's round ground.
-- The scene is lit for one time of day.
+- There are no clouds below you. The painted ones fade out by 3.5 km up.
+- The sun follows the camera round the planet, so an orbit has no night.
+- Smoke, flames and the text on screen are the old ones with their brightness adjusted.
+- Land past about 400 km from the pad isn't on the map and shows as sea. The coast is drawn from about 100 points, so it's rough.
 
 ## Matt on `0.4.1-alpha`
 
@@ -54,7 +56,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Prices, pay, the $150,000 to start with, the 90% back for a booster and the 15% of room on orbits are first guesses. With the stock rocket, the first contract makes $37,240 with the booster landed and loses $6,410 without.
 - Only the two radar contracts need a changed rocket. The stock one does the other three.
 - Guidance: Matt flew `0.3.0-alpha.1` and said it flies good but feels a bit too guided, maybe because it's a test. Hints and the assist share one switch. If the hints are the problem, give them their own.
-- Speed: Matt said the hopper may be a little slow but it's hard to judge. It's 15 m/s sideways, 12 up and 10 down with the assist on. There are now grey buildings round the pad to judge it by, so ask again before changing the numbers: a 60 m tower, a 15 m hangar, a 50 m assembly hall, 10 m light poles every 50 m going north, and a person 1.8 m tall.
+- Speed: Matt said the hopper may be a little slow but it's hard to judge. It's 15 m/s sideways, 12 up and 10 down with the assist on. The painted launch site gives them something to judge it by, so ask again before changing the numbers.
 - Engine cutting and relighting: Matt didn't notice it. It only starts after about 90 s of hovering, so check that a flight that long was flown before calling it settled. The other fix is an engine that goes down to about 15%.
 - The jitter test's 0.1 pixel limit. Matt noticed no jitter, but hasn't confirmed the number.
 
@@ -68,7 +70,6 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Hopper (HP-1): up 150 m, 35 m across, lands on its legs on the mark.
 - Hopper by hand, in Unity: keys, mouse, readouts, a flame, and round ground out to the horizon. It takes off, hovers, follows the camera's directions, and lands safely with the assist whether nearly full or nearly empty.
 - Booster by hand, in Unity: it starts where it's let go. Pretend key presses with the assist on landed it 2.0 m from the middle of the pad. Legs swing down, grid fins fold out, and one flame of nine burns for landing. A white ring marks the pad and a yellow cross marks where it would land, at the same size from any distance.
-- The ground has 1 km and 10 km squares, so it doesn't turn plain grey from 52 km up.
 - Satellite launcher (OR-1): lifts off, drops its first stage and fairing, reaches a 100 km orbit, releases the satellite.
 - Booster on autopilot, in the simulation only: it turns round, burns back, steers on its fins and lands on the pad on one engine. 108 of 108 varied starts landed, all within 1 m of the middle and under 2 degrees of tilt.
 - Whole launch by hand, in Unity: one flight from the pad to a satellite in orbit and a booster back on the pad. Tab swaps halves, P hands the current one to the autopilot, X lets a stage go. Pretend key presses flew every burn except the second stage's first, which the autopilot flew while they were with the booster. They reached a 99.8 by 99.9 km orbit and landed 3.2 m from the middle of the pad. The camera turns to face where each half has to go.
@@ -77,32 +78,32 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - A flight can be saved partway and carries on identically.
 - Orbits match worked examples from Curtis and Vallado. Thrust, turning, falling, drag and the rocket equation match their formulas.
 
-- No jitter in Unity. OR-1 or its booster was drawn with the camera 30 m away, for 300 uneven frames at each place, and 1,500 for the landing burn so it goes from lighting the engine to standing still. The last two places draw both halves. Flame, smoke and camera shake are left out, because they move on purpose. Numbers are the most anything on screen moved from one frame to the next that it shouldn't have, in pixels at 1080p. The test fails above 0.1.
+- No jitter in Unity. OR-1 or its booster was drawn with the camera 30 m away, for 300 uneven frames at each place, and 1,500 for the landing burn so it goes from lighting the engine to standing still. The last two places draw both halves. Flame, smoke and camera shake are left out, because they move on purpose. The pictures show only the three dots, on black, because the painted sky and ground really do move past. Numbers are the most anything on screen moved from one frame to the next that it shouldn't have, in pixels at 1080p. The test fails above 0.1. It also fails if the old game's way shakes less than 0.5, because then it can't see shake. That was 1 until the launch site moved. The old way is half as bad at Cape Hatteras, because 32-bit numbers round to 3 cm there and to 6 cm at Cape Canaveral.
 
 | Place | Engine | From Earth's center | Moving camera | Real pictures | Old game's way |
 | --- | --- | --- | --- | --- | --- |
-| On the pad | off | 637 km | 0.0004 | 0.0002 | 4.0 |
-| Lifting off | on | 637 km | 0.0004 | 0.0008 | 3.9 |
-| At 100 km, falling | on | 737 km | 0.0004 | 0.0005 | 4.2 |
-| In orbit at 100 km | on | 737 km | 0.0004 | 0.0005 | 4.0 |
-| At Moon distance | on | 38,440 km | 0.0004 | 0.0005 | 101 |
-| Booster falling at 711 m/s | off | 659 km | 0.0003 | 0.0005 | 3.0 |
-| Booster landing burn | on | 638 km | 0.0004 | 0.0011 | 3.9 |
-| Halves parting | on | 673 km | 0.0005 | 0.0006 | 5.3 |
-| Just swapped to the booster | on | 675 km | 0.0003 | 0.0015 | 3.9 |
+| On the pad | off | 637 km | 0.0006 | 0.0124 | 2.1 |
+| Lifting off | on | 637 km | 0.0005 | 0.0124 | 2.2 |
+| At 100 km, falling | on | 737 km | 0.0004 | 0.0124 | 3.0 |
+| In orbit at 100 km | on | 737 km | 0.0004 | 0.0124 | 3.6 |
+| At Moon distance | on | 38,440 km | 0.0004 | 0.0124 | 108 |
+| Booster falling at 711 m/s | off | 659 km | 0.0004 | 0.0000 | 2.2 |
+| Booster landing burn | on | 638 km | 0.0004 | 0.0000 | 2.1 |
+| Halves parting | on | 673 km | 0.0006 | 0.0000 | 2.6 |
+| Just swapped to the booster | on | 675 km | 0.0003 | 0.0000 | 2.2 |
 
-- Speed at 1080p in `0.4.1-alpha`, with flame, smoke, shake and sound, plugged in, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
+- Speed at 1080p in `0.5.0-alpha.2`, with everything drawn, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
 
 | Flight | Slowest 1% of frames | Slowest frame | Frames over 11.1 ms |
 | --- | --- | --- | --- |
-| Hopper, one hop | 9.3 ms | 32.5 ms | 5 of 4,171 |
-| Booster, first 12 s | 9.2 ms | 16.6 ms | 2 of 1,438 |
-| Booster, last 6 km | 9.3 ms | 25.0 ms | 4 of 5,713 |
-| Launch, first 15 s | 9.3 ms | 16.7 ms | 1 of 1,789 |
-| Launch, halves parting | 16.7 ms | 16.8 ms | 60 of 1,576 |
-| Launch, booster's last 6 km | 9.4 ms | 17.6 ms | 43 of 5,587 |
+| Hopper, one hop | 8.8 ms | 14.6 ms | 11 of 4,154 |
+| Booster, first 12 s | 8.8 ms | 14.1 ms | 6 of 1,434 |
+| Booster, last 6 km | 11.8 ms | 16.9 ms | 83 of 5,683 |
+| Launch, first 15 s | 9.3 ms | 24.9 ms | 4 of 1,787 |
+| Launch, halves parting | 9.3 ms | 17.5 ms | 10 of 1,626 |
+| Launch, booster's last 6 km | 9.3 ms | 16.9 ms | 17 of 5,620 |
 
-  The launch window lost focus during that run. The other flights kept it.
+  The graphics chip was busy for 4.2 to 5.0 ms a frame. In the launch that's more than twice as long as in `0.4.1-alpha`. The launch was plugged in. The hopper and booster ran on battery with another window in front, and an earlier booster landing took 9.3 ms.
 
 ## Not in yet
 
@@ -127,11 +128,11 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Sideways air forces are for slender rockets below the speed of sound and are only rough above it.
 - The formulas for fixed fins are in, but no stock rocket has them and no test covers them.
 - Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
-- The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it. Five runs of `0.4.1-alpha` were the same mix: landing took 16.7, 9.3, 40.0, 8.9 and 9.4 ms, and parting took 16.7, 16.7, 8.9, 8.8 and 16.7 ms. The last three lost focus.
+- The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it. Five runs of `0.4.1-alpha` were the same mix: landing took 16.7, 9.3, 40.0, 8.9 and 9.4 ms, and parting took 16.7, 16.7, 8.9, 8.8 and 16.7 ms. The last three lost focus. `0.5.0-alpha.2` had five runs. Three were fine, with 9.3 to 11.6 ms everywhere. One landing took 43 ms at 45 fps after losing focus, and one whole run took 41 to 50 ms at 47 to 99 fps without losing it. Both slow runs were on battery, but so was a good one, and the graphics chip was busy for under 6 ms in all of them.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.
 - Letting the satellite go before it's in orbit loses it, and nothing stops a player pressing X twice.
 - Buildings are only drawn. A rocket flies straight through them.
 - The ground is rebuilt after every 500 m of travel, which takes 3 to 4.5 ms of one frame.
-- The jitter test only counts points on screen, which 0.2.0-alpha didn't, so the two versions' moving camera numbers don't compare. Its pictures are coarse: a real 0.1 pixel nudge reads as 0.14.
+- The jitter test only counts points on screen, which 0.2.0-alpha didn't, so the two versions' moving camera numbers don't compare. Its pictures are coarse: a real 0.1 pixel nudge reads as 0.13.
