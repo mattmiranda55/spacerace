@@ -29,7 +29,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 - Take a contract, change a stock rocket to suit it, launch, bring the booster back, get paid. The game saves itself.
 - Rockets are built in the VAB, in 3D, the way Kerbal Space Program does it. Nothing has a set place: a part joins another end to end, or sticks anywhere on its surface, at any height and angle. See "Building" below.
-- Until free-form rockets can fly, career launches still use the base screen's few choices on a stock rocket: tanks for each stage, and whether the booster has legs and fins.
+- Rockets from the VAB fly as practice, from the pad. Career launches still use the base screen's few choices on a stock rocket: tanks for each stage, and whether the booster has legs and fins.
 - The build screen shows what the autopilot would manage with that rocket, by flying it. Nobody has to know rocket equations to find out it's too small.
 - The satellite belongs to the customer. The player pays for the rocket and its propellant.
 - A contract pays when the satellite is let go in the right orbit, give or take 15% of its height.
@@ -49,6 +49,9 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Stages have two views with a button to switch: a stack of pictures, and the rocket pulled apart where it splits.
 - Two dots show where the rocket balances and where its engines push.
 - The rules for sticking parts together are in the simulation's code, not Unity's, because flying a free-form rocket needs the same places.
+- Flight goes by where each part sits: weight and balance, drag, every engine's push, and which tanks feed which engines. Tanks joined end to end drain together, and nothing flows across a decoupler.
+- One key fires the next stage. Everything in it lets go at once and then lights. An engine still covered by a decoupler waits until it's clear.
+- A rocket needs something aboard to steer it, like a guidance unit. Without one it goes where it points.
 - The parts come from Matt's list. Solar panels, batteries, heat shields, capsules and docking gear come in when power, heat, crew and docking do something.
 
 ## Engine and speed
@@ -112,6 +115,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.5.1-alpha` | Title, loading, settings, keys and pause screens |
 | `0.6.0-alpha.1` | VAB you can go into and build in freely. Its rockets don't fly yet |
 | `0.6.0-alpha.2` | New VAB screen with almost no text, and staging in two views |
+| `0.6.0-alpha.3` | Rockets from the VAB fly, with stages in the player's order |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SpaceRace.Flight
+{
+    /// <summary>What's still on a rocket from the VAB, worked out once each time something leaves it.</summary>
+    internal sealed class BuiltPiece
+    {
+        public readonly struct Motor
+        {
+            public readonly int Part, Section;
+            public readonly EngineSpec Spec;
+            /// <summary>The bell's opening, and where it swings from.</summary>
+            public readonly Vec3d Bottom, Pivot;
+            public readonly Vec3d Up;
+            /// <summary>Nothing is joined below it.</summary>
+            public readonly bool Free;
+
+            public Motor(int part, int section, CraftPart own, bool free)
+            {
+                Part = part; Section = section; Spec = own.Spec.Engine!; Free = free;
+                Bottom = own.Pose.At;
+                Up = own.Up;
+                Pivot = own.Pose.Point(new Vec3d(0, own.Spec.Length, 0));
+            }
+
+            /// <summary>Sideways push for each newton of thrust, with the bell swung all the way.</summary>
+            public double Swing => Math.Sin(Spec.Gimbal * Constants.Degree);
+        }
+
+        private readonly struct Tank
+        {
+            public readonly Vec3d Bottom, Up;
+            public readonly PartSpec Spec;
+
+            public Tank(CraftPart part)
+            {
+                // Propellant runs to the low end, whichever way up the tank is.
+                bool upright = part.Up.Y >= 0;
+                Bottom = upright ? part.Pose.At : part.Pose.Point(new Vec3d(0, part.Spec.Length, 0));
+                Up = upright ? part.Up : -part.Up;
+                Spec = part.Spec;
+            }
+        }
+
+        /// <summary>Tanks of one section that are level with each other. They drain together, so side tanks stay balanced.</summary>
+        private readonly struct Level
+        {
+            public readonly int Section;
+            public readonly Tank[] Tanks;
+            public readonly double Propellant;
+
+            public Level(int section, Tank[] tanks) { Section = section; Tanks = tanks; Propellant = tanks.Sum(tank => tank.Spec.Propellant); }
+        }
+
+        /// <summary>Parts in a straight line, end to end, with what's stuck on their sides. The air sees each one as a rocket of its own.</summary>
+        private readonly struct Column
+        {
+            public readonly Vec3d Bottom, Up;
+            /// <summary>Turns the column's own axes into the rocket's.</summary>
+            public readonly Quatd Turn;
+            public readonly AeroShape Shape;
+
+            public Column(Vec3d bottom, Vec3d up, AeroShape shape) { Bottom = bottom; Up = up; Turn = Quatd.Between(Vec3d.UnitY, up); Shape = shape; }
+        }
+
+        private const double SameHeight = 0.001;
+
+        private readonly BuiltRocket _rocket;
+        private readonly bool[] _on;
+        private readonly MassProperties _dry;
+        /// <summary>By section, and in each the lowest first, which is also the last to run dry.</summary>
+        private readonly Level[] _levels;
+        private readonly Column[] _columns;
+        private readonly Rim[] _rims;
+        private readonly double _builtInTorque;
+        private readonly List<(Vec3d at, double push)> _jets = new List<(Vec3d, double)>();
+
+        public readonly Motor[] Motors;
+        /// <summary>Without a guidance unit, a probe core or a satellite's own controls, nothing steers it.</summary>
+        public readonly bool Guided;
+        public readonly double Low, High;
+        public readonly LegSpec? Legs;
+
+        public BuiltPiece(BuiltRocket rocket, FlightState state)
+        {
+            _rocket = rocket;
+            _on = rocket.Parts.Select(part => state.Attached[rocket.Sections.Of(part)]).ToArray();
+            var ends = Enumerable.Range(0, _on.Length).Where(i => _on[i]).SelectMany(i => rocket.Parts[i].Ends).ToList();
+            var tanks = new List<(int section, Tank tank)>();
+            var motors = new List<Motor>();
+            for (int i = 0; i < _on.Length; i++)
+            {
+                if (!_on[i]) continue;
+                CraftPart part = rocket.Parts[i];
+                PartSpec spec = part.Spec;
+                _dry = _dry.Plus(MassProperties.Cylinder(spec.Mass, spec.Diameter / 2, spec.Length, part.Middle, part.Up));
+                if (state.Shells[i])
+                    _dry = _dry.Plus(MassProperties.Tube(spec.Shell!.Mass, spec.Diameter / 2, spec.Shell.Length, part.Pose.Point(new Vec3d(0, spec.Length + spec.Shell.Length / 2, 0)), part.Up));
+                if (spec.Propellant > 0) tanks.Add((rocket.Sections.Of(part), new Tank(part)));
+                if (spec.Engine != null)
+                {
+                    PartEnd bell = part.Ends.First();
+                    motors.Add(new Motor(i, rocket.Sections.Of(part), part, !ends.Any(end => end.Part != part.Id && end.Meets(bell))));
+                }
+                _builtInTorque = Math.Max(_builtInTorque, spec.ThrusterTorque);
+                if (spec.ThrusterForce > 0) _jets.Add((part.Middle, spec.ThrusterForce));
+                Guided |= spec.Kind == PartKind.Guidance || spec.ThrusterTorque > 0;
+            }
+            Motors = motors.ToArray();
+            _levels = tanks.GroupBy(tank => tank.section).OrderBy(section => section.Key).SelectMany(section => Levels(section.Key, section.Select(tank => tank.tank))).ToArray();
+            _columns = Columns(state.Shells).ToArray();
+            Legs = rocket.Parts.Where((part, i) => _on[i] && part.Spec.Leg != null).GroupBy(part => part.Spec).Where(same => same.Count() >= 3).Select(same => same.Key.Leg).FirstOrDefault();
+            _rims = rocket.Parts.SelectMany((part, i) => _on[i] ? Rim.Of(part, state.Shells[i]) : Enumerable.Empty<Rim>()).ToArray();
+            (Low, High) = Reach(_rims);
+        }
+
+        private static IEnumerable<Level> Levels(int section, IEnumerable<Tank> tanks)
+        {
+            var level = new List<Tank>();
+            foreach (Tank tank in tanks.OrderBy(tank => tank.Bottom.Y))
+            {
+                if (level.Count > 0 && tank.Bottom.Y - level[0].Bottom.Y > SameHeight)
+                {
+                    yield return new Level(section, level.ToArray());
+                    level.Clear();
+                }
+                level.Add(tank);
+            }
+            yield return new Level(section, level.ToArray());
+        }
+
+        public MassProperties Mass(double[] propellant)
+        {
+            MassProperties total = _dry;
+            int section = -1;
+            double left = 0;
+            foreach (Level level in _levels)
+            {
+                if (level.Section != section) left = propellant[section = level.Section];
+                if (left <= 0) continue;
+                double full = Math.Min(left / level.Propellant, 1);
+                left -= full * level.Propellant;
+                foreach (Tank tank in level.Tanks)
+                {
+                    // The column of propellant gets shorter as it drains.
+                    double depth = tank.Spec.Length * full;
+                    total = total.Plus(MassProperties.Cylinder(tank.Spec.Propellant * full, tank.Spec.Diameter / 2, depth, tank.Bottom + tank.Up * (depth / 2), tank.Up));
+                }
+            }
+            return total;
+        }
+
+        private IEnumerable<Column> Columns(bool[] shells)
+        {
+            IReadOnlyList<CraftPart> parts = _rocket.Parts;
+            var numbers = Enumerable.Range(0, parts.Count).ToDictionary(i => parts[i].Id);
+            var columnOf = new int[parts.Count];
+            var columns = new List<List<int>>();
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (!_on[i]) continue;
+                // A part's holder always comes before it.
+                int? holder = parts[i].On is int on && _on[numbers[on]] ? numbers[on] : (int?)null;
+                bool joins = holder != null && (parts[i].OnSide || parts[i].Ends.Any(end => parts[holder.Value].Ends.Any(other => other.Meets(end))));
+                if (joins) columnOf[i] = columnOf[holder!.Value];
+                else
+                {
+                    columnOf[i] = columns.Count;
+                    columns.Add(new List<int>());
+                }
+                columns[columnOf[i]].Add(i);
+            }
+            foreach (List<int> own in columns)
+            {
+                CraftPart first = parts[own[0]];
+                Vec3d up = first.Up.Y < 0 ? -first.Up : first.Up;
+                var placed = new List<Rocket.PlacedPart>();
+                bool shell = false;
+                foreach (int i in own)
+                {
+                    CraftPart part = parts[i];
+                    double a = Vec3d.Dot(part.Pose.At - first.Pose.At, up), b = Vec3d.Dot(part.Pose.Point(new Vec3d(0, part.Spec.Length, 0)) - first.Pose.At, up);
+                    double away = part.OnSide && i != own[0] ? Math.Max((part.Middle - first.Pose.At).Without(up).Length, SameHeight) : 0;
+                    placed.Add(new Rocket.PlacedPart(part.Spec, 0, Math.Min(a, b), 1, away));
+                    shell |= shells[i] && b > a;
+                }
+                yield return new Column(first.Pose.At, up, AeroShape.Of(placed, placed.Min(part => part.Bottom), shell));
+            }
+        }
+
+        /// <summary>What the air does to it, in its own axes. The wind and the turn are its own motion, in its own axes too.</summary>
+        public (Vec3d force, Vec3d torque) Air(Vec3d wind, Vec3d turn, double density, double speedOfSound, Vec3d balance, bool gridFins)
+        {
+            Vec3d force = Vec3d.Zero, torque = Vec3d.Zero;
+            foreach (Column column in _columns)
+            {
+                double height = Vec3d.Dot(balance - column.Bottom, column.Up);
+                Vec3d arm = column.Bottom + column.Up * height - balance;
+                var (push, twist) = column.Shape.Push(column.Turn.InverseRotate(wind + Vec3d.Cross(turn, arm)), column.Turn.InverseRotate(turn), density, speedOfSound, height, gridFins);
+                push = column.Turn.Rotate(push);
+                force += push;
+                torque += column.Turn.Rotate(twist) + Vec3d.Cross(arm, push);
+            }
+            return (force, torque);
+        }
+
+        /// <summary>The most grid fins can push sideways, and how high they do it from the center of mass.</summary>
+        public (double push, double arm) GridFins(double dynamicPressure, Vec3d balance)
+        {
+            double all = 0, arms = 0;
+            foreach (Column column in _columns)
+            {
+                double push = column.Shape.GridFinPush(dynamicPressure);
+                all += push;
+                arms += push * (column.Bottom + column.Up * column.Shape.GridFinHeight - balance).Y;
+            }
+            return all > 0 ? (all, arms / all) : (0, 0);
+        }
+
+        /// <summary>The most the thrusters can pitch and roll it.</summary>
+        public (double pitch, double roll) Thrusters(Vec3d balance)
+        {
+            double pitch = _builtInTorque, roll = _builtInTorque;
+            foreach (var (at, push) in _jets)
+            {
+                Vec3d arm = at - balance;
+                // Blocks sit all round, so half of them can push any one way.
+                pitch += push / 2 * Math.Abs(arm.Y);
+                roll += push * arm.Without(Vec3d.UnitY).Length;
+            }
+            return (pitch, roll);
+        }
+
+        /// <summary>The lowest point, for any way up.</summary>
+        public Vec3d Lowest(Vec3d up, bool legsDown)
+        {
+            Vec3d lowest = Vec3d.Zero;
+            double least = double.PositiveInfinity;
+            foreach (Rim rim in _rims)
+            {
+                if (rim.Foot && !legsDown) continue;
+                Vec3d point = rim.Lowest(up);
+                double height = Vec3d.Dot(point, up);
+                if (height >= least) continue;
+                least = height;
+                lowest = point;
+            }
+            return lowest;
+        }
+
+        /// <summary>How low and how high some parts go, with folding legs still up.</summary>
+        public static (double low, double high) Reach(IEnumerable<Rim> rims)
+        {
+            List<Rim> all = rims.Where(rim => !rim.Foot).ToList();
+            return (all.Min(rim => rim.Lowest(Vec3d.UnitY).Y), all.Max(rim => rim.Lowest(-Vec3d.UnitY).Y));
+        }
+
+        /// <summary>A round edge of a part, or a point when it has no radius.</summary>
+        public readonly struct Rim
+        {
+            private readonly Vec3d _middle, _axis;
+            private readonly double _radius;
+            /// <summary>The foot of a leg that folds. It's only there once the legs are down.</summary>
+            public readonly bool Foot;
+
+            private Rim(CraftPart part, double height, double radius, bool foot = false)
+            {
+                _middle = part.Pose.Point(new Vec3d(0, height, 0)); _axis = part.Up; _radius = radius; Foot = foot;
+            }
+
+            public Vec3d Lowest(Vec3d up)
+            {
+                Vec3d across = up.Without(_axis);
+                double lean = across.Length;
+                return lean > 1e-9 ? _middle - across * (_radius / lean) : _middle;
+            }
+
+            public static IEnumerable<Rim> Of(CraftPart part, bool shell)
+            {
+                PartSpec spec = part.Spec;
+                yield return new Rim(part, 0, spec.Diameter / 2);
+                yield return new Rim(part, spec.Length, spec.Kind == PartKind.Nose ? 0 : spec.Diameter / 2);
+                if (spec.Leg != null) yield return new Rim(part, -spec.Leg.Reach, 0, spec.Leg.UnfoldTime > 0);
+                if (shell) yield return new Rim(part, spec.Length + spec.Shell!.Length, 0);
+            }
+        }
+    }
+}

@@ -48,12 +48,16 @@ namespace SpaceRace.Flight
             return own.Y > decoupler.Spec.Length && own.Without(Vec3d.UnitY).Length < decoupler.Spec.Diameter / 2;
         }
 
-        /// <summary>How many cuts each piece is from the last one flying: the one with the highest part.</summary>
+        /// <summary>The last piece flying: the one with the highest part.</summary>
+        public int Last(IReadOnlyList<CraftPart> rocket) =>
+            Of(rocket.OrderByDescending(part => Math.Max(part.Pose.At.Y, part.Pose.Point(new Vec3d(0, part.Spec.Length, 0)).Y)).First());
+
+        /// <summary>How many cuts each piece is from the last one flying.</summary>
         public int[] CutsFromLast(IReadOnlyList<CraftPart> rocket)
         {
             var away = Enumerable.Repeat(-1, Count).ToArray();
             var next = new Queue<int>();
-            next.Enqueue(Of(rocket.OrderByDescending(part => Math.Max(part.Pose.At.Y, part.Pose.Point(new Vec3d(0, part.Spec.Length, 0)).Y)).First()));
+            next.Enqueue(Last(rocket));
             away[next.Peek()] = 0;
             while (next.Count > 0)
             {

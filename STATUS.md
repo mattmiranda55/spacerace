@@ -1,21 +1,25 @@
 # Status
 
-**Now:** `0.6.0-alpha.2`, a new VAB screen with staging, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something in it and says what's wrong. Then flight physics for a rocket of any shape, so what's built there can fly. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.3`, rockets from the VAB fly, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something, flies it and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1` and `0.6.0-alpha.2`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2` and `0.6.0-alpha.3`.
 
 ## The VAB
 
 Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, with no set places for parts. This is a first try to react to. Get there from Practice on the title, or from the base.
 
 - Building works: pick parts from a list, join them end to end or stick them anywhere, turn them, place copies by symmetry, slide and turn placed parts with handles, copy, undo, save and open. What's standing in the VAB is still there next time.
-- **Rockets built here can't fly yet.** The simulation only knows one straight stack with one engine a stage. It needs real balance, turning and drag from where each part sits, several engines at once, and side boosters that drop.
+- The rocket button takes what's standing there to the pad. X fires each stage, in the VAB's order. It says so if there's nothing to launch, no engine, or it's too heavy to lift off.
+- The satellite launcher and the hopper, built from parts, weigh, balance and fly like the stock ones. Tests also cover rockets that aren't balanced, side boosters, engines on the sides stopping a roll, and pieces left standing on the pad.
+- **Built rockets are easy to flip.** There's no assist. With the satellite launcher, 2 s of full stick is fine up to 3 s after lift-off. From 4 s on it tumbles, because the air turns it harder than its engines can. The stock one does exactly the same with the assist off. Fixed fins would help, and so would a limit on how far the stick can go.
+- Built rockets can only be flown by hand, for practice. Contracts still use the stock ones.
+- Fairings vanish when they open, and pieces that come off fly through each other.
+- The player always stays with the part that holds the last stage. There's no swapping to a dropped booster to land it.
 - Matt picked the layout from drawings: parts on the left edge, stages on the right, almost no text, and both staging views with a button to switch.
-- Stages can be put in any order, but nothing flies them yet. In the split view a number can only swap with another one. Putting two parts in one stage needs the picture view.
-- Side boosters can't be dropped, because there's no side coupler part. Their engines light with the stage they're in.
-- There's no button to take a rocket to the pad. It comes with flight for any shape.
+- Stages can be put in any order. In the split view a number can only swap with another one. Putting two parts in one stage needs the picture view.
+- There's no side coupler part. A decoupler turned on its side drops boosters fine in flight, but the test placed it in code. Nobody has tried putting one there with the mouse.
 - The push for its weight isn't shown anymore, and neither is what a part weighs or costs on its own.
 - The hall is made of plain boxes in code. It gets modeled in Blender once Matt likes how it works.
 - Every part but the small side ones is 1.6 m wide. Wider and narrower ones are still to come, and so are solid boosters, side couplers, fixed fins, parachutes, adapters and more noses.
@@ -138,7 +142,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Heat and breaking up. The booster hits 22 kPa on the way down and takes no harm.
 - More than five contracts, and anything to spend money on besides rockets.
 - Keeping a landed booster to fly again. It turns into money.
-- Side boosters in flight. The VAB can build them.
+- An autopilot or an assist for rockets from the VAB.
 - Wind.
 
 ## Known limits
@@ -157,6 +161,8 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
 - The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it. Five runs of `0.4.1-alpha` were the same mix: landing took 16.7, 9.3, 40.0, 8.9 and 9.4 ms, and parting took 16.7, 16.7, 8.9, 8.8 and 16.7 ms. The last three lost focus. `0.5.0-alpha.2` had five runs. Three were fine, with 9.3 to 11.6 ms everywhere. One landing took 43 ms at 45 fps after losing focus, and one whole run took 41 to 50 ms at 47 to 99 fps without losing it. Both slow runs were on battery, but so was a good one, and the graphics chip was busy for under 6 ms in all of them.
 - `0.5.1-alpha` has had one run of each flight so far, and none was slow.
+- `0.6.0-alpha.3` had two launches, on battery and without losing focus. The parting took 42.5 and 12.5 ms and the landing 41.8 and 41.6 ms. The hopper took 13.3 ms and the booster's landing 32.7 ms. The flight code isn't slower: the same landing tests used 4.4 s of processor time before this version and 4.6 s after, and vary by more than that.
+- Lifting off with side boosters took from 9.3 to 16.7 ms in ten runs, and was over 11.1 ms in six. The slow frames are single missed refreshes spread over the whole lift-off. The graphics chip took 6.0 to 7.8 ms in the slow runs and 5.4 to 5.9 ms in the good ones, and why it varies isn't known. Dropping the boosters took 9.2 to 9.4 ms every time.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.

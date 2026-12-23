@@ -206,41 +206,4 @@ namespace SpaceRace.Flight
             return total;
         }
     }
-
-    /// <summary>Mass and balance of something round about its long axis.</summary>
-    public readonly struct MassProperties
-    {
-        public readonly double Mass;
-        /// <summary>Height of the center of mass.</summary>
-        public readonly double Center;
-        /// <summary>Resistance to rolling about the long axis, kg m^2.</summary>
-        public readonly double RollInertia;
-        /// <summary>Resistance to pitching or yawing about the center of mass, kg m^2.</summary>
-        public readonly double PitchInertia;
-
-        public MassProperties(double mass, double center, double roll, double pitch)
-        {
-            Mass = mass; Center = center; RollInertia = roll; PitchInertia = pitch;
-        }
-
-        public static MassProperties Cylinder(double mass, double radius, double length, double center) =>
-            new MassProperties(mass, center, mass * radius * radius / 2, mass * (3 * radius * radius + length * length) / 12);
-
-        public static MassProperties Tube(double mass, double radius, double length, double center) =>
-            new MassProperties(mass, center, mass * radius * radius, mass * (6 * radius * radius + length * length) / 12);
-
-        public static MassProperties Ring(double mass, double radius, double center) =>
-            new MassProperties(mass, center, mass * radius * radius, mass * radius * radius / 2);
-
-        /// <summary>Both together (parallel axis theorem).</summary>
-        public MassProperties Plus(MassProperties o)
-        {
-            double mass = Mass + o.Mass;
-            if (mass <= 0) return this;
-            double center = (Mass * Center + o.Mass * o.Center) / mass;
-            double a = Center - center, b = o.Center - center;
-            return new MassProperties(mass, center, RollInertia + o.RollInertia,
-                PitchInertia + Mass * a * a + o.PitchInertia + o.Mass * b * b);
-        }
-    }
 }

@@ -29,19 +29,27 @@ namespace SpaceRace.Flight
             Lit = lit; Throttle = throttle; Nozzle = nozzle; Down = down; Height = height; Air = air; Power = power;
         }
 
+        /// <summary>One engine of a rocket from the VAB, by its number in the rocket's parts.</summary>
+        public static Exhaust Of(BuiltFlight flight, int part, Placement now)
+        {
+            CraftPart own = flight.Built.Parts[part];
+            EngineSpec engine = own.Spec.Engine!;
+            Vec3d nozzle = now.PointAt(own.Pose.At), down = -now.Attitude.Rotate(own.Up);
+            double height = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(height) / ThickAir;
+            if (!flight.Burns(part)) return new Exhaust(0, 0, nozzle, down, height, air, 0);
+            int lit = flight.State.LandingEngines ? engine.LandingEngines : engine.Engines;
+            double throttle = Math.Clamp(flight.State.Throttle, engine.MinThrottle, 1);
+            return new Exhaust(lit, throttle, nozzle, down, height, air, Math.Pow(engine.Thrust * lit / engine.Engines * throttle / FullPower, 1.0 / 3));
+        }
+
+        /// <summary>All the engines of a rocket together.</summary>
         public static Exhaust Of(Flight flight, Placement now)
         {
-            FlightState state = flight.State;
-            double bottom = flight.Rocket.Stages[state.Stage].Bottom;
-            foreach (Rocket.PlacedPart part in flight.Rocket.Parts)
-                if (part.Stage == state.Stage && part.Spec.Engine != null) bottom = part.Bottom;
-            Vec3d nozzle = now.PointAt(new Vec3d(0, bottom, 0)), down = -now.Attitude.Rotate(Vec3d.UnitY);
+            Vec3d nozzle = now.PointAt(flight.Nozzle), down = -now.Attitude.Rotate(Vec3d.UnitY);
             double height = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(height) / ThickAir;
-            EngineSpec? engine = flight.Engine;
-            if (engine == null || !state.EngineOn) return new Exhaust(0, 0, nozzle, down, height, air, 0);
-            int lit = state.LandingEngines ? engine.LandingEngines : engine.Engines;
-            double throttle = Math.Clamp(state.Throttle, engine.MinThrottle, 1);
-            return new Exhaust(lit, throttle, nozzle, down, height, air, Math.Pow(engine.Thrust * lit / engine.Engines * throttle / FullPower, 1.0 / 3));
+            if (flight.EnginesLit == 0) return new Exhaust(0, 0, nozzle, down, height, air, 0);
+            double throttle = Math.Clamp(flight.State.Throttle, flight.Engine!.MinThrottle, 1);
+            return new Exhaust(flight.EnginesLit, throttle, nozzle, down, height, air, Math.Pow(flight.RatedPush / FullPower, 1.0 / 3));
         }
     }
 }

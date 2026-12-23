@@ -14,6 +14,17 @@ namespace SpaceRace.Flight
 
         public static Placement Of(Flight flight) => new Placement(flight.State.Time, flight.PointAt(0), flight.State.Attitude);
 
+        /// <summary>A crashed rocket stops flying, so the ground has to carry it along while the others fly on.</summary>
+        public static Placement Carried(Flight flight, double time)
+        {
+            Placement still = Of(flight);
+            double since = time - still.Time;
+            Vec3d spin = flight.Body.Spin;
+            if (since <= 0 || spin.LengthSquared == 0) return still;
+            Quatd turned = Quatd.FromAxisAngle(spin.Normalized, spin.Length * since);
+            return new Placement(time, turned.Rotate(still.Base), turned * still.Attitude);
+        }
+
         public static Placement Blend(Placement a, Placement b, double part) => new Placement(
             a.Time + (b.Time - a.Time) * part,
             a.Base + (b.Base - a.Base) * part,

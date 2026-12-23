@@ -19,7 +19,7 @@ namespace SpaceRace.Flight
         public Vec3d TurnRate;
         /// <summary>Lowest stage still attached.</summary>
         public int Stage;
-        /// <summary>Kilograms left in each stage.</summary>
+        /// <summary>Kilograms left in each stage, or in each section of a rocket from the VAB.</summary>
         public double[] Propellant = System.Array.Empty<double>();
         public bool Fairing;
         public bool EngineOn;
@@ -34,11 +34,24 @@ namespace SpaceRace.Flight
         public Vec3d NoseTarget;
         /// <summary>Where it stands while grounded, turning with the planet.</summary>
         public GroundSite Spot;
+        /// <summary>How far it's turned round from facing east while it stands there, in radians.</summary>
+        public double Heading;
+
+        // Only rockets from the VAB use the rest.
+        /// <summary>The next of the player's stages to go.</summary>
+        public int NextStage;
+        /// <summary>Which sections are still on it.</summary>
+        public bool[] Attached = System.Array.Empty<bool>();
+        /// <summary>For each part: a fairing that's still closed, and an engine that's been told to light.</summary>
+        public bool[] Shells = System.Array.Empty<bool>(), Asked = System.Array.Empty<bool>();
 
         public FlightState Copy()
         {
             var copy = (FlightState)MemberwiseClone();
             copy.Propellant = (double[])Propellant.Clone();
+            copy.Attached = (bool[])Attached.Clone();
+            copy.Shells = (bool[])Shells.Clone();
+            copy.Asked = (bool[])Asked.Clone();
             return copy;
         }
     }

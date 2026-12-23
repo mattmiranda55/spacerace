@@ -19,6 +19,8 @@ namespace SpaceRace.Building
         public readonly Transform? Shell;
         public readonly PartSpec Spec;
         private readonly Transform? _capped, _open;
+        private readonly FoldingLeg? _leg;
+        private readonly GridFin? _fin;
         private readonly Renderer[] _renderers;
         private Color _glow = Color.black;
 
@@ -38,15 +40,24 @@ namespace SpaceRace.Building
             if (spec.Leg?.UnfoldTime > 0)
             {
                 main.localPosition = new Vector3(0, (float)RocketModel.HingeHeight, 0);
-                copy(spec.Id + " foot", Root).SetLocalPositionAndRotation(main.localPosition + Vector3.up * (float)spec.Length, Quaternion.FromToRotation(Vector3.up, Vector3.forward));
+                _leg = new FoldingLeg(main, copy(spec.Id + " foot", Root), spec, main.localPosition, Vector3.forward);
+                _leg.Swing(0);
             }
             else if (spec.Leg != null) main.localPosition = new Vector3(0, -(float)spec.Leg.Reach, 0);
+            if (spec.GridFin != null) _fin = new GridFin(main, Vector3.zero, Vector3.forward);
             if (spec.Shell != null)
             {
                 Shell = copy(spec.Id + " shell", Root);
                 Shell.SetLocalPositionAndRotation(new Vector3(0, (float)spec.Length, 0), Quaternion.identity);
             }
             _renderers = Root.GetComponentsInChildren<Renderer>(true);
+        }
+
+        /// <summary>Moves a folding leg or a grid fin. 0 is folded, 1 is out.</summary>
+        public void Swing(double leg, double fin)
+        {
+            _leg?.Swing(leg);
+            _fin?.Swing(fin);
         }
 
         public void Place(Pose pose) => Root.SetLocalPositionAndRotation(ToUnity.Vector(pose.At), ToUnity.Rotation(pose.Turn));

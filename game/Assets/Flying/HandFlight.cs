@@ -32,8 +32,6 @@ namespace SpaceRace.Flying
         [SerializeField] private Light _sun = null!;
         [SerializeField] private Paints _paints = null!;
 
-        private const int MostRockets = 2;
-
         private FlightView? _view;
         private Effects _effects = null!;
         private FlightSounds _sounds = null!;
@@ -53,6 +51,8 @@ namespace SpaceRace.Flying
         /// <summary>The flight at its start, new every time.</summary>
         protected abstract FlightView NewView();
         protected abstract HandControls Pilot { get; }
+        /// <summary>How many rockets and pieces of them there can be at once.</summary>
+        protected virtual int MostRockets => 2;
         /// <summary>The keys only this flight has.</summary>
         protected abstract void Press(Keyboard keys);
         /// <summary>Draws signs that follow things in the picture. Runs every frame.</summary>
@@ -115,7 +115,7 @@ namespace SpaceRace.Flying
             string when = SecondsIn is double seconds ? FormattableString.Invariant($"{(int)seconds / 60}:{(int)seconds % 60:00} into the flight") : "On the pad";
             var leaving = new List<(string, string, Action)>
             {
-                (Home == CareerGame.BaseScene ? "Back to base" : "Back to title", LeaveNote, GoHome),
+                (Home switch { CareerGame.BaseScene => "Back to base", CareerGame.WorkshopScene => "Back to the VAB", _ => "Back to title" }, LeaveNote, GoHome),
                 ("Quit", LeaveNote, () => { PackUp(); Application.Quit(); }),
             };
             _pause = new MenuPages("Pause");
@@ -133,7 +133,7 @@ namespace SpaceRace.Flying
 
         protected void Show(FlightView view)
         {
-            view.Chase.Focus = view.Rocket.Middle(view.Flight.State);
+            view.Chase.Focus = view.Rocket.Middle(view.Flight);
             if (_view != null)
             {
                 view.Chase.Yaw = _view.Chase.Yaw;

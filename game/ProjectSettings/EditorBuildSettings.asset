@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/VAB.unity
     guid: e630863042a64969b0789598895ec9bc
   - enabled: 1
+    path: Assets/Scenes/VabFlight.unity
+    guid: 4adccbf2c2b646bb99bf1543847977cd
+  - enabled: 1
     path: Assets/Scenes/Hopper.unity
     guid: a691b12ff1c2e4287b3f150e3858d045
   - enabled: 1

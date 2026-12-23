@@ -112,3 +112,12 @@ Matt liked the VAB enough to work with, but wanted parts on the left edge, stage
 
 ![Stages as a stack of pictures](devlog/0.6.0-alpha.2-stack.jpg)
 ![Stages on a rocket pulled apart](devlog/0.6.0-alpha.2-split.jpg)
+
+## 0.6.0-alpha.3: rockets from the VAB fly (2026-12-23)
+
+A rocket button in the VAB takes whatever is standing there to the pad. It balances, burns and drags by where each part sits, and one key fires each stage in the order set in the VAB. Side boosters can light together and drop together. The satellite launcher built from parts flies the same as the stock one, tumbles and all.
+
+It's flown by hand only, with nothing helping. A tall rocket with no fins flips if you swing the nose hard more than about 3 s after lift-off.
+
+![Two side boosters lifting off](devlog/0.6.0-alpha.3-boosters.jpg)
+![The boosters let go and the middle engine lit](devlog/0.6.0-alpha.3-parting.jpg)

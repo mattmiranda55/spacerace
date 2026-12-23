@@ -205,6 +205,7 @@ namespace SpaceRace.Building
         {
             bool split = Settings.SplitRocket.On;
             _corner.Clear();
+            _corner.Add(Round("Launch", Icon.Launch, Side.Below, Launch, true));
             _corner.Add(Round(split ? "Icon stack" : "Split rocket", split ? Icon.Stack : Icon.Split, Side.Below, () => { Settings.SplitRocket.On = !split; ShowStages(); }));
             _corner.Add(Round("Leave", Icon.Leave, Side.Below, () => LoadingScreen.Go(CareerGame.Home)));
             _page.EnableInClassList("splits", split);
@@ -236,6 +237,19 @@ namespace SpaceRace.Building
             if (at == null) return;
             Vector2 place = OnPanel(_shop.OnLens(at.Value));
             dot.style.translate = new Translate(place.x, place.y);
+        }
+
+        private void Launch()
+        {
+            _shop.PutBack();
+            Craft craft = _shop.Craft;
+            if (craft.Rocket.Count == 0) Say("There's nothing to launch yet.");
+            else if (craft.Rocket.All(part => part.Spec.Engine == null)) Say("It needs an engine before it can launch.");
+            else
+            {
+                VabFlight.Next = new BuiltRocket(craft);
+                LoadingScreen.Go(VabFlight.Scene);
+            }
         }
 
         private void Save(bool replace)

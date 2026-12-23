@@ -87,7 +87,7 @@ namespace SpaceRace.JitterTest
             PaintDots(_view);
             _effects.Clear();
             _view.Effects = _effects;
-            _view.Chase.Focus = _view.Rocket.Middle(_view.Flight.State);
+            _view.Chase.Focus = _view.Rocket.Middle(_view.Flight);
             _view.Chase.Distance = 30;
             _view.Chase.Pitch = 0.2;
             _view.Frame(0);

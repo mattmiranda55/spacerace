@@ -15,28 +15,31 @@ namespace SpaceRace.Drawing
 
         private readonly MeshRenderer[] _flames;
         private readonly double[] _burning;
-        private readonly Light _light;
+        private readonly Light? _light;
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
 
-        public Flames(Transform rocket, int most, Paints paints)
+        /// <param name="shines">False for engines close to one whose light does for both.</param>
+        public Flames(Transform rocket, int most, Paints paints, bool shines = true)
         {
             _flames = new MeshRenderer[most];
             _burning = new double[most];
             for (int i = 0; i < most; i++) _flames[i] = Shapes.AddFlame(rocket, paints.Flame);
+            PutOut();
+            if (!shines) return;
             _light = new GameObject("Flame light").AddComponent<Light>();
+            _light.enabled = false;
             _light.transform.SetParent(rocket, false);
             _light.type = LightType.Point;
             _light.shadows = LightShadows.None;
             _light.color = new Color(1, 0.62f, 0.3f);
             _light.range = 90;
-            PutOut();
         }
 
         public void PutOut()
         {
             Array.Clear(_burning, 0, _burning.Length);
             foreach (MeshRenderer flame in _flames) flame.gameObject.SetActive(false);
-            _light.enabled = false;
+            if (_light != null) _light.enabled = false;
         }
 
         /// <param name="engine">Null for a stage without one.</param>
@@ -69,6 +72,7 @@ namespace SpaceRace.Drawing
                 _block.SetVector(Look, new Vector4((float)_burning[i], (float)(time % 100), i * 1.7f, 0));
                 _flames[i].SetPropertyBlock(_block);
             }
+            if (_light == null) return;
             _light.enabled = brightest > 0;
             _light.intensity = (float)(brightest * Math.Max(exhaust.Power, 0.3) * LightPower);
             _light.transform.localPosition = ToUnity.Vector(new Vec3d(0, engine.Bottom - across * 2.5, 0));

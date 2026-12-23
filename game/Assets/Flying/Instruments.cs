@@ -48,8 +48,13 @@ namespace SpaceRace.Flying
         public float Readouts(Flight.Flight flight, string more)
         {
             FlightState state = flight.State;
-            Vec3d up = CelestialBody.Up(state.Position), speed = flight.SurfaceVelocity;
-            double full = flight.Rocket.Stages[state.Stage].Propellant, left = state.Propellant[state.Stage];
+            return Readouts(flight, state.Propellant[state.Stage], flight.Rocket.Stages[state.Stage].Propellant, more);
+        }
+
+        /// <param name="left">Kilograms of propellant, and how much there was when it was full.</param>
+        public float Readouts(Flight.Flight flight, double left, double full, string more)
+        {
+            Vec3d up = CelestialBody.Up(flight.State.Position), speed = flight.SurfaceVelocity;
             string propellant = full == 0 ? "" : FormattableString.Invariant($"Propellant  {left:F0} kg ({left / full * 100:F0}%)\n");
             string all = $"Height  {Distance(Math.Max(flight.FootAltitude, 0))}\n" +
                 FormattableString.Invariant($"Speed up  {Vec3d.Dot(speed, up):F1} m/s\n") +
@@ -94,7 +99,7 @@ namespace SpaceRace.Flying
             FlightEvent last = flight.Events.LastOrDefault(e => e.Kind == FlightEventKind.Landed || e.Kind == FlightEventKind.Crashed);
             if (last.Kind == FlightEventKind.Landed) return $"Landed: {last.Detail}.";
             if (last.Kind != FlightEventKind.Crashed) return null;
-            LegSpec? legs = flight.Rocket.Legs(flight.State.Stage);
+            LegSpec? legs = flight.Legs;
             return $"Crashed: {last.Detail}." + (legs == null ? "" : "\n" + FormattableString.Invariant(
                 $"The legs take {legs.MaxDescentSpeed:F0} m/s down, {SpaceRace.Flight.Flight.MaxLandingDrift:F0} m/s sideways and {SpaceRace.Flight.Flight.MaxLandingTilt / Constants.Degree:F0} deg of tilt."));
         }

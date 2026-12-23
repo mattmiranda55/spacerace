@@ -125,7 +125,7 @@ namespace SpaceRace.Flying
             ChaseCamera chase = View.Chase;
             // Null once the player has left, which can be earlier in this same frame.
             if (CareerGame.Flying != null) CareerGame.Settle(mission);
-            chase.Focus += (View.Rocket.Middle(Flight.State) - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
+            chase.Focus += (View.Rocket.Middle(Flight) - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
         }
 
         private void Swap()
@@ -134,7 +134,7 @@ namespace SpaceRace.Flying
             if (!mission.SwitchTo(mission.Flown == MissionHalf.Upper ? MissionHalf.Booster : MissionHalf.Upper)) return;
             _panel.Restart();
             WriteTextNow();
-            View.Chase.Focus = View.Rocket.Middle(Flight.State);
+            View.Chase.Focus = View.Rocket.Middle(Flight);
             Face(mission.Flown == MissionHalf.Upper ? Ascent.Ahead(Flight.State) : Touchdown.Predict(Flight).MissTo(GroundSite.Homebase, Flight));
         }
 

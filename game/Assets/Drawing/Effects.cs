@@ -55,7 +55,7 @@ namespace SpaceRace.Drawing
             {
                 if (what.Kind == FlightEventKind.Crashed)
                 {
-                    double middle = view.Rockets[rocket].Middle(view.FlightOf(rocket)!.State);
+                    double middle = view.Rockets[rocket].Middle(view.FlightOf(rocket)!);
                     _smoke.Burst(view.NowOf(rocket).PointAt(new Vec3d(0, middle, 0)), view.NowOf(rocket).Time);
                 }
                 _shake.Kick(Near(view, rocket) * Kick(what.Kind) * ShakeStrength);

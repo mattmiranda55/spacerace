@@ -43,7 +43,7 @@ namespace SpaceRace.Flying
         }
 
         private readonly float[] _heard = new float[1024];
-        private readonly List<Voice> _engines = new List<Voice>();
+        private readonly List<Voice?> _engines = new List<Voice?>();
         private Voice _wind = null!;
         private AudioSource _bangs = null!;
         private AudioClip _engine = null!, _whoosh = null!, _clunk = null!, _thump = null!, _boom = null!;
@@ -64,8 +64,9 @@ namespace SpaceRace.Flying
         public double EngineLevel()
         {
             double most = 0;
-            foreach (Voice engine in _engines)
+            foreach (Voice? engine in _engines)
             {
+                if (engine == null) continue;
                 engine.Source.GetOutputData(_heard, 0);
                 double sum = 0;
                 foreach (float sample in _heard) sum += sample * sample;
@@ -76,19 +77,21 @@ namespace SpaceRace.Flying
 
         public void Follow(FlightView view)
         {
-            while (_engines.Count < view.Rockets.Count) _engines.Add(new Voice(transform, _engine));
+            while (_engines.Count < view.Rockets.Count) _engines.Add(null);
             double wind = 0, air = 0;
             for (int i = 0; i < view.Rockets.Count; i++)
             {
                 if (!(view.FlightOf(i) is Flight.Flight flight))
                 {
-                    _engines[i].Turn(0, 0, 1);
+                    _engines[i]?.Turn(0, 0, 1);
                     continue;
                 }
                 Exhaust exhaust = Exhaust.Of(flight, view.NowOf(i));
                 double near = Effects.Near(view, i), heard = ThroughTheHull + (1 - ThroughTheHull) * Math.Sqrt(Math.Min(exhaust.Air, 1));
                 // One engine is higher than nine.
-                _engines[i].Turn(exhaust.Power * near * heard * 0.9 * Settings.Engines.Part, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15);
+                // Most pieces of a rocket never light an engine, so they don't need a voice.
+                if (exhaust.Lit > 0) _engines[i] ??= new Voice(transform, _engine);
+                _engines[i]?.Turn(exhaust.Power * near * heard * 0.9 * Settings.Engines.Part, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15);
                 if (flight.State.Phase != FlightPhase.Flying) continue;
                 wind = Math.Max(wind, near * Math.Sqrt(Math.Min(flight.Read().DynamicPressure / HardWind, 1)));
                 air = Math.Max(air, exhaust.Air);

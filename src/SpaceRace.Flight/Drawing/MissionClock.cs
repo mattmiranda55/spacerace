@@ -55,15 +55,6 @@ namespace SpaceRace.Flight
             Booster = Placement.Blend(_boosterBefore, _boosterAfter, part);
         }
 
-        /// <summary>A crashed half stops flying, so the ground has to carry it along with it while the other flies on.</summary>
-        private Placement PlacementOf(Flight flight)
-        {
-            Placement still = Placement.Of(flight);
-            double since = Mission.Time - still.Time;
-            Vec3d spin = flight.Body.Spin;
-            if (since <= 0 || spin.LengthSquared == 0) return still;
-            Quatd turned = Quatd.FromAxisAngle(spin.Normalized, spin.Length * since);
-            return new Placement(Mission.Time, turned.Rotate(still.Base), turned * still.Attitude);
-        }
+        private Placement PlacementOf(Flight flight) => Placement.Carried(flight, Mission.Time);
     }
 }

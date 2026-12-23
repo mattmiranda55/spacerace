@@ -9,7 +9,7 @@ namespace SpaceRace.Drawing
     public abstract class FlightView
     {
         public readonly ChaseCamera Chase = new ChaseCamera();
-        public readonly IReadOnlyList<RocketModel> Rockets;
+        public readonly IReadOnlyList<FlyingModel> Rockets;
         private readonly Scenery _scenery;
         public PadModel Pad => _scenery.Pad;
         public Camera Lens => _scenery.Lens;
@@ -25,7 +25,7 @@ namespace SpaceRace.Drawing
         /// <summary>Turns a 64-bit position into a drawn one. The jitter test swaps in the old game's mistake.</summary>
         public Func<Vec3d, Vec3d, Vector3> Placed = ToUnity.Position;
 
-        protected FlightView(Scenery scenery, params RocketModel[] rockets)
+        protected FlightView(Scenery scenery, params FlyingModel[] rockets)
         {
             _scenery = scenery; Rockets = rockets;
             _drawn = new bool[rockets.Length];
@@ -43,7 +43,7 @@ namespace SpaceRace.Drawing
 
         public Flight.Flight Flight => FlightOf(Followed)!;
         public Placement Now => NowOf(Followed);
-        public RocketModel Rocket => Rockets[Followed];
+        public FlyingModel Rocket => Rockets[Followed];
 
         public void Frame(double seconds)
         {
@@ -88,10 +88,10 @@ namespace SpaceRace.Drawing
             Flight.Flight? flight = FlightOf(i);
             Rockets[i].Root.gameObject.SetActive(flight != null);
             if (flight == null) return;
-            if (!_drawn[i]) Rockets[i].Settle(flight.State);
+            if (!_drawn[i]) Rockets[i].Settle(flight);
             _drawn[i] = true;
             Place(Rockets[i].Root, NowOf(i));
-            Rockets[i].Show(flight.State, NowOf(i).Time, seconds, Effects == null ? (Exhaust?)null : Exhaust.Of(flight, NowOf(i)));
+            Rockets[i].Show(flight, NowOf(i), seconds, Effects != null);
         }
 
         private void Place(Transform thing, Placement pose) =>

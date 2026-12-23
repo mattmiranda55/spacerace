@@ -39,7 +39,7 @@ namespace SpaceRace.JitterTest
         {
             _view = view;
             for (int rocket = 0; rocket < view.Rockets.Count; rocket++)
-                foreach (RocketModel.Box box in view.Rockets[rocket].Boxes)
+                foreach (FlyingModel.Box box in view.Rockets[rocket].Boxes)
                     for (int end = 0; end < 2; end++)
                         for (int side = 0; side < 4; side++)
                         {

@@ -12,13 +12,14 @@ namespace SpaceRace.Flight
         private const double AngleGain = 1.5;
         private const double RateGain = 3;
 
-        /// <param name="airTorque">What the air is doing, so it can be cancelled.</param>
-        /// <returns>Sideways pushes from the engine and the fins (body axes, newtons) and the thrusters' turning force.</returns>
-        public static (Vec3d swing, Vec3d fins, Vec3d thrusters) Solve(
-            FlightState state, MassProperties mass, Vec3d airTorque, double engineArm, double maxSwing,
-            double finArm, double maxFins, (double pitch, double roll) maxThrusters)
+        /// <param name="others">Turning force from the air, and from engines that push off center, so it can be cancelled.</param>
+        /// <param name="maxEngineRoll">What engines away from the center can do by swinging opposite ways.</param>
+        /// <returns>Sideways pushes from the engines and the fins (body axes, newtons), the thrusters' turning force, and the engines' roll.</returns>
+        public static (Vec3d swing, Vec3d fins, Vec3d thrusters, double engineRoll) Solve(
+            FlightState state, MassProperties mass, Vec3d others, double engineArm, double maxSwing,
+            double finArm, double maxFins, (double pitch, double roll) maxThrusters, double maxEngineRoll = 0)
         {
-            if (state.NoseTarget.LengthSquared == 0) return (Vec3d.Zero, Vec3d.Zero, Vec3d.Zero);
+            if (state.NoseTarget.LengthSquared == 0) return (Vec3d.Zero, Vec3d.Zero, Vec3d.Zero, 0);
 
             Vec3d target = state.Attitude.InverseRotate(state.NoseTarget.Normalized);
             double angle = Vec3d.Angle(Vec3d.UnitY, target);
@@ -26,17 +27,18 @@ namespace SpaceRace.Flight
             if (axis.LengthSquared == 0 && angle > 1) axis = Vec3d.UnitX;
 
             // Turn no faster than the parts can stop again.
-            double strength = (maxSwing * Math.Abs(engineArm) + maxFins * Math.Abs(finArm) + maxThrusters.pitch) / mass.PitchInertia;
+            double strength = (maxSwing * Math.Abs(engineArm) + maxFins * Math.Abs(finArm) + maxThrusters.pitch) / Math.Max(mass.Inertia.XX, mass.Inertia.ZZ);
             double rate = Math.Min(MaxTurnRate, Math.Min(AngleGain * angle, Math.Sqrt(strength * angle)));
-            Vec3d wanted = axis * rate - new Vec3d(state.TurnRate.X, 0, state.TurnRate.Z);
-            Vec3d pitch = wanted * (RateGain * mass.PitchInertia) - new Vec3d(airTorque.X, 0, airTorque.Z);
+            Vec3d wanted = mass.Inertia.Times(axis * rate - state.TurnRate) * RateGain - others;
+            var pitch = new Vec3d(wanted.X, 0, wanted.Z);
 
             // The fins are free, then the engine, and the thrusters do what's left.
             Vec3d fins = Take(ref pitch, finArm, maxFins);
             Vec3d swing = Take(ref pitch, engineArm, maxSwing);
             Vec3d help = pitch.ClampedTo(maxThrusters.pitch);
-            double roll = Math.Clamp(-state.TurnRate.Y * RateGain * mass.RollInertia, -maxThrusters.roll, maxThrusters.roll);
-            return (swing, fins, new Vec3d(help.X, roll, help.Z));
+            double engineRoll = Math.Clamp(wanted.Y, -maxEngineRoll, maxEngineRoll);
+            double roll = Math.Clamp(wanted.Y - engineRoll, -maxThrusters.roll, maxThrusters.roll);
+            return (swing, fins, new Vec3d(help.X, roll, help.Z), engineRoll);
         }
 
         /// <summary>The sideways push at an arm that does as much of a turning force as it can, which is taken off what's left.</summary>

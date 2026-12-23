@@ -27,7 +27,7 @@ namespace SpaceRace.Base
             _model = new RocketModel(rocket, _paints);
             var flight = new Flight.Flight(rocket, CelestialBody.Earth, GroundSite.Homebase);
             var view = new SoloView(new FlightClock(flight), _model, _scenery, held: true);
-            view.Chase.Focus = _model.Middle(flight.State);
+            view.Chase.Focus = _model.Middle(flight);
             view.Chase.Distance = _distance;
             view.Chase.Yaw = _yaw;
             view.Chase.Pitch = _pitch;
