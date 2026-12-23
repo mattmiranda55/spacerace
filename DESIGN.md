@@ -60,7 +60,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 - Grey boxes at real size, with fixed attachment points, until the loop is fun. `0.4.1-alpha` adds flame, smoke, sound and camera shake, because they change how flying feels. Then one finished scene to approve, which has to look right and hit 60 fps.
 - Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn.
-- Sounds are worked out in code from random numbers. No sound files.
+- Engines, crashes and stages parting will use real recordings, because the ones made in code sound tinny near the ground. Wind stays in code. Code also sets how loud and how muffled everything is, from throttle, distance and air. Each recording needs a license that allows selling the game, and its source and license get written down here in the repo.
 - No code or art from the old game. Its part numbers are starting points.
 
 ## Versions

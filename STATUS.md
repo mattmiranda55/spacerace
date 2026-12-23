@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and flown by Matt. **Next:** a deeper engine sound near the ground, then one finished scene to approve.
+**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and flown by Matt. **Next:** real recordings for the engines, crashes and stages parting, then one finished scene to approve.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
