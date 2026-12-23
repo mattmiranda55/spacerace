@@ -3,6 +3,7 @@ using System.Collections;
 using System.Threading.Tasks;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
+using SpaceRace.Menus;
 using UnityEngine.InputSystem;
 
 namespace SpaceRace.Flying
@@ -12,9 +13,10 @@ namespace SpaceRace.Flying
     {
         public const string Scene = "Booster";
 
-        public const string AssistKeys = "Space  burn while held\nW A S D  steer\n";
-        public const string HandKeys = "Space / Ctrl  throttle up / down\nW A S D  swing the nose\nE  nine engines or one\nG  legs down\nF  fins out\n";
-        private const string OtherKeys = "T  hold to go faster, above 25 km\nH  landing assist on or off\n" + SharedKeys;
+        public static string AssistKeys => $"{Controls.Name(Act.Up)}  burn while held\n{Controls.Lean}  steer\n";
+        public static string HandKeys => $"{Controls.Name(Act.Up)} / {Controls.Name(Act.Down)}  throttle up / down\n{Controls.Lean}  swing the nose\n"
+            + $"{Controls.Name(Act.Engines)}  nine engines or one\n{Controls.Name(Act.Legs)}  legs down\n{Controls.Name(Act.Fins)}  fins out\n";
+        private static string OtherKeys => $"{Controls.Name(Act.Faster)}  hold to go faster, above 25 km\n{Controls.Name(Act.Assist)}  landing assist on or off\n{SharedKeys}";
 
         // A whole launch has to be flown to get here, so it's done once and kept.
         private static Flight.Flight? _start;
@@ -30,6 +32,7 @@ namespace SpaceRace.Flying
 
         private IEnumerator Start()
         {
+            LoadingScreen.WaitFor(() => _pilot != null);
             Catalog parts = StockParts.Load();
             if (_start == null)
             {
@@ -52,29 +55,32 @@ namespace SpaceRace.Flying
         private FlightView ViewFrom(FlightState state)
         {
             _panel.Restart();
-            _pilot = new BoosterHandPilot(_pad) { LandingAssist = _pilot == null || _pilot.LandingAssist };
+            _pilot = new BoosterHandPilot(_pad) { LandingAssist = _pilot == null ? Settings.Assist.On : _pilot.LandingAssist };
             return new SoloView(new FlightClock(new Flight.Flight(_start!.Rocket, _start.Body, state), _pilot), _model, Scenery);
         }
 
         protected override void Measure(string path) => gameObject.AddComponent<BoosterMeasure>().Begin(this, path);
+
+        /// <summary>It was already flying when it was let go.</summary>
+        protected override double? SecondsIn => Flight.State.Time;
 
         protected override double Pace => _fast ? FastPace : 1;
 
         protected override void Press(Keyboard keys)
         {
             FlightState state = Flight.State;
-            _fast = keys.tKey.isPressed && !keys.spaceKey.isPressed && state.Phase == FlightPhase.Flying && !state.EngineOn
+            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && state.Phase == FlightPhase.Flying && !state.EngineOn
                 && Flight.Altitude > BoosterPanel.LongFallAbove;
-            if (keys.hKey.wasPressedThisFrame) _pilot!.LandingAssist = !_pilot.LandingAssist;
+            if (keys.Pressed(Act.Assist)) _pilot!.LandingAssist = !_pilot.LandingAssist;
             if (!_pilot!.LandingAssist) PressBoosterKeys(keys, Flight);
         }
 
         /// <summary>The keys for what the landing assist would otherwise do.</summary>
         public static void PressBoosterKeys(Keyboard keys, Flight.Flight booster)
         {
-            if (keys.eKey.wasPressedThisFrame) booster.State.LandingEngines = !booster.State.LandingEngines;
-            if (keys.gKey.wasPressedThisFrame) booster.UnfoldLegs();
-            if (keys.fKey.wasPressedThisFrame) booster.PutGridFinsOut();
+            if (keys.Pressed(Act.Engines)) booster.State.LandingEngines = !booster.State.LandingEngines;
+            if (keys.Pressed(Act.Legs)) booster.UnfoldLegs();
+            if (keys.Pressed(Act.Fins)) booster.PutGridFinsOut();
         }
 
         protected override void DrawMarks() => _panel.DrawMarks(View, Instruments);
@@ -88,7 +94,7 @@ namespace SpaceRace.Flying
             }
             _panel.Write(Flight, Instruments, $"\nLanding assist  {(_pilot.LandingAssist ? "on" : "off")}{(_fast ? FastText : "")}");
             Instruments.Keys((_pilot.LandingAssist ? AssistKeys : HandKeys) + OtherKeys);
-            Instruments.Message(_panel.Outcome(Flight) is string outcome ? outcome + " Press R to try again." : _panel.Hint(Flight, _pilot));
+            Instruments.Message(_panel.Outcome(Flight) is string outcome ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : _panel.Hint(Flight, _pilot));
         }
     }
 }

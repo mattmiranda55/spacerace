@@ -28,6 +28,12 @@ namespace SpaceRace.Editor
             Directory.CreateDirectory(data);
             foreach (string file in Directory.GetFiles(Root + "/data", "*.json"))
                 File.Copy(file, Path.Combine(data, Path.GetFileName(file)), true);
+
+            // The fonts' licenses ask for a copy of themselves beside the fonts.
+            string licenses = App + "/Contents/Resources/Data/StreamingAssets/font licenses";
+            Directory.CreateDirectory(licenses);
+            foreach (string file in Directory.GetFiles("Assets/Menus/Fonts", "*.txt"))
+                File.Copy(file, Path.Combine(licenses, Path.GetFileName(file)), true);
         }
     }
 }

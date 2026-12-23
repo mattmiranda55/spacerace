@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine.InputSystem;
+
+namespace SpaceRace.Menus
+{
+    /// <summary>What a key can do in flight.</summary>
+    public enum Act { Forward, Back, Left, Right, Up, Down, LetGo, Swap, Autopilot, Assist, Faster, Engines, Legs, Fins, TryAgain, Sound, Leave }
+
+    /// <summary>Which key does what. No two acts share a key.</summary>
+    public static class Controls
+    {
+        /// <summary>Esc pauses, and the numbers pick a practice flight.</summary>
+        private static readonly Key[] Taken = { Key.Escape, Key.Digit1, Key.Digit2, Key.Digit3 };
+
+        public static readonly IReadOnlyList<(Act act, string does, Key normal)> All = new[]
+        {
+            (Act.Forward, "Lean forward", Key.W),
+            (Act.Back, "Lean back", Key.S),
+            (Act.Left, "Lean left", Key.A),
+            (Act.Right, "Lean right", Key.D),
+            (Act.Up, "Engine on, throttle up", Key.Space),
+            (Act.Down, "Engine off, throttle down", Key.LeftCtrl),
+            (Act.LetGo, "Let the next stage go", Key.X),
+            (Act.Swap, "Swap halves", Key.Tab),
+            (Act.Autopilot, "Autopilot", Key.P),
+            (Act.Assist, "Assist", Key.H),
+            (Act.Faster, "Go faster", Key.T),
+            (Act.Engines, "Nine engines or one", Key.E),
+            (Act.Legs, "Legs down", Key.G),
+            (Act.Fins, "Fins out", Key.F),
+            (Act.TryAgain, "Try again", Key.R),
+            (Act.Sound, "Sound on or off", Key.M),
+            (Act.Leave, "Leave the flight", Key.B),
+        };
+
+        private static readonly Dictionary<Act, Setting> Bound = All.ToDictionary(a => a.act, a => new Setting("Key " + a.act, (int)a.normal));
+
+        private static Key KeyFor(Act act) => (Key)Bound[act].Value;
+        private static bool IsCtrl(Key key) => key == Key.LeftCtrl || key == Key.RightCtrl;
+
+        public static bool Held(this Keyboard keys, Act act) =>
+            IsCtrl(KeyFor(act)) ? keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed : keys[KeyFor(act)].isPressed;
+
+        public static bool Pressed(this Keyboard keys, Act act) =>
+            IsCtrl(KeyFor(act)) ? keys.leftCtrlKey.wasPressedThisFrame || keys.rightCtrlKey.wasPressedThisFrame : keys[KeyFor(act)].wasPressedThisFrame;
+
+        /// <summary>What's printed on the key, on the keyboard in use.</summary>
+        public static string Name(Act act) => IsCtrl(KeyFor(act)) ? "Ctrl" : Keyboard.current[KeyFor(act)].displayName;
+
+        /// <summary>The four keys that lean the rocket.</summary>
+        public static string Lean => $"{Name(Act.Forward)} {Name(Act.Left)} {Name(Act.Back)} {Name(Act.Right)}";
+
+        public static bool CanUse(Key key) => !Taken.Contains(key);
+
+        /// <summary>Whatever had this key before gets the old one in return.</summary>
+        public static void Change(Act act, Key key)
+        {
+            if (!CanUse(key)) throw new ArgumentException($"{key} is taken.");
+            if (IsCtrl(key)) key = Key.LeftCtrl;
+            foreach (Setting other in Bound.Values)
+                if (other.Value == (int)key) other.Value = Bound[act].Value;
+            Bound[act].Value = (int)key;
+        }
+
+        public static void Reset()
+        {
+            foreach (Setting key in Bound.Values) key.Value = key.Normal;
+        }
+    }
+}

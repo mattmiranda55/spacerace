@@ -1,0 +1,114 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using SpaceRace.Flight;
+using SpaceRace.Flying;
+using SpaceRace.Menus;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace SpaceRace.Base
+{
+    /// <summary>A run that starts at the title with no save and clicks its way through the menus.</summary>
+    public abstract class ScreenMeasure : MeasureRun
+    {
+        private const float WaitAtMost = 15;
+
+        private LaunchFlight? _launch;
+
+        protected static Career Career => CareerGame.Career!;
+        protected Mission Mission => _launch!.Mission!;
+
+        public static void StartRun(string path)
+        {
+            var thing = new GameObject("Measure");
+            DontDestroyOnLoad(thing);
+            if (File.Exists(CareerGame.SavePath)) File.Delete(CareerGame.SavePath);
+            bool menus = Environment.GetCommandLineArgs().Contains("-menus");
+            ScreenMeasure run = menus ? (ScreenMeasure)thing.AddComponent<MenuMeasure>() : thing.AddComponent<LoopMeasure>();
+            run.Begin(path);
+        }
+
+        public override void Take(HandFlight flight)
+        {
+            base.Take(flight);
+            _launch = flight as LaunchFlight;
+        }
+
+        /// <summary>Every label, button and so on that's on screen, whichever menu it's in.</summary>
+        protected static IEnumerable<T> Everything<T>() where T : VisualElement =>
+            FindObjectsByType<UIDocument>().SelectMany(document => document.rootVisualElement.Query<T>().ToList());
+
+        protected static Button Find(string text)
+        {
+            Button? found = Everything<Button>().FirstOrDefault(button => button.text.StartsWith(text, StringComparison.Ordinal));
+            return found ?? throw new InvalidOperationException($"No button says {text}. These do: {string.Join(", ", Everything<Button>().Select(button => button.text))}.");
+        }
+
+        protected static IEnumerator Click(string text)
+        {
+            Button button = Find(text);
+            using (NavigationSubmitEvent press = NavigationSubmitEvent.GetPooled())
+            {
+                press.target = button;
+                button.SendEvent(press);
+            }
+            // A button pressed from the keyboard stays down for a moment before it acts.
+            for (float t = 0; t < 0.3f; t += Time.unscaledDeltaTime) yield return null;
+        }
+
+        protected static IEnumerator ClickWithMouse(string text) => ClickWithMouse(Find(text));
+
+        /// <summary>
+        /// Clicks whatever is on top at a button's middle, and complains if that isn't the button. It goes straight to the
+        /// screen, because Unity ignores the mouse while someone uses another window.
+        /// </summary>
+        protected static IEnumerator ClickWithMouse(VisualElement button)
+        {
+            Vector2 middle = button.worldBound.center;
+            foreach (IPanel panel in FindObjectsByType<UIDocument>().OrderByDescending(document => document.panelSettings.sortingOrder).ThenByDescending(document => document.sortingOrder).Select(document => document.rootVisualElement.panel))
+            {
+                VisualElement? top = panel.Pick(middle);
+                if (top == null) continue;
+                if (top != button && !button.Contains(top)) throw new InvalidOperationException($"{top.GetType().Name} \"{top.name}\" covers the button at {middle}.");
+                break;
+            }
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = middle, clickCount = 1 })) button.panel.visualTree.SendEvent(down);
+            for (int i = 0; i < 3; i++) yield return null;
+            using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = middle, clickCount = 1 })) button.panel.visualTree.SendEvent(up);
+            for (int i = 0; i < 3; i++) yield return null;
+        }
+
+        protected static IEnumerator ForecastIsIn() =>
+            Until("the forecast", () => Everything<Label>().All(label => label.text != "Trying it out..."));
+
+        protected static IEnumerator Until(string what, Func<bool> done)
+        {
+            Debug.Log($"Waiting for {what}");
+            int from = Time.frameCount;
+            for (float started = Time.realtimeSinceStartup; !done();)
+            {
+                if (Time.realtimeSinceStartup - started > WaitAtMost)
+                    throw new InvalidOperationException($"Waited {WaitAtMost} s and {Time.frameCount - from} frames for {what}, in the {SceneManager.GetActiveScene().name} scene.");
+                yield return null;
+            }
+        }
+
+        protected IEnumerator Launch()
+        {
+            _launch = null;
+            yield return Click("Launch for");
+            yield return Until("the pad", () => _launch != null && _launch.Mission != null && !LoadingScreen.Showing);
+            for (int i = 0; i < 3; i++) yield return null;
+        }
+
+        protected static IEnumerator AtBase()
+        {
+            yield return Until("the base", () => FindAnyObjectByType<BaseScreen>() != null && !LoadingScreen.Showing);
+            for (int i = 0; i < 3; i++) yield return null;
+        }
+    }
+}

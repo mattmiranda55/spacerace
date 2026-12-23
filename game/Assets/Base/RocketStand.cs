@@ -5,20 +5,19 @@ using UnityEngine;
 
 namespace SpaceRace.Base
 {
-    /// <summary>The rocket being put together, standing on the pad on the right of the screen.</summary>
+    /// <summary>A rocket standing still on the pad, behind a menu.</summary>
     public sealed class RocketStand
     {
-        private const float ScreenLeft = 0.58f;
-        private const double Distance = 26;
-
         private readonly Paints _paints;
+        private readonly double _yaw, _pitch, _distance;
         private readonly Scenery _scenery;
         private RocketModel? _model;
 
-        public RocketStand(Camera lens, Light sun, Paints paints)
+        /// <param name="yaw">Where the camera stands, in radians round the rocket.</param>
+        public RocketStand(Camera lens, Light sun, Paints paints, double yaw, double pitch, double distance)
         {
             _paints = paints;
-            lens.rect = new Rect(ScreenLeft, 0, 1 - ScreenLeft, 1);
+            _yaw = yaw; _pitch = pitch; _distance = distance;
             _scenery = new Scenery(lens, sun, paints);
         }
 
@@ -29,8 +28,9 @@ namespace SpaceRace.Base
             var flight = new Flight.Flight(rocket, CelestialBody.Earth, GroundSite.Homebase);
             var view = new SoloView(new FlightClock(flight), _model, _scenery, held: true);
             view.Chase.Focus = _model.Middle(flight.State);
-            view.Chase.Distance = Distance;
-            view.Chase.Pitch = 0.12;
+            view.Chase.Distance = _distance;
+            view.Chase.Yaw = _yaw;
+            view.Chase.Pitch = _pitch;
             view.Frame(0);
         }
     }

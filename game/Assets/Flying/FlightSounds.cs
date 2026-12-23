@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
-using SpaceRace.Measuring;
+using SpaceRace.Menus;
 using UnityEngine;
 
 namespace SpaceRace.Flying
@@ -10,10 +10,7 @@ namespace SpaceRace.Flying
     /// <summary>Engines, wind and bangs, as loud as they'd be where the camera is. In space all that's left is a dull rumble through the hull.</summary>
     public sealed class FlightSounds : MonoBehaviour
     {
-        private const string Setting = "Sound";
         private const double HardWind = 22_000, ThroughTheHull = 0.2;
-        /// <summary>The volume in measuring runs. At 0.001, Unity plays nothing at all.</summary>
-        public const float Whisper = 0.01f;
         /// <summary>Low-pass cutoffs in hertz, in space and in thick air.</summary>
         private const float Dull = 250, Clear = 9_000;
         /// <summary>How much of the way to a new loudness it goes in a second.</summary>
@@ -45,23 +42,14 @@ namespace SpaceRace.Flying
             }
         }
 
-        private static readonly bool Measuring = RunInfo.PathAfter("-measure") != null;
         private readonly float[] _heard = new float[1024];
         private readonly List<Voice> _engines = new List<Voice>();
         private Voice _wind = null!;
         private AudioSource _bangs = null!;
         private AudioClip _engine = null!, _whoosh = null!, _clunk = null!, _thump = null!, _boom = null!;
 
-        /// <summary>The player's choice, kept between games.</summary>
-        public static bool On
-        {
-            get => PlayerPrefs.GetInt(Setting, 1) == 1;
-            set => PlayerPrefs.SetInt(Setting, value ? 1 : 0);
-        }
-
         private void Awake()
         {
-            gameObject.AddComponent<AudioListener>();
             _engine = Noises.Engine();
             _whoosh = Noises.Whoosh();
             _clunk = Noises.Clunk();
@@ -70,12 +58,7 @@ namespace SpaceRace.Flying
             _wind = new Voice(transform, Noises.Wind());
             _bangs = gameObject.AddComponent<AudioSource>();
             _bangs.spatialBlend = 0;
-            SetVolume();
         }
-
-        /// <summary>Measuring runs play everything too quietly to hear, so they take as long as the real thing.</summary>
-        private static void SetVolume() =>
-            AudioListener.volume = Measuring ? Whisper : On && Application.isFocused ? 1 : 0;
 
         /// <summary>How loud the engines are just now, from 0 to 1, after the volume is applied.</summary>
         public double EngineLevel()
@@ -93,7 +76,6 @@ namespace SpaceRace.Flying
 
         public void Follow(FlightView view)
         {
-            SetVolume();
             while (_engines.Count < view.Rockets.Count) _engines.Add(new Voice(transform, _engine));
             double wind = 0, air = 0;
             for (int i = 0; i < view.Rockets.Count; i++)
@@ -106,13 +88,13 @@ namespace SpaceRace.Flying
                 Exhaust exhaust = Exhaust.Of(flight, view.NowOf(i));
                 double near = Effects.Near(view, i), heard = ThroughTheHull + (1 - ThroughTheHull) * Math.Sqrt(Math.Min(exhaust.Air, 1));
                 // One engine is higher than nine.
-                _engines[i].Turn(exhaust.Power * near * heard * 0.9, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15);
+                _engines[i].Turn(exhaust.Power * near * heard * 0.9 * Settings.Engines.Part, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15);
                 if (flight.State.Phase != FlightPhase.Flying) continue;
                 wind = Math.Max(wind, near * Math.Sqrt(Math.Min(flight.Read().DynamicPressure / HardWind, 1)));
                 air = Math.Max(air, exhaust.Air);
             }
-            _wind.Turn(wind * 0.4, Math.Max(air, 0.1), 0.7 + 0.6 * wind);
-            foreach (var (rocket, what) in view.News) Bang(what.Kind, (float)Effects.Near(view, rocket));
+            _wind.Turn(wind * 0.4 * Settings.Wind.Strength, Math.Max(air, 0.1), 0.7 + 0.6 * wind);
+            foreach (var (rocket, what) in view.News) Bang(what.Kind, (float)Effects.Near(view, rocket) * Settings.Engines.Part);
         }
 
         private void Bang(FlightEventKind what, float near)

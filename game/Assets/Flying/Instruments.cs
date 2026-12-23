@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SpaceRace.Flight;
+using SpaceRace.Menus;
 using UnityEngine;
 
 namespace SpaceRace.Flying
@@ -58,7 +59,11 @@ namespace SpaceRace.Flying
             return Line + _style!.CalcSize(new GUIContent(all)).y;
         }
 
-        public void Keys(string keys) => Text(Screen.width - Line * 13, Line, keys);
+        /// <summary>The pause screen lists them too, for players who turn this off.</summary>
+        public void Keys(string keys)
+        {
+            if (Settings.Hints.On) Text(Screen.width - Line * 13, Line, keys);
+        }
 
         public void Message(string message) => Text(Line, Screen.height - Line * (4 + message.Count(c => c == '\n')), message);
 

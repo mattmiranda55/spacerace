@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Measuring;
@@ -11,7 +13,10 @@ namespace SpaceRace.Flying
     /// <summary>The career being played, its save file, and the contract being flown. It outlives scenes.</summary>
     public static class CareerGame
     {
-        public const string BaseScene = "Base";
+        public const string BaseScene = "Base", TitleScene = "Title";
+
+        /// <summary>Where a practice flight goes back to: whichever of those it was picked from.</summary>
+        public static string Home = TitleScene;
 
         private static Catalog? _parts;
         private static IReadOnlyList<Contract>? _contracts;
@@ -27,11 +32,29 @@ namespace SpaceRace.Flying
             ? Path.ChangeExtension(path, ".career.json") : Path.Combine(Application.persistentDataPath, "career.json");
 
         /// <summary>Reads the save, or starts a new career without one. A flight that was going on when the game closed is over.</summary>
-        public static void Load()
+        private static void Load()
         {
             Career = File.Exists(SavePath) ? Career.FromJson(File.ReadAllText(SavePath)) : new Career();
             Career.Leave();
         }
+
+        /// <summary>Loads the career if it isn't yet. Gives back what's wrong with the save, or null if nothing is.</summary>
+        public static string? TryLoad()
+        {
+            if (Career != null) return null;
+            try
+            {
+                Load();
+                return null;
+            }
+            catch (Exception e) when (e is JsonException || e is InvalidOperationException)
+            {
+                Debug.LogException(e);
+                return e.Message;
+            }
+        }
+
+        public static bool HasSave => File.Exists(SavePath);
 
         /// <summary>Starts again. The old save stays beside the new one, as career.old.json.</summary>
         public static void StartOver()

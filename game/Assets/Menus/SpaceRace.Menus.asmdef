@@ -1,0 +1,6 @@
+{
+    "name": "SpaceRace.Menus",
+    "rootNamespace": "SpaceRace.Menus",
+    "references": [ "SpaceRace.Measuring", "Unity.InputSystem" ],
+    "autoReferenced": false
+}

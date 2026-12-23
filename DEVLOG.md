@@ -87,3 +87,14 @@ Matt hasn't flown this one yet.
 ![Climbing past 7 km, with Pamlico Sound below](devlog/0.5.0-alpha.2-climbing.jpg)
 ![The second stage on its way to orbit](devlog/0.5.0-alpha.2-space.jpg)
 ![The booster landing by the lighthouse](devlog/0.5.0-alpha.2-landing.jpg)
+
+## 0.5.1-alpha: title, loading, pause and settings (2026-12-23)
+
+The first real screens. They look like a 1960s travel poster, with crooked orange signs and big round buttons. Matt picked them from drawings: "title 2, settings 1, loading and pause kept the same." The game now opens on a title over the launch site, with a typed slip showing how the career is going. Esc pauses a flight, and every key can be changed.
+
+Matt saw the loading screen first and it wasn't good: "it flickers like crazy". The rocket on it was being redrawn every frame and sometimes came out broken. It's drawn once now.
+
+![The title, with a career going](devlog/0.5.1-alpha-title.jpg)
+![Loading](devlog/0.5.1-alpha-loading.jpg)
+![Paused on the way up](devlog/0.5.1-alpha-pause.jpg)
+![Changing keys](devlog/0.5.1-alpha-keys.jpg)

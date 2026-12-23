@@ -66,7 +66,17 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
 - Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn.
 - Engines, crashes and stages parting will use real recordings, because the ones made in code sound tinny near the ground. Wind stays in code. Code also sets how loud and how muffled everything is, from throttle, distance and air. Each recording needs a license that allows selling the game, and its source and license get written down here in the repo.
+- Menus look like a 1960s travel poster: crooked orange signs in script, teal panels with a mustard edge, and round buttons. Fonts are Jost, Yellowtail and Courier Prime, which are free to use in a game that's sold. Their licenses are in `game/Assets/Menus/Fonts` and go out with the app.
 - No code or art from the old game. Its part numbers are starting points.
+
+## Menus
+
+- Title, loading, settings, keys and pause use the poster look. The base and the text in flight keep their plain look until building rockets gets its own design.
+- Everything in flight stops while paused, sound too. Each way out of a flight says what it costs.
+- Full screen draws 1,080 lines whatever the screen has, because that's the size the speed target is for.
+- A setting counts at once. There's no button to apply it.
+- A menu shape that moves is drawn once and then moved. Unity can show a half-finished copy of one that's redrawn every frame, and it flickers.
+- Two controls never share a key. Picking one that's in use swaps the two.
 
 ## Versions
 
@@ -83,6 +93,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.4.1-alpha` | Flame, smoke, sound and camera shake |
 | `0.5.0-alpha.1` | Look test: the launch site in Unity, standing still, timed |
 | `0.5.0-alpha.2` | Painted rockets, launch site, planet and sky in every flight |
+| `0.5.1-alpha` | Title, loading, settings, keys and pause screens |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

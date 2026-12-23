@@ -1,5 +1,6 @@
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
+using SpaceRace.Menus;
 using UnityEngine.InputSystem;
 
 namespace SpaceRace.Flying
@@ -8,9 +9,9 @@ namespace SpaceRace.Flying
     public sealed class HopperFlight : HandFlight
     {
         public const string Scene = "Hopper";
-        private const string Keys = "W A S D  move\nSpace / Ctrl  up / down\nH  hover assist on or off\n" + SharedKeys;
+        private static string Keys => $"{Controls.Lean}  move\n{Controls.Name(Act.Up)} / {Controls.Name(Act.Down)}  up / down\n{Controls.Name(Act.Assist)}  hover assist on or off\n{SharedKeys}";
 
-        private readonly HandPilot _pilot = new HandPilot();
+        private readonly HandPilot _pilot = new HandPilot { HoverAssist = Settings.Assist.On };
         private Rocket _rocket = null!;
         private RocketModel _model = null!;
 
@@ -30,7 +31,7 @@ namespace SpaceRace.Flying
 
         protected override void Press(Keyboard keys)
         {
-            if (keys.hKey.wasPressedThisFrame) _pilot.HoverAssist = !_pilot.HoverAssist;
+            if (keys.Pressed(Act.Assist)) _pilot.HoverAssist = !_pilot.HoverAssist;
         }
 
         protected override void DrawInstruments()
@@ -44,9 +45,10 @@ namespace SpaceRace.Flying
         private string Message(FlightPhase phase)
         {
             string? outcome = Instruments.Outcome(Flight);
-            if (phase == FlightPhase.Crashed) return $"{outcome} Press R to try again.";
+            if (phase == FlightPhase.Crashed) return $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again.";
             if (phase == FlightPhase.Flying) return "";
-            return outcome == null ? "Hold Space to lift off." : $"{outcome} Hold Space to fly again.";
+            string up = Settings.Hints.On ? $"Hold {Controls.Name(Act.Up)} to {(outcome == null ? "lift off" : "fly again")}." : "";
+            return outcome == null ? up : $"{outcome} {up}";
         }
     }
 }

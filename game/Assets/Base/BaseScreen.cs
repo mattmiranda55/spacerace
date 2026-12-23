@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Newtonsoft.Json;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
-using SpaceRace.Measuring;
+using SpaceRace.Menus;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using Cursor = UnityEngine.Cursor;
 
@@ -16,6 +14,9 @@ namespace SpaceRace.Base
     /// <summary>Between flights: pick a contract, change the rocket to suit it, and launch.</summary>
     public sealed class BaseScreen : MonoBehaviour
     {
+        /// <summary>The rocket gets the right side of the screen, from here on.</summary>
+        private const float PageWidth = 0.58f;
+
         [SerializeField] private UIDocument _document = null!;
         [SerializeField] private StyleSheet _style = null!;
         [SerializeField] private Camera _lens = null!;
@@ -28,51 +29,34 @@ namespace SpaceRace.Base
         private Label? _forecastText;
         private RocketPlan _plan = null!;
         private Contract? _contract;
-        private bool _sureAboutStartingOver;
 
         private void Start()
         {
-            if (StartScene.Take() is string other)
-            {
-                SceneManager.LoadScene(other);
-                enabled = false;
-                return;
-            }
             Cursor.lockState = CursorLockMode.None;
-            _stand = new RocketStand(_lens, _sun, _paints);
+            CareerGame.Home = CareerGame.BaseScene;
+            _lens.rect = new Rect(PageWidth, 0, 1 - PageWidth, 1);
+            _stand = new RocketStand(_lens, _sun, _paints, 0, 0.12, 26);
             _stand.Show(CareerGame.Parts.Build(RocketPlan.Stock));
             _page = _document.rootVisualElement;
             _page.styleSheets.Add(_style);
-            if (MeasureRun.Going == null && RunInfo.PathAfter("-measure") is string path)
-                new GameObject("Loop measure").AddComponent<LoopMeasure>().Begin(path);
-            if (CareerGame.Career != null || TryLoad()) ShowCareer();
+            if (CareerGame.TryLoad() is string problem) ShowProblem(problem);
+            else ShowCareer();
         }
 
         private void OnDestroy() => _forecast.Stop();
 
-        private bool TryLoad()
+        private void ShowProblem(string problem)
         {
-            try
-            {
-                CareerGame.Load();
-                return true;
-            }
-            catch (Exception e) when (e is JsonException || e is InvalidOperationException)
-            {
-                Debug.LogException(e);
-                VisualElement page = NewPage();
-                page.Add(Text("The save can't be read", "title"));
-                page.Add(Text($"{e.Message}\n\nThe file is {CareerGame.SavePath}. Starting a new career keeps it as career.old.json."));
-                page.Add(Action("Start a new career", () => { CareerGame.StartOver(); ShowCareer(); }));
-                return false;
-            }
+            VisualElement page = NewPage();
+            page.Add(Text("The save can't be read", "title"));
+            page.Add(Text($"{problem}\n\nThe file is {CareerGame.SavePath}. Starting a new career keeps it as career.old.json."));
+            page.Add(Action("Start a new career", () => { CareerGame.StartOver(); ShowCareer(); }));
         }
 
         private void ShowCareer()
         {
             _plan = CareerGame.Career!.Plan.Copy();
             _contract = CareerGame.Career.Open(CareerGame.Contracts).FirstOrDefault();
-            _sureAboutStartingOver = false;
             Show();
         }
 
@@ -97,13 +81,13 @@ namespace SpaceRace.Base
             VisualElement foot = Row();
             foot.AddToClassList("foot");
             foot.Add(Text("Practice, free", "quiet"));
-            foot.Add(Action("Hopper", () => SceneManager.LoadScene(HopperFlight.Scene)));
-            foot.Add(Action("Booster landing", () => SceneManager.LoadScene(BoosterFlight.Scene)));
-            foot.Add(Action("Whole launch", () => SceneManager.LoadScene(LaunchFlight.Scene)));
+            foot.Add(Action("Hopper", () => LoadingScreen.Go(HopperFlight.Scene)));
+            foot.Add(Action("Booster landing", () => LoadingScreen.Go(BoosterFlight.Scene)));
+            foot.Add(Action("Whole launch", () => LoadingScreen.Go(LaunchFlight.Scene)));
             VisualElement gap = new VisualElement();
             gap.AddToClassList("gap");
             foot.Add(gap);
-            foot.Add(Action(_sureAboutStartingOver ? "Click again to give up this career" : "Start a new career", StartOver));
+            foot.Add(Action("Title screen", () => LoadingScreen.Go(CareerGame.TitleScene)));
             page.Add(foot);
         }
 
@@ -133,7 +117,7 @@ namespace SpaceRace.Base
             VisualElement launch = Action($"Launch for {Instruments.Dollars(bill.Total)}", () =>
             {
                 CareerGame.Launch(contract, _plan);
-                SceneManager.LoadScene(LaunchFlight.Scene);
+                LoadingScreen.Go(LaunchFlight.Scene);
             });
             launch.name = "launch";
             launch.AddToClassList("launch");
@@ -172,18 +156,6 @@ namespace SpaceRace.Base
             string satellite = last.Paid > 0 ? $"paid {Instruments.Dollars(last.Paid)}" : "wasn't delivered";
             string booster = last.GivenBack > 0 ? $"the booster gave back {Instruments.Dollars(last.GivenBack)}" : "the booster was lost";
             return $"Last flight: {name} {satellite}, and {booster}. The rocket cost {Instruments.Dollars(last.Cost)}, so you {(last.Profit < 0 ? "lost" : "made")} {Instruments.Dollars(Math.Abs(last.Profit))}.";
-        }
-
-        private void StartOver()
-        {
-            if (_sureAboutStartingOver)
-            {
-                CareerGame.StartOver();
-                ShowCareer();
-                return;
-            }
-            _sureAboutStartingOver = true;
-            Show();
         }
 
         private VisualElement Tanks(string name, IEnumerable<RocketPlan.Tanks> choices, string picked, Action<string> pick)

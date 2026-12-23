@@ -52,7 +52,7 @@ You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project close
 
 With the project open in the editor, use **Space Race > Build Mac app** instead.
 
-Then play. It opens at the base, where you pick a contract, change the rocket and launch. Practice flights are at the bottom and cost nothing. In flight, the keys are on the screen, and M turns the sound off:
+Then play. From the title, a career takes you to the base, where you pick a contract, change the rocket and launch. Practice flights cost nothing. In flight, the keys are on the screen and Esc pauses. Settings are on the title and pause screens:
 
 ```bash
 open out/SpaceRace.app
@@ -64,6 +64,12 @@ Check the whole loop. It plays itself with a career of its own, checks the money
 
 ```bash
 "out/SpaceRace.app/Contents/MacOS/Space Race" -measure out/loop/results.json
+```
+
+Check the menus. It clicks through every screen, changes settings, pauses a flight and saves pictures. It watches the loading screen for flicker too. It takes about 80 seconds, and leaves your own settings and career alone:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -menus -measure out/menus/results.json
 ```
 
 Time the hopper. It flies itself with pretend key presses, then saves the numbers and some pictures:

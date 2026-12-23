@@ -1,6 +1,7 @@
 using System;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
+using SpaceRace.Menus;
 
 namespace SpaceRace.Flying
 {
@@ -93,14 +94,15 @@ namespace SpaceRace.Flying
         /// <summary>What to do next. Call it after <see cref="Write"/>.</summary>
         public string Hint(Flight.Flight flight, BoosterHandPilot pilot)
         {
-            if (!pilot.LandingAssist) return "";
+            if (!pilot.LandingAssist || !Settings.Hints.On) return "";
+            string burn = Controls.Name(Act.Up), faster = Controls.Name(Act.Faster);
             if (!pilot.ComingDown)
-                return _miss > 2_500 ? "Hold Space to burn back until the yellow cross reaches the pad."
-                    : flight.State.EngineOn ? "Let go of Space." : "Hold T to go faster.";
-            if (flight.State.EngineOn) return "Keep holding Space. Steer onto the pad.";
-            if (flight.Altitude > LongFallAbove) return "Hold T to go faster.";
+                return _miss > 2_500 ? $"Hold {burn} to burn back until the yellow cross reaches the pad."
+                    : flight.State.EngineOn ? $"Let go of {burn}." : $"Hold {faster} to go faster.";
+            if (flight.State.EngineOn) return $"Keep holding {burn}. Steer onto the pad.";
+            if (flight.Altitude > LongFallAbove) return $"Hold {faster} to go faster.";
             if (flight.Altitude > BurnHeightBelow || flight.FootAltitude > _burnHeight * 1.3) return "Steer the yellow cross onto the pad. Look down to see them both.";
-            return flight.FootAltitude > _burnHeight * 1.1 ? "Get ready to hold Space." : "Hold Space now.";
+            return flight.FootAltitude > _burnHeight * 1.1 ? $"Get ready to hold {burn}." : $"Hold {burn} now.";
         }
     }
 }

@@ -1,0 +1,99 @@
+:root {
+    --teal: rgb(8, 48, 58);
+    --lighter-teal: rgb(29, 75, 86);
+    --off: rgb(44, 89, 99);
+    --mustard: rgb(245, 184, 46);
+    --light-mustard: rgb(255, 201, 74);
+}
+
+.page, .drawn, .dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.page { -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-600-Semi.ttf"); color: rgb(255, 255, 255); }
+.page Label { margin: 0; padding: 0; white-space: nowrap; }
+.dim { background-color: rgba(4, 12, 18, 0.3); }
+
+.sign { position: absolute; }
+.page .sign-text {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-text-align: middle-center; rotate: -3deg; overflow: visible;
+    -unity-font-definition: url("project://database/Assets/Menus/Fonts/Yellowtail-Regular.ttf");
+}
+.title-sign { left: 44px; top: 54px; width: 780px; height: 290px; font-size: 152px; }
+.settings-sign, .keys-sign { left: 40px; top: 36px; width: 500px; height: 180px; font-size: 112px; }
+.pause-sign { left: 40px; top: 52px; width: 500px; height: 190px; font-size: 118px; }
+
+.pill, .small, .switch { margin: 0; border-width: 3px; border-color: rgba(255, 255, 255, 0); color: rgb(255, 255, 255); }
+.pill {
+    height: 68px; padding: 0 31px; border-radius: 34px; background-color: var(--teal); font-size: 28px; -unity-text-align: middle-left;
+    -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf");
+    flex-direction: row; justify-content: flex-end; align-items: center;
+}
+.pill:hover { background-color: rgb(15, 69, 82); }
+.pill.plain { background-color: var(--lighter-teal); }
+.pill.plain:hover { background-color: rgb(42, 94, 107); }
+.pill:focus, .small:focus, .switch:focus { border-color: rgb(191, 227, 226); }
+.pill.pick, .small.pick { background-color: var(--mustard); color: var(--teal); }
+.pill.pick:hover, .small.pick:hover { background-color: var(--light-mustard); }
+.pill .note { font-size: 20px; color: rgb(255, 211, 107); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-600-Semi.ttf"); }
+
+.small { height: 48px; padding: 0 17px; border-radius: 24px; background-color: var(--off); font-size: 21px; -unity-text-align: middle-center; }
+.small:hover { background-color: rgb(58, 107, 118); }
+
+.page .place { position: absolute; left: 116px; top: 350px; padding: 1px 24px 3px 24px; border-radius: 21px; background-color: var(--teal); font-size: 26px; }
+.star { position: absolute; left: 742px; top: 6px; width: 120px; height: 120px; }
+.title-choices { position: absolute; left: 116px; top: 458px; width: 400px; }
+.title-choices > .pill { margin-bottom: 12px; }
+.title-choices > .pick { font-size: 32px; }
+.page .warning { position: absolute; left: 116px; top: 446px; width: 560px; padding: 14px 24px; border-radius: 24px; background-color: var(--teal); font-size: 23px; white-space: normal; }
+.warned > .title-choices { top: 560px; }
+.page .version { position: absolute; right: 26px; bottom: 14px; font-size: 19px; text-shadow: 0 1px 4px rgb(0, 0, 0); }
+
+.slip { position: absolute; right: 24px; bottom: 74px; width: 362px; rotate: -2deg; }
+.slip-shadow { position: absolute; left: 5px; right: -5px; top: 8px; bottom: -8px; background-color: rgba(0, 0, 0, 0.35); }
+.slip-paper { padding: 20px 24px 18px 24px; background-color: rgb(247, 246, 239); }
+.page .slip-title { font-size: 22px; margin-bottom: 8px; color: rgb(181, 52, 28); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.slip-row { flex-direction: row; justify-content: space-between; height: 30px; align-items: center; }
+.page .slip-name { color: rgb(26, 26, 26); font-size: 20px; -unity-font-definition: url("project://database/Assets/Menus/Fonts/CourierPrime-Regular.ttf"); }
+.page .slip-value { color: rgb(26, 26, 26); font-size: 20px; -unity-font-definition: url("project://database/Assets/Menus/Fonts/CourierPrime-Bold.ttf"); }
+
+.page .when { position: absolute; left: 64px; top: 250px; font-size: 25px; color: rgb(191, 227, 226); }
+.pause-choices { position: absolute; left: 60px; top: 316px; width: 470px; }
+.pause-choices > .pill { margin-bottom: 14px; }
+
+.tabs { position: absolute; left: 60px; top: 246px; width: 850px; flex-direction: row; justify-content: space-between; }
+.tab { width: 203px; padding: 0; -unity-text-align: middle-center; }
+.rows { position: absolute; left: 60px; top: 342px; width: 850px; }
+.setting { height: 76px; flex-direction: row; align-items: center; justify-content: space-between; }
+.page .setting-name { font-size: 28px; }
+.sliding > .setting-name { width: 210px; }
+.page .number { width: 76px; font-size: 28px; -unity-text-align: middle-right; }
+.choices { flex-direction: row; }
+.choices > .small { margin-left: 8px; }
+.foot { position: absolute; left: 60px; bottom: 44px; width: 850px; flex-direction: row; justify-content: space-between; }
+.done { width: 220px; -unity-text-align: middle-center; }
+
+.switch { width: 86px; height: 44px; padding: 0; border-radius: 22px; background-color: var(--off); }
+.switch:hover { background-color: rgb(58, 107, 118); }
+.switch.on { background-color: var(--mustard); }
+.switch.on:hover { background-color: var(--light-mustard); }
+.knob { position: absolute; left: 2px; top: 2px; width: 34px; height: 34px; border-radius: 17px; background-color: rgb(255, 255, 255); transition-property: left; transition-duration: 0.12s; }
+.on > .knob { left: 44px; background-color: var(--teal); }
+
+.setting .unity-base-slider { flex-grow: 1; margin: 0; height: 44px; }
+.setting .unity-base-slider__input { height: 44px; }
+.setting .unity-base-slider__drag-container { height: 44px; }
+.setting .unity-base-slider__tracker { top: 15px; margin: 0; height: 14px; border-width: 0; border-radius: 7px; background-color: var(--off); }
+.setting .unity-base-slider__fill { top: 0; height: 14px; border-radius: 7px; background-color: var(--mustard); }
+.setting .unity-base-slider__dragger { top: 5px; margin: 0; width: 34px; height: 34px; border-width: 0; border-radius: 17px; background-color: rgb(255, 255, 255); }
+.setting .unity-base-slider__dragger-border { display: none; }
+
+.page .help { position: absolute; left: 60px; top: 240px; font-size: 22px; color: rgb(191, 227, 226); }
+.keys { position: absolute; left: 60px; top: 284px; width: 900px; height: 486px; flex-wrap: wrap; align-content: flex-start; }
+.key-row { width: 405px; margin-right: 40px; height: 54px; flex-direction: row; align-items: center; justify-content: space-between; }
+.page .key-does { font-size: 22px; }
+.key, .key-row > .pick { min-width: 96px; height: 44px; padding: 0 12px; }
+
+.loading-foot {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 104px; padding: 0 56px; background-color: var(--teal);
+    flex-direction: row; align-items: center; justify-content: space-between;
+}
+.page .tip { font-size: 26px; }
+.page .loading { font-size: 26px; color: var(--mustard); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }

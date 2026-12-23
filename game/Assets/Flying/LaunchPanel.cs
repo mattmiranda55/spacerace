@@ -2,16 +2,17 @@ using System;
 using System.Linq;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
+using SpaceRace.Menus;
 
 namespace SpaceRace.Flying
 {
     /// <summary>What's on screen for a whole launch: the half being flown, how the other one is doing, and what to do next.</summary>
     public sealed class LaunchPanel
     {
-        private const string AssistKeys = "Space  light the engine\nCtrl  stop the engine\nW A S D  steer off the path\n";
-        private const string HandKeys = "Space / Ctrl  throttle up / down\nW A S D  swing the nose\n";
-        private const string OtherKeys = "P  autopilot on or off\nH  assist on or off\nT  hold to go faster between burns\n";
-        private const string ContractKeys = "R  buy another rocket\nMouse  look, scroll to zoom\nEsc  free the mouse\nM  sound on or off\nB  back to base";
+        private static string AssistKeys => $"{Name(Act.Up)}  light the engine\n{Name(Act.Down)}  stop the engine\n{Controls.Lean}  steer off the path\n";
+        private static string HandKeys => $"{Name(Act.Up)} / {Name(Act.Down)}  throttle up / down\n{Controls.Lean}  swing the nose\n";
+        private static string OtherKeys => $"{Name(Act.Autopilot)}  autopilot on or off\n{Name(Act.Assist)}  assist on or off\n{Name(Act.Faster)}  hold to go faster between burns\n";
+        private static string ContractKeys => $"{Name(Act.TryAgain)}  buy another rocket\nMouse  look, scroll to zoom\nEsc  pause\n{Name(Act.Sound)}  sound on or off\n{Name(Act.Leave)}  back to base";
 
         private readonly BoosterPanel _booster;
         private readonly Contract? _contract;
@@ -39,9 +40,9 @@ namespace SpaceRace.Flying
             if (goingUp) WriteAscent(mission, instruments, more + fast);
             else _booster.Write(mission.Current, instruments, more + fast);
 
-            string keys = goingUp ? "X  let the next stage go\n" + (mission.Assist ? AssistKeys : HandKeys)
+            string keys = goingUp ? $"{Name(Act.LetGo)}  let the next stage go\n" + (mission.Assist ? AssistKeys : HandKeys)
                 : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys;
-            instruments.Keys((mission.Booster == null ? "" : $"Tab  fly the {(goingUp ? "booster" : Name(mission.Upper))}\n") + keys + OtherKeys + (_contract == null ? HandFlight.SharedKeys : ContractKeys));
+            instruments.Keys((mission.Booster == null ? "" : $"{Name(Act.Swap)}  fly the {(goingUp ? "booster" : Name(mission.Upper))}\n") + keys + OtherKeys + (_contract == null ? HandFlight.SharedKeys : ContractKeys));
             instruments.Message(question != "" ? question : Message(mission));
         }
 
@@ -73,6 +74,8 @@ namespace SpaceRace.Flying
 
         private static string Kilometers(double meters) => FormattableString.Invariant($"{meters / 1000:F0}");
 
+        private static string Name(Act act) => Controls.Name(act);
+
         private static string Name(Flight.Flight upper) => upper.State.Stage switch { 0 => "rocket", 1 => "second stage", _ => "satellite" };
 
         private string HowBoosterIs(Mission mission)
@@ -102,10 +105,10 @@ namespace SpaceRace.Flying
             if (up != null && (down != null || mission.Booster == null))
                 return $"{up}{(down == null ? "" : "\nBooster " + char.ToLowerInvariant(down[0]) + down.Substring(1))}\n{Earned(mission)}";
             bool goingUp = mission.Flown == MissionHalf.Upper;
-            if ((goingUp ? up : down) is string done) return $"{done}\nPress Tab to fly the {(goingUp ? "booster" : Name(mission.Upper))}.";
-            if (mission.Autopilot) return "The autopilot is flying. Press P to take over.";
+            if ((goingUp ? up : down) is string done) return $"{done}\nPress {Name(Act.Swap)} to fly the {(goingUp ? "booster" : Name(mission.Upper))}.";
+            if (mission.Autopilot) return $"The autopilot is flying. Press {Name(Act.Autopilot)} to take over.";
             if (!goingUp) return _booster.Hint(mission.Current, (BoosterHandPilot)mission.Hands);
-            if (!mission.Assist) return "";
+            if (!mission.Assist || !Settings.Hints.On) return "";
             return mission.Upper.State.Stage switch
             {
                 0 => FirstStageHint(mission),
@@ -117,13 +120,13 @@ namespace SpaceRace.Flying
         /// <summary>What the flight brought in, and where to go from here.</summary>
         private string Earned(Mission mission)
         {
-            if (_contract == null) return "Press R to fly again.";
+            if (_contract == null) return $"Press {Name(Act.TryAgain)} to fly again.";
             LaunchRecord record = CareerGame.Career!.Last!;
             string paid = record.Paid > 0 ? $"{_contract.Customer} paid {Instruments.Dollars(record.Paid)}."
                 : mission.SatelliteInOrbit ? $"{_contract.Customer} won't pay: the orbit has to stay between {Kilometers(_contract.Lowest)} and {Kilometers(_contract.Highest)} km."
                 : $"{_contract.Customer} still wants it in orbit.";
             string back = record.GivenBack > 0 ? $" The booster gives back {Instruments.Dollars(record.GivenBack)}." : "";
-            return $"{paid}{back}\nPress B to go back to base{(record.Paid > 0 ? "" : $", or R to buy another rocket for {Instruments.Dollars(record.Cost)}")}.";
+            return $"{paid}{back}\nPress {Name(Act.Leave)} to go back to base{(record.Paid > 0 ? "" : $", or {Name(Act.TryAgain)} to buy another rocket for {Instruments.Dollars(record.Cost)}")}.";
         }
 
         /// <summary>How the satellite's half ended, or null if it hasn't yet.</summary>
@@ -142,16 +145,16 @@ namespace SpaceRace.Flying
             Flight.Flight flight = mission.Upper;
             FlightState state = flight.State;
             double top = Ascent.Apoapsis(flight);
-            if (state.Phase == FlightPhase.Grounded) return state.EngineOn ? "" : "Tap Space to light the engine.";
+            if (state.Phase == FlightPhase.Grounded) return state.EngineOn ? "" : $"Tap {Name(Act.Up)} to light the engine.";
             if (Stopping(mission)) return "The engine stops when the air is thin enough.";
             if (state.EngineOn)
             {
-                if (top > Ascent.StagingApoapsis) return "Press Ctrl to stop the engine.";
+                if (top > Ascent.StagingApoapsis) return $"Press {Name(Act.Down)} to stop the engine.";
                 if (state.Propellant[0] < flight.Rocket.Stages[0].Propellant * mission.BoosterReserve)
-                    return mission.BoosterReserve == Mission.ReserveToLand ? "Press Ctrl to stop the engine. The booster needs the rest to get home." : "Press Ctrl to stop the engine before it runs dry.";
-                return "Stop the engine with Ctrl when the path tops out at 60 km.";
+                    return mission.BoosterReserve == Mission.ReserveToLand ? $"Press {Name(Act.Down)} to stop the engine. The booster needs the rest to get home." : $"Press {Name(Act.Down)} to stop the engine before it runs dry.";
+                return $"Stop the engine with {Name(Act.Down)} when the path tops out at 60 km.";
             }
-            if (flight.Read().DynamicPressure < Ascent.ThinAir) return "Press X to let the booster go.";
+            if (flight.Read().DynamicPressure < Ascent.ThinAir) return $"Press {Name(Act.LetGo)} to let the booster go.";
             return "Let the booster go when dynamic pressure is below 800 Pa.";
         }
 
@@ -163,14 +166,14 @@ namespace SpaceRace.Flying
             if (flight.State.EngineOn)
             {
                 if (((LaunchHandPilot)mission.Hands).Rounding) return "Rounding out the orbit. The engine stops itself.";
-                return top > mission.OrbitAltitude ? "Press Ctrl to stop the engine." : $"Stop the engine with Ctrl when the path tops out at {Kilometers(mission.OrbitAltitude)} km.";
+                return top > mission.OrbitAltitude ? $"Press {Name(Act.Down)} to stop the engine." : $"Stop the engine with {Name(Act.Down)} when the path tops out at {Kilometers(mission.OrbitAltitude)} km.";
             }
-            if (Ascent.InOrbit(flight)) return "In orbit. Press X to let the satellite go.";
+            if (Ascent.InOrbit(flight)) return $"In orbit. Press {Name(Act.LetGo)} to let the satellite go.";
             if (flight.State.Propellant[1] <= 0) return "Out of propellant before reaching orbit.";
-            if (!HighEnough(mission, top)) return "Tap Space to light the engine.";
+            if (!HighEnough(mission, top)) return $"Tap {Name(Act.Up)} to light the engine.";
             double wait = Ascent.SecondsToRounding(flight);
-            if (inAir || wait > 15) return "Coast to the top. Hold T to go faster.";
-            return wait > 0 ? "Get ready to tap Space." : "Tap Space to round out the orbit.";
+            if (inAir || wait > 15) return $"Coast to the top. Hold {Name(Act.Faster)} to go faster.";
+            return wait > 0 ? $"Get ready to tap {Name(Act.Up)}." : $"Tap {Name(Act.Up)} to round out the orbit.";
         }
     }
 }

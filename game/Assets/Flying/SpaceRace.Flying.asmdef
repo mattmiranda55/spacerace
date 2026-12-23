@@ -1,6 +1,6 @@
 {
     "name": "SpaceRace.Flying",
     "rootNamespace": "SpaceRace.Flying",
-    "references": [ "SpaceRace.Flight", "SpaceRace.Drawing", "SpaceRace.Measuring", "SpaceRace.JitterTest", "Unity.InputSystem" ],
+    "references": [ "SpaceRace.Flight", "SpaceRace.Drawing", "SpaceRace.Measuring", "SpaceRace.JitterTest", "SpaceRace.Menus", "Unity.InputSystem" ],
     "autoReferenced": false
 }

@@ -1,10 +1,22 @@
 # Status
 
-**Now:** `0.5.0-alpha.2`, painted rockets, launch site, planet and sky in every flight, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt flies it, then real recordings for the engines, crashes and stages parting.
+**Now:** `0.5.1-alpha`, title, loading, settings, keys and pause screens, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt tries the screens and flies. After that, real recordings for the engines, crashes and stages parting. How building a rocket and launching should work waits until Matt brings it up.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1` and `0.5.0-alpha.2`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2` and `0.5.1-alpha`.
+
+## Screens
+
+Matt picked the travel poster look from two rounds of drawings: the title with a typed career slip, settings in a panel at the side, and the first loading and pause screens.
+
+- The game opens on the title, over a live view of the pad. Starting a new career moved there from the base, and it asks first.
+- Esc pauses. Leaving a flight says what it costs: nothing on the pad, the rocket once it's flying.
+- Settings: sound for everything, engines, wind and buttons, full screen, a frame limit, camera shake, mouse speed, keys, and separate switches for hints and assist. Matt wants to keep working on this screen.
+- It now starts in full screen. "Everything" starts at 80%, so the game is about 20% quieter than before.
+- Turning hints off hides the list of keys as well.
+- Keys 1, 2, 3 and Esc can't be changed.
+- The loading rocket flickered when frames came fast. Matt spotted it. Its shape was redrawn every frame and Unity sometimes showed a half-finished copy. The menu test now looks at every frame of three loads for that.
 
 ## The painted game
 
@@ -55,7 +67,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 
 - Prices, pay, the $150,000 to start with, the 90% back for a booster and the 15% of room on orbits are first guesses. With the stock rocket, the first contract makes $37,240 with the booster landed and loses $6,410 without.
 - Only the two radar contracts need a changed rocket. The stock one does the other three.
-- Guidance: Matt flew `0.3.0-alpha.1` and said it flies good but feels a bit too guided, maybe because it's a test. Hints and the assist share one switch. If the hints are the problem, give them their own.
+- Guidance: Matt flew `0.3.0-alpha.1` and said it flies good but feels a bit too guided, maybe because it's a test. Hints and the assist now have a switch each in settings, so ask which one Matt turns off.
 - Speed: Matt said the hopper may be a little slow but it's hard to judge. It's 15 m/s sideways, 12 up and 10 down with the assist on. The painted launch site gives them something to judge it by, so ask again before changing the numbers.
 - Engine cutting and relighting: Matt didn't notice it. It only starts after about 90 s of hovering, so check that a flight that long was flown before calling it settled. The other fix is an engine that goes down to about 15%.
 - The jitter test's 0.1 pixel limit. Matt noticed no jitter, but hasn't confirmed the number.
@@ -92,18 +104,18 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 | Halves parting | on | 673 km | 0.0006 | 0.0000 | 2.6 |
 | Just swapped to the booster | on | 675 km | 0.0003 | 0.0000 | 2.2 |
 
-- Speed at 1080p in `0.5.0-alpha.2`, with everything drawn, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
+- Speed at 1080p in `0.5.1-alpha`, with everything drawn, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
 
 | Flight | Slowest 1% of frames | Slowest frame | Frames over 11.1 ms |
 | --- | --- | --- | --- |
-| Hopper, one hop | 8.8 ms | 14.6 ms | 11 of 4,154 |
-| Booster, first 12 s | 8.8 ms | 14.1 ms | 6 of 1,434 |
-| Booster, last 6 km | 11.8 ms | 16.9 ms | 83 of 5,683 |
-| Launch, first 15 s | 9.3 ms | 24.9 ms | 4 of 1,787 |
-| Launch, halves parting | 9.3 ms | 17.5 ms | 10 of 1,626 |
-| Launch, booster's last 6 km | 9.3 ms | 16.9 ms | 17 of 5,620 |
+| Hopper, one hop | 9.3 ms | 25.0 ms | 4 of 4,169 |
+| Booster, first 12 s | 9.3 ms | 16.8 ms | 6 of 1,438 |
+| Booster, last 6 km | 8.4 ms | 62.4 ms | 2 of 5,732 |
+| Launch, first 15 s | 9.3 ms | 25.0 ms | 17 of 1,772 |
+| Launch, halves parting | 9.3 ms | 17.2 ms | 5 of 1,629 |
+| Launch, booster's last 6 km | 8.3 ms | 11.9 ms | 2 of 5,610 |
 
-  The graphics chip was busy for 4.2 to 5.0 ms a frame. In the launch that's more than twice as long as in `0.4.1-alpha`. The launch was plugged in. The hopper and booster ran on battery with another window in front, and an earlier booster landing took 9.3 ms.
+  The graphics chip was busy for 4.2 to 5.0 ms a frame. All of these ran on battery, one run each. The booster and the launch lost focus partway, because someone was using the computer.
 
 ## Not in yet
 
@@ -119,7 +131,6 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - The ascent assist used to round out orbits too early when they were higher than 100 km. It now waits, and only tests have flown it that way.
 - Quitting during a flight loses the rocket.
 - The loop test stalled once in about 80 starts, right after the first launch was bought, and the cause isn't known. It didn't come back in 50 more. The test now stops after 15 s and says which scene it was in.
-- The loop test needs its window in front, because Unity's menus ignore the mouse otherwise. It fails with `LostFocus` set to `true`.
 - OR-1 can't be let go in thick air. At 24 km the booster tumbled at 200 degrees a second, so the autopilot now coasts to about 37 km first. A player who separates early will still see that.
 - The first stage tumbles if its engine stops above 9 kPa of dynamic pressure, which is about the first 80 s. The assist waits that out, but running out of propellant or turning the assist off doesn't.
 - The used second stage disappears once the satellite is let go.
@@ -129,6 +140,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - The formulas for fixed fins are in, but no stock rocket has them and no test covers them.
 - Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
 - The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it. Five runs of `0.4.1-alpha` were the same mix: landing took 16.7, 9.3, 40.0, 8.9 and 9.4 ms, and parting took 16.7, 16.7, 8.9, 8.8 and 16.7 ms. The last three lost focus. `0.5.0-alpha.2` had five runs. Three were fine, with 9.3 to 11.6 ms everywhere. One landing took 43 ms at 45 fps after losing focus, and one whole run took 41 to 50 ms at 47 to 99 fps without losing it. Both slow runs were on battery, but so was a good one, and the graphics chip was busy for under 6 ms in all of them.
+- `0.5.1-alpha` has had one run of each flight so far, and none was slow.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.

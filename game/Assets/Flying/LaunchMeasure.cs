@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SpaceRace.Flight;
 using SpaceRace.Measuring;
+using SpaceRace.Menus;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -103,7 +104,7 @@ namespace SpaceRace.Flying
             for (int i = 0; i < 20; i++)
             {
                 Play();
-                results.EngineSoundLevel = Math.Max(results.EngineSoundLevel, _launch.Sounds.EngineLevel() / FlightSounds.Whisper);
+                results.EngineSoundLevel = Math.Max(results.EngineSoundLevel, _launch.Sounds.EngineLevel() / SettingsAtWork.Whisper);
                 yield return null;
             }
             while (Mission.Upper.State.EngineOn || Mission.Upper.Read().DynamicPressure > Ascent.ThinAir * 1.2) { Play(); yield return null; }

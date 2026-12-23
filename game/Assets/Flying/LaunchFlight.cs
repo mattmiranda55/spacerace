@@ -1,9 +1,9 @@
 using System;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
+using SpaceRace.Menus;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace SpaceRace.Flying
 {
@@ -26,7 +26,7 @@ namespace SpaceRace.Flying
         private RocketModel _upper = null!, _booster = null!;
         private LaunchPanel _panel = null!;
         private bool _fast;
-        private Key _askedAbout;
+        private Act _askedAbout;
         private double _askedUntil;
 
         public Mission? Mission { get; private set; }
@@ -46,7 +46,8 @@ namespace SpaceRace.Flying
         protected override FlightView NewView()
         {
             _panel.Restart();
-            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, _contract?.Orbit ?? PracticeOrbit, Mission?.AscentAssist != false, Mission?.LandingAssist != false);
+            bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
+            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
             return new MissionView(new MissionClock(Mission), _upper, _booster, Scenery);
         }
 
@@ -55,16 +56,21 @@ namespace SpaceRace.Flying
         {
             if (_contract != null && !OnThePad)
             {
-                if (!Sure(Key.R)) return;
+                if (!Sure(Act.TryAgain)) return;
                 if (Paid)
                 {
-                    GoToBase();
+                    GoHome();
                     return;
                 }
-                CareerGame.Launch(_contract, CareerGame.Career!.Plan);
             }
+            StartAgain();
+        }
+
+        protected override void StartAgain()
+        {
+            if (_contract != null && !OnThePad) CareerGame.Launch(_contract, CareerGame.Career!.Plan);
             _askedUntil = 0;
-            base.StartOver();
+            base.StartAgain();
         }
 
         private bool OnThePad => Mission!.Upper.State.Phase == FlightPhase.Grounded && !Mission.Upper.State.EngineOn;
@@ -73,41 +79,48 @@ namespace SpaceRace.Flying
         protected override void GoElsewhere(Keyboard keys)
         {
             if (_contract == null) base.GoElsewhere(keys);
-            else if (keys.bKey.wasPressedThisFrame && (OnThePad || Sure(Key.B))) GoToBase();
+            else if (keys.Pressed(Act.Leave) && (OnThePad || Sure(Act.Leave))) GoHome();
         }
 
-        private void GoToBase()
+        protected override string Home => _contract == null ? base.Home : CareerGame.BaseScene;
+
+        protected override void PackUp()
         {
+            if (_contract == null) return;
             if (OnThePad) CareerGame.CallOff();
             else CareerGame.Leave();
-            SceneManager.LoadScene(CareerGame.BaseScene);
         }
 
+        protected override double? SecondsIn => SinceIgnition(Mission!.Upper, Mission.Time);
+        protected override bool CanStartAgain => _contract == null || OnThePad || !Paid;
+        protected override string StartAgainNote => _contract == null || OnThePad ? "" : $"New rocket, {Instruments.Dollars(CareerGame.Career!.Last!.Cost)}";
+        protected override string LeaveNote => _contract == null || Mission!.Over ? "" : OnThePad ? "Full refund" : "Loses this rocket";
+
         /// <summary>Asks before giving up something that's still flying. The same key again means yes.</summary>
-        private bool Sure(Key key)
+        private bool Sure(Act act)
         {
-            if (Mission!.Over || _askedAbout == key && Time.timeAsDouble < _askedUntil) return true;
-            _askedAbout = key;
+            if (Mission!.Over || _askedAbout == act && Time.timeAsDouble < _askedUntil) return true;
+            _askedAbout = act;
             _askedUntil = Time.timeAsDouble + AskFor;
             WriteTextNow();
             return false;
         }
 
-        private string Question => Time.timeAsDouble >= _askedUntil ? "" : _askedAbout == Key.R && !Paid
-            ? $"Press R again to give this rocket up and buy another for {Instruments.Dollars(CareerGame.Career!.Last!.Cost)}."
-            : $"Press {_askedAbout} again to go back to base. Whatever is still flying is lost.";
+        private string Question => Time.timeAsDouble >= _askedUntil ? "" : _askedAbout == Act.TryAgain && !Paid
+            ? $"Press {Controls.Name(_askedAbout)} again to give this rocket up and buy another for {Instruments.Dollars(CareerGame.Career!.Last!.Cost)}."
+            : $"Press {Controls.Name(_askedAbout)} again to go back to base. Whatever is still flying is lost.";
 
         protected override void Measure(string path) => gameObject.AddComponent<LaunchMeasure>().Begin(this, path);
 
         protected override void Press(Keyboard keys)
         {
             Mission mission = Mission!;
-            if (keys.tabKey.wasPressedThisFrame) Swap();
-            if (keys.pKey.wasPressedThisFrame) mission.Autopilot = !mission.Autopilot;
-            if (keys.hKey.wasPressedThisFrame) mission.Assist = !mission.Assist;
-            if (keys.xKey.wasPressedThisFrame && mission.Flown == MissionHalf.Upper) mission.Separate();
+            if (keys.Pressed(Act.Swap)) Swap();
+            if (keys.Pressed(Act.Autopilot)) mission.Autopilot = !mission.Autopilot;
+            if (keys.Pressed(Act.Assist)) mission.Assist = !mission.Assist;
+            if (keys.Pressed(Act.LetGo) && mission.Flown == MissionHalf.Upper) mission.Separate();
             if (mission.Flown == MissionHalf.Booster && !mission.Assist && !mission.Autopilot) BoosterFlight.PressBoosterKeys(keys, mission.Current);
-            _fast = keys.tKey.isPressed && !keys.spaceKey.isPressed && NothingToDo(mission);
+            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo(mission);
 
             ChaseCamera chase = View.Chase;
             // Null once the player has left, which can be earlier in this same frame.

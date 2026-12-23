@@ -1,22 +1,26 @@
 using System;
+using System.Collections.Generic;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Measuring;
+using SpaceRace.Menus;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace SpaceRace.Flying
 {
     /// <summary>A rocket flown by hand: the camera, the keys every flight shares, and starting again.</summary>
     public abstract class HandFlight : MonoBehaviour
     {
-        public const string SharedKeys = "R  try again\nMouse  look, scroll to zoom\nEsc  free the mouse\nM  sound on or off\n1 / 2 / 3  hopper / booster / launch\nB  back to base";
+        public static string SharedKeys => $"{Controls.Name(Act.TryAgain)}  try again\nMouse  look, scroll to zoom\nEsc  pause\n{Controls.Name(Act.Sound)}  sound on or off\n"
+            + $"1 / 2 / 3  hopper / booster / launch\n{Controls.Name(Act.Leave)}  back to {(CareerGame.Home == CareerGame.BaseScene ? "base" : "the title")}";
 
         protected const double FastPace = 5;
         protected static readonly string FastText = FormattableString.Invariant($"\n{FastPace:F0} times faster");
 
         private const double LookSpeed = 0.0025, ZoomSpeed = 0.05;
+        /// <summary>This much more on the mouse setting looks around twice as fast.</summary>
+        private const double MouseDoubles = 25;
         private const double Nearest = 8, Farthest = 150;
         /// <summary>The camera stays at least this far above the ground, in meters.</summary>
         private const double CameraClearance = 1;
@@ -34,6 +38,7 @@ namespace SpaceRace.Flying
         private Effects _effects = null!;
         private FlightSounds _sounds = null!;
         private float _writeTextAt;
+        private MenuPages? _pause;
 
         protected readonly Instruments Instruments = new Instruments();
         protected Scenery Scenery { get; private set; } = null!;
@@ -73,7 +78,58 @@ namespace SpaceRace.Flying
             else Measure(path);
         }
 
-        public virtual void StartOver() => Show(NewView());
+        /// <summary>For the key. It can ask first.</summary>
+        public virtual void StartOver() => StartAgain();
+        protected virtual void StartAgain() => Show(NewView());
+
+        /// <summary>The scene this flight goes back to.</summary>
+        protected virtual string Home => CareerGame.Home;
+        /// <summary>What has to be settled before leaving.</summary>
+        protected virtual void PackUp() { }
+        protected virtual bool CanStartAgain => true;
+        /// <summary>What starting again costs, or "".</summary>
+        protected virtual string StartAgainNote => "";
+        /// <summary>What leaving costs, or "".</summary>
+        protected virtual string LeaveNote => "";
+        /// <summary>Seconds since the engines first lit, or null before that.</summary>
+        protected virtual double? SecondsIn => SinceIgnition(Flight, Flight.State.Time);
+
+        protected static double? SinceIgnition(Flight.Flight flight, double now)
+        {
+            foreach (FlightEvent what in flight.Events)
+                if (what.Kind == FlightEventKind.Ignition) return now - what.Time;
+            return null;
+        }
+
+        protected void GoHome()
+        {
+            PackUp();
+            LoadingScreen.Go(Home);
+        }
+
+        private void Pause()
+        {
+            Time.timeScale = 0;
+            AudioListener.pause = true;
+            Cursor.lockState = CursorLockMode.None;
+            string when = SecondsIn is double seconds ? FormattableString.Invariant($"{(int)seconds / 60}:{(int)seconds % 60:00} into the flight") : "On the pad";
+            var leaving = new List<(string, string, Action)>
+            {
+                (Home == CareerGame.BaseScene ? "Back to base" : "Back to title", LeaveNote, GoHome),
+                ("Quit", LeaveNote, () => { PackUp(); Application.Quit(); }),
+            };
+            _pause = new MenuPages("Pause");
+            _pause.Open(new PausePage(_pause, when, Resume, CanStartAgain ? ("Start again", StartAgainNote, () => { Resume(); StartAgain(); }) : ((string, string, Action)?)null, leaving));
+        }
+
+        private void Resume()
+        {
+            _pause!.Close();
+            _pause = null;
+            Time.timeScale = 1;
+            AudioListener.pause = false;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
 
         protected void Show(FlightView view)
         {
@@ -104,7 +160,20 @@ namespace SpaceRace.Flying
         {
             Keyboard keys = OnlyKeyboard ?? Keyboard.current;
             if (_view == null) return;
+            if (LoadingScreen.Showing)
+            {
+                View.Frame(0);
+                return;
+            }
+            if (keys.escapeKey.wasPressedThisFrame)
+            {
+                if (_pause == null) Pause();
+                else if (!_pause.Back()) Resume();
+            }
+            if (_pause != null) return;
             GoElsewhere(keys);
+            if (LoadingScreen.Showing) return;
+            _effects.ShakeStrength = Settings.Shake.Strength;
             Look(Mouse.current);
             Steer(keys);
             View.Frame(Time.deltaTime * Pace);
@@ -113,10 +182,10 @@ namespace SpaceRace.Flying
 
         protected virtual void GoElsewhere(Keyboard keys)
         {
-            if (keys.digit1Key.wasPressedThisFrame) SceneManager.LoadScene(HopperFlight.Scene);
-            if (keys.digit2Key.wasPressedThisFrame) SceneManager.LoadScene(BoosterFlight.Scene);
-            if (keys.digit3Key.wasPressedThisFrame) SceneManager.LoadScene(LaunchFlight.Scene);
-            if (keys.bKey.wasPressedThisFrame) SceneManager.LoadScene(CareerGame.BaseScene);
+            if (keys.digit1Key.wasPressedThisFrame) LoadingScreen.Go(HopperFlight.Scene);
+            if (keys.digit2Key.wasPressedThisFrame) LoadingScreen.Go(BoosterFlight.Scene);
+            if (keys.digit3Key.wasPressedThisFrame) LoadingScreen.Go(LaunchFlight.Scene);
+            if (keys.Pressed(Act.Leave)) GoHome();
         }
 
         private void Look(Mouse mouse)
@@ -126,8 +195,9 @@ namespace SpaceRace.Flying
             if (Cursor.lockState == CursorLockMode.Locked)
             {
                 Vector2 moved = mouse.delta.ReadValue();
-                chase.Yaw -= moved.x * LookSpeed;
-                chase.Pitch -= moved.y * LookSpeed;
+                double speed = LookSpeed * Math.Pow(2, (Settings.MouseSpeed.Value - Settings.MouseSpeed.Normal) / MouseDoubles);
+                chase.Yaw -= moved.x * speed;
+                chase.Pitch -= moved.y * speed * (Settings.InvertMouse.On ? -1 : 1);
                 chase.Distance = Math.Clamp(chase.Distance * Math.Exp(-mouse.scroll.ReadValue().y * ZoomSpeed), Nearest, Farthest);
             }
             double focusHeight = Flight.Altitude - Flight.Mass.Center + chase.Focus;
@@ -137,19 +207,20 @@ namespace SpaceRace.Flying
 
         private void Steer(Keyboard keys)
         {
-            if (keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
-            if (keys.mKey.wasPressedThisFrame) FlightSounds.On = !FlightSounds.On;
-            if (keys.rKey.wasPressedThisFrame) StartOver();
+            if (keys.Pressed(Act.Sound)) Settings.Sound.On = !Settings.Sound.On;
+            if (keys.Pressed(Act.TryAgain)) StartOver();
             Press(keys);
-            Pilot.Right = keys.dKey.ReadValue() - keys.aKey.ReadValue();
-            Pilot.Forward = keys.wKey.ReadValue() - keys.sKey.ReadValue();
-            Pilot.Climb = keys.spaceKey.ReadValue() - Math.Max(keys.leftCtrlKey.ReadValue(), keys.rightCtrlKey.ReadValue());
+            Pilot.Right = Between(keys, Act.Left, Act.Right);
+            Pilot.Forward = Between(keys, Act.Back, Act.Forward);
+            Pilot.Climb = Between(keys, Act.Down, Act.Up);
             Pilot.Yaw = View.Chase.Yaw;
         }
 
+        private static double Between(Keyboard keys, Act less, Act more) => (keys.Held(more) ? 1 : 0) - (keys.Held(less) ? 1 : 0);
+
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint || LoadingScreen.Covering || _pause != null) return;
             Instruments.Begin();
             if (_view != null) DrawMarks();
             if (Time.unscaledTime >= _writeTextAt)

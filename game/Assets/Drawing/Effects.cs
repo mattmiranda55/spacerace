@@ -23,6 +23,8 @@ namespace SpaceRace.Drawing
         }
 
         public Quatd Shake => _shake.Turn;
+        /// <summary>Makes the camera shake more or less. 1 is normal, 0 is not at all.</summary>
+        public double ShakeStrength = 1;
 
         public void Clear()
         {
@@ -56,9 +58,9 @@ namespace SpaceRace.Drawing
                     double middle = view.Rockets[rocket].Middle(view.FlightOf(rocket)!.State);
                     _smoke.Burst(view.NowOf(rocket).PointAt(new Vec3d(0, middle, 0)), view.NowOf(rocket).Time);
                 }
-                _shake.Kick(Near(view, rocket) * Kick(what.Kind));
+                _shake.Kick(Near(view, rocket) * Kick(what.Kind) * ShakeStrength);
             }
-            _shake.Advance(rumble, seconds);
+            _shake.Advance(rumble * ShakeStrength, seconds);
         }
 
         public void Draw(Vec3d camera, double time) => _model.Draw(camera, time);
