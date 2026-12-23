@@ -15,7 +15,8 @@ namespace SpaceRace.Flying
             _taken = true;
             string[] args = Environment.GetCommandLineArgs();
             return args.Contains("-jitter") ? JitterTest.JitterTest.Scene : args.Contains("-hopper") ? HopperFlight.Scene
-                : args.Contains("-booster") ? BoosterFlight.Scene : args.Contains("-launch") ? LaunchFlight.Scene : null;
+                : args.Contains("-booster") ? BoosterFlight.Scene : args.Contains("-launch") ? LaunchFlight.Scene
+                : args.Contains("-look") ? LookTest.LookTest.Scene : null;
         }
     }
 }

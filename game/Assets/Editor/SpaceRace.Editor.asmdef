@@ -1,7 +1,9 @@
 {
     "name": "SpaceRace.Editor",
     "rootNamespace": "SpaceRace.Editor",
-    "references": [ "SpaceRace.Drawing", "SpaceRace.JitterTest", "SpaceRace.Flying" ],
+    "references": [ "SpaceRace.Drawing", "SpaceRace.JitterTest", "SpaceRace.LookTest", "SpaceRace.Flying", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime" ],
+    "overrideReferences": true,
+    "precompiledReferences": [ "Newtonsoft.Json.dll" ],
     "includePlatforms": [ "Editor" ],
     "autoReferenced": false
 }

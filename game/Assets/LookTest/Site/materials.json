@@ -1,0 +1,687 @@
+[
+ {
+  "name": "Carbon",
+  "a": "#141517",
+  "b": "#26282B",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 3,
+  "bump": 0.03,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Bell",
+  "a": "#4A4038",
+  "b": "#4A4038",
+  "rough": 0.35,
+  "metal": 1,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Seam",
+  "a": "#8C8D8B",
+  "b": "#8C8D8B",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Concrete",
+  "a": "#77746E",
+  "b": "#A09D95",
+  "rough": 0.92,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.35,
+  "bump": 0.12,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Scorched",
+  "a": "#2C2A28",
+  "b": "#6B6862",
+  "rough": 0.95,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.6,
+  "bump": 0.12,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Tarmac",
+  "a": "#3C3C3B",
+  "b": "#565553",
+  "rough": 0.95,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.5,
+  "bump": 0.1,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Tower paint",
+  "a": "#666C70",
+  "b": "#8F9598",
+  "rough": 0.55,
+  "metal": 0.3,
+  "glow": 0.0,
+  "scale": 1.5,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Pipe",
+  "a": "#B9B7AF",
+  "b": "#B9B7AF",
+  "rough": 0.4,
+  "metal": 0.6,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Sea",
+  "a": "#16303C",
+  "b": "#16303C",
+  "rough": 0.16,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Sand",
+  "a": "#BBA57E",
+  "b": "#DCC9A5",
+  "rough": 0.95,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.5,
+  "bump": 0.12,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Scrub",
+  "a": "#5A5E34",
+  "b": "#9A8B5C",
+  "rough": 1,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.12,
+  "bump": 0.3,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.4,
+  "hi": 0.62
+ },
+ {
+  "name": "Wet sand",
+  "a": "#7D6C53",
+  "b": "#9C8A6D",
+  "rough": 0.35,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.2,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Dune",
+  "a": "#C9B48E",
+  "b": "#C9B48E",
+  "rough": 0.95,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1,
+  "blend": [
+   "Sand",
+   "Scrub",
+   "Wet sand"
+  ]
+ },
+ {
+  "name": "Foam",
+  "a": "#F2EEE4",
+  "b": "#F2EEE4",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Blade",
+  "a": "#5E6636",
+  "b": "#A0935A",
+  "rough": 1,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.2,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Oat",
+  "a": "#C3A468",
+  "b": "#C3A468",
+  "rough": 1,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Slat",
+  "a": "#7A6A56",
+  "b": "#A89880",
+  "rough": 0.95,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.5,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Needles",
+  "a": "#2F4327",
+  "b": "#5C6B3A",
+  "rough": 1,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.3,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Bark",
+  "a": "#523F33",
+  "b": "#83695A",
+  "rough": 1,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 2,
+  "bump": 0.1,
+  "stretch": [
+   1,
+   1,
+   0.3
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Lighthouse white",
+  "a": "#D8D3C8",
+  "b": "#F1EEE6",
+  "rough": 0.7,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.4,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Lighthouse black",
+  "a": "#17181A",
+  "b": "#2A2B2E",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.4,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Brick",
+  "a": "#76402F",
+  "b": "#9C5641",
+  "rough": 0.85,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.8,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Lantern",
+  "a": "#FFC98A",
+  "b": "#FFC98A",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 2,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Cream paint",
+  "a": "#DDD2BA",
+  "b": "#F0E8D5",
+  "rough": 0.36,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.1,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.25
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Orange paint",
+  "a": "#B23A17",
+  "b": "#D35227",
+  "rough": 0.38,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.4,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.3
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Red lead",
+  "a": "#74250F",
+  "b": "#A83E22",
+  "rough": 0.62,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.1,
+  "bump": 0.06,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Brass",
+  "a": "#A67A34",
+  "b": "#CC9C4C",
+  "rough": 0.3,
+  "metal": 1,
+  "glow": 0.0,
+  "scale": 3,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Bare steel",
+  "a": "#ADA9A2",
+  "b": "#DAD5CB",
+  "rough": 0.4,
+  "metal": 1,
+  "glow": 0.0,
+  "scale": 2.2,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.2
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Teal paint",
+  "a": "#195254",
+  "b": "#256F70",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.5,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Lit window",
+  "a": "#FF9A3D",
+  "b": "#FF9A3D",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 1.5,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Ribbed steel",
+  "a": "#7D8F8A",
+  "b": "#A2B1AC",
+  "rough": 0.45,
+  "metal": 0.6,
+  "glow": 0.0,
+  "scale": 0.5,
+  "bump": 0.0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Mount",
+  "a": "#5A6165",
+  "b": "#5A6165",
+  "rough": 0.4,
+  "metal": 0.7,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Tower glass",
+  "a": "#0E1A1E",
+  "b": "#0E1A1E",
+  "rough": 0.06,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Dome glass",
+  "a": "#0E1A1E",
+  "b": "#0E1A1E",
+  "rough": 0.06,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Tyre",
+  "a": "#141414",
+  "b": "#141414",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Chrome",
+  "a": "#D5D5D5",
+  "b": "#D5D5D5",
+  "rough": 0.12,
+  "metal": 1,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Truck glass",
+  "a": "#0F1719",
+  "b": "#0F1719",
+  "rough": 0.06,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Coverall",
+  "a": "#E8E1D0",
+  "b": "#E8E1D0",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Hard hat",
+  "a": "#C8431C",
+  "b": "#C8431C",
+  "rough": 0.35,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Coverall teal",
+  "a": "#26595B",
+  "b": "#26595B",
+  "rough": 0.85,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ }
+]

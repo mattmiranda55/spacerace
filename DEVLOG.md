@@ -64,3 +64,13 @@ Matt's verdict: the sound is relatively okay. It's good in space, but near the g
 ![Lifting off through smoke and dust](devlog/0.4.1-alpha-lift-off.jpg)
 ![The second stage lights just after the booster is let go](devlog/0.4.1-alpha-parting.jpg)
 ![The booster coming down on one engine](devlog/0.4.1-alpha-landing.jpg)
+
+## 0.5.0-alpha.1: look test (2026-12-22)
+
+The first finished-looking place, standing still. Matt picked the look from four Blender mockups: 1960s space age with realistic light. They live in North Carolina, so the launch site is on a made-up space coast there, with dunes, sea oats, pines and a striped lighthouse. The game's own flights still use the grey boxes.
+
+Matt's verdict on the mockup, before the move to North Carolina: "thats it. thats the winner."
+
+![The launch site from the dunes](devlog/0.5.0-alpha.1-postcard.jpg)
+![From above, with the sea behind](devlog/0.5.0-alpha.1-from-above.jpg)
+![Looking up from the pad](devlog/0.5.0-alpha.1-on-the-pad.jpg)

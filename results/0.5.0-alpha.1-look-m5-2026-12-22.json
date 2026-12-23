@@ -1,0 +1,76 @@
+{
+  "Date": "2026-12-22 21:23",
+  "Version": "0.5.0-alpha.1",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "LostFocus": false,
+  "Passed": true,
+  "Views": [
+    {
+      "View": "Postcard",
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 600,
+        "TooSlow": 0,
+        "Fps": 119.99821604460192,
+        "AverageMs": 8.3334572209666167,
+        "Slowest1PercentMs": 8.6022112518548965,
+        "SlowestMs": 8.6415819823741913,
+        "GpuMs": 3.1164622916518661
+      }
+    },
+    {
+      "View": "In the grass",
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 600,
+        "TooSlow": 0,
+        "Fps": 119.99888127222546,
+        "AverageMs": 8.3334110234864056,
+        "Slowest1PercentMs": 9.2536285519599915,
+        "SlowestMs": 9.32436902076006,
+        "GpuMs": 2.9624530555399056
+      }
+    },
+    {
+      "View": "On the pad",
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 599,
+        "TooSlow": 2,
+        "Fps": 119.7980649132023,
+        "AverageMs": 8.3473802412796356,
+        "Slowest1PercentMs": 9.2818308621644974,
+        "SlowestMs": 16.806498169898987,
+        "GpuMs": 3.2097868670264664
+      }
+    },
+    {
+      "View": "From above",
+      "Timing": {
+        "Width": 1920,
+        "Height": 1080,
+        "Frames": 601,
+        "TooSlow": 0,
+        "Fps": 120.00081484441655,
+        "AverageMs": 8.3332767472997578,
+        "Slowest1PercentMs": 9.2875426635146141,
+        "SlowestMs": 9.3184169381856918,
+        "GpuMs": 4.2037458402931449
+      }
+    }
+  ],
+  "GpuMsWithout": {
+    "Nothing": 3.7916908564612744,
+    "Shadows": 3.3520346834553472,
+    "Dark creases": 3.5201769962522245,
+    "Smooth edges": 3.2997372330868537,
+    "Plants": 3.4842974536584532
+  }
+}

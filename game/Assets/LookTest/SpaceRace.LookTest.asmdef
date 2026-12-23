@@ -1,0 +1,6 @@
+{
+    "name": "SpaceRace.LookTest",
+    "rootNamespace": "SpaceRace.LookTest",
+    "references": [ "SpaceRace.Measuring", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime" ],
+    "autoReferenced": false
+}

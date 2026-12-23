@@ -1,10 +1,24 @@
 # Status
 
-**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and flown by Matt. **Next:** choose the look and build one finished scene to approve, then real recordings for the engines, crashes and stages parting.
+**Now:** `0.5.0-alpha.1`, a look test: the launch site in Unity, standing still, timed on an M5 MacBook Pro (2026-12-22). Flights still use the grey boxes. **Next:** hear from Matt on the look, then put the site and the painted rocket into the game, then real recordings for the engines, crashes and stages parting.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha` and `0.4.1-alpha`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha` and `0.5.0-alpha.1`.
+
+## Look test
+
+At 1080p on the M5, on battery, every view ran at 120 fps and the slowest 1% of frames took 8.6 to 9.3 ms, against 11.1 allowed. The graphics chip was busy for 3.0 to 4.2 ms a frame. Turning off shadows, creases, smooth edges or plants, one at a time, saved less than 0.5 ms each, so nothing stands out as expensive. The site has about 313,000 triangles before rounded edges are counted.
+
+Not covered: flame and smoke in front of this scene, a moving sun, clouds seen from above, and the M4.
+
+Before it goes in the game:
+
+- The launch site is still at Cape Canaveral's latitude in `GroundSite.Homebase`. Cape Hatteras is at 35.25 north, 75.53 west. The ground there turns 8.5 m/s slower in this game (113.5 instead of 122), so rockets carry slightly less. Move it, then run the tests again.
+- The painted rocket is one fixed model. Changed rockets need painted parts that stack.
+- The painted rocket has fixed fins. The flying one has folding legs and grid fins, so decide how both fit the look.
+- The site is one 900 m patch. It has to meet the game's round ground.
+- The scene is lit for one time of day.
 
 ## Matt on `0.4.1-alpha`
 

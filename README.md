@@ -98,8 +98,25 @@ Measure the shake and the speed. It takes about two minutes and saves the number
 "out/SpaceRace.app/Contents/MacOS/Space Race" -jitter -measure out/jitter/results.json
 ```
 
+## Run the look test
+
+Walk around the launch site. Drag to look, W A S D to move, and keys 1 to 4 change view:
+
+```bash
+open out/SpaceRace.app --args -look
+```
+
+Time it. It takes about 50 seconds and saves the numbers with a picture of each view:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -look -measure out/look/results.json
+```
+
+To change the site, edit the scripts in `art/outer-banks/`, run `export.py` in Blender the way its first line says, then pick Space Race > Build look test in Unity.
+
 ## Where things are
 
+- `art/`: the Blender scripts that make the models, sky and textures.
 - `data/`: parts, stock rockets and contracts. Change a number here and fly again; no code needed.
 - `src/SpaceRace.Flight/`: the flight simulation, contracts and money. Plain C#, no game engine.
 - `game/`: the Unity project. It compiles `src/SpaceRace.Flight/` from source.
