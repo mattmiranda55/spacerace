@@ -1,18 +1,14 @@
 # Status
 
-**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and waiting for Matt to fly it. **Next:** one finished scene to approve.
+**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and flown by Matt. **Next:** a deeper engine sound near the ground, then one finished scene to approve.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
 **Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha` and `0.4.1-alpha`.
 
-## To finish `0.4.1-alpha`
+## Matt on `0.4.1-alpha`
 
-Matt has to fly it with the sound on, and say:
-
-- Do the engines, wind, stage parting, landing and crash sound right? Nobody has listened to them. Only their loudness, pitch and loops have been measured.
-- Is the camera shake too much, too little, or something to be able to turn off?
-- Does the dust hide too much of the pad while landing?
+Flown and merged. The sound is good in space, but tinny near the ground, like something metallic banging around. That's being fixed next. Matt hasn't said anything about the camera shake, or whether dust hides too much of the pad while landing.
 
 ## Still to hear from Matt about `0.4.0-alpha`
 

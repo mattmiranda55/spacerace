@@ -59,7 +59,7 @@ Matt's verdict: a good baseline coming together.
 
 The rocket is still grey boxes, but now it burns. Flames are narrow and bright in thick air, and spread out and fade on the way to space. Smoke trails behind, dust blows across the pad, and the camera shakes with the engines. All the sounds are worked out in code from random numbers.
 
-Matt hasn't flown it yet.
+Matt's verdict: the sound is relatively okay. It's good in space, but near the ground the engines sound tinny, like something metallic banging around.
 
 ![Lifting off through smoke and dust](devlog/0.4.1-alpha-lift-off.jpg)
 ![The second stage lights just after the booster is let go](devlog/0.4.1-alpha-parting.jpg)
