@@ -4,6 +4,7 @@ A game about launching, flying and landing rockets, on an Earth one tenth the re
 
 - [DESIGN.md](DESIGN.md): what's been decided
 - [STATUS.md](STATUS.md): what works, what's next, known problems
+- [DEVLOG.md](DEVLOG.md): each version so far, with pictures
 
 ## Run it
 
@@ -41,7 +42,7 @@ dotnet test
 
 Add a file name such as `flight.csv` after `hop`, `satellite` or `booster` to save the flight for a spreadsheet.
 
-## Fly the hopper or the booster
+## Fly the hopper, the booster or a whole launch
 
 You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project closed in the editor:
 
@@ -49,7 +50,9 @@ You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project close
 /Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath game -executeMethod SpaceRace.Editor.Build.Mac
 ```
 
-Then fly. The keys are on the screen. It opens on the hopper, and 1 and 2 switch between the hopper and landing the booster:
+With the project open in the editor, use **Space Race > Build Mac app** instead.
+
+Then fly. The keys are on the screen. It opens on the hopper. Press 2 to land the booster, 3 for a whole launch and 1 to come back:
 
 ```bash
 open out/SpaceRace.app
@@ -61,15 +64,21 @@ Time it. It flies itself with pretend key presses, then saves the numbers and so
 "out/SpaceRace.app/Contents/MacOS/Space Race" -measure out/hopper/results.json
 ```
 
-The same for the booster, which takes a bit over a minute:
+The same for the booster, which takes a bit over a minute, and the whole launch, which takes a minute and a half:
 
 ```bash
 "out/SpaceRace.app/Contents/MacOS/Space Race" -booster -measure out/booster/results.json
 ```
 
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -launch -measure out/launch/results.json
+```
+
+Leave the game's window in front while it runs. If you click away, `LostFocus` in the results is `true`.
+
 ## Run the jitter test
 
-Look around. Keys 1 to 7 change place, and J switches to the old game's way of drawing, which shakes:
+Look around. Keys 1 to 9 change place, and J switches to the old game's way of drawing, which shakes:
 
 ```bash
 open out/SpaceRace.app --args -jitter
@@ -86,6 +95,7 @@ Measure the shake and the speed. It takes about two minutes and saves the number
 - `data/`: parts and stock rockets. Change a number here and fly again; no code needed.
 - `src/SpaceRace.Flight/`: the flight simulation. Plain C#, no game engine.
 - `game/`: the Unity project. It compiles `src/SpaceRace.Flight/` from source.
+- `devlog/`: the pictures in DEVLOG.md.
 - `results/`: saved measurements, with the date, version and machine.
 - `tools/FlightLog/`: flies a stock rocket and checks it against textbook numbers.
 - `tests/`: the tests.

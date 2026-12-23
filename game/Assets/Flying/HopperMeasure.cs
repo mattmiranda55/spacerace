@@ -45,12 +45,13 @@ namespace SpaceRace.Flying
 
             var results = new Results();
             var timer = new FrameTimer();
+            RealTime(true);
             foreach (var _ in Fly(Script(4))) { yield return null; timer.Tick(); }
             results.Timing = timer.Read();
             results.Landing = LastEvent();
             results.Passed = _hopper.Flight.State.Phase == FlightPhase.Grounded;
 
-            Time.captureDeltaTime = 1 / 30f;
+            RealTime(false);
             yield return Press(Key.R);
             int step = -1;
             foreach (int now in Fly(Script(70)))

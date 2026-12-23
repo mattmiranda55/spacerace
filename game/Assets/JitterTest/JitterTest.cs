@@ -31,9 +31,9 @@ namespace SpaceRace.JitterTest
         [SerializeField] private Material[] _dots = null!;
 
         private Catalog _parts = null!;
-        private readonly Dictionary<string, RocketModel> _models = new Dictionary<string, RocketModel>();
-        private PadModel _pad = null!;
-        private GroundModel _ground = null!;
+        private readonly List<RocketModel> _models = new List<RocketModel>();
+        private readonly List<Transform> _dotted = new List<Transform>();
+        private Place.Stage _stage = null!;
         private FlightView _view = null!;
         private Place _place = Place.All[0];
         private bool _measuring, _turning;
@@ -41,40 +41,48 @@ namespace SpaceRace.JitterTest
         private void Start()
         {
             _parts = StockParts.Load();
-            _pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
-            _ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
+            _stage = new Place.Stage(new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints),
+                new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints), _lens, NewModel);
             Open(_place);
 
             string? path = RunInfo.PathAfter("-measure");
             if (path != null) StartCoroutine(Measure(path));
         }
 
-        private RocketModel ModelOf(Rocket rocket)
+        private RocketModel NewModel(Rocket rocket)
         {
-            if (_models.TryGetValue(rocket.Id, out RocketModel model)) return model;
-            model = new RocketModel(rocket, _paints);
+            var model = new RocketModel(rocket, _paints);
+            _models.Add(model);
+            return model;
+        }
+
+        /// <summary>Paints the dots on the rocket the camera is on, above anything it's about to let go of.</summary>
+        private void PaintDots(FlightView view)
+        {
+            foreach (Transform dot in _dotted) Destroy(dot.gameObject);
+            _dotted.Clear();
+            Rocket rocket = view.Flight.Rocket;
+            double bottom = rocket.Stages[view.Rockets.Count > 1 && rocket.Stages.Count > 1 ? 1 : 0].Bottom;
             // Between the legs and fins, which move and would cover them.
             for (int i = 0; i < _dots.Length; i++)
-                Shapes.Add(PrimitiveType.Sphere, _dots[i].name, model.Root,
-                    ToUnity.Vector(new Vec3d(0.57, model.Height * (i + 0.5) / _dots.Length, 0.57)), Vector3.one * 0.5f, _dots[i]);
-            return _models[rocket.Id] = model;
+                _dotted.Add(Shapes.Add(PrimitiveType.Sphere, _dots[i].name, view.Rocket.Root,
+                    ToUnity.Vector(new Vec3d(0.57, bottom + (view.Rocket.Height - bottom) * (i + 0.5) / _dots.Length, 0.57)), Vector3.one * 0.5f, _dots[i]));
         }
 
         private void Open(Place place)
         {
             _place = place;
-            FlightClock clock = place.Start(_parts);
-            RocketModel model = ModelOf(clock.Flight.Rocket);
-            foreach (RocketModel other in _models.Values) other.Root.gameObject.SetActive(other == model);
-            _pad.Root.gameObject.SetActive(place.ShowsGround);
-            _ground.Root.gameObject.SetActive(place.ShowsGround);
-            _view = new FlightView(clock, model, _pad, _ground, _lens);
-            _view.Chase.Focus = model.Height / 2;
+            _view = place.Start(_parts, _stage);
+            foreach (RocketModel model in _models) model.Root.gameObject.SetActive(false);
+            _stage.Pad.Root.gameObject.SetActive(place.ShowsGround);
+            _stage.Ground.Root.gameObject.SetActive(place.ShowsGround);
+            PaintDots(_view);
+            _view.Chase.Focus = _view.Rocket.Middle(_view.Flight.State);
             _view.Chase.Distance = 30;
             _view.Chase.Pitch = 0.2;
             _view.Frame(0);
             // Over the camera's right shoulder, so flickering surfaces are lit well enough to see.
-            Vec3d sun = CelestialBody.Upright(_view.Clock.Now.Base).Rotate(new Vec3d(0.6, 0.7, 1));
+            Vec3d sun = CelestialBody.Upright(_view.Now.Base).Rotate(new Vec3d(0.6, 0.7, 1));
             _sun.transform.rotation = Quaternion.LookRotation(-ToUnity.Vector(sun));
         }
 
@@ -112,7 +120,7 @@ namespace SpaceRace.JitterTest
         private void OnGUI()
         {
             if (_measuring || _turning) return;
-            FlightState state = _view.Clock.Flight.State;
+            FlightState state = _view.Flight.State;
             string where = FormattableString.Invariant(
                 $"{_place.Name}: {state.Position.Length / 1000:N0} km from Earth's center, {state.Velocity.Length:N0} m/s");
             string how = _view.Placed == OldWay.Placed ? "Drawn the old way, which shakes" : "Drawn the right way";
@@ -140,11 +148,11 @@ namespace SpaceRace.JitterTest
                 yield return null;
                 Open(place);
                 at.ShakeFrames = place.Frames;
-                at.MetersPerSecond = _view.Clock.Flight.SurfaceVelocity.Length;
-                at.KmFromEarthCenter = _view.Clock.Flight.State.Position.Length / 1000;
+                at.MetersPerSecond = _view.Flight.SurfaceVelocity.Length;
+                at.KmFromEarthCenter = _view.Flight.State.Position.Length / 1000;
                 _lens.enabled = true;
                 yield return TimeIt(at);
-                at.EngineOn = _view.Clock.Flight.State.EngineOn;
+                at.EngineOn = _view.Flight.State.EngineOn;
                 results.Places.Add(at);
             }
             bool sharp = Math.Abs(results.PictureReadsLimitAsPx - MostShake) <= MostShake / 2;
@@ -218,6 +226,7 @@ namespace SpaceRace.JitterTest
         {
             _measuring = false;
             _turning = true;
+            RunInfo.PaceToScreen(true);
             for (double t = 0; t < WarmUp; t += Time.unscaledDeltaTime) yield return null;
             var timer = new FrameTimer();
             for (double t = 0; t < TimedSeconds; t += Time.unscaledDeltaTime)
@@ -225,6 +234,7 @@ namespace SpaceRace.JitterTest
                 yield return null;
                 timer.Tick();
             }
+            RunInfo.PaceToScreen(false);
             _turning = false;
             _measuring = true;
             at.Timing = timer.Read();

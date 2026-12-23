@@ -17,11 +17,11 @@ namespace SpaceRace.Flying
         private readonly Texture2D _ring = Sign((x, y) => Math.Abs(Math.Sqrt(x * x + y * y) - 0.8));
         private readonly Texture2D _cross = Sign((x, y) => Math.Max(Math.Abs(Math.Abs(x) - Math.Abs(y)) * 0.7, Math.Max(Math.Abs(x), Math.Abs(y)) - 0.8));
 
-        public void Pad(Vec3d spot, FlightView view, Instruments instruments) => Draw(_ring, "Pad", PadColor, spot, view, instruments, -1.1f);
+        public void Pad(Vec3d spot, FlightView view, Instruments instruments) => Draw(_ring, "Pad", "Pad, out of view", PadColor, spot, view, instruments, -1.1f);
 
-        public void Landing(Vec3d spot, FlightView view, Instruments instruments) => Draw(_cross, "Lands here", LandingColor, spot, view, instruments, 0.1f);
+        public void Landing(Vec3d spot, FlightView view, Instruments instruments) => Draw(_cross, "Lands here", "Lands here, out of view", LandingColor, spot, view, instruments, 0.1f);
 
-        private static void Draw(Texture2D sign, string name, Color color, Vec3d spot, FlightView view, Instruments instruments, float textRise)
+        private static void Draw(Texture2D sign, string name, string nameOutside, Color color, Vec3d spot, FlightView view, Instruments instruments, float textRise)
         {
             Vector3 seen = view.Lens.transform.InverseTransformPoint(ToUnity.Position(spot, view.Chase.Position));
             float tall = Mathf.Tan(view.Lens.fieldOfView * Mathf.Deg2Rad / 2);
@@ -35,7 +35,7 @@ namespace SpaceRace.Flying
 
             if (!inView)
             {
-                name += ", out of view";
+                name = nameOutside;
                 color.a = 0.5f;
             }
             float size = line * 1.4f;
@@ -43,7 +43,7 @@ namespace SpaceRace.Flying
             GUI.DrawTexture(new Rect(at.x - size / 2, at.y - size / 2, size, size), sign);
             GUI.color = Color.white;
             float side = at.x > Screen.width - line * 9 ? -line * 8 : size * 0.6f;
-            instruments.Text(at.x + side, at.y + textRise * line, name, color);
+            instruments.DrawText(at.x + side, at.y + textRise * line, name, color);
         }
 
         /// <summary>Draws where the distance to a line is small. Coordinates run from -1 to 1.</summary>

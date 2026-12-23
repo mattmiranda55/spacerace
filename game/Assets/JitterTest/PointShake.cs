@@ -17,11 +17,12 @@ namespace SpaceRace.JitterTest
             public readonly Transform Part;
             public readonly Vector3 Local;
             public readonly Vec3d Body;
-            public readonly bool OnPad;
+            /// <summary>Which rocket it's on, or -1 for the pad.</summary>
+            public readonly int Rocket;
 
-            public Point(Transform part, Vector3 local, Vec3d body, bool onPad)
+            public Point(Transform part, Vector3 local, Vec3d body, int rocket)
             {
-                Part = part; Local = local; Body = body; OnPad = onPad;
+                Part = part; Local = local; Body = body; Rocket = rocket;
             }
         }
 
@@ -37,20 +38,21 @@ namespace SpaceRace.JitterTest
         public PointShake(FlightView view)
         {
             _view = view;
-            foreach (RocketModel.Box box in view.Rocket.Boxes)
-                for (int end = 0; end < 2; end++)
-                    for (int side = 0; side < 4; side++)
-                    {
-                        double c = Math.Cos(side * Math.PI / 2) / 2, s = Math.Sin(side * Math.PI / 2) / 2;
-                        _points.Add(new Point(box.Transform, new Vector3((float)c, end == 0 ? -1 : 1, (float)-s),
-                            box.Bottom + new Vec3d(c * box.Diameter, end * box.Length, s * box.Diameter), false));
-                    }
+            for (int rocket = 0; rocket < view.Rockets.Count; rocket++)
+                foreach (RocketModel.Box box in view.Rockets[rocket].Boxes)
+                    for (int end = 0; end < 2; end++)
+                        for (int side = 0; side < 4; side++)
+                        {
+                            double c = Math.Cos(side * Math.PI / 2) / 2, s = Math.Sin(side * Math.PI / 2) / 2;
+                            _points.Add(new Point(box.Transform, new Vector3((float)c, end == 0 ? -1 : 1, (float)-s),
+                                box.Bottom + new Vec3d(c * box.Diameter, end * box.Length, s * box.Diameter), rocket));
+                        }
             if (view.Pad.Root.gameObject.activeSelf)
                 foreach (int x in new[] { -1, 1 })
                     foreach (int z in new[] { -1, 1 })
                     {
                         var corner = new Vec3d(x * PadModel.Width / 2, 0, z * PadModel.Width / 2);
-                        _points.Add(new Point(view.Pad.Root, ToUnity.Vector(corner), corner, true));
+                        _points.Add(new Point(view.Pad.Root, ToUnity.Vector(corner), corner, -1));
                     }
             _last = new (double, double)?[_points.Count];
         }
@@ -60,10 +62,15 @@ namespace SpaceRace.JitterTest
             Camera lens = _view.Lens;
             Matrix4x4 look = lens.projectionMatrix * lens.worldToCameraMatrix;
             double focal = height / 2.0 / Math.Tan(lens.fieldOfView * Constants.Degree / 2);
-            Placement rocket = _view.Clock.Now, pad = _view.Pad.At(rocket.Time);
+            Placement pad = _view.Pad.At(_view.Now.Time);
             for (int i = 0; i < _points.Count; i++)
             {
                 Point p = _points[i];
+                if (!p.Part.gameObject.activeInHierarchy)
+                {
+                    _last[i] = null;
+                    continue;
+                }
                 Vector3 world = p.Part.localToWorldMatrix.MultiplyPoint3x4(p.Local);
                 Vector4 clip = look * new Vector4(world.x, world.y, world.z, 1);
                 if (clip.w <= 0 || Math.Abs(clip.x) > clip.w || Math.Abs(clip.y) > clip.w)
@@ -73,7 +80,7 @@ namespace SpaceRace.JitterTest
                 }
                 double drawnX = clip.x / (double)clip.w * width / 2, drawnY = clip.y / (double)clip.w * height / 2;
 
-                Vec3d real = (p.OnPad ? pad : rocket).PointAt(p.Body) - _view.Chase.Position;
+                Vec3d real = (p.Rocket < 0 ? pad : _view.NowOf(p.Rocket)).PointAt(p.Body) - _view.Chase.Position;
                 Vec3d seen = _view.Chase.Attitude.InverseRotate(real);
                 double x = drawnX - seen.X / -seen.Z * focal, y = drawnY - seen.Y / -seen.Z * focal;
 

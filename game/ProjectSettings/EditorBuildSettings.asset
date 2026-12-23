@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Booster.unity
     guid: e643639e115e4e3a8764fa8a4a3a48fb
   - enabled: 1
+    path: Assets/Scenes/Launch.unity
+    guid: c441f3c6ee2544e6a6e7a85ca845b0ac
+  - enabled: 1
     path: Assets/Scenes/JitterTest.unity
     guid: d667408e95a374670ae2291250dfb1fb
   m_configObjects: {}

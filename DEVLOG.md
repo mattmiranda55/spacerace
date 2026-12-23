@@ -1,0 +1,47 @@
+# Development log
+
+One entry for each version, oldest first, with a picture or two. [STATUS.md](STATUS.md) has the measurements and known problems.
+
+## 0.1.0-alpha: flight simulation (2026-12-22)
+
+Numbers only, so there's nothing to look at. A hopper goes up 150 m, across, and lands on its mark. A launcher drops its first stage and puts a satellite in a 100 km orbit. Both match textbook formulas.
+
+## 0.2.0-alpha.1: jitter test (2026-12-22)
+
+The first pictures. The old game shook when the rocket was far from the middle of its world, by up to 103 pixels at Moon distance. The new math moves less than 0.01 pixels anywhere. The colored dots are what the test tracks.
+
+Matt: "yeah wow the new math looks so much better."
+
+![The launcher on the pad](devlog/0.2.0-alpha.1-pad.jpg)
+![The launcher at Moon distance](devlog/0.2.0-alpha.1-moon.jpg)
+
+These were taken one version later, so the launcher already has its grid fins, folding legs and nine flames.
+
+## 0.2.0-alpha: hopper (2026-12-22)
+
+The first rocket you can fly. With the hover assist on, it holds still when you let go of the keys.
+
+Matt: "i didnt think it was bad. its a really good baseline." It may be a little slow, but there was nothing nearby to judge speed by.
+
+![The hopper climbing](devlog/0.2.0-alpha-hopping.jpg)
+![The hopper back on the ground](devlog/0.2.0-alpha-landed.jpg)
+
+These were taken one version later too, with the grey buildings that were added to show speed and size.
+
+## 0.3.0-alpha.1: booster landing (2026-12-22)
+
+The launcher's first stage, from the moment it's let go 37 km up. You burn back toward the pad, fall, steer with the grid fins, and land on one engine of nine. A white ring marks the pad and a yellow cross marks where you'd come down.
+
+Matt: "flies good. feels a bit *too* guided though."
+
+![Burning back toward the pad](devlog/0.3.0-alpha.1-burning-back.jpg)
+![The landing burn](devlog/0.3.0-alpha.1-landing.jpg)
+
+## 0.3.0-alpha: whole launch (2026-12-22)
+
+Lift-off to orbit, and the booster back on the pad, in one flight. You fly one half while the autopilot flies the other, and Tab swaps between them.
+
+Matt hasn't flown this one yet. Only pretend players have.
+
+![Lifting off on nine engines](devlog/0.3.0-alpha-lifting-off.jpg)
+![The booster just after it's let go, with the second stage pulling away](devlog/0.3.0-alpha-parted.jpg)

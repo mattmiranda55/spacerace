@@ -26,7 +26,7 @@ namespace SpaceRace.Flying
 
         private BoosterFlight _booster = null!;
         private double _decideAt;
-        private bool _burning;
+        private BoosterPlayer _player = new BoosterPlayer();
 
         private Flight.Flight Flight => _booster.Flight;
 
@@ -42,7 +42,7 @@ namespace SpaceRace.Flying
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
             var results = new Results();
 
-            Time.captureDeltaTime = 1 / 30f;
+            RealTime(false);
             yield return Press(Key.R);
             FlightState? low = null;
             double started = Flight.State.Time, highest = 0;
@@ -83,7 +83,7 @@ namespace SpaceRace.Flying
             yield return Picture("9 assist off");
             yield return Press(Key.H);
 
-            Time.captureDeltaTime = 0;
+            RealTime(true);
             if (low == null) throw new InvalidOperationException($"The booster never came down to {TimedFrom} m.");
 
             _booster.StartOver();
@@ -115,44 +115,18 @@ namespace SpaceRace.Flying
         private void Restart()
         {
             _decideAt = 0;
-            _burning = false;
+            _player = new BoosterPlayer();
         }
 
         /// <summary>Four times a second, looks at the readouts and picks which keys to hold.</summary>
         private void Play()
         {
-            Flight.Flight f = Flight;
-            if (f.State.Time < _decideAt) return;
-            _decideAt = f.State.Time + DecideEvery;
-            Vec3d position = f.State.Position, up = CelestialBody.Up(position), want = _booster.Booster.Miss(f);
-            double close = 40;
-            if (!_booster.Booster.ComingDown) _burning = want.Length > 2_000;
-            else
-            {
-                if (!f.State.EngineOn) _burning = f.Altitude < 10_000 && f.FootAltitude < BoosterHandPilot.BurnHeight(f) * 1.1;
-                if (_burning)
-                {
-                    want = ToPad() - f.SurfaceVelocity.Without(up) * 2;
-                    close = 4;
-                }
-            }
-            var keys = new List<Key>();
-            if (_burning) keys.Add(Key.Space);
-            else keys.Add(Key.T);
-            if (_booster.Booster.ComingDown && f.Altitude < 25_000)
-            {
-                Quatd view = CelestialBody.Upright(position) * Quatd.FromAxisAngle(Vec3d.UnitY, _booster.View.Chase.Yaw);
-                Vec3d seen = view.InverseRotate(want);
-                if (Math.Abs(seen.X) > close) keys.Add(seen.X > 0 ? Key.D : Key.A);
-                if (Math.Abs(seen.Z) > close) keys.Add(seen.Z > 0 ? Key.S : Key.W);
-            }
-            Hold(keys.ToArray());
+            if (Flight.State.Time < _decideAt) return;
+            _decideAt = Flight.State.Time + DecideEvery;
+            Hold(_player.Keys(Flight, _booster.Booster, _booster.View.Chase.Yaw));
         }
 
-        private Vec3d ToPad() => (Flight.Body.PointAbove(GroundSite.Homebase, 0, Flight.State.Time) - Flight.State.Position)
-            .Without(CelestialBody.Up(Flight.State.Position));
-
-        private double FromPad() => ToPad().Length;
+        private double FromPad() => BoosterPlayer.ToPad(Flight).Length;
 
         private bool Landed() => Flight.State.Phase == FlightPhase.Grounded && FromPad() < OnThePad;
     }

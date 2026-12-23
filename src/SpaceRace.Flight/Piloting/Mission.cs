@@ -18,11 +18,13 @@ namespace SpaceRace.Flight
         private readonly GroundSite _pad;
         private OrbitPilot? _orbitPilot;
         private BoosterPilot? _boosterPilot;
-        private bool _ascentAssist = true, _landingAssist = true, _autopilot;
+        private bool _autopilot;
 
-        public Mission(Rocket rocket, CelestialBody body, GroundSite pad)
+        public Mission(Rocket rocket, CelestialBody body, GroundSite pad, bool ascentAssist = true, bool landingAssist = true)
         {
             _pad = pad;
+            AscentAssist = ascentAssist;
+            LandingAssist = landingAssist;
             Upper = new Flight(rocket, body, pad);
             TakeControls();
         }
@@ -57,16 +59,19 @@ namespace SpaceRace.Flight
             }
         }
 
+        public bool AscentAssist { get; private set; }
+        public bool LandingAssist { get; private set; }
+
         /// <summary>The assist for the half being flown. Each half remembers its own.</summary>
         public bool Assist
         {
-            get => Flown == MissionHalf.Upper ? _ascentAssist : _landingAssist;
+            get => Flown == MissionHalf.Upper ? AscentAssist : LandingAssist;
             set
             {
-                if (Flown == MissionHalf.Upper) _ascentAssist = value;
-                else _landingAssist = value;
-                if (Hands is LaunchHandPilot launch) launch.AscentAssist = _ascentAssist;
-                if (Hands is BoosterHandPilot landing) landing.LandingAssist = _landingAssist;
+                if (Flown == MissionHalf.Upper) AscentAssist = value;
+                else LandingAssist = value;
+                if (Hands is LaunchHandPilot launch) launch.AscentAssist = AscentAssist;
+                if (Hands is BoosterHandPilot landing) landing.LandingAssist = LandingAssist;
             }
         }
 
@@ -106,8 +111,8 @@ namespace SpaceRace.Flight
         private void TakeControls()
         {
             Hands = Flown == MissionHalf.Upper
-                ? new LaunchHandPilot(OrbitAltitude) { AscentAssist = _ascentAssist }
-                : (HandControls)new BoosterHandPilot(_pad) { LandingAssist = _landingAssist };
+                ? new LaunchHandPilot(OrbitAltitude) { AscentAssist = AscentAssist }
+                : (HandControls)new BoosterHandPilot(_pad) { LandingAssist = LandingAssist };
             if (Autopilot) return;
             if (Flown == MissionHalf.Upper) _orbitPilot = null;
             else _boosterPilot = null;

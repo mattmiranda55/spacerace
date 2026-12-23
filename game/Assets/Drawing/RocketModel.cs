@@ -35,6 +35,9 @@ namespace SpaceRace.Drawing
         public readonly List<Box> Boxes = new List<Box>();
         public readonly double Height;
         private readonly Rocket _rocket;
+        /// <summary>One for each stage, so a stage can go when it's let go.</summary>
+        private readonly Transform[] _stages;
+        private Transform? _shell;
         private readonly List<FoldingLeg> _legs = new List<FoldingLeg>();
         private readonly List<GridFin> _fins = new List<GridFin>();
         private readonly List<Transform> _flames = new List<Transform>();
@@ -44,8 +47,11 @@ namespace SpaceRace.Drawing
         {
             _rocket = rocket;
             Root = new GameObject(rocket.Id).transform;
+            _stages = rocket.Stages.Select(stage => new GameObject($"Stage {stage.Index + 1}").transform).ToArray();
+            foreach (Transform stage in _stages) stage.SetParent(Root, false);
             foreach (Rocket.PlacedPart part in rocket.Parts)
             {
+                Transform stage = _stages[part.Stage];
                 Material grey = Boxes.Count % 2 == 0 ? paints.Light : paints.Dark;
                 for (int i = 0; i < part.Count; i++)
                 {
@@ -53,31 +59,38 @@ namespace SpaceRace.Drawing
                     var at = new Vec3d(Math.Cos(angle) * part.Offset, part.Bottom, Math.Sin(angle) * part.Offset);
                     if (part.Spec.GridFin != null)
                     {
-                        _fins.Add(new GridFin(Root, part.Spec, at, paints.Dark));
+                        _fins.Add(new GridFin(stage, part.Spec, at, paints.Dark));
                         continue;
                     }
                     if (part.Spec.Leg?.UnfoldTime > 0)
                     {
-                        _legs.Add(new FoldingLeg(Root, part.Spec, at + new Vec3d(0, HingeHeight, 0), paints.Dark));
+                        _legs.Add(new FoldingLeg(stage, part.Spec, at + new Vec3d(0, HingeHeight, 0), paints.Dark));
                         continue;
                     }
                     if (part.Spec.Leg == null)
                     {
-                        Add(part.Spec.Id, at, part.Spec.Diameter, part.Spec.Length, grey);
+                        Add(stage, part.Spec.Id, at, part.Spec.Diameter, part.Spec.Length, grey);
                         continue;
                     }
                     // A leg's length stops at the bottom of its part. The foot stands lower, by its reach.
                     Vec3d foot = at - new Vec3d(0, part.Spec.Leg.Reach, 0);
-                    Add(part.Spec.Id + " foot", foot, FootWidth, FootHeight, grey);
-                    Add(part.Spec.Id, foot + new Vec3d(0, FootHeight, 0), part.Spec.Diameter, part.Spec.Length + part.Spec.Leg.Reach - FootHeight, grey);
+                    Add(stage, part.Spec.Id + " foot", foot, FootWidth, FootHeight, grey);
+                    Add(stage, part.Spec.Id, foot + new Vec3d(0, FootHeight, 0), part.Spec.Diameter, part.Spec.Length + part.Spec.Leg.Reach - FootHeight, grey);
                 }
                 Height = Math.Max(Height, part.Top);
                 if (part.Spec.Shell == null) continue;
-                Add(part.Spec.Id + " shell", new Vec3d(0, part.Top, 0), part.Spec.Diameter + 2 * ShellRoom, part.Spec.Shell.Length, paints.Light);
+                _shell = Add(stage, part.Spec.Id + " shell", new Vec3d(0, part.Top, 0), part.Spec.Diameter + 2 * ShellRoom, part.Spec.Shell.Length, paints.Light);
                 Height = Math.Max(Height, part.Top + part.Spec.Shell.Length);
             }
             int most = rocket.Stages.Max(stage => stage.Engine?.Engines ?? 0);
             for (int i = 0; i < most; i++) _flames.Add(Shapes.AddFlame(Root, paints.Flame));
+        }
+
+        /// <summary>Halfway up what's left of the rocket.</summary>
+        public double Middle(FlightState state)
+        {
+            double top = state.Fairing ? Height : _rocket.Parts.Max(part => part.Top);
+            return (_rocket.Stages[state.Stage].Bottom + top) / 2;
         }
 
         /// <summary>Puts moving parts where they'd be by now, without swinging there.</summary>
@@ -90,6 +103,8 @@ namespace SpaceRace.Drawing
         /// <summary>Draws legs, grid fins and flames as they are at a moment, some seconds after the last one drawn.</summary>
         public void Show(FlightState state, double time, double seconds)
         {
+            for (int i = 0; i < _stages.Length; i++) _stages[i].gameObject.SetActive(i >= state.Stage);
+            if (_shell != null) _shell.gameObject.SetActive(state.Fairing);
             foreach (FoldingLeg leg in _legs) leg.Swing(1 - Math.Clamp((state.LegsDownAt - time) / leg.UnfoldTime, 0, 1));
             _finsOut = Math.Clamp(_finsOut + (state.GridFinsOut ? seconds : -seconds), 0, 1);
             foreach (GridFin fin in _fins) fin.Swing(_finsOut);
@@ -176,14 +191,15 @@ namespace SpaceRace.Drawing
             }
         }
 
-        private void Add(string name, Vec3d bottom, double diameter, double length, Material material)
+        private Transform Add(Transform parent, string name, Vec3d bottom, double diameter, double length, Material material)
         {
             bottom += new Vec3d(0, Trim, 0);
             length -= 2 * Trim;
             Vector3 middle = ToUnity.Vector(bottom + new Vec3d(0, length / 2, 0));
-            Transform box = Shapes.Add(PrimitiveType.Cylinder, name, Root, middle,
+            Transform box = Shapes.Add(PrimitiveType.Cylinder, name, parent, middle,
                 new Vector3((float)diameter, (float)length, (float)diameter), material);
             Boxes.Add(new Box(box, bottom, diameter, length));
+            return box;
         }
     }
 }

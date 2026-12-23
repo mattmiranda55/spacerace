@@ -1,6 +1,7 @@
 using System.Collections;
 using System.IO;
 using SpaceRace.Flight;
+using SpaceRace.Measuring;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -30,10 +31,19 @@ namespace SpaceRace.Flying
 
         protected abstract IEnumerator Run();
 
-        protected string LastEvent()
+        protected string LastEvent() => Last(_flight.Flight);
+
+        protected static string Last(Flight.Flight flight)
         {
-            FlightEvent last = _flight.Flight.Events[_flight.Flight.Events.Count - 1];
+            FlightEvent last = flight.Events[flight.Events.Count - 1];
             return $"{last.Kind}: {last.Detail}";
+        }
+
+        /// <summary>Real time at the screen's pace for timing frames, or quickly for everything else.</summary>
+        protected static void RealTime(bool on)
+        {
+            Time.captureDeltaTime = on ? 0 : 1 / 30f;
+            RunInfo.PaceToScreen(on);
         }
 
         protected void Hold(params Key[] keys) => InputSystem.QueueStateEvent(_keyboard, new KeyboardState(keys));
@@ -49,6 +59,7 @@ namespace SpaceRace.Flying
 
         protected IEnumerator Picture(string name)
         {
+            _flight.WriteTextNow();
             yield return new WaitForEndOfFrame();
             Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes($"{Path.ChangeExtension(SavePath, null)} {name}.png", picture.EncodeToPNG());

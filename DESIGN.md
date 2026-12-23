@@ -53,7 +53,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 ## Versions
 
-Each version is played or checked before the next one starts.
+Each version is played or checked before the next one starts, and gets an entry with a picture or two in DEVLOG.md.
 
 | Version | What it adds |
 | --- | --- |

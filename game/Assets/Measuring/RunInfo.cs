@@ -30,6 +30,12 @@ namespace SpaceRace.Measuring
             return at < 0 ? null : args[at + 1];
         }
 
+        /// <summary>
+        /// Draws one frame each time the screen refreshes, as in play. Flat out, frames overlap on the graphics chip
+        /// and the average hides the ones a player would see stutter.
+        /// </summary>
+        public static void PaceToScreen(bool on) => QualitySettings.vSyncCount = on ? 1 : 0;
+
         public static void RunFlatOut()
         {
             QualitySettings.vSyncCount = 0;

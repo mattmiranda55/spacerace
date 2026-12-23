@@ -17,13 +17,15 @@ namespace SpaceRace.Flying
 
         private readonly HandPilot _pilot = new HandPilot();
         private Rocket _rocket = null!;
+        private RocketModel _model = null!;
 
         protected override HandControls Pilot => _pilot;
 
         private void Start()
         {
             string[] args = Environment.GetCommandLineArgs();
-            string? other = _sceneChosen ? null : args.Contains("-jitter") ? JitterTest.JitterTest.Scene : args.Contains("-booster") ? BoosterFlight.Scene : null;
+            string? other = _sceneChosen ? null : args.Contains("-jitter") ? JitterTest.JitterTest.Scene : args.Contains("-booster") ? BoosterFlight.Scene
+                : args.Contains("-launch") ? LaunchFlight.Scene : null;
             _sceneChosen = true;
             if (other != null)
             {
@@ -32,12 +34,12 @@ namespace SpaceRace.Flying
                 return;
             }
             _rocket = StockParts.Load().Build("HP-1");
-            Begin(_rocket, 20);
+            _model = new RocketModel(_rocket, Paints);
+            Begin(20);
         }
 
-        protected override Flight.Flight NewFlight() => new Flight.Flight(_rocket, CelestialBody.Earth, GroundSite.Homebase);
-
-        protected override HandControls NewPilot() => _pilot;
+        protected override FlightView NewView() => new SoloView(
+            new FlightClock(new Flight.Flight(_rocket, CelestialBody.Earth, GroundSite.Homebase), _pilot), _model, Pad, Ground, Lens);
 
         protected override void Measure(string path) => gameObject.AddComponent<HopperMeasure>().Begin(this, path);
 
