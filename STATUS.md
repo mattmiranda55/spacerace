@@ -1,10 +1,10 @@
 # Status
 
-**Now:** `0.6.0-alpha.3`, rockets from the VAB fly, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something, flies it and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.4`, every rocket part modeled again, timed on an M5 MacBook Pro (2026-12-23). **Next:** fixed fins and a side coupler, taken from the old game's shapes, with the flight code they need. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2` and `0.6.0-alpha.3`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3` and `0.6.0-alpha.4`.
 
 ## The VAB
 
@@ -46,6 +46,11 @@ Every flight and the base screen now use the look Matt picked: a model for each 
 - The pad has a flame pit. Four posts and two tower arms hold the rocket until its engines light, then they get out of the way. A lid covers the pit after that, and in the hopper and booster flights.
 - An arm higher than 4 m below the rocket's tip stays swung away, so rockets under about 20 m are held by one arm.
 - The noise in the look test's materials was saved wrong, so its mean was 0.26 instead of 0.5. Surfaces came out flatter than in Blender, with a few pale specks. They now match.
+
+- The rocket parts were modeled again from the shapes in Matt's old Godot game. Every part keeps its size, weight and place, so rockets fly the same.
+- The satellite launcher without its legs and fins went from about 34,000 triangles to 62,000.
+- Two copies of the same part have the same streaks, so stacked long tanks match if you look closely.
+- The old game also has solid boosters, more noses, wider parts, capsules and satellites. None of those are here yet.
 
 Not finished:
 
@@ -163,6 +168,8 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - `0.5.1-alpha` has had one run of each flight so far, and none was slow.
 - `0.6.0-alpha.3` had two launches, on battery and without losing focus. The parting took 42.5 and 12.5 ms and the landing 41.8 and 41.6 ms. The hopper took 13.3 ms and the booster's landing 32.7 ms. The flight code isn't slower: the same landing tests used 4.4 s of processor time before this version and 4.6 s after, and vary by more than that.
 - Lifting off with side boosters took from 9.3 to 16.7 ms in ten runs, and was over 11.1 ms in six. The slow frames are single missed refreshes spread over the whole lift-off. The graphics chip took 6.0 to 7.8 ms in the slow runs and 5.4 to 5.9 ms in the good ones, and why it varies isn't known. Dropping the boosters took 9.2 to 9.4 ms every time.
+- `0.6.0-alpha.4` had one run of each flight, on battery, and all of them kept their slowest 1% under 11.1 ms. The VAB run lost focus.
+- The new parts don't explain the slow lift-offs with side boosters. That flight was run with `0.6.0-alpha.3` and `0.6.0-alpha.4` in turn, four times each, and both averaged 27 slow frames. Both were slow in all eight runs, from 12.7 to 20.7 ms. In the full set of runs right after, the same app took 9.3 ms, so it depends on something about the computer. A first try at the parts, with 75,000 triangles, looked slightly slower, so they were trimmed.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.

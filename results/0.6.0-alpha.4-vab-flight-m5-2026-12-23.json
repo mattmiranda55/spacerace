@@ -1,0 +1,60 @@
+{
+  "Date": "2026-12-23 16:00",
+  "Version": "0.6.0-alpha.4",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 656,
+    "TooSlow": 5,
+    "Fps": 119.26439163172255,
+    "AverageMs": 8.3847323272138752,
+    "Slowest1PercentMs": 9.3256663531064987,
+    "SlowestMs": 22.144416347146034,
+    "GpuMs": 5.7889072661953653,
+    "SlowAt": [
+      0.05,
+      2.03,
+      2.14,
+      2.86,
+      2.87
+    ]
+  },
+  "Parting": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 944,
+    "TooSlow": 1,
+    "Fps": 120.12433493032623,
+    "AverageMs": 8.3247079001936939,
+    "Slowest1PercentMs": 9.0777138248085976,
+    "SlowestMs": 16.534170135855675,
+    "GpuMs": 5.42719729879783,
+    "SlowAt": [
+      5.27
+    ]
+  },
+  "SteeredTo": 19.999179498340979,
+  "StockHighestKm": 635.39007656764841,
+  "BoosterApart": 6.8961952460335034,
+  "EmptyStays": true,
+  "OnThePad": true,
+  "LiftedOff": true,
+  "Steered": true,
+  "StageParted": true,
+  "FairingGone": true,
+  "SatelliteGone": true,
+  "StillInTheVab": true,
+  "BoostersLit": true,
+  "BoostersParted": true,
+  "CoreLit": true,
+  "FlewStraight": true,
+  "BoostersCrashed": true,
+  "StartedAgain": true,
+  "LostFocus": false,
+  "Passed": true
+}

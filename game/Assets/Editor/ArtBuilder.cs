@@ -23,7 +23,7 @@ namespace SpaceRace.Editor
         private sealed class Paint
         {
             public string name = "", a = "", b = "";
-            public float rough, metal, glow, scale, bump, lo, hi;
+            public float rough, metal, glow, scale, bump, lo, hi, streak;
             public float[] stretch = { };
             public string[]? blend;
         }
@@ -113,6 +113,7 @@ namespace SpaceRace.Editor
                 material.SetVector("_Lumps", new Vector4(paint.stretch[0], paint.stretch[2], paint.stretch[1], 0) * paint.scale);
                 material.SetVector("_Mix", new Vector4(paint.lo, paint.hi, 0, 0));
                 material.SetFloat("_Bump", paint.bump * 0.12f / paint.scale);
+                material.SetFloat("_Streak", paint.streak);
                 material.SetTexture("_Noise", noise);
                 material.SetFloat("_Cull", (float)(TwoSided.Contains(paint.name) ? CullMode.Off : CullMode.Back));
                 made.Add(paint.name, material);

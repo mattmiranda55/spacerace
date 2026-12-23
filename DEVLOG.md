@@ -121,3 +121,13 @@ It's flown by hand only, with nothing helping. A tall rocket with no fins flips 
 
 ![Two side boosters lifting off](devlog/0.6.0-alpha.3-boosters.jpg)
 ![The boosters let go and the middle engine lit](devlog/0.6.0-alpha.3-parting.jpg)
+
+## 0.6.0-alpha.4: rocket parts from the old game (2026-12-23)
+
+Matt: "the one thing we did right in my godot game is the models." So every rocket part was modeled again from the old game's shapes: ribbed tank ends, hatches, a clamp band on the decoupler, pumps and pipes over the engine bells, and painted words. They got this game's cream, bare steel and black checks, and they look used, with dirt under the seams and streaks down the sides.
+
+Nothing about how they fly changed. The old game's parts cut from NASA models will be designed from scratch when they're needed.
+
+![The second stage's engine in its truss, in Blender](devlog/0.6.0-alpha.4-close.jpg)
+![The satellite launcher in the VAB](devlog/0.6.0-alpha.4-vab.jpg)
+![Side boosters let go](devlog/0.6.0-alpha.4-parting.jpg)

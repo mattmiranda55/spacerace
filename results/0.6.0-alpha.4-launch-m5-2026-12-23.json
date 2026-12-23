@@ -1,0 +1,103 @@
+{
+  "Date": "2026-12-23 15:52",
+  "Version": "0.6.0-alpha.4",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1788,
+    "TooSlow": 3,
+    "Fps": 119.83638158460646,
+    "AverageMs": 8.3447112369125023,
+    "Slowest1PercentMs": 9.29837767034769,
+    "SlowestMs": 24.983581155538559,
+    "GpuMs": 5.1189903523861178,
+    "SlowAt": [
+      0.04,
+      0.31,
+      7.96
+    ]
+  },
+  "Parting": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1621,
+    "TooSlow": 15,
+    "Fps": 118.96395162459184,
+    "AverageMs": 8.4059077253557142,
+    "Slowest1PercentMs": 10.030045174062252,
+    "SlowestMs": 23.647753521800041,
+    "GpuMs": 4.6024792822661063,
+    "SlowAt": [
+      0.02,
+      0.09,
+      0.8,
+      1.87,
+      2.0,
+      2.03,
+      2.09,
+      2.12,
+      2.59,
+      3.43,
+      3.69,
+      4.77,
+      6.19,
+      6.54,
+      9.78
+    ]
+  },
+  "Landing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 5615,
+    "TooSlow": 14,
+    "Fps": 119.72087556377257,
+    "AverageMs": 8.3527621669232026,
+    "Slowest1PercentMs": 9.3315476551651955,
+    "SlowestMs": 25.983333587646484,
+    "GpuMs": 5.0971727292956324,
+    "SlowAt": [
+      0.05,
+      2.18,
+      2.29,
+      6.72,
+      7.98,
+      10.39,
+      10.7,
+      17.28,
+      21.34,
+      21.65,
+      32.97,
+      38.42,
+      42.88,
+      46.3
+    ]
+  },
+  "WithPictures": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.0 m/s sideways, 2.3 deg tilt",
+    "LowestKm": 99.6675901923246,
+    "HighestKm": 99.799345924100834,
+    "BoosterFromPad": 3.4276264621583068,
+    "Seconds": 326.35999999999314,
+    "Worked": true
+  },
+  "Timed": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.1 m/s sideways, 0.1 deg tilt",
+    "LowestKm": 99.658367469307379,
+    "HighestKm": 99.7557041956227,
+    "BoosterFromPad": 3.6329201028409397,
+    "Seconds": 327.03999999999252,
+    "Worked": true
+  },
+  "EngineSoundLevel": 0.093054254352509982,
+  "WentFaster": true,
+  "KeysWork": true,
+  "LostFocus": false,
+  "Passed": true
+}

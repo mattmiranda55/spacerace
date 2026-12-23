@@ -86,7 +86,9 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn.
 - Engines, crashes and stages parting will use real recordings, because the ones made in code sound tinny near the ground. Wind stays in code. Code also sets how loud and how muffled everything is, from throttle, distance and air. Each recording needs a license that allows selling the game, and its source and license get written down here in the repo.
 - Menus look like a 1960s travel poster: crooked orange signs in script, teal panels with a mustard edge, and round buttons. Fonts are Jost, Yellowtail and Courier Prime, which are free to use in a game that's sold. Their licenses are in `game/Assets/Menus/Fonts` and go out with the app.
-- No code or art from the old game. Its part numbers are starting points.
+- Rocket parts take their shapes from Matt's old Godot game: ribbed tank ends, hatches, clamps, painted words, hooped engine bells. They're modeled again here at this game's sizes and in its colors. The old files aren't used, and neither is any of the old game's code.
+- Everything on a rocket is our own design. In the old game the nuclear generator, two dishes and the small thrusters were cut from NASA models, so those get designed from scratch to match the rest. The small thrusters are done.
+- Rockets look used. Dirt gathers under seams and runs down in streaks. The model says where the seams are, and the shader does the rest.
 
 ## Menus
 
@@ -116,6 +118,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.1` | VAB you can go into and build in freely. Its rockets don't fly yet |
 | `0.6.0-alpha.2` | New VAB screen with almost no text, and staging in two views |
 | `0.6.0-alpha.3` | Rockets from the VAB fly, with stages in the player's order |
+| `0.6.0-alpha.4` | Rocket parts modeled again from the old game's shapes, with dirt and streaks |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

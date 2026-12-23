@@ -140,7 +140,6 @@ K = Build(s, 'Posts')
 for k in range(4): a = k * math.pi / 2; K.lathe([(.2, .1), (.2, .3), (.13, .4)], 16, redlead, (1.75 * math.cos(a), 1.75 * math.sin(a), 0)); K.beam((1.75 * math.cos(a), 1.75 * math.sin(a), .2), (.86 * math.cos(a), .86 * math.sin(a), BASE + 1.1), .11, redlead, 10, .07); K.beam((1.05 * math.cos(a), 1.05 * math.sin(a), BASE + 1.0), (.8 * math.cos(a), .8 * math.sin(a), BASE + 1.0), .09, brass, 12)
 K.done()
 C = Build(s, 'Pit cover'); C.lathe([(1.42, .1), (1.42, .185), (.05, .2)], 48, metal); C.lathe([(1.3, .18), (1.3, .2), (1.22, .2)], 48, orange, cap=False); C.done()
-exec(open(ROOT + 'art/outer-banks/parts.py').read())
 
 h = Build(s, 'Buildings'); D = Vector((-36, 44, 0))
 h.lathe([(11.5, -1), (11.5, 1.6), (11.0, 1.8)], 96, conc, D); h.lathe([(10.2, 1.8), (10.2, 3.3)], 96, mat('Dome glass', '#0E1A1E', .06), D); h.lathe([(9.6, 1.8), (9.6, 3.2)], 64, warm, D)
@@ -164,4 +163,4 @@ for x in (-1.6, 1.6):
     for y in (-.8, .8): v.beam(at(x, y - .13, .56), at(x, y + .13, .56), .41, tyre, 28); v.beam(at(x, y - .15, .56), at(x, y + .15, .56), .2, chrome, 20)
 v.done(.05)
 f = Build(s, 'People'); suit, hat = mat('Coverall', '#E8E1D0', .8), mat('Hard hat', '#C8431C', .35); person(f, (-23.5, 27.6, 0), suit, hat); person(f, (-22.6, 28.0, 0), mat('Coverall teal', '#26595B', .85), hat); f.done()
-
+exec(open(ROOT + 'art/outer-banks/parts.py').read())

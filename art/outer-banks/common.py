@@ -13,6 +13,7 @@ def linear(h):
 
 def node(m, kind): return next(n for n in m.node_tree.nodes if n.type == kind)
 
+GRIME = (.3, .26, .22)  # What dirt leaves of a paint's color. Surface.shader has the same numbers.
 MADE = {}
 def mat(name, color, rough=0.6, metal=0.0, glow=0.0):
     if name in MADE: raise ValueError(f'Two materials are called {name}')
@@ -39,16 +40,28 @@ def mottle(m, a, b, scale, detail=6, bump=0.0, stretch=(1, 1, 1), lo=0.35, hi=0.
         bn = n.new('ShaderNodeBump'); bn.inputs['Strength'].default_value = bump; l.new(tx.outputs[0], bn.inputs['Height']); l.new(bn.outputs[0], p.inputs['Normal'])
     return m
 
+def worn(m, streak):
+    """Darkens a paint by its model's 'Grime' and in streaks running down. streak is how dark the streaks get."""
+    MADE[m.name]['streak'] = streak
+    t = m.node_tree; n = t.nodes; l = t.links; into = node(m, 'BSDF_PRINCIPLED').inputs['Base Color']; paint = into.links[0].from_socket
+    co = n.new('ShaderNodeTexCoord'); mp = n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (8, 8, .35); tx = n.new('ShaderNodeTexNoise'); tx.inputs['Scale'].default_value = 1
+    l.new(co.outputs['Object'], mp.inputs[0]); l.new(mp.outputs[0], tx.inputs['Vector'])
+    run = n.new('ShaderNodeMapRange'); run.inputs['From Min'].default_value = .45; run.inputs['From Max'].default_value = .75; run.inputs['To Max'].default_value = streak; l.new(tx.outputs[0], run.inputs['Value'])
+    at = n.new('ShaderNodeVertexColor'); at.layer_name = 'Grime'; add = n.new('ShaderNodeMath'); add.operation = 'MULTIPLY_ADD'; add.use_clamp = True; add.inputs[1].default_value = .6; l.new(at.outputs[0], add.inputs[0]); l.new(run.outputs[0], add.inputs[2])
+    mix = n.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'; a, b = (i for i in mix.inputs if i.type == 'RGBA'); b.default_value = (*GRIME, 1)
+    l.new(add.outputs[0], next(i for i in mix.inputs if i.type == 'VALUE' and i.enabled)); l.new(paint, a); l.new(next(o for o in mix.outputs if o.type == 'RGBA'), into)
+    return m
+
 class Build:
     """Collects simple shapes into one object."""
-    def __init__(s, scene, name): s.scene, s.name, s.v, s.f, s.m, s.smooth, s.mats = scene, name, [], [], [], [], []
+    def __init__(s, scene, name): s.scene, s.name, s.v, s.f, s.m, s.smooth, s.mats, s.sure, s.grime = scene, name, [], [], [], [], [], set(), {}
     def _i(s, m):
         if m not in s.mats: s.mats.append(m)
         return s.mats.index(m)
     def face(s, idx, m, smooth=False): s.f.append(idx); s.m.append(s._i(m)); s.smooth.append(smooth)
-    def lathe(s, prof, segs, m, at=(0, 0, 0), smooth=True, turn=0.0, cap=True):
-        """prof is (radius, height) from the bottom up. m is a material, or a function of (segment, ring)."""
-        b = len(s.v)
+    def lathe(s, prof, segs, m, at=(0, 0, 0), smooth=True, turn=0.0, cap=True, sure=False, grime=None):
+        """prof is (radius, height) from the bottom up. m is a material, or a function of (segment, ring). sure keeps the way it faces: outward going up, inward going down. grime is a function of height."""
+        b, first = len(s.v), len(s.f)
         for r, z in prof:
             for k in range(segs):
                 a = 2 * math.pi * k / segs + turn; s.v.append((at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + z))
@@ -56,6 +69,8 @@ class Build:
         for j in range(len(prof) - 1):
             for k in range(segs):
                 q = (k + 1) % segs; s.face((b + j * segs + k, b + j * segs + q, b + (j + 1) * segs + q, b + (j + 1) * segs + k), pick(k, j), smooth)
+        if sure: s.sure.update(range(first, len(s.f)))
+        if grime: s.grime.update({b + j * segs + k: grime(z) for j, (r, z) in enumerate(prof) for k in range(segs)})
         if cap:
             s.face(tuple(b + k for k in reversed(range(segs))), pick(0, 0)); t = b + (len(prof) - 1) * segs; s.face(tuple(t + k for k in range(segs)), pick(0, len(prof) - 2))
     def ball(s, at, r, m, segs=16, rings=8, squash=1.0, smooth=True, half=False):
@@ -84,7 +99,11 @@ class Build:
         me = bpy.data.meshes.new(s.name); me.from_pydata(s.v, [], s.f); [me.materials.append(m) for m in s.mats]
         me.polygons.foreach_set('material_index', s.m); me.polygons.foreach_set('use_smooth', s.smooth); me.update()
         o = bpy.data.objects.new(s.name, me); s.scene.collection.objects.link(o)
-        import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        import bmesh; bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.index not in s.sure]); bm.to_mesh(me); bm.free()
+        # Unity reads a missing color as white, which would be all dirt.
+        if any('streak' in MADE.get(m.name, ()) for m in s.mats):
+            c = me.color_attributes.new('Grime', 'FLOAT_COLOR', 'POINT')
+            for i, d in enumerate(c.data): g = s.grime.get(i, 0); d.color = (g, g, g, 1)
         if bevel:
             b = o.modifiers.new('Bevel', 'BEVEL'); b.width = bevel; b.segments = 2; b.limit_method = 'ANGLE'
         return o

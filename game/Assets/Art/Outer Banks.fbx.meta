@@ -214,6 +214,36 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Wet sand
     second: {fileID: 2100000, guid: f8de7f90d0d424b988d0808413612a8d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn black
+    second: {fileID: 2100000, guid: 8547db4c7a56b467795f875d830e2228, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn brass
+    second: {fileID: 2100000, guid: 7d3652b60eac044629e658bffed6c548, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn cream
+    second: {fileID: 2100000, guid: 788f87ed8ca9345b5b132bfd99cdf50d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn metal
+    second: {fileID: 2100000, guid: 65e81f22708604ac9900842b76a5e25c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn orange
+    second: {fileID: 2100000, guid: 20429b15bfc79471b94966c0db3ad52d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn steel
+    second: {fileID: 2100000, guid: 4d1a4044ff29041dbba2050cc58cd2e9, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

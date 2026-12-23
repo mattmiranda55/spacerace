@@ -11,6 +11,7 @@ Shader "Space Race/Surface"
         _Lumps ("Lumps per meter, each way", Vector) = (1, 1, 1, 0)
         _Mix ("Where A ends and B starts", Vector) = (0.35, 0.65, 0, 0)
         _Bump ("Bump height, meters", Float) = 0
+        _Streak ("How dark streaks of dirt get. Over 0, vertex color is dirt too", Range(0, 1)) = 0
         [NoScaleOffset] _Noise ("Noise", 3D) = "" {}
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
 
@@ -31,7 +32,7 @@ Shader "Space Race/Surface"
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ColorB, _Glow, _ScrubA, _ScrubB, _WetA, _WetB;
             float4 _Lumps, _Mix;
-            half _Rough, _Metal;
+            half _Rough, _Metal, _Streak;
             float _Bump, _Cull, _Dune;
         CBUFFER_END
         TEXTURE3D(_Noise);
@@ -112,6 +113,13 @@ Shader "Space Race/Surface"
                     color = lerp(color, lerp(_WetA.rgb, _WetB.rgb, mottled), p.color.g);
                     rough = lerp(rough, 0.35, p.color.g);
                 #endif
+                if (_Streak > 0)
+                {
+                    float run = SAMPLE_TEXTURE3D(_Noise, sampler_Noise, p.own * float3(1, 0.044, 1)).r;
+                    half dirt = saturate(p.color.r * 0.6 + smoothstep(0.45, 0.75, run) * _Streak);
+                    color *= lerp(1, half3(0.3, 0.26, 0.22), dirt);
+                    rough = lerp(rough, 0.8, dirt);
+                }
                 float3 normal = Facing(p.normal, front);
                 if (_Bump > 0) normal = Bumped(normal, p.world, lump * _Bump);
 
