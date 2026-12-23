@@ -37,12 +37,14 @@ namespace SpaceRace.JitterTest
         private FlightView _view = null!;
         private Place _place = Place.All[0];
         private bool _measuring, _turning;
+        private Effects _effects = null!;
 
         private void Start()
         {
             _parts = StockParts.Load();
             _stage = new Place.Stage(new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints),
                 new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints), _lens, NewModel);
+            _effects = new Effects(CelestialBody.Earth, 2, _paints);
             Open(_place);
 
             string? path = RunInfo.PathAfter("-measure");
@@ -77,6 +79,8 @@ namespace SpaceRace.JitterTest
             _stage.Pad.Root.gameObject.SetActive(place.ShowsGround);
             _stage.Ground.Root.gameObject.SetActive(place.ShowsGround);
             PaintDots(_view);
+            _effects.Clear();
+            _view.Effects = _effects;
             _view.Chase.Focus = _view.Rocket.Middle(_view.Flight.State);
             _view.Chase.Distance = 30;
             _view.Chase.Pitch = 0.2;
@@ -84,6 +88,13 @@ namespace SpaceRace.JitterTest
             // Over the camera's right shoulder, so flickering surfaces are lit well enough to see.
             Vec3d sun = CelestialBody.Upright(_view.Now.Base).Rotate(new Vec3d(0.6, 0.7, 1));
             _sun.transform.rotation = Quaternion.LookRotation(-ToUnity.Vector(sun));
+        }
+
+        /// <summary>Without flame, smoke or camera shake, which move on purpose.</summary>
+        private void OpenPlain(Place place)
+        {
+            Open(place);
+            _view.Effects = null;
         }
 
         private void LateUpdate()
@@ -167,7 +178,7 @@ namespace SpaceRace.JitterTest
         /// <summary>Moves the rocket sideways by exactly the limit and back, every other frame, to see what the pictures make of it.</summary>
         private double ReadKnownShake()
         {
-            Open(Place.All[0]);
+            OpenPlain(Place.All[0]);
             _view.Chase.Bolted = true;
             double metersPerPixel = 2 * Math.Tan(_lens.fieldOfView * Constants.Degree / 2) * _view.Chase.Distance / Height;
             bool aside = false;
@@ -187,7 +198,7 @@ namespace SpaceRace.JitterTest
         {
             var shaking = new Results.Shaking();
 
-            Open(place);
+            OpenPlain(place);
             _view.Placed = placed;
             var points = new PointShake(_view);
             foreach (double seconds in UnevenFrames(place.Frames))
@@ -199,7 +210,7 @@ namespace SpaceRace.JitterTest
             shaking.MovingCameraShakePx = points.Shake;
             shaking.MovingCameraErrorPx = points.Error;
 
-            Open(place);
+            OpenPlain(place);
             _view.Placed = placed;
             _view.Chase.Bolted = true;
             using var picture = new PictureShake(Width, Height);

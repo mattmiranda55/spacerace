@@ -11,7 +11,7 @@ namespace SpaceRace.Flying
         private const string AssistKeys = "Space  light the engine\nCtrl  stop the engine\nW A S D  steer off the path\n";
         private const string HandKeys = "Space / Ctrl  throttle up / down\nW A S D  swing the nose\n";
         private const string OtherKeys = "P  autopilot on or off\nH  assist on or off\nT  hold to go faster between burns\n";
-        private const string ContractKeys = "R  buy another rocket\nMouse  look, scroll to zoom\nEsc  free the mouse\nB  back to base";
+        private const string ContractKeys = "R  buy another rocket\nMouse  look, scroll to zoom\nEsc  free the mouse\nM  sound on or off\nB  back to base";
 
         private readonly BoosterPanel _booster;
         private readonly Contract? _contract;

@@ -14,6 +14,12 @@ namespace SpaceRace.Drawing
         public readonly GroundModel Ground;
         public readonly Camera Lens;
         private readonly bool[] _drawn;
+        private readonly int[] _eventsSeen;
+
+        /// <summary>Flame, smoke and camera shake. Null leaves them out, for measuring how steady the rest is.</summary>
+        public Effects? Effects;
+        /// <summary>What happened since the last frame, and to which rocket.</summary>
+        public readonly List<(int rocket, FlightEvent what)> News = new List<(int, FlightEvent)>();
 
         /// <summary>Turns a 64-bit position into a drawn one. The jitter test swaps in the old game's mistake.</summary>
         public Func<Vec3d, Vec3d, Vector3> Placed = ToUnity.Position;
@@ -22,6 +28,7 @@ namespace SpaceRace.Drawing
         {
             Pad = pad; Ground = ground; Lens = lens; Rockets = rockets;
             _drawn = new bool[rockets.Length];
+            _eventsSeen = new int[rockets.Length];
         }
 
         /// <summary>Which rocket the camera is on.</summary>
@@ -38,15 +45,29 @@ namespace SpaceRace.Drawing
         public void Frame(double seconds)
         {
             Advance(seconds);
+            ReadNews();
 
             Chase.Follow(Now);
-            Lens.transform.SetPositionAndRotation(Vector3.zero, ToUnity.Rotation(Chase.Attitude));
+            Effects?.Advance(this, seconds);
+            Quatd look = Effects == null ? Chase.Attitude : Chase.Attitude * Effects.Shake;
+            Lens.transform.SetPositionAndRotation(Vector3.zero, ToUnity.Rotation(look));
 
             for (int i = 0; i < Rockets.Count; i++) DrawRocket(i, seconds);
+            Effects?.Draw(Chase.Position, Now.Time);
             if (Pad.Root.gameObject.activeSelf) Place(Pad.Root, Pad.At(Now.Time));
             if (!Ground.Root.gameObject.activeSelf) return;
             Ground.Follow(Now.Base, Now.Time);
             Place(Ground.Root, Ground.At(Now.Time));
+        }
+
+        private void ReadNews()
+        {
+            News.Clear();
+            for (int i = 0; i < Rockets.Count; i++)
+            {
+                if (!(FlightOf(i) is Flight.Flight flight)) continue;
+                for (; _eventsSeen[i] < flight.Events.Count; _eventsSeen[i]++) News.Add((i, flight.Events[_eventsSeen[i]]));
+            }
         }
 
         private void DrawRocket(int i, double seconds)
@@ -57,7 +78,7 @@ namespace SpaceRace.Drawing
             if (!_drawn[i]) Rockets[i].Settle(flight.State);
             _drawn[i] = true;
             Place(Rockets[i].Root, NowOf(i));
-            Rockets[i].Show(flight.State, NowOf(i).Time, seconds);
+            Rockets[i].Show(flight.State, NowOf(i).Time, seconds, Effects == null ? (Exhaust?)null : Exhaust.Of(flight, NowOf(i)));
         }
 
         private void Place(Transform thing, Placement pose) =>

@@ -1,10 +1,18 @@
 # Status
 
-**Now:** `0.4.0-alpha`, the full loop: contract, build, launch, recover, get paid, save. Built and checked on an M5 MacBook Pro (2026-12-22). Matt called it a good baseline. **Next:** a small pass on flame, smoke, sound and camera shake.
+**Now:** `0.4.1-alpha`, flame, smoke, sound and camera shake on top of the full loop. Built and checked on an M5 MacBook Pro (2026-12-22), and waiting for Matt to fly it. **Next:** one finished scene to approve.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha` and `0.4.0-alpha`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha` and `0.4.1-alpha`.
+
+## To finish `0.4.1-alpha`
+
+Matt has to fly it with the sound on, and say:
+
+- Do the engines, wind, stage parting, landing and crash sound right? Nobody has listened to them. Only their loudness, pitch and loops have been measured.
+- Is the camera shake too much, too little, or something to be able to turn off?
+- Does the dust hide too much of the pad while landing?
 
 ## Still to hear from Matt about `0.4.0-alpha`
 
@@ -33,6 +41,8 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 
 ## Works
 
+- Flame, smoke, dust, flame light, sound and camera shake, all from one description of each engine's exhaust. Flames spread and fade as the air thins, smoke stops near 26 km, and space leaves a dull rumble. Dust shows when an engine is low. A crash makes a cloud. M turns the sound off, and the game remembers. It's also silent while another window is in front.
+- Smoke hangs in the air as the planet turns, never goes underground, and never runs out of room in a long burn. Tests check all three.
 - The full loop in Unity. A test plays it with a career of its own: it changes the rocket, calls a launch off and gets the money back, flies a contract on autopilot, gets paid, crashes the next one and buys another. The money and the save matched at every step.
 - Changed rockets: all five contracts can be done on autopilot with the booster coming home. Pretend players flew six changed rockets by hand, to orbits from 100 to 200 km.
 - The build screen's line about the autopilot comes from flying the whole launch in the background.
@@ -48,7 +58,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - A flight can be saved partway and carries on identically.
 - Orbits match worked examples from Curtis and Vallado. Thrust, turning, falling, drag and the rocket equation match their formulas.
 
-- No jitter in Unity. OR-1 or its booster was drawn with the camera 30 m away, for 300 uneven frames at each place, and 1,500 for the landing burn so it goes from lighting the engine to standing still. The last two places draw both halves. Numbers are the most anything on screen moved from one frame to the next that it shouldn't have, in pixels at 1080p. The test fails above 0.1.
+- No jitter in Unity. OR-1 or its booster was drawn with the camera 30 m away, for 300 uneven frames at each place, and 1,500 for the landing burn so it goes from lighting the engine to standing still. The last two places draw both halves. Flame, smoke and camera shake are left out, because they move on purpose. Numbers are the most anything on screen moved from one frame to the next that it shouldn't have, in pixels at 1080p. The test fails above 0.1.
 
 | Place | Engine | From Earth's center | Moving camera | Real pictures | Old game's way |
 | --- | --- | --- | --- | --- | --- |
@@ -62,16 +72,18 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 | Halves parting | on | 673 km | 0.0005 | 0.0006 | 5.3 |
 | Just swapped to the booster | on | 675 km | 0.0003 | 0.0015 | 3.9 |
 
-- Speed at 1080p in `0.4.0-alpha`, plugged in, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
+- Speed at 1080p in `0.4.1-alpha`, with flame, smoke, shake and sound, plugged in, drawing one frame for each refresh of a 120 Hz screen, as in play. 90 fps allows 11.1 ms. Speeds saved before `0.3.0-alpha` were drawn as fast as possible, which hid missed refreshes, so they don't compare. The numbers are in `results/`, by version.
 
 | Flight | Slowest 1% of frames | Slowest frame | Frames over 11.1 ms |
 | --- | --- | --- | --- |
-| Hopper, one hop | 9.3 ms | 25.1 ms | 6 of 4,176 |
-| Booster, first 12 s | 9.3 ms | 25.0 ms | 3 of 1,437 |
-| Booster, last 6 km | 9.3 ms | 16.7 ms | 2 of 5,715 |
-| Launch, first 15 s | 9.3 ms | 10.3 ms | 0 of 1,790 |
-| Launch, halves parting | 16.7 ms | 18.4 ms | 23 of 1,612 |
-| Launch, booster's last 6 km | 16.7 ms | 25.0 ms | 198 of 5,433 |
+| Hopper, one hop | 9.3 ms | 32.5 ms | 5 of 4,171 |
+| Booster, first 12 s | 9.2 ms | 16.6 ms | 2 of 1,438 |
+| Booster, last 6 km | 9.3 ms | 25.0 ms | 4 of 5,713 |
+| Launch, first 15 s | 9.3 ms | 16.7 ms | 1 of 1,789 |
+| Launch, halves parting | 16.7 ms | 16.8 ms | 60 of 1,576 |
+| Launch, booster's last 6 km | 9.4 ms | 17.6 ms | 43 of 5,587 |
+
+  The launch window lost focus during that run. The other flights kept it.
 
 ## Not in yet
 
@@ -96,7 +108,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Sideways air forces are for slender rockets below the speed of sound and are only rough above it.
 - The formulas for fixed fins are in, but no stock rocket has them and no test covers them.
 - Identical flights are only proven on the same computer. A Mac and a Linux machine printed the same numbers for the satellite launch, but only to the digits shown. Co-op will need an exact check, including on a PC.
-- The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it.
+- The landing at the end of a whole launch is over the 11.1 ms limit in some runs. Its slowest 1% took 9.4, 15.9, 16.7 and 16.7 ms in four runs, and 41 ms in a fifth where the window lost focus. The same landing in the booster scene is fine. The halves parting took 9.1, 16.6, 9.3 and 16.7 ms. The cause isn't known. Losing focus doesn't explain it: both 16.7 ms runs kept it. Five runs of `0.4.1-alpha` were the same mix: landing took 16.7, 9.3, 40.0, 8.9 and 9.4 ms, and parting took 16.7, 16.7, 8.9, 8.8 and 16.7 ms. The last three lost focus.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.
 - Letting the satellite go before it's in orbit loses it, and nothing stops a player pressing X twice.

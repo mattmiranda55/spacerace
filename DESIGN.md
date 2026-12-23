@@ -58,7 +58,9 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 ## Art
 
-- Grey boxes at real size, with fixed attachment points, until the loop is fun. After `0.4.0-alpha` comes a small pass on flame, smoke, sound and camera shake, because they change how flying feels. Then one finished scene to approve, which has to look right and hit 60 fps.
+- Grey boxes at real size, with fixed attachment points, until the loop is fun. `0.4.1-alpha` adds flame, smoke, sound and camera shake, because they change how flying feels. Then one finished scene to approve, which has to look right and hit 60 fps.
+- Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn.
+- Sounds are worked out in code from random numbers. No sound files.
 - No code or art from the old game. Its part numbers are starting points.
 
 ## Versions
@@ -73,6 +75,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.3.0-alpha.1` | Land the booster by hand, starting where it's let go |
 | `0.3.0-alpha` | Launch to orbit and booster landing, 60 fps through lift-off |
 | `0.4.0-alpha` | Full loop: contract, build, launch, recover, get paid, save |
+| `0.4.1-alpha` | Flame, smoke, sound and camera shake |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

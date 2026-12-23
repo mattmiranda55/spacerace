@@ -1,0 +1,68 @@
+// Puffs of smoke and dust, lit by the sun and faded where they meet the ground.
+Shader "Space Race/Smoke"
+{
+    Properties { _MainTex ("Cloud", 2D) = "white" {} }
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Transparent" }
+        Pass
+        {
+            Tags { "LightMode" = "UniversalForward" }
+            Blend One OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+            float3 _Up;
+
+            struct Input { float3 puff : POSITION; float4 shape : TEXCOORD0; float4 look : TEXCOORD1; };
+            struct Output
+            {
+                float4 clip : SV_POSITION;
+                float4 place : TEXCOORD0; // texture, corner as seen
+                float4 look : TEXCOORD1;  // opacity, heat, dust, meters above the ground
+                float ground : TEXCOORD2; // meters to fade over at the ground
+            };
+
+            Output Vertex(Input input)
+            {
+                Output output;
+                float3 world = TransformObjectToWorld(input.puff);
+                float3 seen = TransformWorldToView(world);
+                float turn = input.shape.w * 2 * PI, s = sin(turn), c = cos(turn);
+                float2 corner = float2(input.shape.x * c - input.shape.y * s, input.shape.x * s + input.shape.y * c);
+                float2 offset = corner * input.shape.z * 0.5;
+                output.place = float4(input.shape.xy * 0.5 + 0.5, corner);
+                // The camera can be in the smoke, which would fill the picture.
+                float clear = saturate((-seen.z - 2) / 12);
+                float3 aside = mul((float3x3)UNITY_MATRIX_I_V, float3(offset, 0));
+                output.look = float4(input.look.x * clear, input.look.yz, input.look.w + dot(aside, _Up));
+                output.ground = min(input.shape.z * 0.4, 1.5);
+                seen.xy += offset;
+                output.clip = TransformWViewToHClip(seen);
+                return output;
+            }
+
+            half4 Fragment(Output input) : SV_Target
+            {
+                half2 cloud = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.place.xy).rg;
+                float alpha = cloud.r * input.look.x * smoothstep(0, input.ground, input.look.w);
+                float2 out2 = input.place.zw;
+                float3 bulge = float3(out2, sqrt(saturate(1 - dot(out2, out2))));
+                float3 sun = mul((float3x3)UNITY_MATRIX_V, _MainLightPosition.xyz);
+                float light = saturate(dot(bulge, sun) * 0.35 + 0.6) * (0.65 + 0.7 * cloud.g);
+                half3 color = lerp(half3(0.85, 0.85, 0.87), half3(0.66, 0.61, 0.54), input.look.z) * light;
+                half3 fire = half3(1.3, 0.55, 0.14) * (0.5 + cloud.g);
+                color = lerp(color, fire, saturate(input.look.y));
+                return half4(color * alpha, alpha);
+            }
+            ENDHLSL
+        }
+    }
+}

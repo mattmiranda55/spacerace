@@ -17,3 +17,4 @@ MonoBehaviour:
   Concrete: {fileID: 2100000, guid: 846e4e8dec50a4369b7d5eb9d4efabc9, type: 2}
   Ground: {fileID: 2100000, guid: d7c99a9f0be8942218486ef1c0dbbca6, type: 2}
   Flame: {fileID: 2100000, guid: ed8e7f22a37064636bd7cb2dcf69a578, type: 2}
+  Smoke: {fileID: 2100000, guid: 4384a666522b740b5a94cd4688b7d371, type: 2}

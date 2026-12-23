@@ -52,7 +52,7 @@ You need Unity 6000.7.1f1. Build the Mac app into `out/`, with the project close
 
 With the project open in the editor, use **Space Race > Build Mac app** instead.
 
-Then play. It opens at the base, where you pick a contract, change the rocket and launch. Practice flights are at the bottom and cost nothing. In flight, the keys are on the screen:
+Then play. It opens at the base, where you pick a contract, change the rocket and launch. Practice flights are at the bottom and cost nothing. In flight, the keys are on the screen, and M turns the sound off:
 
 ```bash
 open out/SpaceRace.app

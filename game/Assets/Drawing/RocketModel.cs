@@ -40,7 +40,9 @@ namespace SpaceRace.Drawing
         private Transform? _shell;
         private readonly List<FoldingLeg> _legs = new List<FoldingLeg>();
         private readonly List<GridFin> _fins = new List<GridFin>();
-        private readonly List<Transform> _flames = new List<Transform>();
+        private readonly Flames _flames;
+        /// <summary>The engine of each stage. A satellite has none.</summary>
+        private readonly Rocket.PlacedPart?[] _engines;
         private double _finsOut;
 
         public RocketModel(Rocket rocket, Paints paints)
@@ -83,7 +85,8 @@ namespace SpaceRace.Drawing
                 Height = Math.Max(Height, part.Top + part.Spec.Shell.Length);
             }
             int most = rocket.Stages.Max(stage => stage.Engine?.Engines ?? 0);
-            for (int i = 0; i < most; i++) _flames.Add(Shapes.AddFlame(Root, paints.Flame));
+            _engines = rocket.Stages.Select(stage => rocket.Parts.SingleOrDefault(part => part.Stage == stage.Index && part.Spec.Engine != null)).ToArray();
+            _flames = new Flames(Root, most, paints);
         }
 
         /// <summary>Halfway up what's left of the rocket.</summary>
@@ -97,36 +100,19 @@ namespace SpaceRace.Drawing
         public void Settle(FlightState state)
         {
             _finsOut = state.GridFinsOut ? 1 : 0;
-            Show(state, state.Time, 0);
+            _flames.PutOut();
         }
 
         /// <summary>Draws legs, grid fins and flames as they are at a moment, some seconds after the last one drawn.</summary>
-        public void Show(FlightState state, double time, double seconds)
+        /// <param name="exhaust">Null to leave the flames out.</param>
+        public void Show(FlightState state, double time, double seconds, Exhaust? exhaust)
         {
             for (int i = 0; i < _stages.Length; i++) _stages[i].gameObject.SetActive(i >= state.Stage);
             if (_shell != null) _shell.gameObject.SetActive(state.Fairing);
             foreach (FoldingLeg leg in _legs) leg.Swing(1 - Math.Clamp((state.LegsDownAt - time) / leg.UnfoldTime, 0, 1));
             _finsOut = Math.Clamp(_finsOut + (state.GridFinsOut ? seconds : -seconds), 0, 1);
             foreach (GridFin fin in _fins) fin.Swing(_finsOut);
-            ShowFlames(state);
-        }
-
-        private void ShowFlames(FlightState state)
-        {
-            Rocket.PlacedPart? part = _rocket.Parts.SingleOrDefault(p => p.Stage == state.Stage && p.Spec.Engine != null);
-            int lit = !state.EngineOn || part == null ? 0 : state.LandingEngines ? part.Spec.Engine!.LandingEngines : part.Spec.Engine!.Engines;
-            for (int i = 0; i < _flames.Count; i++)
-            {
-                _flames[i].gameObject.SetActive(i < lit);
-                if (i >= lit) continue;
-                EngineSpec engine = part!.Spec.Engine!;
-                double throttle = Math.Clamp(state.Throttle, engine.MinThrottle, 1);
-                float width = (float)part.Spec.Diameter * (engine.Engines == 1 ? 0.75f : 0.27f);
-                // The first is in the middle, with the rest in a ring round it.
-                double turn = 2 * Math.PI * i / Math.Max(engine.Engines - 1, 1), away = i == 0 ? 0 : part.Spec.Diameter * 0.33;
-                _flames[i].localPosition = ToUnity.Vector(new Vec3d(Math.Cos(turn) * away, part.Bottom, Math.Sin(turn) * away));
-                _flames[i].localScale = new Vector3(width, (float)(part.Spec.Diameter * 4 * throttle), width);
-            }
+            _flames.Show(_engines[state.Stage], exhaust, time, seconds);
         }
 
         /// <summary>Lies up along the side, and swings out and down until its foot is level with the leg's reach.</summary>

@@ -25,6 +25,7 @@ namespace SpaceRace.Flying
         {
             public FrameTimer.Speed LiftOff = new FrameTimer.Speed(), Parting = new FrameTimer.Speed(), Landing = new FrameTimer.Speed();
             public Flown WithPictures = new Flown(), Timed = new Flown();
+            public double EngineSoundLevel;
             public bool WentFaster, KeysWork, LostFocus, Passed;
         }
 
@@ -56,17 +57,19 @@ namespace SpaceRace.Flying
             var pictures = new Queue<(string name, Func<bool> now)>(new (string, Func<bool>)[]
             {
                 ("01 on the pad", () => true),
-                ("02 lifting off", () => Mission.Time > 6),
-                ("03 leaning over", () => Mission.Time > 45),
-                ("04 stopping", () => Mission.Hands is LaunchHandPilot { Stopping: true }),
-                ("05 coasting", () => !Mission.Upper.State.EngineOn && Mission.Upper.Read().DynamicPressure < 1_500),
-                ("06 parted", () => Mission.Booster != null && Mission.Booster.State.Time > Parted + 1.5),
-                ("07 flying the booster", () => Mission.Flown == MissionHalf.Booster && Mission.Booster!.State.EngineOn && Mission.Time > Parted + 9),
-                ("08 back on the second stage", () => Mission.Flown == MissionHalf.Upper && Mission.Time > BoosterBusyUntil + 2),
-                ("09 rounding out", () => Mission.Upper.State.Stage == 1 && Mission.Upper.State.EngineOn && Mission.Upper.Altitude > 95_000),
-                ("10 in orbit", () => Ascent.InOrbit(Mission.Upper) && !Mission.Upper.State.EngineOn),
-                ("11 booster falling", () => Mission.Flown == MissionHalf.Booster && Mission.Time > BoosterBusyUntil && Mission.Booster!.Altitude < 5_000),
-                ("12 landing burn", () => Mission.Booster!.FootAltitude < 150),
+                ("02 engines lit", () => Mission.Time > 2),
+                ("03 lifting off", () => Mission.Time > 6),
+                ("04 leaning over", () => Mission.Time > 45),
+                ("05 stopping", () => Mission.Hands is LaunchHandPilot { Stopping: true }),
+                ("06 coasting", () => !Mission.Upper.State.EngineOn && Mission.Upper.Read().DynamicPressure < 1_500),
+                ("07 parted", () => Mission.Booster != null && Mission.Booster.State.Time > Parted + 1.5),
+                ("08 flying the booster", () => Mission.Flown == MissionHalf.Booster && Mission.Booster!.State.EngineOn && Mission.Time > Parted + 9),
+                ("09 back on the second stage", () => Mission.Flown == MissionHalf.Upper && Mission.Time > BoosterBusyUntil + 2),
+                ("10 rounding out", () => Mission.Upper.State.Stage == 1 && Mission.Upper.State.EngineOn && Mission.Upper.Altitude > 95_000),
+                ("11 in orbit", () => Ascent.InOrbit(Mission.Upper) && !Mission.Upper.State.EngineOn),
+                ("12 booster falling", () => Mission.Flown == MissionHalf.Booster && Mission.Time > BoosterBusyUntil && Mission.Booster!.Altitude < 5_000),
+                ("13 landing burn", () => Mission.Booster!.FootAltitude < 150),
+                ("14 touching down", () => Mission.Booster!.FootAltitude < 4),
             });
             while (!Over())
             {
@@ -78,7 +81,7 @@ namespace SpaceRace.Flying
             }
             Hold();
             yield return null;
-            yield return Picture("13 over");
+            yield return Picture("15 over");
             results.WithPictures = HowItWent();
 
             _launch.StartOver();
@@ -90,12 +93,19 @@ namespace SpaceRace.Flying
             results.KeysWork = assistOff && assistOn && Mission.Autopilot && pictures.Count == 0;
             while (Mission.Time < 20) yield return null;
             results.KeysWork &= Mission.Upper.State.EngineOn && Mission.Upper.Altitude > 100;
-            yield return Picture("14 autopilot");
+            yield return Picture("16 autopilot");
 
             // R and not StartOver, because a key already down when a flight starts doesn't light the engine.
             yield return Press(Key.R);
             Restart();
             yield return Timed(() => Mission.Time < TimedLiftOff, speed => results.LiftOff = speed);
+            // Unity's first two readings of a sound are always 0.
+            for (int i = 0; i < 20; i++)
+            {
+                Play();
+                results.EngineSoundLevel = Math.Max(results.EngineSoundLevel, _launch.Sounds.EngineLevel() / FlightSounds.Whisper);
+                yield return null;
+            }
             while (Mission.Upper.State.EngineOn || Mission.Upper.Read().DynamicPressure > Ascent.ThinAir * 1.2) { Play(); yield return null; }
             yield return Timed(() => Mission.Booster == null || Mission.Time < Parted + TimedAfterParting, speed => results.Parting = speed);
             while (!Over() && (Mission.Booster!.Altitude > LandingFrom || Mission.Time < BoosterBusyUntil)) { Play(); yield return null; }
@@ -104,7 +114,7 @@ namespace SpaceRace.Flying
             results.Timed = HowItWent();
 
             results.LostFocus = LostFocus;
-            results.Passed = results.WithPictures.Worked && results.Timed.Worked && results.WentFaster && results.KeysWork;
+            results.Passed = results.WithPictures.Worked && results.Timed.Worked && results.WentFaster && results.KeysWork && results.EngineSoundLevel > 0.01;
             results.Save(SavePath);
             Debug.Log($"Launch {(results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(results.Passed ? 0 : 1);

@@ -1,0 +1,75 @@
+using System;
+using SpaceRace.Flight;
+
+namespace SpaceRace.Drawing
+{
+    /// <summary>Smoke and camera shake for one view. Hand it to a <see cref="FlightView"/>, which runs it.</summary>
+    public sealed class Effects
+    {
+        /// <summary>In degrees: engines at full power, the hardest wind a booster falls through, and kicks.</summary>
+        private const double EngineShake = 0.16, WindShake = 0.1, IgnitionKick = 0.2, PartingKick = 0.3, LandingKick = 0.35, CrashKick = 1.5;
+        private const double HardWind = 22_000;
+        /// <summary>Shaking is half as strong this many meters away.</summary>
+        private const double HalfAway = 60;
+
+        private readonly Smoke _smoke;
+        private readonly SmokeModel _model;
+        private readonly CameraShake _shake = new CameraShake();
+
+        public Effects(CelestialBody body, int rockets, Paints paints)
+        {
+            _smoke = new Smoke(body, rockets);
+            _model = new SmokeModel(_smoke, body, paints);
+        }
+
+        public Quatd Shake => _shake.Turn;
+
+        public void Clear()
+        {
+            _smoke.Clear();
+            _shake.Clear();
+        }
+
+        /// <summary>1 beside the camera, half at 60 m, and next to nothing from a few hundred.</summary>
+        public static double Near(FlightView view, int rocket)
+        {
+            double away = (view.NowOf(rocket).Base - view.Chase.Position).Length / HalfAway;
+            return 1 / (1 + away * away);
+        }
+
+        public void Advance(FlightView view, double seconds)
+        {
+            _smoke.Advance(seconds);
+            double rumble = 0;
+            for (int i = 0; i < view.Rockets.Count; i++)
+            {
+                if (!(view.FlightOf(i) is Flight.Flight flight)) continue;
+                Exhaust exhaust = Exhaust.Of(flight, view.NowOf(i));
+                _smoke.Burn(i, exhaust, view.NowOf(i).Time, seconds);
+                double wind = flight.State.Phase == FlightPhase.Flying ? Math.Min(flight.Read().DynamicPressure / HardWind, 1) : 0;
+                rumble += Near(view, i) * (exhaust.Power * EngineShake * (0.3 + 0.7 * exhaust.Air) + wind * WindShake);
+            }
+            foreach (var (rocket, what) in view.News)
+            {
+                if (what.Kind == FlightEventKind.Crashed)
+                {
+                    double middle = view.Rockets[rocket].Middle(view.FlightOf(rocket)!.State);
+                    _smoke.Burst(view.NowOf(rocket).PointAt(new Vec3d(0, middle, 0)), view.NowOf(rocket).Time);
+                }
+                _shake.Kick(Near(view, rocket) * Kick(what.Kind));
+            }
+            _shake.Advance(rumble, seconds);
+        }
+
+        public void Draw(Vec3d camera, double time) => _model.Draw(camera, time);
+
+        private static double Kick(FlightEventKind what) => what switch
+        {
+            FlightEventKind.Ignition => IgnitionKick,
+            FlightEventKind.StageSeparation => PartingKick,
+            FlightEventKind.Landed => LandingKick,
+            FlightEventKind.Crashed => CrashKick,
+            _ => 0,
+        };
+    }
+}

@@ -54,3 +54,13 @@ Matt's verdict: a good baseline coming together.
 
 ![The base after the first contract](devlog/0.4.0-alpha-base.jpg)
 ![A rocket that's too small for its contract](devlog/0.4.0-alpha-too-small.jpg)
+
+## 0.4.1-alpha: flame, smoke, sound and shake (2026-12-22)
+
+The rocket is still grey boxes, but now it burns. Flames are narrow and bright in thick air, and spread out and fade on the way to space. Smoke trails behind, dust blows across the pad, and the camera shakes with the engines. All the sounds are worked out in code from random numbers.
+
+Matt hasn't flown it yet.
+
+![Lifting off through smoke and dust](devlog/0.4.1-alpha-lift-off.jpg)
+![The second stage lights just after the booster is let go](devlog/0.4.1-alpha-parting.jpg)
+![The booster coming down on one engine](devlog/0.4.1-alpha-landing.jpg)

@@ -1,0 +1,65 @@
+{
+  "Date": "2026-12-22 20:44",
+  "Version": "0.4.1-alpha",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Charging",
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1789,
+    "TooSlow": 1,
+    "Fps": 119.93497652380847,
+    "AverageMs": 8.3378513006294579,
+    "Slowest1PercentMs": 9.31953638792038,
+    "SlowestMs": 16.676587983965874,
+    "GpuMs": 1.6815660052208765
+  },
+  "Parting": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1576,
+    "TooSlow": 60,
+    "Fps": 115.69503668028001,
+    "AverageMs": 8.6434131376220744,
+    "Slowest1PercentMs": 16.696669161319733,
+    "SlowestMs": 16.79212786257267,
+    "GpuMs": 1.8428554357109219
+  },
+  "Landing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 5587,
+    "TooSlow": 43,
+    "Fps": 119.24183426386504,
+    "AverageMs": 8.3863184944567664,
+    "Slowest1PercentMs": 9.39254555851221,
+    "SlowestMs": 17.63596199452877,
+    "GpuMs": 2.2520612657220145
+  },
+  "WithPictures": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.0 m/s sideways, 2.3 deg tilt",
+    "LowestKm": 99.803943262316167,
+    "HighestKm": 99.948161748392735,
+    "BoosterFromPad": 3.225762728444646,
+    "Seconds": 325.85999999999359,
+    "Worked": true
+  },
+  "Timed": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.1 m/s sideways, 2.3 deg tilt",
+    "LowestKm": 99.772025354884448,
+    "HighestKm": 99.896711783700511,
+    "BoosterFromPad": 2.4012447851576826,
+    "Seconds": 325.85999999999359,
+    "Worked": true
+  },
+  "EngineSoundLevel": 0.037006917355590918,
+  "WentFaster": true,
+  "KeysWork": true,
+  "LostFocus": true,
+  "Passed": true
+}

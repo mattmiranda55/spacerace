@@ -6,6 +6,6 @@ namespace SpaceRace.Drawing
     [CreateAssetMenu(menuName = "Space Race/Paints")]
     public sealed class Paints : ScriptableObject
     {
-        public Material Light = null!, Dark = null!, Concrete = null!, Ground = null!, Flame = null!;
+        public Material Light = null!, Dark = null!, Concrete = null!, Ground = null!, Flame = null!, Smoke = null!;
     }
 }

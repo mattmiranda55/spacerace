@@ -11,7 +11,7 @@ namespace SpaceRace.Flying
     /// <summary>A rocket flown by hand: the camera, the keys every flight shares, and starting again.</summary>
     public abstract class HandFlight : MonoBehaviour
     {
-        public const string SharedKeys = "R  try again\nMouse  look, scroll to zoom\nEsc  free the mouse\n1 / 2 / 3  hopper / booster / launch\nB  back to base";
+        public const string SharedKeys = "R  try again\nMouse  look, scroll to zoom\nEsc  free the mouse\nM  sound on or off\n1 / 2 / 3  hopper / booster / launch\nB  back to base";
 
         protected const double FastPace = 5;
         protected static readonly string FastText = FormattableString.Invariant($"\n{FastPace:F0} times faster");
@@ -29,7 +29,11 @@ namespace SpaceRace.Flying
         [SerializeField] private Paints _paints = null!;
         [SerializeField] private Color _sky;
 
+        private const int MostRockets = 2;
+
         private FlightView? _view;
+        private Effects _effects = null!;
+        private FlightSounds _sounds = null!;
         private float _writeTextAt;
 
         protected readonly Instruments Instruments = new Instruments();
@@ -40,6 +44,7 @@ namespace SpaceRace.Flying
 
         public FlightView View => _view!;
         public Flight.Flight Flight => View.Flight;
+        public FlightSounds Sounds => _sounds;
         /// <summary>Flies from this keyboard instead of whichever was used last. For measuring runs.</summary>
         public Keyboard? OnlyKeyboard;
 
@@ -60,6 +65,8 @@ namespace SpaceRace.Flying
         {
             Pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
             Ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, _paints);
+            _sounds = _lens.gameObject.AddComponent<FlightSounds>();
+            _effects = new Effects(CelestialBody.Earth, MostRockets, _paints);
             Show(NewView());
             View.Chase.Distance = cameraDistance;
             View.Chase.Pitch = 0.2;
@@ -84,6 +91,8 @@ namespace SpaceRace.Flying
                 view.Chase.Pitch = _view.Chase.Pitch;
                 view.Chase.Distance = _view.Chase.Distance;
             }
+            _effects.Clear();
+            view.Effects = _effects;
             _view = view;
             WriteTextNow();
         }
@@ -106,6 +115,7 @@ namespace SpaceRace.Flying
             Look(Mouse.current);
             Steer(keys);
             View.Frame(Time.deltaTime * Pace);
+            _sounds.Follow(View);
             Atmosphere air = CelestialBody.Earth.Air;
             _lens.backgroundColor = Color.Lerp(Color.black, _sky, (float)(air.Density(Flight.Altitude) / air.Density(0)));
         }
@@ -137,6 +147,7 @@ namespace SpaceRace.Flying
         private void Steer(Keyboard keys)
         {
             if (keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+            if (keys.mKey.wasPressedThisFrame) FlightSounds.On = !FlightSounds.On;
             if (keys.rKey.wasPressedThisFrame) StartOver();
             Press(keys);
             Pilot.Right = keys.dKey.ReadValue() - keys.aKey.ReadValue();
