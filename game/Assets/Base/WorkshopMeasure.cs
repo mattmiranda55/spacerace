@@ -21,7 +21,7 @@ namespace SpaceRace.Base
         private sealed class Results : RunInfo
         {
             public FrameTimer.Speed Looking = new FrameTimer.Speed(), Placing = new FrameTimer.Speed();
-            public bool FirstPartStands, EngineJoined, BoostersStuck, NosesMatched, FinsStuckAtOddHeight, LooseStaysLoose, TurnedInHand, PickedUpWithAll, PutBack, Copied, KeysBackAfterTyping, SavedWithPartInHand,
+            public bool FirstPartStands, EngineJoined, BoostersStuck, NosesMatched, FinsStuckAtOddHeight, LooseStaysLoose, CouplersHold, BoosterStraightOut, BoosterFins, TurnedInHand, PickedUpWithAll, PutBack, Copied, KeysBackAfterTyping, SavedWithPartInHand,
                 Undone, Redone, Slid, TurnedByRing, StagedItself, PartJoinedStage, PartGotOwnStage, StageMoved, StagingUndone, NumbersSwapped, StagesSaved, Saved, Cleared, OpenedAgain, StockOpened, LeftStanding, LostFocus, Passed;
         }
 
@@ -146,6 +146,8 @@ namespace SpaceRace.Base
             _results.SavedWithPartInHand = _shop.Hand == null && SavedRockets.Open("Test rocket").Parts.Count == kept;
             yield return ClickWithMouse("New");
             _results.Cleared = Craft.Parts.Count == 0;
+            yield return SideBoosters();
+            yield return ClickWithMouse("New");
             yield return ClickWithMouse("Open");
             yield return Wait(0.2f);
             yield return Picture("12 saved rockets");
@@ -202,6 +204,48 @@ namespace SpaceRace.Base
             _results.Save(SavePath);
             Debug.Log($"VAB {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(_results.Passed ? 0 : 1);
+        }
+
+        /// <summary>Two boosters on side couplers, with fins.</summary>
+        private IEnumerator SideBoosters()
+        {
+            int before = _shop.Copies;
+            yield return Take("Tanks", "tank_long_16");
+            CraftPart core = Craft.Parts[0];
+            yield return Take("Control", "guidance_16");
+            yield return Aim(core.Pose.Point(new Vec3d(0, 6.7, 0)));
+            yield return ClickHere();
+            yield return Take("Couplers", "side_coupler_16");
+            while (_shop.Copies != 2) yield return Press(Key.X);
+            yield return Aim(Facing(core, 2.5, 0.8, 0.9));
+            yield return Picture("21 side couplers in hand");
+            yield return ClickHere();
+            CraftPart coupler = Craft.Parts.Where(part => part.Spec.Sideways).OrderBy(part => Away(part.Middle)).First();
+            yield return Take("Tanks", "tank_medium_16");
+            yield return Aim(coupler.Split.At + coupler.Pose.Turn.Rotate(new Vec3d(0.08, 0.1, 0)));
+            yield return Picture("22 booster on a side coupler");
+            yield return ClickHere();
+            List<CraftPart> boosters = Craft.Parts.Where(part => part.Spec.Id == "tank_medium_16").ToList();
+            _results.CouplersHold = boosters.Count == 2 && boosters.All(part => Craft.Find(part.On!.Value).Spec.Sideways) && _shop.Staging.Sections.Count == 3;
+            _results.BoosterStraightOut = boosters.All(part => Math.Abs((part.Middle - core.Middle).Without(Vec3d.UnitY).Length - 1.9) < 1e-6);
+            CraftPart near = boosters.OrderBy(part => Away(part.Middle)).First();
+            yield return Take("Engines", "engine_sl_16");
+            yield return Aim(near.Pose.Point(new Vec3d(0, -0.6, 0)));
+            yield return ClickHere();
+            yield return Take("Aero", "nose_blunt_16");
+            yield return Aim(near.Pose.Point(new Vec3d(0, 3.6, 0)));
+            yield return ClickHere();
+            yield return Take("Aero", "fin_16");
+            while (_shop.Copies != 3) yield return Press(Key.X);
+            yield return Aim(Facing(near, 0.3, 0.8, 0.5));
+            yield return Picture("23 fins in hand");
+            yield return ClickHere();
+            _results.BoosterFins = Craft.Parts.Count(part => part.Spec.Id == "fin_16") == 6 && _shop.Staging.Sections.Count == 3;
+            yield return ClickWithMouse("Split rocket");
+            yield return Wait(0.2f);
+            yield return Picture("24 side boosters apart");
+            yield return ClickWithMouse("Icon stack");
+            while (_shop.Copies != before) yield return Press(Key.X);
         }
 
         private string Stages => string.Join(" | ", _shop.Staging.Stages.Select(stage => string.Join(" ", stage.Select(item => item.Spec.Id))));

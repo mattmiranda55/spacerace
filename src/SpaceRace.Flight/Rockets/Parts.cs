@@ -30,6 +30,8 @@ namespace SpaceRace.Flight
         public double ThrusterForce { get; set; }
         /// <summary>Drag of a nose at low speed, on its own cross-section.</summary>
         public double? DragCoefficient { get; set; }
+        /// <summary>A decoupler that goes on the side of something and holds a booster by its side.</summary>
+        public bool Sideways { get; set; }
         /// <summary>Drag of one part stuck on the side, as coefficient times area.</summary>
         public double DragArea { get; set; }
         public EngineSpec? Engine { get; set; }
@@ -80,6 +82,22 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double TipChord { get; set; }
         /// <summary>How far the tip's front edge sits behind the root's.</summary>
         [JsonProperty(Required = Required.Always)] public double Sweep { get; set; }
+
+        /// <summary>One side of it, in square meters.</summary>
+        public double Area => (RootChord + TipChord) / 2 * Span;
+        /// <summary>How far behind the front of its root the air pushes, for small angles.</summary>
+        public double PushBehindFront => Sweep / 3 * (RootChord + 2 * TipChord) / (RootChord + TipChord)
+            + (RootChord + TipChord - RootChord * TipChord / (RootChord + TipChord)) / 6;
+        /// <summary>How far out from its root the air pushes.</summary>
+        public double PushOut => Span / 3 * (RootChord + 2 * TipChord) / (RootChord + TipChord);
+
+        /// <summary>Push square to the fin for each radian the air leans on it and each pascal of dynamic pressure, by Barrowman's method.</summary>
+        /// <param name="bodyRadius">Of what it's on, which adds to the push.</param>
+        public double Slope(double bodyRadius)
+        {
+            double midSweep = Sweep + TipChord / 2 - RootChord / 2, mid = Math.Sqrt(Span * Span + midSweep * midSweep);
+            return (1 + bodyRadius / (Span + bodyRadius)) * 2 * Math.PI * Span * Span / (1 + Math.Sqrt(1 + Math.Pow(2 * mid / (RootChord + TipChord), 2)));
+        }
     }
 
     /// <summary>One steering fin that folds out to guide a falling stage.</summary>

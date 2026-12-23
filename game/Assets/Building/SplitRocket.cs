@@ -35,7 +35,6 @@ namespace SpaceRace.Building
             _camera.backgroundColor = Color.clear;
             _camera.nearClipPlane = 1;
             _camera.farClipPlane = 200;
-            _camera.transform.rotation = Quaternion.Euler(9, 215, 0);
             _camera.targetTexture = new RenderTexture(Width * Finer, Height * Finer, 24, RenderTextureFormat.ARGB32) { name = "Split rocket", antiAliasing = 4 };
             _picture.style.backgroundImage = Background.FromRenderTexture(_camera.targetTexture);
             Root.Add(_picture);
@@ -51,18 +50,20 @@ namespace SpaceRace.Building
             if (rocket.Count == 0) return;
 
             Sections sections = staging.Sections;
-            int gaps = sections.Cuts.Count + rocket.Count(part => part.Spec.Shell != null);
+            int gaps = sections.Cuts.Count(cut => Upward(cut.Decoupler)) + rocket.Count(part => part.Spec.Shell != null), beside = sections.Cuts.All(cut => Upward(cut.Decoupler)) ? 0 : 2;
+            _camera.transform.rotation = Quaternion.Euler(9, Facing(sections), 0);
             _model.Show(rocket, true);
             Rect whole = Seen();
-            float scale = Mathf.Min(Biggest, (Width - Aside) / whole.width, (Height - Under - Aside - gaps * Gap) / (whole.height + (float)sections.Cuts.Sum(cut => Rim(cut.Decoupler))));
+            float scale = Mathf.Min(Biggest, (Width - Aside - beside * Gap) / whole.width, (Height - Under - Aside - gaps * Gap) / (whole.height + (float)sections.Cuts.Sum(cut => Rim(cut.Decoupler))));
             double gap = Gap / scale;
 
             var shifts = new Vec3d[sections.Count];
             foreach (Sections.Cut cut in sections.Cuts)
             {
                 // Numbers go up from the start of the rocket, so the higher one is the side that isn't placed yet.
-                if (cut.Above > cut.Below) shifts[cut.Above] = shifts[cut.Below] + cut.Decoupler.Up * (gap + Rim(cut.Decoupler));
-                else shifts[cut.Below] = shifts[cut.Above] - cut.Decoupler.Up * (gap + Rim(cut.Decoupler));
+                Vec3d apartBy = cut.Decoupler.Split.Way * (gap + Rim(cut.Decoupler));
+                if (cut.Above > cut.Below) shifts[cut.Above] = shifts[cut.Below] + apartBy;
+                else shifts[cut.Below] = shifts[cut.Above] - apartBy;
             }
             List<CraftPart> apart = rocket.Select(part => part.With(new Pose(part.Pose.At + shifts[sections.Of(part)], part.Pose.Turn))).ToList();
             _model.Show(apart, true);
@@ -76,8 +77,8 @@ namespace SpaceRace.Building
             }
 
             Rect seen = Seen();
-            // Lifting the shell off can make it taller than the gaps alone would.
-            scale = Mathf.Min(scale, (Height - Under - Aside) / seen.height);
+            // Lifting the shell off can make it taller than the gaps alone would, and side boosters can end up behind each other.
+            scale = Mathf.Min(scale, (Height - Under - Aside) / seen.height, (Width - Aside) / seen.width);
             _camera.orthographicSize = Height / 2f / scale;
             Transform lens = _camera.transform;
             lens.position = Studio + lens.right * seen.center.x + lens.up * (seen.yMin + (Height / 2f - Under) / scale) - lens.forward * 100;
@@ -88,7 +89,18 @@ namespace SpaceRace.Building
         }
 
         /// <summary>How far a decoupler's own model reaches past its top, round the engine above.</summary>
-        private double Rim(CraftPart decoupler) => _model.Top(decoupler.Id) - decoupler.Spec.Length;
+        private double Rim(CraftPart decoupler) => decoupler.Spec.Sideways ? 0 : _model.Top(decoupler.Id) - decoupler.Spec.Length;
+
+        /// <summary>The way the camera looks, in degrees round the rocket: so that boosters come off to the left and right.</summary>
+        private static float Facing(Sections sections)
+        {
+            Sections.Cut? beside = sections.Cuts.FirstOrDefault(cut => !Upward(cut.Decoupler));
+            if (beside == null) return 215;
+            Vector3 way = ToUnity.Vector(beside.Decoupler.Split.Way);
+            return Mathf.Atan2(-way.z, way.x) * Mathf.Rad2Deg;
+        }
+
+        private static bool Upward(CraftPart decoupler) => Mathf.Abs((float)decoupler.Split.Way.Y) > 0.7f;
 
         private void Mark(int stage, Staging staging, Sections sections, List<CraftPart> apart, Dictionary<int, double> lifts, double gap)
         {
@@ -98,17 +110,17 @@ namespace SpaceRace.Building
             foreach (CraftPart part in own.Where(part => part.Spec.Kind == PartKind.Decoupler))
             {
                 foreach (Sections.Cut cut in sections.Cuts.Where(cut => cut.Decoupler.Id == part.Id)) split.Add(cut.Above);
-                Line(part.Pose.Point(new Vec3d(0, part.Spec.Length + Rim(part) + gap / 2, 0)));
+                Line(part.Split.At + part.Split.Way * (Rim(part) + gap / 2), Upward(part));
             }
-            foreach (CraftPart part in own.Where(part => part.Spec.Shell != null)) Line(part.Pose.Point(new Vec3d(0, lifts[part.Id] - gap / 2, 0)));
+            foreach (CraftPart part in own.Where(part => part.Spec.Shell != null)) Line(part.Pose.Point(new Vec3d(0, lifts[part.Id] - gap / 2, 0)), true);
             foreach (var engines in own.Where(part => part.Spec.Engine != null && !split.Contains(sections.Of(part))).GroupBy(sections.Of))
             {
                 List<Vector2> ends = engines.Select(part => OnPicture(part.Pose.At)).ToList();
-                bool inGap = sections.Cuts.Any(cut => cut.Above == engines.Key);
+                bool inGap = sections.Cuts.Any(cut => cut.Above == engines.Key && Upward(cut.Decoupler));
                 Number(new Vector2(ends.Average(end => end.x) - (inGap ? HalfLine : 0), ends.Max(end => end.y) + (inGap ? Gap / 2 : Badge + 9)));
             }
 
-            void Line(Vec3d at)
+            void Line(Vec3d at, bool across)
             {
                 Vector2 middle = OnPicture(at);
                 VisualElement line = new Drawn((painter, size) =>
@@ -116,21 +128,22 @@ namespace SpaceRace.Building
                     painter.strokeColor = MenuLook.Mustard;
                     painter.lineWidth = 4;
                     painter.BeginPath();
-                    for (float x = 0; x < size.x; x += 13)
+                    for (float x = 0; x < HalfLine * 2; x += 13)
                     {
-                        painter.MoveTo(new Vector2(x, size.y / 2));
-                        painter.LineTo(new Vector2(Mathf.Min(x + 8, size.x), size.y / 2));
+                        float end = Mathf.Min(x + 8, HalfLine * 2);
+                        painter.MoveTo(across ? new Vector2(x, 2) : new Vector2(2, x));
+                        painter.LineTo(across ? new Vector2(end, 2) : new Vector2(2, end));
                     }
                     painter.Stroke();
                 });
-                line.style.left = middle.x - HalfLine;
-                line.style.top = middle.y - 2;
+                line.style.left = middle.x - (across ? HalfLine : 2);
+                line.style.top = middle.y - (across ? 2 : HalfLine);
                 line.style.right = StyleKeyword.Auto;
                 line.style.bottom = StyleKeyword.Auto;
-                line.style.width = HalfLine * 2;
-                line.style.height = 4;
+                line.style.width = across ? HalfLine * 2 : 4;
+                line.style.height = across ? 4 : HalfLine * 2;
                 _picture.Insert(0, line);
-                Number(middle + new Vector2(HalfLine + Badge - 4, 0));
+                Number(middle + (across ? new Vector2(HalfLine + Badge - 4, 0) : new Vector2(0, 4 - HalfLine - Badge)));
             }
 
             void Number(Vector2 middle)

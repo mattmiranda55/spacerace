@@ -31,9 +31,19 @@ namespace SpaceRace.Flight
 
         /// <summary>Goes on the side of something. Every other part also joins end to end.</summary>
         public bool OnSide => IsOnSide(Spec);
-        public static bool IsOnSide(PartSpec spec) => spec.Kind == PartKind.Leg || spec.Kind == PartKind.Fin || spec.Kind == PartKind.Thrusters;
+        public static bool IsOnSide(PartSpec spec) => spec.Kind == PartKind.Leg || spec.Kind == PartKind.Fin || spec.Kind == PartKind.Thrusters || spec.Sideways;
         public Vec3d Up => Pose.Turn.Rotate(Vec3d.UnitY);
         public Vec3d Middle => Pose.Point(new Vec3d(0, Spec.Length / 2, 0));
+
+        /// <summary>Where a decoupler lets go, facing what it pushes away.</summary>
+        public PartEnd Split
+        {
+            get
+            {
+                Vec3d front = Pose.Turn.Rotate(Fit.Front);
+                return Spec.Sideways ? new PartEnd(Id, Middle + front * (Spec.Diameter / 2), front) : new PartEnd(Id, Pose.Point(new Vec3d(0, Spec.Length, 0)), Up);
+            }
+        }
 
         /// <summary>The ends another part can join.</summary>
         public IEnumerable<PartEnd> Ends

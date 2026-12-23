@@ -58,6 +58,12 @@ namespace SpaceRace.Flight
                 normal = nudge.Rotate(normal);
                 point = onAxis + away;
             }
+            if (target.Spec.Sideways && Vec3d.Dot(normal, front) > Flat)
+            {
+                Vec3d across = Vec3d.Cross(axis, front), off = point - target.Split.At;
+                point -= front * Vec3d.Dot(off, front);
+                if (snap) point -= across * Vec3d.Dot(off, across);
+            }
             bool side = CraftPart.IsOnSide(spec);
             Vec3d radial = away.Length > 0.05 ? away.Normalized : front;
             Quatd lined = !end ? Lined(axis.Without(normal).Normalized, normal)

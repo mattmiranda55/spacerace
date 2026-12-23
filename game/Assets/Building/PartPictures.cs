@@ -29,6 +29,8 @@ namespace SpaceRace.Building
                 PartModel model = shelf.Make(spec, null!);
                 model.Cap(true);
                 model.Root.position = Studio;
+                // Flat things would be seen edge on.
+                if (spec.Fin != null || spec.Sideways) model.Root.rotation = Quaternion.Euler(0, -40, 0);
                 Bounds bounds = model.Root.GetComponentsInChildren<Renderer>().Select(renderer => renderer.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
                 camera.orthographicSize = Mathf.Max(bounds.extents.y * 1.1f + 0.1f, new Vector2(bounds.extents.x, bounds.extents.z).magnitude * 0.95f);
                 thing.transform.position = bounds.center - thing.transform.forward * 30;

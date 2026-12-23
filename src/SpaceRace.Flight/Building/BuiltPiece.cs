@@ -65,6 +65,34 @@ namespace SpaceRace.Flight
             public Column(Vec3d bottom, Vec3d up, AeroShape shape) { Bottom = bottom; Up = up; Turn = Quatd.Between(Vec3d.UnitY, up); Shape = shape; }
         }
 
+        /// <summary>A flat fin. The air pushes on each by itself, so any number of them work, at any angle.</summary>
+        private readonly struct Fin
+        {
+            /// <summary>Drag of a plate square to the wind.</summary>
+            private const double Broadside = 1.2;
+
+            private readonly Vec3d _at, _up, _across;
+            private readonly double _slope, _area;
+
+            public Fin(CraftPart part, double bodyRadius)
+            {
+                FinSpec fin = part.Spec.Fin!;
+                _at = part.Pose.Point(new Vec3d(0, part.Spec.Length - fin.PushBehindFront, 0) + Fit.Front * (fin.PushOut - part.Spec.Diameter / 2));
+                _up = part.Up;
+                _across = part.Pose.Turn.Rotate(Vec3d.UnitX);
+                _slope = fin.Slope(bodyRadius);
+                _area = fin.Area;
+            }
+
+            public (Vec3d force, Vec3d torque) Push(Vec3d wind, Vec3d turn, double density, Vec3d balance)
+            {
+                Vec3d arm = _at - balance, own = wind + Vec3d.Cross(turn, arm);
+                double across = Vec3d.Dot(own, _across), along = Vec3d.Dot(own, _up);
+                Vec3d force = _across * (-density / 2 * across * (_slope * Math.Abs(along) + Broadside * _area * Math.Abs(across)));
+                return (force, Vec3d.Cross(arm, force));
+            }
+        }
+
         private const double SameHeight = 0.001;
 
         private readonly BuiltRocket _rocket;
@@ -73,6 +101,7 @@ namespace SpaceRace.Flight
         /// <summary>By section, and in each the lowest first, which is also the last to run dry.</summary>
         private readonly Level[] _levels;
         private readonly Column[] _columns;
+        private readonly Fin[] _fins;
         private readonly Rim[] _rims;
         private readonly double _builtInTorque;
         private readonly List<(Vec3d at, double push)> _jets = new List<(Vec3d, double)>();
@@ -111,6 +140,8 @@ namespace SpaceRace.Flight
             Motors = motors.ToArray();
             _levels = tanks.GroupBy(tank => tank.section).OrderBy(section => section.Key).SelectMany(section => Levels(section.Key, section.Select(tank => tank.tank))).ToArray();
             _columns = Columns(state.Shells).ToArray();
+            _fins = rocket.Parts.Where((part, i) => _on[i] && part.Spec.Fin != null)
+                .Select(part => new Fin(part, rocket.Parts.Where(holder => holder.Id == part.On && !holder.OnSide).Select(holder => holder.Spec.Diameter / 2).FirstOrDefault())).ToArray();
             Legs = rocket.Parts.Where((part, i) => _on[i] && part.Spec.Leg != null).GroupBy(part => part.Spec).Where(same => same.Count() >= 3).Select(same => same.Key.Leg).FirstOrDefault();
             _rims = rocket.Parts.SelectMany((part, i) => _on[i] ? Rim.Of(part, state.Shells[i]) : Enumerable.Empty<Rim>()).ToArray();
             (Low, High) = Reach(_rims);
@@ -186,7 +217,7 @@ namespace SpaceRace.Flight
                     placed.Add(new Rocket.PlacedPart(part.Spec, 0, Math.Min(a, b), 1, away));
                     shell |= shells[i] && b > a;
                 }
-                yield return new Column(first.Pose.At, up, AeroShape.Of(placed, placed.Min(part => part.Bottom), shell));
+                yield return new Column(first.Pose.At, up, AeroShape.Of(placed, placed.Min(part => part.Bottom), shell, flatFins: false));
             }
         }
 
@@ -202,6 +233,12 @@ namespace SpaceRace.Flight
                 push = column.Turn.Rotate(push);
                 force += push;
                 torque += column.Turn.Rotate(twist) + Vec3d.Cross(arm, push);
+            }
+            foreach (Fin fin in _fins)
+            {
+                var (push, twist) = fin.Push(wind, turn, density, balance);
+                force += push;
+                torque += twist;
             }
             return (force, torque);
         }

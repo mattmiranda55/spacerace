@@ -51,6 +51,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - The rules for sticking parts together are in the simulation's code, not Unity's, because flying a free-form rocket needs the same places.
 - Flight goes by where each part sits: weight and balance, drag, every engine's push, and which tanks feed which engines. Tanks joined end to end drain together, and nothing flows across a decoupler.
 - One key fires the next stage. Everything in it lets go at once and then lights. An engine still covered by a decoupler waits until it's clear.
+- The air pushes on each fixed fin by itself, where it sits and at the angle it's turned to. Fins low down keep a rocket pointed into the wind, and crooked ones make it spin.
+- A side coupler goes on the side of anything and holds a booster by its side. It stays behind when the booster goes. With snapping on, the booster lines up straight out from it.
 - A rocket needs something aboard to steer it, like a guidance unit. Without one it goes where it points.
 - The parts come from Matt's list. Solar panels, batteries, heat shields, capsules and docking gear come in when power, heat, crew and docking do something.
 
@@ -119,6 +121,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.2` | New VAB screen with almost no text, and staging in two views |
 | `0.6.0-alpha.3` | Rockets from the VAB fly, with stages in the player's order |
 | `0.6.0-alpha.4` | Rocket parts modeled again from the old game's shapes, with dirt and streaks |
+| `0.6.0-alpha.5` | Fixed fins that steady a rocket, and side couplers for boosters |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

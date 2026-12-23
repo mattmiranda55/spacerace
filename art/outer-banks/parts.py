@@ -229,7 +229,41 @@ def grid_fin(b, L):
     b.beam((-.2, 0, -.05), (.2, 0, -.05), .045, metal, 16)
     for x in (-1, 1): b.beam((x * .06, 0, -.05), (x * w * .3, 0, lo), .032, metal, 10); b.beam((x * .2, 0, -.05), (x * .16, 0, -.05), .05, black, 16)
 
-MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin,
+def fin(b, L):
+    """A flat fin: a black root in a metal shoe, a metal front edge and an orange tip. Its root lies on the rocket's skin."""
+    f = SIZES['fin_16']['fin']; root = -SIZES['fin_16']['diameter'] / 2; rows = [0, .1, .84, 1]; n = 10; i = len(b.v)
+    def ring(t):
+        front, low, w = L - f['sweep'] * t, .05 * t, .042 - .02 * t
+        return [(root + f['span'] * t, y * w, low + (front - low) * q) for q, y in ((1, 0), (.95, .6), (.7, 1), (.25, 1), (0, .15), (0, -.15), (.25, -1), (.7, -1), (.95, -.6), (1, 0))]
+    for t in rows:
+        for x, y, z in ring(t): b.grime[len(b.v)] = .5 if t < .2 else 0; b.v.append(side(Vector((x, y, z))))
+    for j, m in enumerate((black, cream, orange)):
+        for k in range(n - 1): b.face((i + j * n + k, i + j * n + k + 1, i + (j + 1) * n + k + 1, i + (j + 1) * n + k), metal if k in (0, 8) and m != orange else m)
+    b.face(tuple(i + 3 * n + k for k in range(n - 1)), orange)
+    for q in (.3, .6):
+        for y in (-1, 1):
+            ends = [side(Vector((root + f['span'] * t, y * (.042 - .02 * t), .05 * t + (L - f['sweep'] * t - .05 * t) * q))) for t in (.1, .84)]; b.beam(*ends, .007, metal, 6)
+    for x in (-1, 1): b.box((x * .062, -root - .02, .06), (.05, .05, L * .92), metal)
+    for z in (.2, .75, 1.3, 1.85): b.beam((-.1, -root - .028, z), (.1, -root - .028, z), .022, brass, 8)
+def side_coupler(b, L):
+    """Two pads bent to the skins they sit on, with two bolts that let go and a truss between them."""
+    d = SIZES['side_coupler_16']['diameter'] / 2; w, t = .23, .035
+    for way, m in ((1, cream), (-1, cream)):
+        xs = [-w, -w * .6, -w * .2, w * .2, w * .6, w]; i, n = len(b.v), 6; bend = lambda x: R - math.sqrt(R * R - x * x)
+        for z in (.02, L - .02):
+            for deep in (-.006, t): b.v += [(x, way * (d + bend(x) - deep), z) for x in xs]
+        for k in range(n - 1): b.face((i + k, i + k + 1, i + 2 * n + k + 1, i + 2 * n + k), m, True); b.face((i + n + k, i + n + k + 1, i + 3 * n + k + 1, i + 3 * n + k), m, True); b.face((i + k, i + k + 1, i + n + k + 1, i + n + k), m); b.face((i + 2 * n + k, i + 2 * n + k + 1, i + 3 * n + k + 1, i + 3 * n + k), m)
+        for k in (0, n - 1): b.face((i + k, i + n + k, i + 3 * n + k, i + 2 * n + k), m)
+        for x in (-1, 1):
+            for z in (.09, L / 2, L - .09): y = way * (d + bend(w * .82) - t); b.beam((x * w * .82, y + way * .004, z), (x * w * .82, y - way * .014, z), .02, metal, 8)
+    y = d - t
+    for z in (.2, L - .2):
+        b.beam((0, y + .01, z), (0, -y - .01, z), .062, black, 20)
+        for at, wide, thick, m in ((y, .1, .03, metal), (-y + .03, .1, .03, metal), (-.02, .085, .03, orange), (-.052, .078, .02, brass)): b.beam((0, at, z), (0, at - thick, z), wide, m, 20)
+    for x in (-1, 1):
+        for a, c in ((.2, L - .2), (L - .2, .2)): b.beam((x * .15, y + .004, a), (x * .15, -y - .004, c), .018, redlead, 8)
+
+MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
     nose_blunt_16=nose_blunt, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
 MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')})
 missing = set(SIZES) - set(MAKERS)

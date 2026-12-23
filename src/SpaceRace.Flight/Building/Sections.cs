@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace SpaceRace.Flight
 {
-    /// <summary>The pieces a rocket comes apart into. A decoupler stays with what's below it.</summary>
+    /// <summary>The pieces a rocket comes apart into. A decoupler stays with what's below it, or with what it's stuck to if it goes on a side.</summary>
     public sealed class Sections
     {
         public sealed class Cut
@@ -44,8 +44,9 @@ namespace SpaceRace.Flight
         private static bool StandsOn(CraftPart part, CraftPart decoupler)
         {
             if (decoupler.Spec.Kind != PartKind.Decoupler || part.OnSide) return false;
-            Vec3d own = decoupler.Pose.Own(part.Middle);
-            return own.Y > decoupler.Spec.Length && own.Without(Vec3d.UnitY).Length < decoupler.Spec.Diameter / 2;
+            PartEnd split = decoupler.Split;
+            Vec3d away = part.Middle - split.At;
+            return Vec3d.Dot(away, split.Way) > 0 && (decoupler.Spec.Sideways || away.Without(split.Way).Length < decoupler.Spec.Diameter / 2);
         }
 
         /// <summary>The last piece flying: the one with the highest part.</summary>

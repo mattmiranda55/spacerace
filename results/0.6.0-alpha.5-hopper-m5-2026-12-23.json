@@ -1,0 +1,36 @@
+{
+  "Date": "2026-12-23 16:15",
+  "Version": "0.6.0-alpha.5",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "Timing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 4167,
+    "TooSlow": 11,
+    "Fps": 119.80040092764858,
+    "AverageMs": 8.3472174738708347,
+    "Slowest1PercentMs": 9.3050803989171982,
+    "SlowestMs": 24.99079518020153,
+    "GpuMs": 5.2216062034445274,
+    "SlowAt": [
+      0.01,
+      0.05,
+      0.95,
+      1.03,
+      1.27,
+      1.55,
+      2.11,
+      2.32,
+      14.22,
+      14.69,
+      15.32
+    ]
+  },
+  "Landing": "Landed: 1.5 m/s down, 0.0 m/s sideways, 0.1 deg tilt",
+  "LostFocus": false,
+  "Passed": true
+}

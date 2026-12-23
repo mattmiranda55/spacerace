@@ -131,3 +131,13 @@ Nothing about how they fly changed. The old game's parts cut from NASA models wi
 ![The second stage's engine in its truss, in Blender](devlog/0.6.0-alpha.4-close.jpg)
 ![The satellite launcher in the VAB](devlog/0.6.0-alpha.4-vab.jpg)
 ![Side boosters let go](devlog/0.6.0-alpha.4-parting.jpg)
+
+## 0.6.0-alpha.5: fins and side couplers (2026-12-23)
+
+Two new parts, both from shapes in the old game. A fin steadies a rocket: the air pushes on each one where it sits, so they work in any number and at any angle, and crooked ones make it spin. A side coupler holds a booster by its side and lets go of it with the next stage.
+
+A small rocket with nothing to steer it tumbles 5 s after lift-off. With four fins it climbs straight to 3.5 km before it tips over, and with six it stays straight. The satellite launcher can now be swung hard while it climbs, if it has fins.
+
+![Two boosters with fins on the pad](devlog/0.6.0-alpha.5-pad.jpg)
+![Building it in the VAB](devlog/0.6.0-alpha.5-vab.jpg)
+![A side coupler up close, in Blender](devlog/0.6.0-alpha.5-coupler.jpg)

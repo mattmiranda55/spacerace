@@ -183,14 +183,20 @@ namespace SpaceRace.Base
             }
             foreach (int side in new[] { 1, -1 })
             {
-                Quatd turn = Quatd.FromAxisAngle(Vec3d.UnitZ, -side * Math.PI / 2);
                 int first = parts.Count + 1;
-                Add("decoupler_16", 2, new Vec3d(0.8 * side, 6.5, 0), turn, 1);
-                Add("tank_medium_16", first, new Vec3d(2.1 * side, 4.9, 0), Quatd.Identity, 2);
-                Add("engine_sl_16", first + 1, new Vec3d(2.1 * side, 3.5, 0), Quatd.Identity, 3);
-                Add("nose_blunt_16", first + 1, new Vec3d(2.1 * side, 8.1, 0), Quatd.Identity, 4);
+                Add("side_coupler_16", 2, new Vec3d(0.95 * side, 6.05, 0), Out(side * 90), 1);
+                Add("tank_medium_16", first, new Vec3d(1.9 * side, 4.9, 0), Quatd.Identity, 2);
+                Add("engine_sl_16", first + 1, new Vec3d(1.9 * side, 3.5, 0), Quatd.Identity, 3);
+                Add("nose_blunt_16", first + 1, new Vec3d(1.9 * side, 8.1, 0), Quatd.Identity, 4);
+                foreach (int around in new[] { 0, 120, 240 })
+                {
+                    Quatd turn = Out(side * 90 + around);
+                    Add("fin_16", first + 1, new Vec3d(1.9 * side, 4, 0) + turn.Rotate(Fit.Front) * 0.9, turn, 5);
+                }
             }
             return new Craft("Boosters", parts);
+
+            static Quatd Out(double degrees) => Quatd.FromAxisAngle(Vec3d.UnitY, -degrees * Constants.Degree);
 
             void Add(string id, int on, Vec3d at, Quatd turn, int set) => parts.Add(new CraftPart(parts.Count + 1, CareerGame.Parts.Part(id), on, new Pose(at, turn), turn, set));
         }

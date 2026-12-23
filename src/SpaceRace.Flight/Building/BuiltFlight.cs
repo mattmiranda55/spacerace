@@ -350,7 +350,8 @@ namespace SpaceRace.Flight
             if (cuts.Count == 0) return;
             HashSet<int> kept = Joined(State.Attached[Built.Last] ? Built.Last : cuts[0].Above, cuts);
             FlightState whole = State.Copy();
-            Vec3d balance = Mass.Balance, joint = part.Pose.Point(new Vec3d(0, part.Spec.Length, 0));
+            Vec3d balance = Mass.Balance;
+            PartEnd split = part.Split;
             double ground = _now.Low;
             foreach (int start in cuts.SelectMany(cut => new[] { cut.Below, cut.Above }))
             {
@@ -364,7 +365,7 @@ namespace SpaceRace.Flight
                 var piece = new BuiltFlight(Built, Body, its);
                 piece.Leave(balance, ground);
                 _pieces.Add(piece);
-                parted.Add((piece, joint, cuts.Any(cut => gone.Contains(cut.Above)) ? part.Up : -part.Up));
+                parted.Add((piece, split.At, cuts.Any(cut => gone.Contains(cut.Above)) ? split.Way : -split.Way));
             }
             _now = new BuiltPiece(Built, State);
             Leave(balance, ground);

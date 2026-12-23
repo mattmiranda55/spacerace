@@ -34,7 +34,8 @@ namespace SpaceRace.Flight
             Area = area; NoseDrag = noseDrag; _sideArea = sideArea; _sideCenter = sideCenter; _extraDragArea = extraDragArea;
         }
 
-        internal static AeroShape Of(IReadOnlyList<Rocket.PlacedPart> parts, double bottom, bool fairing)
+        /// <param name="flatFins">False leaves out the push of flat fins, for a caller that works out each one where it is.</param>
+        internal static AeroShape Of(IReadOnlyList<Rocket.PlacedPart> parts, double bottom, bool fairing, bool flatFins = true)
         {
             List<Rocket.PlacedPart> stack = parts.Where(p => p.Offset == 0).ToList();
             double diameter = stack.Max(p => p.Spec.Diameter);
@@ -71,22 +72,10 @@ namespace SpaceRace.Flight
 
             // Any closed nose: slope 2 per radian. An ogive's push acts 0.466 of its length behind the tip.
             shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2));
-            foreach (Rocket.PlacedPart p in parts.Where(p => p.Spec.Fin != null))
-                shape._lifters.Add(Fins(p, diameter));
+            // Three or more all round, so half of them push any one way.
+            foreach (Rocket.PlacedPart p in parts.Where(p => flatFins && p.Spec.Fin != null))
+                shape._lifters.Add(new Lifter(p.Top - p.Spec.Fin!.PushBehindFront, p.Spec.Fin.Slope(diameter / 2) * p.Count / 2 / area));
             return shape;
-        }
-
-        /// <summary>Barrowman's fin set, for 3 or 4 fins.</summary>
-        private static Lifter Fins(Rocket.PlacedPart part, double diameter)
-        {
-            FinSpec f = part.Spec.Fin!;
-            double cr = f.RootChord, ct = f.TipChord, s = f.Span, r = diameter / 2;
-            double midSweep = f.Sweep + ct / 2 - cr / 2;
-            double mid = Math.Sqrt(s * s + midSweep * midSweep);
-            double slope = (1 + r / (s + r)) * 4 * part.Count * Math.Pow(s / diameter, 2)
-                / (1 + Math.Sqrt(1 + Math.Pow(2 * mid / (cr + ct), 2)));
-            double behindFront = f.Sweep / 3 * (cr + 2 * ct) / (cr + ct) + (cr + ct - cr * ct / (cr + ct)) / 6;
-            return new Lifter(part.Bottom + cr - behindFront, slope);
         }
 
         /// <summary>Sideways push per radian of lean, for small angles.</summary>
