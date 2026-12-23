@@ -14,6 +14,11 @@ namespace SpaceRace.Menus
         private const int WindowWidth = 1920;
 
         private static readonly bool Measuring = RunInfo.PathAfter("-measure") != null;
+        /// <summary>"-window" keeps the game in a window without changing the setting.</summary>
+        private static readonly bool InWindow = Array.IndexOf(Environment.GetCommandLineArgs(), "-window") >= 0;
+
+        /// <summary>Unity starts the way the last run ended, so a measuring run has to ask for its window too.</summary>
+        private static bool Fills => Settings.FullScreen.On && !InWindow && !Measuring;
         private static SettingsAtWork _here = null!;
 
         private AudioSource _button = null!;
@@ -35,7 +40,7 @@ namespace SpaceRace.Menus
             _click = Knock();
             Update();
             // A window the player has resized stays the size it was.
-            if (!Measuring && Settings.FullScreen.On != Screen.fullScreen) SetWindow();
+            if (Fills != Screen.fullScreen) SetWindow();
         }
 
         private void Update()
@@ -55,9 +60,8 @@ namespace SpaceRace.Menus
 
         public static void SetWindow()
         {
-            if (Measuring) return;
             DisplayInfo screen = Screen.mainWindowDisplayInfo;
-            if (Settings.FullScreen.On) Screen.SetResolution(Lines * screen.width / screen.height, Lines, FullScreenMode.FullScreenWindow);
+            if (Fills) Screen.SetResolution(Lines * screen.width / screen.height, Lines, FullScreenMode.FullScreenWindow);
             else Screen.SetResolution(WindowWidth, Lines, FullScreenMode.Windowed);
         }
 

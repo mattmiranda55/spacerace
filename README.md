@@ -58,6 +58,12 @@ Then play. From the title, a career takes you to the base, where you pick a cont
 open out/SpaceRace.app
 ```
 
+It starts in full screen unless you turn that off in Settings. To start it in a window:
+
+```bash
+open out/SpaceRace.app --args -window
+```
+
 Your career is saved in `~/Library/Application Support/Space Race/Space Race/career.json`.
 
 Check the whole loop. It plays itself with a career of its own, checks the money and saves some pictures. It takes about 25 seconds:
