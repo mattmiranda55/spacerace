@@ -94,12 +94,28 @@ def ramp(at, stops):
     for p, c in stops[1:-1]: e.new(p).color = linear(c)
     l.new(at, r.inputs[0]); return r.outputs[0]
 co = n.new('ShaderNodeTexCoord').outputs['Generated']
-dot = n.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; dot.inputs[1].default_value = V((.5, .53, -.86)).normalized(); l.new(co, dot.inputs[0]); up = dot.outputs['Value']
-cloud = n.new('ShaderNodeTexNoise'); cloud.inputs['Scale'].default_value = 9; cloud.inputs['Detail'].default_value = 9; cloud.inputs['Distortion'].default_value = .5; l.new(co, cloud.inputs['Vector'])
-ground = ramp(cloud.outputs[0], [(.42, '#0d2f5c'), (.52, '#3f6f9c'), (.64, '#f4f6f8')])
+SUN = V((.93, .10, .36)).normalized()
+DOWN = V((-.36, .36, -.86)).normalized()  # Where Earth's middle is.
+FAR = 1.157  # How far that is, in Earth radii, from an orbit 100 km up.
+def vector(op, a, b, out='Vector'):
+    m = n.new('ShaderNodeVectorMath'); m.operation = op
+    for i, q in enumerate((a, b)):
+        if isinstance(q, (V, float)): m.inputs['Scale' if op == 'SCALE' and i else i].default_value = q
+        else: l.new(q, m.inputs['Scale' if op == 'SCALE' and i else i])
+    return m.outputs[out]
+dot = n.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; dot.inputs[1].default_value = DOWN; l.new(co, dot.inputs[0]); up = dot.outputs['Value']
+# Where each line of sight meets the ground, measured from Earth's middle.
+reach = math_node('SUBTRACT', math_node('MULTIPLY', up, FAR), math_node('SQRT', math_node('MAXIMUM', math_node('SUBTRACT', 1., math_node('MULTIPLY', FAR * FAR, math_node('SUBTRACT', 1., math_node('MULTIPLY', up, up)))), 0.)))
+spot = vector('SUBTRACT', vector('SCALE', co, reach), DOWN * FAR)
+north = V((-.62, .78, 0)); north = (north - DOWN * north.dot(DOWN)).normalized(); east = north.cross(-DOWN)
+place_on = n.new('ShaderNodeCombineXYZ')
+for i, d in enumerate((east, north)): l.new(math_node('ADD', math_node('DIVIDE', vector('DOT_PRODUCT', spot, d, 'Value'), 1.04), .5), place_on.inputs[i])
+pic = n.new('ShaderNodeTexImage'); pic.image = bpy.data.images.load(ROOT + 'art/crew-cabin/displays/earth.png', check_existing=True); pic.image.reload(); pic.extension = 'EXTEND'; l.new(place_on.outputs[0], pic.inputs[0])
+day = n.new('ShaderNodeCombineColor'); lit = math_node('MULTIPLY', math_node('MAXIMUM', vector('DOT_PRODUCT', spot, SUN, 'Value'), .02), .62)
+for i in range(3): l.new(lit, day.inputs[i])
 edge = n.new('ShaderNodeMapRange'); edge.inputs['From Min'].default_value = .485; edge.inputs['From Max'].default_value = .503; l.new(up, edge.inputs['Value'])
 air = ramp(edge.outputs[0], [(0, '#000000'), (.45, '#12397a'), (.85, '#8cc4f5'), (1, '#dcefff')])
-inside = n.new('ShaderNodeMapRange'); inside.inputs['From Min'].default_value = .502; inside.inputs['From Max'].default_value = .60; l.new(up, inside.inputs['Value'])
+inside = n.new('ShaderNodeMapRange'); inside.inputs['From Min'].default_value = .502; inside.inputs['From Max'].default_value = .506; l.new(up, inside.inputs['Value'])
 star = n.new('ShaderNodeTexVoronoi'); star.inputs['Scale'].default_value = 90; l.new(co, star.inputs['Vector'])
 stars = ramp(star.outputs['Distance'], [(.0, '#ffffff'), (.07, '#000000')])
 def mix(f, a, b, kind='MIX'):
@@ -107,12 +123,14 @@ def mix(f, a, b, kind='MIX'):
     if isinstance(f, (int, float)): i[0].default_value = f
     else: l.new(f, i[0])
     l.new(a, i[1]); l.new(b, i[2]); return next(o for o in m.outputs if o.enabled)
+slant = math_node('POWER', math_node('ADD', vector('DOT_PRODUCT', spot, co, 'Value'), 1.), 5.); haze = n.new('ShaderNodeRGB'); haze.outputs[0].default_value = linear('#4f8fd6')
+ground = mix(slant, mix(1., pic.outputs[0], day.outputs[0], 'MULTIPLY'), haze.outputs[0])
 sky = mix(1., stars, air, 'ADD'); whole = mix(inside.outputs[0], sky, ground)
 bg = n.new('ShaderNodeBackground'); bg.inputs['Strength'].default_value = 1.2; l.new(whole, bg.inputs[0]); l.new(bg.outputs[0], n.new('ShaderNodeOutputWorld').inputs[0])
 
 o = bpy.data.objects.get('Cabin sun') or bpy.data.objects.new('Cabin sun', bpy.data.lights.new('Cabin sun', 'SUN'))
 if o.name not in s.collection.objects: s.collection.objects.link(o)
-o.data.energy = 3.5; o.data.angle = math.radians(.5); o.data.color = linear('#fff0dc')[:3]; o.rotation_euler = V((.93, .10, .36)).to_track_quat('Z', 'Y').to_euler()
+o.data.energy = 3.5; o.data.angle = math.radians(.5); o.data.color = linear('#fff0dc')[:3]; o.rotation_euler = SUN.to_track_quat('Z', 'Y').to_euler()
 
 piece('wall details')
 def fastener(turn, z): lathe('Fastener', [(.0085, .004), (.0085, -.0015), (.0070, -.0028), (.0035, -.0028), (.0030, -.0012), (.0005, -.0012)], steel, 16, place=wall(turn, z) @ Matrix.Rotation(-math.pi / 2, 4, 'X'))
@@ -128,9 +146,9 @@ for a in (-14, 194):
     f = [wall(a + math.degrees(x / 1.77), .66 + z) for x, z in edge]; sweep('Locker seal', [m.translation for m in f], round_rect(.010, .007, .003), rubber, up=[-m.col[1].xyz for m in f], closed=True)
     p = wall(a, .78); prism('Locker latch plate', round_rect(.085, .036, .010), -.004, .01, darker, place=p); prism('Locker latch', round_rect(.060, .014, .005), -.009, .0, orange, place=p)
 
-padding = paint('wall padding', '#cfccc3', .88, grain=.55, grain_size=1300, edge=0, wear=.3)
+padding = paint('wall padding', '#b8b3a7', .88, grain=.55, grain_size=1300, edge=0, wear=.3)
 label = paint('label', '#3a3d42', .7, edge=0)
-def pad(a0, a1, z0, z1, thick=.020, quilt=.085):
+def pad(a0, a1, z0, z1, thick=.028, quilt=.10):
     """A stitched cushion on the wall, between two angles and two heights."""
     wide = 1.65 * math.radians(a1 - a0); tall = (z1 - z0) * 1.05; nx, nz = max(24, int(wide / .008)), max(16, int(tall / .008)); r = .05; v = []
     cx, cz = max(1, round(wide / quilt)), max(1, round(tall / quilt))

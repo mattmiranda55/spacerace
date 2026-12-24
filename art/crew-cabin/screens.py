@@ -16,7 +16,7 @@ def pane(name, w, h, m, place, y, u=(0, 1)):
     return o
 
 piece('screens')
-EYE = V((0, .80, 1.40)); MID = V((0, .27, 1.795)); OUT = (MID - EYE).normalized(); PANEL = frame(MID, OUT, (0, 0, 1))
+EYE = V((0, .80, 1.40)); MID = V((0, .27, 1.845)); OUT = (MID - EYE).normalized(); PANEL = frame(MID, OUT, (0, 0, 1))
 FACE = -.030  # The front of the housing.
 WIDTH = 1.36
 side = rounded([(-.030, -.165), (-.030, .150), (.0, .165), (.035, .150), (.085, .06), (.085, -.09), (.03, -.165)], [.006, .008, .01, .03, .04, .05, .02], 5)
@@ -29,7 +29,7 @@ for x, name in ((-.437, 'attitude'), (0, 'orbit'), (.437, 'cabin')):
 for x in (-.2185, .2185):
     for z in (-.124, .124): lathe('Board screw', [(.0036, .0), (.0036, .0012), (.0005, .0012)], steel, 16, place=front @ Matrix.Translation((x, -.004, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
     # A tablet with the checklist, clipped above the gap between two screens.
-    s = front @ Matrix.Translation((x, -.012, .236)) @ Matrix.Rotation(math.radians(9), 4, 'X'); prism('Tablet', round_rect(.124, .182, .010), -.004, .004, white, place=s); pane('Tablet screen', .110, .1585, picture('tablet', .8, .4, 0.), s, -.0045)
+    s = front @ Matrix.Translation((x, -.012, .236)) @ Matrix.Rotation(math.radians(9), 4, 'X'); prism('Tablet', round_rect(.124, .182, .010), -.004, .004, white, place=s); pane('Tablet screen', .110, .1585, picture('tablet' if x < 0 else 'timeline', .8, .4, 0.), s, -.0045)
     block('Tablet clip', (.040, .030, .060), darker, place=s, at=(0, .016, -.078), r=.005)
 
 # Below the screens: a lip to rest a hand on, then the buttons under clear covers.
