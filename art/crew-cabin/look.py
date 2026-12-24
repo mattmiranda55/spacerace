@@ -14,6 +14,8 @@ WIDE = camera('wide', (0, -1.46, 1.60), (0, .35, 1.06), 11.5)
 HATCH = camera('from the hatch', (.80, -1.18, 1.70), (-.30, .45, .88), 15)
 SEAT = camera('from the left middle seat', (-.30, .84, 1.41), (-.05, .16, 1.70), 13)
 CLOSE = camera('close to the crew', (.98, -.62, 1.62), (.12, .42, 1.12), 24)
+PILOT = camera('at the screens', (0, .74, 1.45), (0, .285, 1.765), 16)
+LEFT = camera('along the screens', (-.52, .62, 1.70), (-.02, .28, 1.775), 20)
 if not s.camera: s.camera = WIDE
 
 def shoot(cam, name, samples=48, percent=60):

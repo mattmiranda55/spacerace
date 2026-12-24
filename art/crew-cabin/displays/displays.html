@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: J; font-weight: 600; src: url(../../../game/Assets/Menus/Fonts/Jost-600-Semi.ttf) }
+@font-face { font-family: J; font-weight: 700; src: url(../../../game/Assets/Menus/Fonts/Jost-700-Bold.ttf) }
+body { margin: 0; background: #000 } canvas { display: block }
+</style>
+<canvas id="c"></canvas>
+<script src="world.js"></script>
+<script>
+const ask = new URLSearchParams(location.search), which = ask.get('show'), W = +ask.get('w'), H = +ask.get('h')
+const canvas = document.getElementById('c'); canvas.width = W; canvas.height = H
+const g = canvas.getContext('2d'), T = Math.PI * 2, rad = d => d * Math.PI / 180
+const white = '#f3efe4', dim = '#8fa3c8', faint = '#3d5488', blue = '#5fb4ff', green = '#8df06a', gold = '#ffc04d', red = '#ff6a45'
+
+function line(points, color, width = 2, closed = false, fill) {
+  g.beginPath(); points.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (closed) g.closePath()
+  if (fill) { g.fillStyle = fill; g.fill() }
+  if (color) { g.strokeStyle = color; g.lineWidth = width; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke() }
+}
+function ring(x, y, r, color, width = 2, a = 0, b = 360, fill) {
+  g.beginPath(); g.arc(x, y, r, rad(a), rad(b)); if (fill) { g.fillStyle = fill; g.fill() }
+  if (color) { g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'butt'; g.stroke() }
+}
+function tag(text, x, y, size, color, align = 'left', weight = 600) {
+  g.font = `${weight} ${size}px J`; g.textAlign = align; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#080f28'; g.lineWidth = 11; g.strokeText(text, x, y); say(text, x, y, size, color, align, weight)
+}
+function box(x, y, w, h, r, color, fill, width = 2) {
+  g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill() }
+  if (color) { g.strokeStyle = color; g.lineWidth = width; g.stroke() }
+}
+function say(text, x, y, size, color = white, align = 'left', weight = 600, spread = 0) {
+  g.font = `${weight} ${size}px J`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.letterSpacing = spread + 'px'; g.fillText(text, x, y); g.letterSpacing = '0px'
+}
+const at = (x, y, r, a) => [x + r * Math.cos(rad(a)), y + r * Math.sin(rad(a))]
+
+function back() {
+  const b = g.createLinearGradient(0, 0, 0, H); b.addColorStop(0, '#0c1735'); b.addColorStop(.5, '#080f28'); b.addColorStop(1, '#0f1d42'); g.fillStyle = b; g.fillRect(0, 0, W, H)
+  line([[14, 14], [W - 14, 14], [W - 14, H - 100], [W - 34, H - 80], [34, H - 80], [14, H - 100]], '#4b67a6', 2.5, true)
+}
+const icons = {
+  orbit(x, y, c) { ring(x, y, 11, c, 3); g.save(); g.translate(x, y); g.rotate(-.5); g.scale(1, .38); ring(0, 0, 24, c, 4); g.restore() },
+  aim(x, y, c) { ring(x, y, 17, c, 3); for (const a of [0, 90, 180, 270]) line([at(x, y, 9, a), at(x, y, 23, a)], c, 3) },
+  cabin(x, y, c) { line([[x - 9, y - 20], [x + 9, y - 20], [x + 21, y + 17], [x - 21, y + 17]], c, 3, true); ring(x, y, 6, c, 3) },
+  list(x, y, c) { for (const k of [-12, 0, 12]) line([[x - 17, y + k], [x + 17, y + k]], c, 4) },
+  power(x, y, c) { line([[x + 4, y - 21], [x - 11, y + 3], [x + 1, y + 3], [x - 4, y + 21], [x + 12, y - 4], [x, y - 4]], c, 3, true) },
+}
+function foot(on, state, mode) {
+  ['orbit', 'aim', 'cabin', 'list', 'power'].forEach((k, i) => { icons[k](66 + i * 74, H - 41, i === on ? white : dim); if (i === on) line([[42 + i * 74, H - 9], [90 + i * 74, H - 9]], gold, 6) })
+  say('STATE', W * .40, H - 57, 19, dim, 'center', 600, 1); say(state, W * .40, H - 30, 27, white, 'center')
+  say('POINTING', W * .60, H - 57, 19, dim, 'center', 600, 1); say(mode, W * .60, H - 30, 27, white, 'center')
+  for (let i = 0; i < 5; i++) box(W - 262 + i * 15, H - 26 - i * 8, 9, 6 + i * 8, 2, null, i < 4 ? blue : faint)
+  say('E 03:42', W - 46, H - 41, 28, white, 'right')
+}
+function head(phase, clock, values) {
+  g.fillStyle = 'rgba(6,14,44,.55)'; g.fillRect(16, 16, W - 32, 92); line([[16, 108], [W - 16, 108]], '#4b67a6', 2)
+  box(38, 32, 60, 60, 8, dim, 'rgba(70,100,170,.35)'); icons.list(68, 62, white)
+  say('PHASE', 122, 44, 20, dim, 'left', 600, 1); say(phase, 122, 77, 34)
+  say('NEXT BURN', 392, 44, 20, dim, 'left', 600, 1); say(clock, 392, 77, 40, gold)
+  values.forEach(([k, v, u], i) => { const x = W - 60 - (values.length - 1 - i) * 190; say(k, x, 44, 20, dim, 'right', 600, 1); g.font = '600 26px J'; const w = g.measureText(u).width; say(u, x, 80, 26, white, 'right'); say(v, x - w - 5, 77, 38, white, 'right') })
+}
+
+// The world as seen from above a place, lit from one side.
+function globe(cx, cy, R, lon0, lat0) {
+  const S = Math.ceil(R * 2 + 4), im = g.getImageData(cx - S / 2, cy - S / 2, S, S), d = im.data, s0 = Math.sin(rad(lat0)), c0 = Math.cos(rad(lat0)), sun = [-.42, .50, .76]
+  const mess = (x, y) => Math.sin(x * .31 + Math.sin(y * .23) * 2.1) * Math.sin(y * .37 + Math.sin(x * .19) * 1.7)
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const x = (i - S / 2) / R, y = (S / 2 - j) / R, q = x * x + y * y; if (q > 1) continue
+    const z = Math.sqrt(1 - q), lat = Math.asin(y * c0 + z * s0) / rad(1), lon = ((lon0 + Math.atan2(x, z * c0 - y * s0) / rad(1) + 540) % 360) - 180
+    const lit = Math.max(.10, x * sun[0] + y * sun[1] + z * sun[2]), on = land(lon, lat), grid = Math.abs(((lon + 375) % 15) - 7.5) > 7.32 || Math.abs(((lat + 97.5) % 15) - 7.5) > 7.32
+    const m = on ? .92 + .06 * mess(lon, lat) : 0, c = on ? [205 * m * lit + 20, 216 * m * lit + 26, 232 * m * lit + 44] : [8 + 14 * lit, 16 + 30 * lit, 40 + 58 * lit]
+    if (grid && !on) { c[0] += 16; c[1] += 24; c[2] += 40 }
+    const rim = Math.pow(1 - z, 3) * 120 * lit, e = Math.min(1, (1 - Math.sqrt(q)) * R), k = (j * S + i) * 4
+    d[k] = d[k] * (1 - e) + (c[0] + rim * .4) * e; d[k + 1] = d[k + 1] * (1 - e) + (c[1] + rim * .7) * e; d[k + 2] = d[k + 2] * (1 - e) + (c[2] + rim) * e
+  }
+  g.putImageData(im, cx - S / 2, cy - S / 2)
+  return (lon, lat, up = 1) => { const a = rad(lon - lon0), b = rad(lat), x = Math.cos(b) * Math.sin(a), y = c0 * Math.sin(b) - s0 * Math.cos(b) * Math.cos(a), z = s0 * Math.sin(b) + c0 * Math.cos(b) * Math.cos(a); return [cx + x * R * up, cy - y * R * up, z > 0 || Math.hypot(x, y) * up > 1] }
+}
+function trail(put, from, to, up, tilt, node, color, width) {
+  let run = []
+  const end = () => { if (run.length > 1) line(run, color, width); run = [] }
+  for (let u = from; u <= to; u += 1) { const lat = Math.asin(Math.sin(rad(tilt)) * Math.sin(rad(u))) / rad(1), lon = node + Math.atan2(Math.cos(rad(tilt)) * Math.sin(rad(u)), Math.cos(rad(u))) / rad(1), [x, y, seen] = put(lon, lat, up); seen ? run.push([x, y]) : end() }
+  end()
+  return u => { const lat = Math.asin(Math.sin(rad(tilt)) * Math.sin(rad(u))) / rad(1), lon = node + Math.atan2(Math.cos(rad(tilt)) * Math.sin(rad(u)), Math.cos(rad(u))) / rad(1); return put(lon, lat, up) }
+}
+
+const show = {
+  attitude() {
+    back(); const cx = W * .392, cy = (H - 80) / 2 + 4, R = 330, right = W * .785
+    g.save(); g.beginPath(); g.roundRect(30, 30, right - 45, H - 126, 26); g.clip()
+    const b = g.createLinearGradient(0, 0, 0, H); b.addColorStop(0, '#14254c'); b.addColorStop(1, '#20365f'); g.fillStyle = b; g.fillRect(0, 0, W, H)
+    for (const a of [38, 62, 118, 142, 218, 242, 298, 322]) line([at(cx, cy, R + 34, a), at(cx, cy, 1200, a)], '#4f70ab', 2)
+    for (const [a, n] of [[0, 3], [180, 3], [90, 2], [270, 2]]) for (let k = 0; k < n; k++) { const r = R + 92 + k * 74, s = 16 + k * 5; line([at(...at(cx, cy, r, a), s * 1.5, a + 118), at(cx, cy, r, a), at(...at(cx, cy, r, a), s * 1.5, a - 118)].map((p, i) => i === 1 ? at(cx, cy, r + 10, a) : p), k ? '#5d7db8' : white, 3) }
+    const o = g.createRadialGradient(cx, cy, 20, cx, cy, R); o.addColorStop(0, '#1b3260'); o.addColorStop(.55, '#091430'); o.addColorStop(1, '#070f28'); ring(cx, cy, R, null, 0, 0, 360, o)
+    // The horizon ladder.
+    g.save(); g.beginPath(); g.arc(cx, cy, R - 122, 0, T); g.clip(); g.translate(cx, cy + 34); g.rotate(rad(-11)); g.fillStyle = 'rgba(208,146,64,.34)'; g.fillRect(-R, 0, 2 * R, R); line([[-R, 0], [R, 0]], gold, 3.5)
+    for (const k of [-3, -2, -1, 1, 2, 3]) { const w = k % 2 ? 52 : 86, y = -k * 58; line([[-w, y], [-26, y]], white, 2.5); line([[26, y], [w, y]], white, 2.5); if (k % 2 === 0) say(String(Math.abs(k * 10)), w + 26, y, 22, dim, 'center') }
+    g.restore(); ring(cx, cy, R - 122, '#6f8fca', 2)
+    for (let a = 0; a < 360; a += 5) line([at(cx, cy, R - 122, a), at(cx, cy, R - 122 + (a % 30 ? 9 : 18), a)], a % 30 ? '#5877b4' : white, 2)
+    for (const a of [0, 90, 180, 270]) { ring(cx, cy, R, white, 5, a + 9, a + 81); ring(cx, cy, R + 17, '#6f8fca', 2.5, a + 12, a + 34); ring(cx, cy, R + 17, '#6f8fca', 2.5, a + 56, a + 78) }
+    for (const [a, n] of [[270, 'ROLL'], [90, 'YAW'], [0, 'PITCH']]) { const [x, y] = at(cx, cy, R, a); g.save(); g.translate(x, y); if (a === 0) g.rotate(Math.PI / 2); line([[-52, 0], [-40, a === 90 ? 17 : -17], [40, a === 90 ? 17 : -17], [52, 0]], white, 4); say(n, 0, a === 90 ? 1 : 1, 24, white, 'center', 700, 2); g.restore() }
+    say('-0.9°', cx, cy - R + 44, 34, green, 'center'); say('0.2°/s', cx, cy - R + 76, 24, blue, 'center'); say('1.8°', cx, cy + R - 74, 34, green, 'center'); say('-0.1°/s', cx, cy + R - 42, 24, blue, 'center')
+    say('-1.4°', cx + R - 24, cy - 16, 34, green, 'right'); say('0.1°/s', cx + R - 24, cy + 18, 24, blue, 'right')
+    const [px, py] = at(cx, cy, R, 180); for (const [i, k, v] of [[0, 'P', '12.4°'], [1, 'Y', '86.0°'], [2, 'R', '3.1°']]) { say(k, px + 20, cy - 34 + i * 34, 23, dim, 'center', 700); say(v, px + 106, cy - 34 + i * 34, 25, white, 'right') }
+    ring(cx, cy, 24, white, 3.5); for (const a of [0, 90, 180, 270]) line([at(cx, cy, 10, a), at(cx, cy, 24, a)], white, 3); line([[cx - 120, cy], [cx - 58, cy], [cx - 40, cy + 18]], gold, 6); line([[cx + 120, cy], [cx + 58, cy], [cx + 40, cy + 18]], gold, 6)
+    const [mx, my] = at(cx, cy, R - 60, 38); ring(mx, my, 17, blue, 4); ring(mx, my, 5, null, 0, 0, 360, blue); for (const a of [270, 0, 180]) line([at(mx, my, 17, a), at(mx, my, 30, a)], blue, 4)
+    // Four small dials in the corners.
+    const dial = (x, y, r = 104) => { ring(x, y, r, '#5877b4', 3, 0, 360, '#0b1a45'); return [x, y] }
+    let [x, y] = dial(158, 158); ring(x, y, 82, '#22376f', 12, 135, 405); ring(x, y, 82, gold, 12, 135, 139); say('0.00', x, y - 4, 50, white, 'center'); say('G', x, y + 38, 26, dim, 'center');
+    [x, y] = dial(right - 146, 158); for (const a of [45, 135, 225, 315]) for (const k of [-13, 0, 13]) ring(...at(x, y, 72, a + k), 8, null, 0, 0, 360, a === 45 && k === 0 ? gold : '#7d97cc'); for (const a of [45, 135, 225, 315]) ring(...at(x, y, 24, a), 9, '#7d97cc', 3);
+    [x, y] = dial(158, H - 226); g.save(); g.beginPath(); g.arc(x, y, 86, 0, T); g.clip(); g.translate(x, y); g.rotate(rad(-24)); g.fillStyle = '#6f93cd'; g.fillRect(-120, -120, 240, 132); g.fillStyle = '#b98238'; g.fillRect(-120, 12, 240, 120); line([[-120, 12], [120, 12]], white, 3); for (const k of [-60, -36, -12, 36, 60]) line([[-20, k], [20, k]], white, 2); g.restore(); for (let a = 0; a < 360; a += 15) line([at(x, y, 90, a), at(x, y, 100, a)], white, 2.5); line([[x - 24, y], [x - 8, y], [x, y + 8], [x + 8, y], [x + 24, y]], '#10204e', 5);
+    [x, y] = dial(right - 146, H - 226); line([[x - 30, y - 58], [x + 30, y - 58], [x + 62, y + 34], [x - 62, y + 34]], white, 4, true, '#22376f'); line([[x - 62, y + 34], [x - 44, y + 58], [x + 44, y + 58], [x + 62, y + 34]], white, 4); ring(x, y - 12, 15, blue, 4)
+    g.restore(); box(30, 30, right - 45, H - 126, 26, '#5877b4')
+    const X = right + 12, w = W - right - 46; say('HOLD', X, 58, 23, dim, 'left', 600, 2);
+    [['PROGRADE', 1], ['RETROGRADE', 0], ['HORIZON', 0], ['TARGET', 0]].forEach(([k, on], i) => { box(X, 84 + i * 84, w, 68, 10, on ? gold : '#5877b4', on ? 'rgba(255,192,77,.20)' : 'rgba(70,100,170,.25)', 3); ring(X + 38, 118 + i * 84, 9, on ? gold : dim, 3, 0, 360, on ? gold : null); say(k, X + 64, 119 + i * 84, 25, on ? gold : white) })
+    say('THROTTLE', X, 470, 23, dim, 'left', 600, 2); box(X, 494, w, 26, 6, '#5877b4', '#0b1a45'); box(X + 4, 498, (w - 8) * .0 + 10, 18, 4, null, gold); say('0%', X + w, 470, 28, white, 'right')
+    say('THRUSTER GAS', X, 580, 23, dim, 'left', 600, 2); box(X, 604, w, 26, 6, '#5877b4', '#0b1a45'); box(X + 4, 608, (w - 8) * .86, 18, 4, null, blue); say('86%', X + w, 580, 28, white, 'right')
+    box(X, H - 300, w, 186, 12, '#5877b4', 'rgba(6,14,44,.5)'); say('00:00', X + w / 2, H - 244, 56, white, 'center'); ['RESET', 'START'].forEach((k, i) => { const q = (w - 42) / 2; box(X + 14 + i * (q + 14), H - 194, q, 62, 8, '#6f8fca', 'rgba(70,100,170,.3)'); say(k, X + 14 + i * (q + 14) + q / 2, H - 162, 24, white, 'center') })
+    foot(1, 'Coasting', 'Prograde')
+  },
+  orbit() {
+    back(); const L = 760
+    const put = globe(W * .705, 556, 330, -130, 14)
+    const node = -165.5
+    trail(put, -230, 130, 1.157, 35.4, node, '#5f7fbd', 3); const spot = trail(put, -50, -12, 1.157, 35.4, node, blue, 7); trail(put, -12, 64, 1.157, 35.4, node, gold, 7)
+    const mark = (u, name, color, dx = 24, dy = -24) => { const [x, y] = spot(u); ring(x, y, 11, color, 4, 0, 360, '#0b1a45'); tag(name, x + dx, y + dy, 26, color, dx < 0 ? 'right' : 'left', 700) }
+    mark(64, 'ENTRY', gold, -22, -20); mark(-12, 'BURN', gold, -8, -34); { const [x, y] = spot(-50); ring(x, y, 22, white, 4); ring(x, y, 9, null, 0, 0, 360, white); tag('YOU', x + 4, y + 46, 28, white, 'center', 700) }
+    { const [x, y] = put(-75.53, 35.25); ring(x, y, 13, red, 4); ring(x, y, 4, null, 0, 0, 360, red); tag('HOME', x + 26, y + 4, 27, red, 'left', 700) }
+    say('LANDING SITE', W * .705, H - 138, 20, dim, 'center', 600, 1); say('35.25 N   75.53 W', W * .705, H - 110, 28, white, 'center')
+    ;['+', '-'].forEach((k, i) => { box(W - 104, 140 + i * 78, 64, 64, 8, '#6f8fca', 'rgba(70,100,170,.3)'); line([[W - 86, 172 + i * 78], [W - 58, 172 + i * 78]], white, 4); if (!i) line([[W - 72, 158], [W - 72, 186]], white, 4) })
+    g.fillStyle = 'rgba(6,14,44,.45)'; g.fillRect(16, 109, 94, H - 205); line([[110, 109], [110, H - 96]], '#4b67a6', 2)
+    ;['orbit', 'list', 'aim', 'cabin', 'power'].forEach((k, i) => { if (i === 1) { g.fillStyle = 'rgba(95,180,255,.22)'; g.fillRect(17, 252, 92, 116); line([[20, 252], [20, 368]], gold, 6) } icons[k](63, 194 + i * 116, i === 1 ? white : dim) })
+    box(136, 134, 54, 54, 8, '#6f8fca'); line([[170, 148], [156, 161], [170, 174]], white, 4); box(200, 134, 54, 54, 8, '#6f8fca'); line([[220, 148], [234, 161], [220, 174]], white, 4); say('Return to Earth', 278, 162, 38); say('RUNNING', L - 6, 162, 22, green, 'right', 600, 1)
+    let y = 212
+    const card = (title, color, rows, h = 50) => { const tall = 66 + rows.length * h; box(136, y, L - 136, tall, 10, '#4b67a6', 'rgba(8,18,54,.62)'); ring(164, y + 34, 11, color, 4); say(title, 188, y + 35, 28, white, 'left', 700); rows.forEach(([a, b, c], i) => { const q = y + 82 + i * h; if (i) line([[156, q - h / 2], [L - 20, q - h / 2]], '#263c74', 1.5); say(a, 156, q, 26, c ? white : '#c4d0ea'); say(b, L - 22, q, 26, c || white, 'right') }); y += tall + 18 }
+    card('Before the burn', green, [['Visors down', 'Done', green], ['Straps tight', 'Done', green], ['Cargo tied down', 'Done', green]])
+    card('Burn', gold, [['Point', 'Retrograde', gold], ['Length', '0:21'], ['Slow by', '62 m/s']])
+    card('On the way down', blue, [['Drop the engine section', '00:06:40'], ['Heat shield first', '00:10:00'], ['Parachutes', '00:14:20']])
+    head('Coast', 'T-00:03:30', [['SPEED', '2.32', 'km/s'], ['ALTITUDE', '100.2', 'km'], ['APOAPSIS', '101.6', 'km'], ['PERIAPSIS', '99.1', 'km'], ['TILT', '35.4', '°']]); foot(0, 'Coasting', 'Prograde')
+  },
+  cabin() {
+    back(); say('CABIN', W / 2, 62, 34, white, 'center', 700, 4)
+    const seat = (cx, cy, s, name, who, on) => {
+      const p = q => q.map(([x, y]) => [cx + x * s, cy + y * s]), both = q => p([...q, ...q.slice().reverse().map(([x, y]) => [-x, y])])
+      if (on) { const f = g.createRadialGradient(cx, cy + 236 * s, 10, cx, cy + 236 * s, 200 * s); f.addColorStop(0, 'rgba(255,192,77,.55)'); f.addColorStop(1, 'rgba(255,192,77,0)'); g.save(); g.translate(0, (cy + 236 * s) * .72); g.scale(1, .28); g.fillStyle = f; g.fillRect(cx - 220 * s, cy + 36 * s, 440 * s, 400 * s); g.restore(); g.save(); g.translate(cx, cy + 238 * s); g.scale(1, .24); ring(0, 0, 128 * s, gold, 14 * s); g.restore() }
+      const c = on ? white : '#a9b9dc'
+      line(both([[34, -222], [58, -205], [62, -150], [96, -124], [102, -40], [88, 20], [104, 70], [108, 128], [84, 160]]), c, 4, true, on ? '#33508f' : '#1c3166')
+      line(both([[24, -200], [40, -188], [44, -142], [66, -112], [70, -30], [62, 24], [72, 78], [70, 138]]), on ? '#c8d6f3' : '#6f88bd', 2.5, true, on ? '#203a75' : '#142654')
+      for (let k = 0; k < 9; k++) { const y = -96 + k * 25; line(p([[-60, y], [60, y]]), on ? '#5674b3' : '#2c4682', 2) }
+      for (const k of [-1, 1]) { line(p([[k * 26, -128], [k * 24, -50], [0, 36]]), c, 7 * s); line(p([[k * 66, 56], [0, 36]]), c, 7 * s); line(p([[k * 84, 158], [k * 90, 226]]), c, 7 * s) }
+      line(p([[0, 36], [0, 110]]), c, 7 * s); line(p([[-90, 226], [90, 226]]), c, 11 * s); ring(cx, cy + 36 * s, 14 * s, c, 4, 0, 360, on ? gold : '#142654')
+      say(name, cx, cy - 268 * s - 22, 34 * Math.max(s, .9), on ? gold : white, 'center', 700); say(who, cx, cy - 268 * s + 12, 22, dim, 'center', 600, 1)
+    }
+    seat(270, 430, .98, 'Seat 1', 'FREE', false); seat(690, 430, 1.06, 'Seat 2', 'PILOT', true); seat(1110, 430, 1.06, 'Seat 3', 'PILOT', false); seat(1530, 430, .98, 'Seat 4', 'FREE', false)
+    const Y = 736; line([[40, Y + 34], [W * .36, Y + 34], [W * .36 + 34, Y], [W * .64 - 34, Y], [W * .64, Y + 34], [W - 40, Y + 34], [W - 40, H - 100], [40, H - 100]], '#5877b4', 2.5, true, 'rgba(6,14,44,.62)'); say('CABIN AIR', W / 2, Y + 26, 24, dim, 'center', 600, 3)
+    ;[['PRESSURE', '101', 'kPa', .84, blue], ['OXYGEN', '21', '%', .7, green], ['WARMTH', '21', '°C', .52, gold], ['POWER', '78', '%', .78, green], ['WATER', '64', '%', .64, blue]].forEach(([k, v, u, f, c], i) => {
+      const x = 212 + i * 344, y = Y + 118; g.font = '600 68px J'; const w = g.measureText(v).width; g.font = '600 32px J'; const q = g.measureText(u).width
+      say(k, x, Y + 72, 23, dim, 'center', 600, 2); say(v, x - (w + q + 6) / 2, y + 8, 68, white); say(u, x - (w + q + 6) / 2 + w + 6, y + 18, 32, dim); box(x - 118, y + 58, 236, 14, 7, null, '#20366e'); box(x - 118, y + 58, 236 * f, 14, 7, null, c)
+      if (i) line([[x - 172, Y + 62], [x - 172, H - 120]], '#2f4884', 2)
+    })
+    foot(2, 'Coasting', 'Prograde')
+  },
+  tablet() {
+    g.fillStyle = '#0c1220'; g.fillRect(0, 0, W, H); g.fillStyle = '#e9e4d6'; g.fillRect(0, 0, W, 74); say('Going home', 34, 39, 38, '#1c2230', 'left', 700); say('3 of 11', W - 34, 39, 30, '#6a6f7c', 'right')
+    ;['Visors down', 'Straps tight', 'Cargo tied down', 'Point retrograde', 'Burn', 'Drop engine section', 'Heat shield first', 'Seats back', 'Small parachutes', 'Main parachutes', 'Splashdown'].forEach((k, i) => { const y = 132 + i * 76; box(34, y - 20, 40, 40, 8, i < 3 ? green : '#76829c', null, 4); if (i < 3) line([[43, y], [52, y + 9], [66, y - 10]], green, 5); say(k, 98, y, 34, i < 3 ? '#8b95ab' : i === 3 ? gold : white); line([[34, y + 38], [W - 34, y + 38]], '#263046', 2) })
+  },
+  deck() {
+    // Lettering for the button blocks, 1.2 m wide. Black stays dark.
+    const m = x => (x + .6) / 1.2 * W, key = (x, y, a, b, c = white) => { say(a, m(x), y, 22, c, 'center', 700, 1); if (b) say(b, m(x), y + 25, 22, c, 'center', 700, 1) }
+    key(-.572, 66, 'CABIN', 'LIGHTS'); key(-.532, 66, 'PANEL', 'LIGHTS'); key(-.492, 66, 'CABIN', 'FAN'); key(-.572, 170, 'CALL', 'GROUND', blue); key(-.532, 170, 'SOUND', 'OFF'); key(-.492, 170, 'FIRE', 'GAS', red)
+    key(-.424, 66, 'MAIN', 'A', green); key(-.375, 66, 'MAIN', 'B', green); key(-.326, 66, 'BATTERY', '', green); key(-.424, 170, 'RESET', 'A'); key(-.375, 170, 'RESET', 'B'); key(-.326, 170, 'BACKUP')
+    key(-.258, 66, 'SMALL', 'CHUTES'); key(-.2125, 66, 'MAIN', 'CHUTES'); key(-.167, 66, 'CUT', 'CHUTES'); key(-.258, 170, 'DROP', 'ENGINE'); key(-.2125, 170, 'DROP', 'SHIELD'); key(-.167, 170, 'ARM', '', red)
+    key(.167, 66, 'PUMP', '1'); key(.220, 66, 'PUMP', '2'); key(.273, 66, 'PUMP', '3'); for (const x of [.167, .220, .273]) { box(m(x) - 24, 150, 48, 12, 4, null, blue); ring(m(x), 200, 16, blue, 4) }
+    key(.498, 66, 'CALL', 'GROUND', blue); key(.538, 66, 'SOUND', 'OFF'); key(.578, 66, 'PANEL', 'LIGHTS'); key(.498, 170, 'DOCK', 'LIGHTS'); key(.538, 170, 'HATCH', 'LOCK'); key(.578, 170, 'BEACON')
+  },
+  standby() { g.fillStyle = '#071022'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.rotate(rad(-11)); g.fillStyle = '#37639f'; g.fillRect(-W, -H, 2 * W, H + 12); g.fillStyle = '#9a6a2c'; g.fillRect(-W, 12, 2 * W, H); line([[-W, 12], [W, 12]], white, 5); g.restore(); line([[W * .22, H / 2], [W * .4, H / 2], [W * .5, H * .57], [W * .6, H / 2], [W * .78, H / 2]], gold, 9); say('100.2', W / 2, H - 40, 52, white, 'center', 700) },
+}
+document.fonts.load('600 20px J').then(() => document.fonts.load('700 20px J')).then(() => { show[which](); document.body.dataset.png = canvas.toDataURL('image/png') })
+</script>
