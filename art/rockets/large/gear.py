@@ -1,8 +1,8 @@
-"""What both large rockets share: fins, brakes that open like petals, catch points, engine rings, and the ship's cargo bay."""
-def fire(count, r, z, scale, turn=0, place=UP):
+"""The large rocket's gear: fins, brakes that open like petals, catch points, engine rings, and the ship's cargo bay."""
+def fire(count, r, z, scale):
     """A ring of booster engines, each through a boot in the base plate."""
     for k in range(count):
-        q = place @ turned('Z', 360 / count * k + turn) @ T((r, 0, z)); copy(engine, q @ Matrix.Scale(scale, 4) @ turned('Z', 47 * k)); lathe('Boot', [(.66, .10), (.68, -.06), (.56, -.20), (.44, -.27), (.34, -.30)], boot, 48, place=q @ Matrix.Scale(scale, 4))
+        q = turned('Z', 360 / count * k) @ T((r, 0, z)); copy(engine, q @ Matrix.Scale(scale, 4) @ turned('Z', 47 * k)); lathe('Boot', [(.66, .10), (.68, -.06), (.56, -.20), (.44, -.27), (.34, -.30)], boot, 48, place=q @ Matrix.Scale(scale, 4))
 def steer_fin(name, f, reach, top, shoulder, low, flap=1.5):
     """A fin at angle 0. f is how wide the body is at a height. It stands out to reach, starts at top, is full width from shoulder down, and its lower edge is a rudder."""
     c = library(name); cut = low + flap; bevel(prism('Fin', [(f(top) - .15, top), (reach, shoulder), (reach, cut), (f(cut) - .15, cut)], -.26, .26, poppy), .13); bevel(prism('Rudder', [(f(cut) + .35, cut - .09), (reach - .02, cut - .09), (reach - .10, low), (f(low) + .35, low)], -.20, .20, poppy), .12)
@@ -33,12 +33,11 @@ def catch_pin(place):
     """A thick pin that points along x. The tower's arms close under these."""
     q = place @ turned('Y', 90); lathe('Catch pin', [(.62, -.5), (.62, .30), (.46, .42), (.46, 1.45), (.70, 1.52), (.70, 1.78), (.60, 1.86), (.0005, 1.86)], plain_steel, 48, place=q); lathe('Catch pin mark', [(.55, 1.865), (.30, 1.875), (.0005, 1.875)], poppy, 40, place=q)
     for y in (-.45, .45): prism('Catch pin web', [(-.4, .5), (.55, .5), (.1, -1.9), (-.4, -1.9)], y - .06, y + .06, plain_steel, place=place)
-def tail(r, deep, count, at, scale, middle=False):
+def tail(r, deep, count, at, scale):
     """The ship's underside: a deep skirt with ribs inside, and its engines."""
     plates('Tail wall', [(r - .14, .05), (r - .14, deep + .4)], bay_wall); ribs('Tail ribs', 84, .15, deep, .10, -.10, dark_steel, r - .14); lathe('Tail edge', [(r + .01, .12), (r + .01, 0), (r - .20, 0), (r - .20, .12)], plain_steel, 160); lathe('Tail dome', [(r - .14, deep + .35), (r * .8, deep + .12), (r * .5, deep), (.0005, deep)], dark_steel, 128)
     for z in (1.0, 2.1): lathe('Tail hoop', [(r - .15, z - .05), (r - .30, z - .04), (r - .30, z + .04), (r - .15, z + .05)], dark_steel, 128)
     for k in range(count): copy(space_engine, turned('Z', 360 / count * k + 45) @ T((at, 0, deep)) @ Matrix.Scale(scale, 4))
-    if middle: copy(space_engine, T((0, 0, deep)) @ Matrix.Scale(scale, 4))
 def thrusters(on, z, turns):
     """Clusters of small steering jets."""
     for a in turns:

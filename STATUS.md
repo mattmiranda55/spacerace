@@ -78,7 +78,7 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 
 - **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. That needs tuning in the game.
 - **Small:** look approved. 1.6 m wide like the parts in the game now, about 26 m tall. Landing legs stay a part you add in the VAB.
-- **Large:** two versions, both picked by Matt. The heavy lifter is about 98 m tall with eight engines and a 9.6 m wide ship. The tank cluster is about 94 m tall with 18. Neither has legs: the tower catches the booster by pins near its top, and four or three brake panels open on the way down. The game has no catching yet, and the tower isn't designed.
+- **Large:** look approved. The heavy lifter is about 98 m tall, with eight engines and a 9.6 m wide ship. It has no legs: the tower catches the booster by four pins near its top, and four brake panels open on the way down. The game has no catching yet, and the tower isn't designed.
 - **Mockups:** `ideas/build.py` holds the four rough shapes Matt chose from.
 - None of them has been cut down for the game.
 
