@@ -246,3 +246,16 @@ Catching isn't in the game yet, and the tower still needs a design.
 ![All the rockets at the same scale](devlog/large-rocket-lineup.jpg)
 ![The booster on its way down](devlog/large-rocket-lifter.jpg)
 ![The ship's cargo door](devlog/large-rocket-cargo.jpg)
+
+## Catch tower and raised pad, in Blender only (2026-12-24)
+
+Matt sent pictures of Starbase, and three rough towers of our own came out of them: a red gantry, two tall blades with the pad between them, and a tower bent like a bow. Matt picked the gantry and had the crane on top removed.
+
+The tower is about 116 m tall. A carriage climbs its front and carries two arms that swing shut under the booster's pins. The pad has eight sloped sides, a tunnel for the fire, clamps and a ring of water nozzles.
+
+Matt saw that the booster's open brake panels were in the way of the arms. A check put the gap at 18 cm, so the panels now fold flat while the booster hovers, and then the arms close.
+
+![Ready for launch](devlog/catch-tower-launch.jpg)
+![Coming down between the open arms](devlog/catch-tower-coming-down.jpg)
+![Panels folded, arms closing](devlog/catch-tower-arms-closing.jpg)
+![Held by its pins](devlog/catch-tower-held.jpg)
