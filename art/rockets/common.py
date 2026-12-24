@@ -50,3 +50,26 @@ def half_shell(name, nose, zs, thick, shoulder, m, lining):
         for i in range(w): a = math.radians(-90 + 180 * i / na); outer.append((r * math.cos(a), r * math.sin(a), z)); inner.append((q * math.cos(a), q * math.sin(a), h)); uv.append((math.pi * i / na * (r0 - thick), run))
     grid = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(zs) - 1) for i in range(na)]; facing(thing(name, outer, grid, m)); facing(thing(name + ' lining', inner, grid, lining, uv=uv))
     rim = [j * w for j in range(len(zs) - 1, -1, -1)] + list(range(1, w)) + [j * w + na for j in range(1, len(zs))]; n = len(rim); facing(thing(name + ' rim', [outer[i] for i in rim] + [inner[i] for i in rim], [(k, k + 1, n + k + 1, n + k) for k in range(n - 1)], m, smooth=30))
+
+PAINT = .002  # How far the mark floats off the skin.
+def emblem(turn, z, size, m, gap, on=body):
+    """Our own mark: a planet with a ring round it, and a ship ahead on the ring. gap is the paint that parts the ring from the planet."""
+    def spot(x, y, lift): return on(turn + math.degrees(x / R), z + y) @ V((0, lift, 0))
+    def disc(x, y, r, lift, m): thing('Emblem', [spot(x + r * q * math.cos(2 * math.pi * k / 48), y + r * q * math.sin(2 * math.pi * k / 48), lift) for q in (1, .75, .5, .25) for k in range(48)] + [spot(x, y, lift)], [(j * 48 + k, j * 48 + (k + 1) % 48, (j + 1) * 48 + (k + 1) % 48, (j + 1) * 48 + k) for j in range(3) for k in range(48)] + [(144 + k, 144 + (k + 1) % 48, 192) for k in range(48)], m).visible_shadow = False
+    def arc(wide, lift, m):
+        way = [math.radians(128 + 284 * k / 90) for k in range(91)]; v = []  # The ring passes behind the planet at the top, so it's left open there.
+        for e in way:
+            for r in (1 - wide, 1 + wide): x, y = size * .60 * r * math.cos(e), size * .19 * r * math.sin(e); v.append(spot(x * math.cos(.42) - y * math.sin(.42), x * math.sin(.42) + y * math.cos(.42), lift))
+        thing('Emblem', v, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(90)], m).visible_shadow = False
+    disc(0, 0, size * .32, PAINT, m); arc(.17, PAINT * 1.4, gap); arc(.075, PAINT * 1.8, m); x, y = size * .60 * math.cos(-.75), size * .19 * math.sin(-.75); disc(x * math.cos(.42) - y * math.sin(.42), x * math.sin(.42) + y * math.cos(.42), size * .062, PAINT * 2.2, m)
+
+def inside(edge_, middle, p, d):
+    """The stretch of a line from p along d that lies within an outline, as two distances, or None. middle is any point within it."""
+    lo, hi = -99., 99.; cy, cz = middle
+    for (ay, az), (by, bz) in zip(edge_, edge_[1:] + edge_[:1]):
+        ny, nz = bz - az, ay - by; side = -1 if ny * (cy - ay) + nz * (cz - az) > 0 else 1; ny *= side; nz *= side; over = ny * (p[0] - ay) + nz * (p[1] - az); rate = ny * d[0] + nz * d[1]
+        if abs(rate) < 1e-9:
+            if over > 0: return None
+        elif rate > 0: hi = min(hi, -over / rate)
+        else: lo = max(lo, -over / rate)
+    return (lo, hi) if hi - lo > .02 else None

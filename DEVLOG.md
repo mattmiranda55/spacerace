@@ -225,3 +225,11 @@ It isn't in the game yet.
 ![Both versions, with satellites and with the capsule](devlog/mid-rocket-both.jpg)
 ![The jaws open in orbit](devlog/mid-rocket-jaws.jpg)
 ![Landed, with the nose still on](devlog/mid-rocket-landed.jpg)
+
+## Small rocket, in Blender only (2026-12-24)
+
+The small rocket takes after Electron, one of Matt's favorites: a black body 1.6 m wide with white bands, nine small engines, a kick stage and a fairing that splits. It carries our own mark, a ringed planet with a ship on the ring. It has no legs of its own. Those stay a part you add in the VAB. Matt: "the small one looks good."
+
+![On its stand](devlog/small-rocket-pad.jpg)
+![Pulled apart into its sections](devlog/small-rocket-apart.jpg)
+![Next to the mid-size rocket](devlog/small-rocket-beside-mid.jpg)

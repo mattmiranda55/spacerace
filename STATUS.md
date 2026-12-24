@@ -74,11 +74,12 @@ Rough room each needs in a fairing, packed:
 
 ## Rockets in Blender
 
-Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of Falcon 9 and Neutron, large like Starship. They live in `art/rockets/`, one folder each, with shared tools beside them. Build the crew cabin and the satellites first, then `mid/build.py`, then `small/build.py`.
+Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of Falcon 9 and Neutron, and a large one of our own. The first large one looked too much like Starship, so Matt dropped it: models take ideas from real rockets but must not read as a copy of one. The files live in `art/rockets/`, one folder each, with shared tools beside them. Build the crew cabin and the satellites first, then `mid/build.py`, `small/build.py` and `large/build.py`.
 
 - **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. That needs tuning in the game.
-- **Small:** modeled, waiting for Matt's look. 1.6 m wide like the parts in the game now, about 26 m tall.
-- **Large:** not started. Needs Matt's Starship pictures.
+- **Small:** look approved. 1.6 m wide like the parts in the game now, about 26 m tall. Landing legs stay a part you add in the VAB.
+- **Large:** two versions modeled, waiting for Matt's look. The heavy lifter is about 105 m tall with eight engines. The tank cluster is about 94 m tall with 18. Neither has legs: the tower catches the booster by pins near its top, and four or three brake panels open on the way down. The game has no catching yet, and the tower isn't designed.
+- **Mockups:** `ideas/build.py` holds the four rough shapes Matt chose from.
 - None of them has been cut down for the game.
 
 ## Flight screen

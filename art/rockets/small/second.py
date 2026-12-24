@@ -9,18 +9,7 @@ for z in (.30, SECOND - .40): lathe('Red line', [(R + .0008, z - .008), (R + .00
 words('SPACE RACE', -90, .43, .10, letter, body, spread=1.3, cut=.03); words('SPACE RACE', -90, SECOND - .27, .10, letter, body, spread=1.3, cut=.03)
 studs([body(6 * k, z) for z in (.05, LOW_BAND - .05, HIGH_BAND + .05, SECOND - .05) for k in range(60)], .0075)
 for a in (-60, 60, 180): latch(a, .07); latch(a, SECOND - .02)
-PAINT = .002
-def emblem(turn, z, size, on=body):
-    """Our own mark: a planet with a ring round it, and a ship ahead on the ring."""
-    def spot(x, y, lift): return on(turn + math.degrees(x / R), z + y) @ V((0, lift, 0))
-    def disc(x, y, r, lift, m): thing('Emblem', [spot(x + r * q * math.cos(2 * math.pi * k / 48), y + r * q * math.sin(2 * math.pi * k / 48), lift) for q in (1, .75, .5, .25) for k in range(48)] + [spot(x, y, lift)], [(j * 48 + k, j * 48 + (k + 1) % 48, (j + 1) * 48 + (k + 1) % 48, (j + 1) * 48 + k) for j in range(3) for k in range(48)] + [(144 + k, 144 + (k + 1) % 48, 192) for k in range(48)], m).visible_shadow = False
-    def arc(wide, lift, m):
-        way = [math.radians(128 + 284 * k / 90) for k in range(91)]; v = []  # The ring passes behind the planet at the top, so it's left open there.
-        for e in way:
-            for r in (1 - wide, 1 + wide): x, y = size * .60 * r * math.cos(e), size * .19 * r * math.sin(e); v.append(spot(x * math.cos(.42) - y * math.sin(.42), x * math.sin(.42) + y * math.cos(.42), lift))
-        thing('Emblem', v, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(90)], m).visible_shadow = False
-    disc(0, 0, size * .32, PAINT, chalk); arc(.17, PAINT * 1.4, skin_black); arc(.075, PAINT * 1.8, chalk); x, y = size * .60 * math.cos(-.75), size * .19 * math.sin(-.75); disc(x * math.cos(.42) - y * math.sin(.42), x * math.sin(.42) + y * math.cos(.42), size * .062, PAINT * 2.2, chalk)
-emblem(-90, (LOW_BAND + HIGH_BAND) / 2, 1.05)
+emblem(-90, (LOW_BAND + HIGH_BAND) / 2, 1.05, chalk, skin_black)
 
 KICK, PLATE = .52, .50
 kick = library('kick stage')

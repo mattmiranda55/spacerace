@@ -36,19 +36,10 @@ FIN_HINGE = V((R + .20, 0, TANKS + .85))
 def grid_fin(name, out_):
     c = library(name); turn = T(FIN_HINGE) @ turned('Y', 90 if out_ else 0); edge_ = [(-.34, .34), (-.86, .78), (-.86, 2.20), (-.70, 2.42), (.70, 2.42), (.86, 2.20), (.86, .78), (.34, .34)]; deep = .11
     for a, b in zip(edge_, edge_[1:] + edge_[:1]): a, b = V((0, *a)), V((0, *b)); sweep('Fin rim', [a, b], [(-.028, -deep), (.028, -deep), (.028, deep), (-.028, deep)], titanium, up=(1, 0, 0), place=turn); rod('Fin corner', a - V((deep, 0, 0)), a + V((deep, 0, 0)), .030, titanium, 12, place=turn)
-    def clip(p, d):
-        lo, hi = -9., 9.; cy, cz = 0, 1.4
-        for (ay, az), (by, bz) in zip(edge_, edge_[1:] + edge_[:1]):
-            ny, nz = bz - az, ay - by; side = -1 if ny * (cy - ay) + nz * (cz - az) > 0 else 1; ny *= side; nz *= side; over = ny * (p[0] - ay) + nz * (p[1] - az); rate = ny * d[0] + nz * d[1]
-            if abs(rate) < 1e-9:
-                if over > 0: return None
-            elif rate > 0: hi = min(hi, -over / rate)
-            else: lo = max(lo, -over / rate)
-        return (lo, hi) if hi - lo > .02 else None
     for way in (-1, 1):
         d = (math.sqrt(.5), way * math.sqrt(.5))
         for k in range(-12, 13):
-            p = (k * .27, 1.4); span = clip(p, d)
+            p = (k * .27, 1.4); span = inside(edge_, (0, 1.4), p, d)
             if span: sweep('Fin web', [(0, p[0] + d[0] * e, p[1] + d[1] * e) for e in span], [(-.008, -deep * .9), (.008, -deep * .9), (.008, deep * .9), (-.008, deep * .9)], titanium, up=(1, 0, 0), place=turn)
     prism('Fin arm', rounded([(-.16, -.05), (.16, -.05), (.33, .36), (-.33, .36)], .03, 4), -.09, .09, titanium, place=turn @ turned('Z', 90)); rod('Fin shaft', (0, -.34, 0), (0, .34, 0), .105, titanium, 32, place=turn)
     for k in (-1, 1): block('Fin bracket', (.36, .11, .42), composite, r=.03, at=(R + .12, k * .40, FIN_HINGE.z))
