@@ -47,6 +47,14 @@ Matt asked for a deluge and picked the Falcon 9 way of doing it from launch phot
 - The water doesn't make the pad look wet, and it goes straight through side boosters.
 - The water's sound is made in code, like the others. Matt hasn't said anything about it.
 
+## Crew capsule
+
+Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only, in `art/crew-cabin/`. Run `build.py` from Blender to make it.
+
+- The suits wait for a new design from Matt.
+- It's about 4.6 m across and 9.3 m tall with its trunk. Rockets in the game are 1.6 m across, so it needs wider parts before it can fly.
+- It hasn't been cut down for the game. No triangle count or frame time yet.
+
 ## Flight screen
 
 Matt asked for as much of the SpaceX webcast overlay as possible: its engines, speed and distance displays, and the half-circle timeline. DESIGN.md says how it works. No person has flown with it yet.
@@ -81,7 +89,7 @@ Every flight and the base screen now use the look Matt picked: a model for each 
 - The rocket parts were modeled again from the shapes in Matt's old Godot game. Every part keeps its size, weight and place, so rockets fly the same.
 - The satellite launcher without its legs and fins went from about 34,000 triangles to 62,000.
 - Two copies of the same part have the same streaks, so stacked long tanks match if you look closely.
-- The old game also has wider parts, capsules and satellites. None of those are here yet.
+- The old game also has wider parts, capsules and satellites. None of those are in the game yet.
 
 Not finished:
 

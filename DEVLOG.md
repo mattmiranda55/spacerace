@@ -189,3 +189,14 @@ A rocket can't land on a pad with a trench and two stacks on it, so boosters got
 ![The deluge, a moment before the engines light](devlog/0.6.0-alpha.10-deluge.jpg)
 ![The cloud out of the trench, with liquid side boosters](devlog/0.6.0-alpha.10-trench.jpg)
 ![A booster on the new landing pad](devlog/0.6.0-alpha.10-landing-pad.jpg)
+
+## Crew capsule, in Blender only (2026-12-24)
+
+Matt wants interiors to be something to be proud of, so the capsule got its look in Blender before any game work. It started from Matt's Crew Dragon photos: four seats, flat displays that swing down on arms, lockers behind the seats and a view of Earth out of the window.
+
+The outside took two tries. The first was made without asking for pictures, and Matt pointed that out: "you didnt even ask me for references." The second follows Matt's Dragon photos: a white cone with engines in scooped pods, a nose cap that opens over the docking port, and a trunk with solar cells on one half. Matt called it done.
+
+The suits will change. The capsule isn't in the game yet.
+
+![Two of the crew in their seats](devlog/crew-capsule-inside.jpg)
+![The capsule and its trunk over Earth](devlog/crew-capsule-outside.jpg)
