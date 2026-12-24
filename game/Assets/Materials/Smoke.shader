@@ -29,6 +29,7 @@ Shader "Space Race/Smoke"
                 float4 place : TEXCOORD0; // texture, corner as seen
                 float4 look : TEXCOORD1;  // opacity, heat, dust, meters above the ground
                 float ground : TEXCOORD2; // meters to fade over at the ground
+                nointerpolation float3 sun : TEXCOORD3; // the way to the sun, as seen
             };
 
             Output Vertex(Input input)
@@ -46,7 +47,9 @@ Shader "Space Race/Smoke"
                 output.look = float4(input.look.x * clear, input.look.yz, input.look.w + dot(aside, _Up));
                 output.ground = min(input.shape.z * 0.4, 1.5);
                 seen.xy += offset;
-                output.clip = TransformWViewToHClip(seen);
+                output.sun = mul((float3x3)UNITY_MATRIX_V, _MainLightPosition.xyz);
+                // Too faint to see, so none of it gets drawn.
+                output.clip = output.look.x < 0.004 ? float4(0, 0, 0, 1) : TransformWViewToHClip(seen);
                 return output;
             }
 
@@ -56,8 +59,7 @@ Shader "Space Race/Smoke"
                 float alpha = cloud.r * input.look.x * smoothstep(0, input.ground, input.look.w);
                 float2 out2 = input.place.zw;
                 float3 bulge = float3(out2, sqrt(saturate(1 - dot(out2, out2))));
-                float3 sun = mul((float3x3)UNITY_MATRIX_V, _MainLightPosition.xyz);
-                half3 light = (_MainLightColor.rgb * saturate(dot(bulge, sun) * 0.4 + 0.4) + half3(0.27, 0.31, 0.38) * _Height.w) * (0.65 + 0.7 * cloud.g);
+                half3 light = (_MainLightColor.rgb * saturate(dot(bulge, input.sun) * 0.4 + 0.4) + half3(0.27, 0.31, 0.38) * _Height.w) * (0.65 + 0.7 * cloud.g);
                 half3 color = lerp(half3(0.8, 0.8, 0.82), half3(0.6, 0.52, 0.42), input.look.z) * light;
                 half3 fire = half3(4.5, 1.7, 0.35) * (0.5 + cloud.g);
                 color = lerp(color, fire, saturate(input.look.y));

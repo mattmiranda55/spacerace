@@ -85,7 +85,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Every rocket part has its own model, made to stack with any other. Folded landing legs double as tail fins. A new part in `data/parts.json` needs a model in `art/outer-banks/parts.py`, or the game stops with an error.
 - It's always late afternoon under the camera, all the way round the planet. The sky, its light and the haze are worked out from the camera's height, so the air turns bluer on the way up and black with stars in space.
 - The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
-- Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn.
+- Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn. Big puffs in front of each other are the most expensive thing on screen, so use few thick ones.
 - Engines, crashes and stages parting will use real recordings, because the ones made in code sound tinny near the ground. Wind stays in code. Code also sets how loud and how muffled everything is, from throttle, distance and air. Each recording needs a license that allows selling the game, and its source and license get written down here in the repo.
 - Menus look like a 1960s travel poster: crooked orange signs in script, teal panels with a mustard edge, and round buttons. Fonts are Jost, Yellowtail and Courier Prime, which are free to use in a game that's sold. Their licenses are in `game/Assets/Menus/Fonts` and go out with the app.
 - Rocket parts take their shapes from Matt's old Godot game: ribbed tank ends, hatches, clamps, painted words, hooped engine bells. They're modeled again here at this game's sizes and in its colors. The old files aren't used, and neither is any of the old game's code.
@@ -136,6 +136,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.6` | Steady frames on Macs, with Unity's Metal display link |
 | `0.6.0-alpha.7` | Two solid boosters and three more noses |
 | `0.6.0-alpha.8` | Flight screen laid out like a launch webcast, with a timeline |
+| `0.6.0-alpha.9` | Smoke that's cheaper to draw |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

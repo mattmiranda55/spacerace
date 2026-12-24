@@ -11,7 +11,7 @@ namespace SpaceRace.Flight
         public const int Most = 1200;
         /// <summary>Thinner air than this holds no smoke.</summary>
         public const double ThinnestAir = 0.01;
-        private const double TrailEvery = 1 / 90.0, DustEvery = 1 / 150.0;
+        private const double TrailEvery = 1 / 90.0, DustEvery = 1 / 75.0;
         /// <summary>How far down a full-power exhaust still lifts dust, and how long its flame is.</summary>
         private const double DustReach = 40, FlameLength = 12;
         private const double WindSpeed = 2, Rise = 1;
@@ -129,7 +129,7 @@ namespace SpaceRace.Flight
                 Add(new Puff
                 {
                     At = nozzle - up * exhaust.Height + away * Between(1, 3), Thrown = away * (Between(15, 45) * exhaust.Power) + up * Between(1, 4),
-                    Slowing = 0.9, Life = Between(3, 6), FirstSize = 3, Growth = Between(5, 9) * exhaust.Power, Thickness = 0.32 * Math.Sqrt(push),
+                    Slowing = 0.9, Life = Between(3, 6), FirstSize = 3, Growth = Between(5, 9) * exhaust.Power, Thickness = 0.54 * Math.Sqrt(push),
                     Dust = true, Cooling = 1,
                 });
             }

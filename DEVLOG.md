@@ -169,3 +169,11 @@ The timeline is real. The autopilot flies the same rocket in the background firs
 ![Both halves flying](devlog/0.6.0-alpha.8-both-halves.jpg)
 ![The landing burn](devlog/0.6.0-alpha.8-landing.jpg)
 ![Solid boosters from the VAB](devlog/0.6.0-alpha.8-vab.jpg)
+
+## 0.6.0-alpha.9: the slow lift-off (2026-12-23)
+
+Rockets with liquid side boosters dropped frames for a few seconds after lift-off. Flying the same launch again and again with one thing switched off each time pointed at the dust. This rocket climbs slowly, so it stays low and keeps blowing dust off the pad, until the puffs in front of each other add up to about 80 screens to draw every frame.
+
+Puffs are hexagons now instead of squares, which leaves out their empty corners. There are half as many dust puffs, each one thicker. The worst second went from 11 to 17 ms on the graphics chip to about 5 or 6.
+
+![Dust with half the puffs](devlog/0.6.0-alpha.9-dust.jpg)

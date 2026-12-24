@@ -1,0 +1,86 @@
+{
+  "Date": "2026-12-23 19:43",
+  "Version": "0.6.0-alpha.9",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1790,
+    "TooSlow": 0,
+    "Fps": 120.00104193236861,
+    "AverageMs": 8.3332609775470949,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 8.3333337679505348,
+    "GpuMs": 3.5081207402209511,
+    "SlowAt": []
+  },
+  "Parting": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1625,
+    "TooSlow": 7,
+    "Fps": 119.48643231497289,
+    "AverageMs": 8.3691510460697689,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 19.941750913858414,
+    "GpuMs": 1.7645542051490897,
+    "SlowAt": [
+      0.22,
+      0.79,
+      0.8,
+      3.42,
+      5.22,
+      6.18,
+      9.78
+    ]
+  },
+  "Landing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 5594,
+    "TooSlow": 9,
+    "Fps": 119.68024853086517,
+    "AverageMs": 8.35559762179223,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 70.040121674537659,
+    "GpuMs": 2.7016421538021032,
+    "SlowAt": [
+      3.29,
+      5.75,
+      11.39,
+      11.4,
+      18.81,
+      18.83,
+      18.84,
+      18.86,
+      18.87
+    ]
+  },
+  "WithPictures": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.0 m/s sideways, 2.3 deg tilt",
+    "LowestKm": 99.6675901923246,
+    "HighestKm": 99.799345924100834,
+    "BoosterFromPad": 3.4276264621583068,
+    "Seconds": 326.35999999999314,
+    "Worked": true
+  },
+  "Timed": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.1 m/s sideways, 2.3 deg tilt",
+    "LowestKm": 99.653076883572155,
+    "HighestKm": 99.772972760835543,
+    "BoosterFromPad": 1.8341863065166888,
+    "Seconds": 326.55999999999295,
+    "Worked": true
+  },
+  "EngineSoundLevel": 0.074618675365363346,
+  "WentFaster": true,
+  "KeysWork": true,
+  "LostFocus": false,
+  "Passed": true
+}
