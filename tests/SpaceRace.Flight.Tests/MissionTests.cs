@@ -7,7 +7,7 @@ namespace SpaceRace.Flight.Tests;
 public class MissionTests
 {
     private static Mission New(bool autopilot = false) =>
-        new(Stock.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase) { Autopilot = autopilot };
+        new(Stock.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = autopilot };
 
     private static bool Over(Mission m) => m.Time > 700
         || (m.SatelliteInOrbit || m.Upper.State.Phase == FlightPhase.Crashed) && m.Booster?.State.Phase != FlightPhase.Flying;

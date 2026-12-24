@@ -19,7 +19,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Listed thrust is at the pressure an engine is tuned for. Propellant flow never changes with altitude; thrust does.
 - A decoupler leaves with the stage below it, and that stage flies on as a craft of its own.
 - Stages part where the air is too thin to turn them over: the engine cuts off, the rocket coasts up nose first, then lets go.
-- The booster lands back on the launch pad, on one engine of its nine. All nine at their lowest would push with about seven times its weight.
+- A launch starts with a 3 second countdown. The flight stands still for it, so a countdown never changes how a rocket flies.
+- The booster lands on its own pad 150 m north of the launch pad, on one engine of its nine. All nine at their lowest would push with about seven times its weight.
 - The player can swap between the two halves at any moment. The autopilot flies the other one, and takes over from wherever it was left.
 - On the way up, burns start with one press and stop with another. With the assist on, the first stage waits to stop until the air is thin enough, because in thicker air it always tumbles.
 - The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
@@ -85,7 +86,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Every rocket part has its own model, made to stack with any other. Folded landing legs double as tail fins. A new part in `data/parts.json` needs a model in `art/outer-banks/parts.py`, or the game stops with an error.
 - It's always late afternoon under the camera, all the way round the planet. The sky, its light and the haze are worked out from the camera's height, so the air turns bluer on the way up and black with stars in space.
 - The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
-- Smoke, flames and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn. Big puffs in front of each other are the most expensive thing on screen, so use few thick ones.
+- The first launch pad works like a Falcon 9's. Two stacks beside the rocket pour water onto the pad from the start of the countdown, and a trench carries the exhaust out of one side as a white cloud. Rockets the size of Starship will get a raised ring on legs, like Starbase's. The trench's and stacks' places are written down twice, in `LaunchPad.cs` and `art/outer-banks/scene.py`, so change both.
+- Smoke, flames, water and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn. Big puffs in front of each other are the most expensive thing on screen, so use few thick ones.
 - Engines, crashes and stages parting will use real recordings, because the ones made in code sound tinny near the ground. Wind stays in code. Code also sets how loud and how muffled everything is, from throttle, distance and air. Each recording needs a license that allows selling the game, and its source and license get written down here in the repo.
 - Menus look like a 1960s travel poster: crooked orange signs in script, teal panels with a mustard edge, and round buttons. Fonts are Jost, Yellowtail and Courier Prime, which are free to use in a game that's sold. Their licenses are in `game/Assets/Menus/Fonts` and go out with the app.
 - Rocket parts take their shapes from Matt's old Godot game: ribbed tank ends, hatches, clamps, painted words, hooped engine bells. They're modeled again here at this game's sizes and in its colors. The old files aren't used, and neither is any of the old game's code.
@@ -137,6 +139,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.7` | Two solid boosters and three more noses |
 | `0.6.0-alpha.8` | Flight screen laid out like a launch webcast, with a timeline |
 | `0.6.0-alpha.9` | Smoke that's cheaper to draw |
+| `0.6.0-alpha.10` | Water deluge, flame trench, countdown and a landing pad |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

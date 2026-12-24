@@ -147,6 +147,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Safety yellow
+    second: {fileID: 2100000, guid: b80e110264c2c4f9191e2e90476f1343, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Sand
     second: {fileID: 2100000, guid: ce1183d82799c48ecae7fac9ab1fdf1a, type: 2}
   - first:
@@ -214,6 +219,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Wet sand
     second: {fileID: 2100000, guid: f8de7f90d0d424b988d0808413612a8d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White paint
+    second: {fileID: 2100000, guid: f5a9c596374df430e9e3e35b22bfd51e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

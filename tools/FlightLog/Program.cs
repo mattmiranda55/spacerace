@@ -53,8 +53,8 @@ int Booster()
 {
     Flight flight = Practice.BoosterReturn(catalog);
     CelestialBody earth = flight.Body;
-    var pilot = new BoosterPilot(GroundSite.Homebase);
-    Vec3d ToPad() => earth.PointAbove(GroundSite.Homebase, 0, flight.State.Time) - flight.State.Position;
+    var pilot = new BoosterPilot(GroundSite.LandingPad);
+    Vec3d ToPad() => earth.PointAbove(GroundSite.LandingPad, 0, flight.State.Time) - flight.State.Position;
     Console.WriteLine($"{flight.Rocket.Id}: let go {flight.Altitude / 1000:F1} km up and {ToPad().Without(CelestialBody.Up(flight.State.Position)).Length / 1000:F1} km from the pad, with {flight.State.Propellant[0]:F0} kg left\n");
     Header();
     double guess = 0, guessedAt = 0;
@@ -75,7 +75,7 @@ int Booster()
 
 int WholeMission()
 {
-    var mission = new Mission(catalog.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase) { Autopilot = true };
+    var mission = new Mission(catalog.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = true };
     Console.WriteLine("OR-1, both halves on autopilot\n\n  time     upper    speed  engine   booster    speed  engine");
     double next = 0, apart = 0;
     while (mission.Time < 700 && !(mission.SatelliteInOrbit && mission.BoosterLanded))
@@ -93,7 +93,7 @@ int WholeMission()
     Console.WriteLine("Booster");
     PrintEvents(mission.Booster);
     Flight booster = mission.Booster;
-    Vec3d toPad = booster.Body.PointAbove(GroundSite.Homebase, 0, booster.State.Time) - booster.State.Position;
+    Vec3d toPad = booster.Body.PointAbove(GroundSite.LandingPad, 0, booster.State.Time) - booster.State.Position;
     checks.Is("satellite is flying free in orbit", mission.SatelliteInOrbit);
     checks.Near("apoapsis (km)", Ascent.Apoapsis(mission.Upper) / 1000, 100, 1.5);
     checks.Near("periapsis (km)", Ascent.Periapsis(mission.Upper) / 1000, 100, 1.5);

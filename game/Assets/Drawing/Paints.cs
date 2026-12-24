@@ -7,7 +7,7 @@ namespace SpaceRace.Drawing
     public sealed class Paints : ScriptableObject
     {
         public GameObject Parts = null!, Site = null!;
-        public Material Planet = null!, Sky = null!, Flame = null!, Smoke = null!;
+        public Material Planet = null!, Sky = null!, Flame = null!, Smoke = null!, Water = null!;
         public Texture SkyPicture = null!, ClearSky = null!, SkyLight = null!;
     }
 }

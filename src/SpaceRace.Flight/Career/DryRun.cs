@@ -21,7 +21,7 @@ namespace SpaceRace.Flight
 
         public static DryRun Fly(Rocket rocket, Contract contract, CancellationToken stop)
         {
-            var mission = new Mission(rocket, CelestialBody.Earth, GroundSite.Homebase, contract.Orbit) { Autopilot = true };
+            var mission = new Mission(rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, contract.Orbit) { Autopilot = true };
             while (mission.Time < LongestFlight && !mission.Over)
             {
                 stop.ThrowIfCancellationRequested();

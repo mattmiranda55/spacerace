@@ -15,7 +15,7 @@ namespace SpaceRace.Drawing
             public Vector3 Puff;
             /// <summary>Which corner, meters across, and the puff's seed.</summary>
             public Vector4 Shape;
-            /// <summary>Opacity, heat, 1 for dust, and meters above the ground.</summary>
+            /// <summary>Opacity, heat, 1 for dust or -1 for steam, and meters above the ground.</summary>
             public Vector4 Look;
         }
 
@@ -78,7 +78,7 @@ namespace SpaceRace.Drawing
                 double opacity = puff.Opacity;
                 if (opacity < Faintest || seen.LengthSquared > Farthest * Farthest) continue;
                 Vector3 at = ToUnity.Vector(seen);
-                var look = new Vector4((float)opacity, (float)puff.Heat, puff.Dust ? 1 : 0, (float)_body.Altitude(puff.At));
+                var look = new Vector4((float)opacity, (float)puff.Heat, puff.Dust ? 1 : puff.Steam ? -1 : 0, (float)(_body.Altitude(puff.At) + puff.Depth));
                 float size = (float)puff.Size, seed = (float)puff.Seed;
                 for (int corner = 0; corner < Corners; corner++)
                     _corners[drawn * Corners + corner] = new Corner

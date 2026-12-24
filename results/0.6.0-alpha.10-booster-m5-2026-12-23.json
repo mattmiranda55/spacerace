@@ -1,0 +1,52 @@
+{
+  "Date": "2026-12-23 21:04",
+  "Version": "0.6.0-alpha.10",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "TurningBack": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1440,
+    "TooSlow": 3,
+    "Fps": 119.75181065634304,
+    "AverageMs": 8.35060442526204,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 19.40462738275528,
+    "GpuMs": 2.5972900172594868,
+    "SlowAt": [
+      2.68,
+      5.51,
+      5.52
+    ]
+  },
+  "Landing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 5731,
+    "TooSlow": 6,
+    "Fps": 119.83377860287544,
+    "AverageMs": 8.3448924974147882,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 25.00000037252903,
+    "GpuMs": 3.1147012082616765,
+    "SlowAt": [
+      0.02,
+      0.03,
+      8.24,
+      10.72,
+      31.24,
+      31.52
+    ]
+  },
+  "WholeFlight": "Landed: 2.1 m/s down, 0.5 m/s sideways, 4.0 deg tilt",
+  "LastPart": "Landed: 2.1 m/s down, 0.4 m/s sideways, 4.1 deg tilt",
+  "WholeFlightFromPad": 3.0162669763142795,
+  "LastPartFromPad": 2.8504326244656615,
+  "WentFaster": true,
+  "HandKeysWork": true,
+  "LostFocus": false,
+  "Passed": true
+}

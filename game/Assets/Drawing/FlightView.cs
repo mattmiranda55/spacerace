@@ -45,13 +45,14 @@ namespace SpaceRace.Drawing
         public Placement Now => NowOf(Followed);
         public FlyingModel Rocket => Rockets[Followed];
 
-        public void Frame(double seconds)
+        /// <param name="counting">The flight waits for a countdown, but water and smoke go on.</param>
+        public void Frame(double seconds, bool counting = false)
         {
-            Advance(seconds);
+            Advance(counting ? 0 : seconds);
             ReadNews();
 
             Chase.Follow(Now);
-            Effects?.Advance(this, seconds);
+            Effects?.Advance(this, seconds, counting);
             Quatd look = Effects == null ? Chase.Attitude : Chase.Attitude * Effects.Shake;
             Lens.transform.SetPositionAndRotation(Vector3.zero, ToUnity.Rotation(look));
 
@@ -70,6 +71,7 @@ namespace SpaceRace.Drawing
             if (!_padSettled) Pad.Settle(HeldByPad ? Rockets[0].Height : 0);
             else if (!HeldByPad) Pad.Release(seconds);
             _padSettled = true;
+            Pad.Water.Show(Effects?.Deluge, seconds);
             Place(Pad.Root, Pad.At(Now.Time));
         }
 

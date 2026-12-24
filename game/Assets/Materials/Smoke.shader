@@ -27,7 +27,7 @@ Shader "Space Race/Smoke"
             {
                 float4 clip : SV_POSITION;
                 float4 place : TEXCOORD0; // texture, corner as seen
-                float4 look : TEXCOORD1;  // opacity, heat, dust, meters above the ground
+                float4 look : TEXCOORD1;  // opacity, heat, dust or steam, meters above the ground
                 float ground : TEXCOORD2; // meters to fade over at the ground
                 nointerpolation float3 sun : TEXCOORD3; // the way to the sun, as seen
             };
@@ -57,10 +57,12 @@ Shader "Space Race/Smoke"
             {
                 half2 cloud = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.place.xy).rg;
                 float alpha = cloud.r * input.look.x * smoothstep(0, input.ground, input.look.w);
+                // Steam is torn to white rags as it thins, instead of going see-through all over.
+                if (input.look.z < 0) alpha = saturate((cloud.r * (0.5 + cloud.g) - (1 - input.look.x) * 0.85) * 2.5) * saturate(input.look.x * 4) * smoothstep(0, input.ground, input.look.w);
                 float2 out2 = input.place.zw;
                 float3 bulge = float3(out2, sqrt(saturate(1 - dot(out2, out2))));
                 half3 light = (_MainLightColor.rgb * saturate(dot(bulge, input.sun) * 0.4 + 0.4) + half3(0.27, 0.31, 0.38) * _Height.w) * (0.65 + 0.7 * cloud.g);
-                half3 color = lerp(half3(0.8, 0.8, 0.82), half3(0.6, 0.52, 0.42), input.look.z) * light;
+                half3 color = lerp(half3(0.8, 0.8, 0.82), input.look.z > 0 ? half3(0.6, 0.52, 0.42) : half3(0.97, 0.98, 1), abs(input.look.z)) * light;
                 half3 fire = half3(4.5, 1.7, 0.35) * (0.5 + cloud.g);
                 color = lerp(color, fire, saturate(input.look.y));
                 return half4(color * alpha, alpha);

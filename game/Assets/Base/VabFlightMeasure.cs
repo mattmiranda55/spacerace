@@ -27,7 +27,7 @@ namespace SpaceRace.Base
         private VabFlight? _flight;
         private Workshop _shop = null!;
 
-        private BuiltLaunch Built => _flight!.Launch;
+        private BuiltLaunch Built => _flight!.Built;
         private BuiltFlight Rocket => Built.Rocket;
 
         public override void Take(HandFlight flight)
@@ -170,6 +170,7 @@ namespace SpaceRace.Base
             Vec3d up = Rocket.Nose;
             yield return Press(Key.X);
             double lit = Built.Time;
+            while (_flight!.Countdown.Running) yield return null;
             _results.SolidsLit = Rocket.EnginesLit == 2;
             var timer = new FrameTimer();
             while (Built.Time < lit + 3)
@@ -209,7 +210,7 @@ namespace SpaceRace.Base
         {
             _flight = null;
             yield return ClickWithMouse("Launch");
-            yield return Until("the pad", () => _flight != null && _flight.Launch != null && !LoadingScreen.Covering);
+            yield return Until("the pad", () => _flight != null && _flight.Built != null && !LoadingScreen.Covering);
             yield return Frames(20);
         }
 

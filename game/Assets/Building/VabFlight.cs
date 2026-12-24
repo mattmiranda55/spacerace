@@ -29,8 +29,8 @@ namespace SpaceRace.Building
 
         protected override string Title => _rocket.Name;
 
-        public BuiltLaunch Launch { get; private set; } = null!;
-        protected override HandControls Pilot => Launch.Hands;
+        public BuiltLaunch Built { get; private set; } = null!;
+        protected override HandControls Pilot => Built.Hands;
         protected override int MostRockets => _models.Length;
         protected override double Pace => _fast ? FastPace : 1;
         protected override string Home => CareerGame.WorkshopScene;
@@ -45,8 +45,8 @@ namespace SpaceRace.Building
         protected override FlightView NewView()
         {
             _timeline = new Timeline(Array.Empty<Milestone>());
-            Launch = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.Homebase);
-            return new BuiltView(new BuiltClock(Launch), _models, Scenery);
+            Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.Homebase);
+            return new BuiltView(new BuiltClock(Built), _models, Scenery);
         }
 
         protected override void Measure(string path) => throw new InvalidOperationException("A measuring run gets here through the VAB.");
@@ -58,8 +58,14 @@ namespace SpaceRace.Building
 
         protected override void Press(Keyboard keys)
         {
-            BuiltFlight rocket = Launch.Rocket;
-            if (keys.Pressed(Act.LetGo)) rocket.NextStage();
+            BuiltFlight rocket = Built.Rocket;
+            bool waiting = rocket.State.NextStage == 0 && rocket.State.Phase == FlightPhase.Grounded;
+            if (waiting && keys.Pressed(Act.Down)) Countdown.Stop();
+            if (keys.Pressed(Act.LetGo))
+            {
+                if (waiting) Countdown.Start();
+                else rocket.NextStage();
+            }
             if (keys.Pressed(Act.Engines)) rocket.State.LandingEngines = !rocket.State.LandingEngines;
             if (keys.Pressed(Act.Legs)) rocket.UnfoldLegs();
             if (keys.Pressed(Act.Fins)) rocket.PutGridFinsOut();
@@ -67,11 +73,13 @@ namespace SpaceRace.Building
             View.Chase.Focus += (rocket.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
         }
 
+        protected override void Launch() => Built.Rocket.NextStage();
+
         protected override void DrawInstruments()
         {
-            BuiltFlight rocket = Launch.Rocket;
+            BuiltFlight rocket = Built.Rocket;
             var (left, full) = rocket.Supply;
-            double now = SecondsIn ?? 0;
+            double now = SecondsIn ?? -Countdown.Left;
             Overlay.Left.Show(rocket, "ROCKET", rocket.Guided ? "" : "NO GUIDANCE", true);
             Overlay.Left.Mark(rocket, null);
             Overlay.Left.Fuel(full > 0 ? left / full : -1, null);
@@ -82,12 +90,12 @@ namespace SpaceRace.Building
             Overlay.Message(Message(rocket));
         }
 
-        private static string Message(BuiltFlight rocket)
+        private string Message(BuiltFlight rocket)
         {
             if (Instruments.Outcome(rocket) is string outcome) return $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again.";
             if (rocket.State.Phase != FlightPhase.Grounded) return "";
             if (rocket.Burning) return rocket.State.Throttle == 1 ? "Too heavy to lift off." : "";
-            return Settings.Hints.On ? $"Press {Controls.Name(Act.LetGo)} to launch." : "";
+            return Settings.Hints.On && !Countdown.Running ? $"Press {Controls.Name(Act.LetGo)} to launch." : "";
         }
     }
 }

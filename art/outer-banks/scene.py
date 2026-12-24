@@ -27,17 +27,29 @@ sand = mottle(mat('Sand', '#C9B48E', .95), '#BBA57E', '#DCC9A5', .5, 12, .12); s
 def out(x, y): return (x - eye.x) * away.x + (y - eye.y) * away.y
 def far(x, y): return math.hypot(x, y)
 def smooth(a, b, v): v = min(1, max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v)
+# LaunchPad.cs has the trench's way out, mouth and depth too. Seen from above, the model is turned 247.3 degrees from Unity's east.
+WAY, MOUTH, DEEP, HALF = math.radians(150 - 247.3), 19, 3, 2.3; TX, TY = math.cos(WAY), math.sin(WAY)
+def trench(a, b, z=0): return Vector((a * TX - b * TY, a * TY + b * TX, z))
+def by_trench(x, y): return x * TX + y * TY, abs(y * TX - x * TY)
+# Where boosters land: 150 m north of the pad.
+LX, LY = (150 * math.cos(math.radians(90 - 247.3)), 150 * math.sin(math.radians(90 - 247.3)))
+def from_landing(x, y): return math.hypot(x - LX, y - LY)
+def from_line(x, y, ex, ey): u = min(1, max(0, (x * ex + y * ey) / (ex * ex + ey * ey))); return math.hypot(x - u * ex, y - u * ey)
+def from_track(x, y): return from_line(x, y, LX, LY)
+ROAD = math.radians(207 - 247.3); RX, RY = 202 * math.cos(ROAD), 202 * math.sin(ROAD)
+def hollow(x, y): a, b = by_trench(x, y); half = 3.4 + max(0, a - MOUTH) * .17; return (DEEP + .06) * (1 - smooth(34, 66, a)) * (1 - smooth(half, half + 6, b)) if a > 10 else 0
 def ground(x, y):
-    if far(x, y) < 14: return -3  # Room for the flame pit.
+    if far(x, y) < 18: return -4.5  # Room for the trench.
     n1, n2 = noise.noise(Vector((x * .017, y * .026, 3))), noise.noise(Vector((x * .06, y * .08, 9)))
     dune = max(0, .35 + n1 * 1.3) * 4.2 + n2 * .7
-    near = smooth(24, 60, far(x, y)); road = smooth(5, 16, abs(x - 3)) if y < 0 else 1
+    near = smooth(24, 60, far(x, y)) * smooth(24, 50, from_landing(x, y)) * smooth(3, 14, from_track(x, y)); road = smooth(5, 16, from_line(x, y, RX, RY))
+    a, b = by_trench(x, y); near *= 1 if a < 0 else max(smooth(14, 34, b), smooth(70, 100, a))
     line = smooth(150, 185, out(x, y)) * (1 - smooth(215, 250, out(x, y))) * (2.4 + 4.5 * n1)
     beach = smooth(235, 330, out(x, y)); edge = 1 - smooth(340, 440, max(abs(x), abs(y)))
-    return .06 - far(x, y) ** 2 / 1274200 - .18 * edge + edge * (near * road * dune * (1 - smooth(200, 250, out(x, y))) * .62 + line) - beach * 2.2
+    return .06 - far(x, y) ** 2 / 1274200 - .18 * edge + edge * (near * road * dune * (1 - smooth(200, 250, out(x, y))) * .62 + line) - beach * 2.2 - hollow(x, y)
 def cover(x, y):
     """How much grows here, from 0 on bare sand to 1."""
-    v = .5 + noise.noise(Vector((x * .045, y * .06, 21))) * 1.1 + noise.noise(Vector((x * .2, y * .2, 5))) * .5; return min(1, max(0, v)) * (1 - smooth(225, 240, out(x, y))) * smooth(21, 26, far(x, y))
+    v = .5 + noise.noise(Vector((x * .045, y * .06, 21))) * 1.1 + noise.noise(Vector((x * .2, y * .2, 5))) * .5; return min(1, max(0, v)) * (1 - smooth(225, 240, out(x, y))) * smooth(21, 26, far(x, y)) * smooth(19, 25, from_landing(x, y)) * smooth(2.5, 5, from_track(x, y)) * (1 if hollow(x, y) < .1 else .25)
 S, N = 900, 200
 def painted(o, value):
     c = o.data.color_attributes.new('Cover', 'FLOAT_COLOR', 'POINT')
@@ -51,11 +63,20 @@ c1, _ = noisy('#BBA57E', '#DCC9A5', .5); c2, _ = noisy('#5A5E34', '#9A8B5C', .3)
 ad = t.nodes.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; l.new(rough, ad.inputs[0]); ad.inputs[1].default_value = 1.6; ad.inputs[2].default_value = -1.3
 su = t.nodes.new('ShaderNodeMath'); su.operation = 'MULTIPLY_ADD'; l.new(sp.outputs[0], su.inputs[0]); su.inputs[1].default_value = 1.6; l.new(ad.outputs[0], su.inputs[2]); su.use_clamp = True
 l.new(mixed(sp.outputs[1], mixed(su.outputs[0], c1, c2), c3), p.inputs['Base Color'])
-painted(land(s, 'Dunes', S, N, ground, dune), lambda x, y: (cover(x, y), smooth(272, 300, out(x, y)), 0, 1))
+def look_of(x, y): return cover(x, y), smooth(272, 300, out(x, y)), 0, 1
+# The trench needs a finer grid than the dunes, so the middle is its own piece. Its edge follows the big one's, which leaves no gaps.
+STEP, HOLE, FINE = S / N, 18, 6
+def edge(x, y):
+    if max(abs(x), abs(y)) < HOLE * STEP - .01: return ground(x, y)
+    side = abs(abs(x) - HOLE * STEP) < .01; v = y if side else x; lo = math.floor(v / STEP + 1e-6) * STEP; f = (v - lo) / STEP
+    ends = [ground(x, k) if side else ground(k, y) for k in (lo, lo + STEP)]; return ends[0] * (1 - f) + ends[1] * f
+big = land(s, 'Dunes', S, N, ground, dune)
+import bmesh; bm = bmesh.new(); bm.from_mesh(big.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if max(abs(c) for c in f.calc_center_median().xy) < HOLE * STEP], context='FACES'); bm.to_mesh(big.data); bm.free(); painted(big, look_of)
+painted(land(s, 'Dunes near', 2 * HOLE * STEP, 2 * HOLE * FINE, edge, dune), look_of)
 g = Build(s, 'Sea oats'); random.seed(3); blade = mottle(mat('Blade', '#7B7A45', 1), '#5E6636', '#A0935A', .2); oat = mat('Oat', '#C3A468', 1); n = 0
 while n < 15000:
     a, d = random.uniform(0, 2 * math.pi), 22 + 190 * random.random() ** 1.7; x, y = d * math.cos(a), d * math.sin(a)
-    if abs(x - 3) < 5 and y < 0 or random.random() > cover(x, y) ** 1.3: continue
+    if from_line(x, y, RX, RY) < 5 or random.random() > cover(x, y) ** 1.3: continue
     n += 1; z = ground(x, y) - .08; tall = random.uniform(.5, 1.1)
     for _ in range(4): t = random.uniform(0, math.pi); f = Vector((math.cos(t), math.sin(t), 0)) * .035; q = Vector((x + random.gauss(0, .14), y + random.gauss(0, .14), z)); g.hull([q - f, q + f, q + Vector((random.gauss(.18, .16), random.gauss(0, .16), tall * random.uniform(.7, 1.1)))], [(0, 1, 2)], blade)
     if random.random() < .22:
@@ -63,7 +84,7 @@ while n < 15000:
         for j in range(4): c = e.lerp(e + Vector((.2, 0, -.02)), j / 3) - Vector((0, 0, .02 * j * j)); k = Vector((0, .02 + .008 * (j % 2), .012)); g.hull([c - k, c + k, c + Vector((.1, .015, -.07))], [(0, 1, 2)], oat)
 g.done()
 w = Build(s, 'Sand fence'); slat = mottle(mat('Slat', '#8F7E68', .95), '#7A6A56', '#A89880', 1.5); random.seed(5)
-for x0, y0, x1, y1 in ((-24, -14, -58, 6), (22, -17, 60, -6), (30, 2, 74, 26)):
+for x0, y0, x1, y1 in ((-40, 2, -72, 20), (34, -10, 66, 2), (30, 6, 74, 28)):
     L = math.hypot(x1 - x0, y1 - y0); m = int(L / .16); last = None
     for k in range(m):
         t = k / m; x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + math.sin(t * 9) * .5; z = ground(x, y); h = 1.15 + random.gauss(0, .04); lean = random.gauss(0, .03)
@@ -76,7 +97,7 @@ w.done()
 tr = Build(s, 'Pines'); needles = mottle(mat('Needles', '#3E5230', 1), '#2F4327', '#5C6B3A', .3); bark = mottle(mat('Bark', '#6B5443', 1), '#523F33', '#83695A', 2, 8, .1, (1, 1, .3)); random.seed(12); n = 0
 while n < 70:
     along, side = random.uniform(95, 200), random.choice((random.uniform(-150, -34), random.uniform(70, 170))); q = eye + away * along + right * side; x, y = q.x, q.y
-    if far(x, y) < 55 or math.hypot(x + 36, y - 44) < 19 or math.hypot(x - 25, y - 70) < 26: continue
+    if far(x, y) < 55 or from_landing(x, y) < 40 or from_track(x, y) < 9 or math.hypot(x + 36, y - 44) < 19 or math.hypot(x - 25, y - 70) < 26: continue
     n += 1; h = random.uniform(9, 17); z = ground(x, y) - .3; top = Vector((x + random.gauss(.8, .5), y, z + h)); base = Vector((x, y, z)); tr.beam(base, top, .2 + h * .008, bark, 7, .07)
     for k in range(12):
         t = .42 + .58 * k / 11; c = base.lerp(top, t); a = k * 2.4 + random.random(); reach = (1.2 - t) * h * .3 + .5; tip = c + Vector((math.cos(a) * reach + .35, math.sin(a) * reach, random.uniform(.2, .8))); tr.beam(c, tip, .06, bark, 3, .02)
@@ -106,16 +127,85 @@ def clouds(name, z, scale, lo, hi, color, power, stretch):
     m.surface_render_method = 'BLENDED'; b.face((0, 1, 2, 3), m); o = b.done(); o.visible_shadow = False
 clouds('High cloud', 3600, .00045, .5, .72, '#FFD9BC', .62, (1, 3.2, 1)); clouds('Low cloud', 1900, .0011, .56, .74, '#E9A98C', .5, (1, 2.6, 1))
 
-p = Build(s, 'Pad')
-def flat(q0, q1, z0, z1, m): p.lathe([(q0, z0), (q1, z0), (q1, z1), (q0, z1), (q0, z0)], 96, m, cap=False)
-p.lathe([(19, -1), (19, .1), (18.7, .16), (1.35, .16), (1.35, -2.6)], 96, lambda k, j: dark if j == 3 else conc); flat(1.2, 1.55, .15, .18, metal); p.box((3, -110, -1), (7.5, 184, 1.02), road)
-for q in (8.5, 13.8): p.lathe([(q, .15), (q, .175), (q + .07, .175), (q + .07, .15)], 96, dark, cap=False)
-for k in range(16): a = 2 * math.pi * k / 16; p.beam((5.5 * math.cos(a), 5.5 * math.sin(a), .165), (18.6 * math.cos(a), 18.6 * math.sin(a), .165), .022, dark)
-flat(6.6, 7.0, .15, .175, orange); flat(1.5, 5.4, .15, .17, dark)
+p = Build(s, 'Pad'); RIM, PIT, OPEN = 19, 1.35, 9
+def block(b, quad, z0, z1, m):
+    """A solid piece with straight sides. z1 can be one height or one for each corner."""
+    top = z1 if hasattr(z1, '__len__') else [z1] * 4; b.hull([(q.x, q.y, z0) for q in quad] + [(q.x, q.y, h) for q, h in zip(quad, top)], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m)
+def spoke(turn, r): return trench(r * math.cos(turn), r * math.sin(turn))
+def open_at(turn, r): return r * math.cos(turn) > OPEN and abs(r * math.sin(turn)) < HALF
+near_cut, far_cut = math.asin(HALF / RIM), math.atan2(HALF, OPEN)
+turns = sorted({round(v, 6) for v in [2 * math.pi * k / 96 - math.pi for k in range(97)] + [c * k for c in (near_cut, far_cut) for k in (-1, 1)]})
+for t0, t1 in zip(turns, turns[1:]):
+    c = abs(t0 + t1) / 2; pieces = [[(PIT, PIT), (RIM, RIM)]]
+    if c < far_cut: pieces = [[(PIT, PIT), (OPEN / math.cos(t0), OPEN / math.cos(t1))]]
+    if near_cut < c < far_cut: pieces.append([(HALF / abs(math.sin(t0)), HALF / abs(math.sin(t1))), (RIM, RIM)])
+    for (i0, i1), (o0, o1) in pieces: block(p, [spoke(t0, i0), spoke(t0, o0), spoke(t1, o1), spoke(t1, i1)], -.7, .16, conc)
+    if c > near_cut: block(p, [spoke(t0, RIM - .5), spoke(t0, RIM), spoke(t1, RIM), spoke(t1, RIM - .5)], -4, -.7, conc)
+def ring(r0, r1, z, m, n=96):
+    for k in range(n):
+        t0, t1 = 2 * math.pi * k / n - math.pi, 2 * math.pi * (k + 1) / n - math.pi
+        if not (open_at(t0, r1) or open_at(t1, r1)): block(p, [spoke(t0, r0), spoke(t0, r1), spoke(t1, r1), spoke(t1, r0)], .15, z, m)
+ring(1.2, 1.55, .18, metal); ring(1.5, 5.4, .17, dark); ring(6.6, 7.0, .175, orange); ring(8.5, 8.57, .175, dark); ring(13.8, 13.87, .175, dark)
+for k in range(16):
+    a = 2 * math.pi * (k + .5) / 16
+    if min(a, 2 * math.pi - a) > .25: p.beam(spoke(a, 5.5) + Vector((0, 0, .165)), spoke(a, 18.6) + Vector((0, 0, .165)), .022, dark)
+p.box((RX * 110 / 202, RY * 110 / 202, -1), (184, 7.5, 1.02), road, ROAD)
 for k in range(20):
-    a = 2 * math.pi * (k + .5) / 20; q = (18.0 * math.cos(a), 18.0 * math.sin(a), 0); p.lathe([(.2, .1), (.2, .32), (.13, .36)], 16, orange, q); p.ball((q[0], q[1], .42), .13, warm, 12, 6)
-for i in range(3): p.beam((-6, -1.2 - i * .4, .4), (-30, -5 - i * .4, .4), .13, rust, 12)
+    a = 2 * math.pi * (k + .5) / 20
+    if min(a, 2 * math.pi - a) < .2: continue
+    q = spoke(a, 18); p.lathe([(.2, .1), (.2, .32), (.13, .36)], 16, orange, q); p.ball((q.x, q.y, .42), .13, warm, 12, 6)
+# The trench: walls, a floor, and a ramp under the engines that turns the flame.
+for side in (-1, 1):
+    block(p, [trench(-2.6, side * HALF), trench(MOUTH, side * HALF), trench(MOUTH, side * (HALF + .5)), trench(-2.6, side * (HALF + .5))], -4, -.02, dark)
+    block(p, [trench(MOUTH - .1, side * HALF), trench(33, side * (HALF + 2.6)), trench(33, side * (HALF + 3.1)), trench(MOUTH - .1, side * (HALF + .5))], -4, [.1, -2.5, -2.5, .1], conc)
+    p.beam(trench(OPEN, side * (HALF + .12), .2), trench(MOUTH, side * (HALF + .12), .2), .07, yellow, 8)
+block(p, [trench(-2.6, -HALF), trench(34, -HALF - 2.7), trench(34, HALF + 2.7), trench(-2.6, HALF)], -4.2, -DEEP, dark)
+curve = [(-2.6 + 5.4 * u, -DEEP + 2.5 * (1 - u) ** 2) for u in [k / 12 for k in range(13)]]; p.slab(curve + [(2.8, -4), (-2.6, -4)], 2 * HALF, metal, lambda q: trench(q.x, q.y, q.z))
+block(p, [trench(OPEN - .25, -HALF), trench(OPEN + .02, -HALF), trench(OPEN + .02, HALF), trench(OPEN - .25, HALF)], -.9, .2, yellow)
 p.done()
+
+# The deluge: a stack on each side of the rocket pours water onto the pad. LaunchPad.cs has the lip's place, height and width too.
+LIP, LIP_UP, LIP_WIDE = 8.2, 5.6, 2.5
+D2 = Build(s, 'Water stacks')
+for turn in (0, 180):
+    a = math.radians(turn - 247.3); at = lambda u, v, z=0, a=a: Vector((u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a), z))
+    def piece(u0, u1, v, z0, z1, m): block(D2, [at(u0, -v), at(u1, -v), at(u1, v), at(u0, v)], z0, z1, m)
+    piece(8.5, 11.0, 1.75, .1, .95, conc); piece(8.42, 11.08, 1.83, .8, .97, yellow)
+    for v in (-1.5, 1.5):
+        for u in (8.8, 10.7): D2.box(at(u, v, .95), (.22, .22, 5.3), paint, a)
+        for z in (2.5, 4.1, 6.15): D2.beam(at(8.8, v, z), at(10.7, v, z), .08, paint)
+        D2.beam(at(8.8, v, .95), at(10.7, v, 2.5), .05, paint); D2.beam(at(10.7, v, 2.5), at(8.8, v, 4.1), .05, paint); D2.beam(at(8.8, v, 4.1), at(10.7, v, 6.15), .05, paint)
+    for u in (8.8, 10.7): D2.beam(at(u, -1.5, 6.15), at(u, 1.5, 6.15), .08, paint)
+    for z in (2.5, 4.1): D2.beam(at(10.7, -1.5, z), at(10.7, 1.5, z), .08, paint)
+    for v in (-.62, .62):
+        bend = [at(10.0, v, .95), at(10.0, v, 4.9)] + [at(10.0 - .72 * (1 - math.cos(c)), v, 4.9 + .72 * math.sin(c)) for c in [math.pi / 2 * k / 8 for k in range(1, 9)]]
+        for q0, q1 in zip(bend, bend[1:]): D2.beam(q0, q1, .36, white, 24)
+        for q in bend[2:-1]: D2.ball(q, .36, white, 24, 12)
+        for z in (1.5, 3.2): D2.lathe([(.46, z - .06), (.46, z + .06)], 24, metal, at(10.0, v))
+        D2.beam(at(10.0, v, 1.25), at(12.0, v, 1.25), .3, white, 20); D2.ball(at(12.0, v, 1.25), .3, white, 20, 10); D2.beam(at(12.0, v, 1.25), at(12.0, v, .1), .3, white, 20); D2.lathe([(.42, .15), (.42, .3)], 24, metal, at(12.0, v))
+    # Round pipes in, one wide flat mouth out.
+    back, front = [at(9.4, -1.05), at(9.4, 1.05)], [at(LIP, -LIP_WIDE / 2), at(LIP, LIP_WIDE / 2)]
+    def mouth(back, front, b0, b1, f0, f1, m): D2.hull([(q.x, q.y, z) for (l, r), z0, z1 in ((back, b0, b1), (front, f0, f1)) for q, z in ((l, z0), (r, z0), (r, z1), (l, z1))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m)
+    mouth(back, front, 5.24, 6.0, LIP_UP - .14, LIP_UP + .16, white); mouth([at(LIP + .3, -LIP_WIDE / 2 - .03), at(LIP + .3, LIP_WIDE / 2 + .03)], [at(LIP - .02, -LIP_WIDE / 2 - .05), at(LIP - .02, LIP_WIDE / 2 + .05)], LIP_UP - .22, LIP_UP + .28, LIP_UP - .18, LIP_UP + .2, orange)
+D2.done()
+
+W = Build(s, 'Water tanks')
+for x, y in ((-31, -1.5), (-33.5, 5)):
+    W.lathe([(2.9, -1), (2.9, .35)], 48, conc, (x, y, 0)); W.lathe([(2.45, .35), (2.5, .45), (2.5, 8.6)] + [(2.5 * math.cos(math.pi / 2 * k / 10) + .01, 8.6 + 1.1 * math.sin(math.pi / 2 * k / 10)) for k in range(1, 11)], 64, white, (x, y, 0)); W.lathe([(2.53, 7.4), (2.53, 8.1)], 64, orange, (x, y, 0), cap=False)
+    for u in (-.25, .25): W.beam((x + 2.62, y + u, .4), (x + 2.62, y + u, 9), .03, metal, 6)
+    for k in range(20): W.beam((x + 2.62, y - .25, .7 + k * .42), (x + 2.62, y + .25, .7 + k * .42), .02, metal, 4)
+W.beam((-33.5, 5, .7), (-31, -1.5, .7), .3, white, 20); W.beam((-31, -1.5, .7), (-19.3, -1.5, .7), .3, white, 20); W.ball((-19.3, -1.5, .7), .3, white, 20, 10); W.beam((-19.3, -1.5, .7), (-18.4, -1.5, -.6), .3, white, 20)
+for x in (-27, -23, -20): W.box((x, -1.5, -.6), (.3, .9, 1.1), conc)
+W.done()
+
+G = Build(s, 'Landing pad'); LZ = -150 ** 2 / 1274200; at = (LX, LY, LZ)
+G.lathe([(17, -1.5), (17, .1), (16.8, .17), (.01, .17)], 96, conc, at)
+for r0, r1, m in ((14.6, 15.2, white), (9.4, 10.2, orange), (3.4, 4.0, white)): G.lathe([(r0, .165), (r1, .165), (r1, .182), (r0, .182), (r0, .165)], 96, m, at, cap=False)
+G.lathe([(.01, .165), (2.4, .165), (2.4, .178), (.01, .178)], 48, dark, at, cap=False)
+for k in range(4): a = math.pi / 2 * k + WAY; G.box((LX + 7.0 * math.cos(a), LY + 7.0 * math.sin(a), LZ + .1), (4.4, .6, .08), white, a)
+for k in range(16): a = 2 * math.pi * (k + .5) / 16; q = (LX + 16.2 * math.cos(a), LY + 16.2 * math.sin(a), LZ); G.lathe([(.2, .1), (.2, .32), (.13, .36)], 16, orange, q); G.ball((q[0], q[1], q[2] + .42), .13, warm, 12, 6)
+mid = Vector((LX, LY, 0)) / 2; G.box((mid.x, mid.y, -.9), (150 - 17 - RIM + 1, 4.2, .99), road, math.atan2(LY, LX))
+G.done()
 
 T = Build(s, 'Tower'); X, Y = -10.9, 5.4
 truss(T, (X, Y), 4.4, .12, 26.4, 3.285, .15, redlead, 2.5)
@@ -139,7 +229,6 @@ for name, z in (('Arm low', 6.69), ('Arm high', 16.55)):
 K = Build(s, 'Posts')
 for k in range(4): a = k * math.pi / 2; K.lathe([(.2, .1), (.2, .3), (.13, .4)], 16, redlead, (1.75 * math.cos(a), 1.75 * math.sin(a), 0)); K.beam((1.75 * math.cos(a), 1.75 * math.sin(a), .2), (.86 * math.cos(a), .86 * math.sin(a), BASE + 1.1), .11, redlead, 10, .07); K.beam((1.05 * math.cos(a), 1.05 * math.sin(a), BASE + 1.0), (.8 * math.cos(a), .8 * math.sin(a), BASE + 1.0), .09, brass, 12)
 K.done()
-C = Build(s, 'Pit cover'); C.lathe([(1.42, .1), (1.42, .185), (.05, .2)], 48, metal); C.lathe([(1.3, .18), (1.3, .2), (1.22, .2)], 48, orange, cap=False); C.done()
 
 h = Build(s, 'Buildings'); D = Vector((-36, 44, 0))
 h.lathe([(11.5, -1), (11.5, 1.6), (11.0, 1.8)], 96, conc, D); h.lathe([(10.2, 1.8), (10.2, 3.3)], 96, mat('Dome glass', '#0E1A1E', .06), D); h.lathe([(9.6, 1.8), (9.6, 3.2)], 64, warm, D)
@@ -152,7 +241,7 @@ for i in range(-2, 3): h.slab([(i * 2.4 - .12, 0), (i * 2.4 + .12, 0), (i * 2.4 
 for x, y in ((29, 24), (37, 28)):
     h.ball((x, y, 5.2), 3.3, cream, 64, 32); h.lathe([(3.34, 5.0), (3.34, 5.4)], 64, orange, (x, y, 0), cap=False)
     for k in range(6): a = 1.05 * k; h.beam((x + 3.6 * math.cos(a), y + 3.6 * math.sin(a), -.2), (x + 2.9 * math.cos(a), y + 2.9 * math.sin(a), 4.2), .12, paint, 10)
-for x, y in ((-21, -11), (21, 8)): h.beam((x, y, 0), (x, y, 8), .11, cream, 12, .06); h.lathe([(.12, 8.0), (.75, 8.2), (.78, 8.28), (.2, 8.6)], 32, orange, (x, y, 0)); h.lathe([(.6, 8.1), (.6, 8.18)], 24, warm, (x, y, 0))
+for x, y in ((-19.5, -14), (-4, 22.5)): h.beam((x, y, 0), (x, y, 8), .11, cream, 12, .06); h.lathe([(.12, 8.0), (.75, 8.2), (.78, 8.28), (.2, 8.6)], 32, orange, (x, y, 0)); h.lathe([(.6, 8.1), (.6, 8.18)], 24, warm, (x, y, 0))
 h.done()
 v = Build(s, 'Truck'); vx, vy, an = -20, 30, .5; tyre, chrome = mat('Tyre', '#141414', .9), mat('Chrome', '#D5D5D5', .12, 1); at = lambda x, y, z: (vx + x * math.cos(an) - y * math.sin(an), vy + x * math.sin(an) + y * math.cos(an), z)
 side = [(-2.5, .55), (2.45, .55), (2.5, .95), (2.3, 1.2), (1.1, 1.28), (.75, 1.95), (-.45, 2.0), (-.6, 1.3), (-2.5, 1.25)]; v.slab(side, 1.75, teal, lambda q: at(q.x, q.y, q.z)); v.slab([(-2.45, 1.2), (-.68, 1.25), (-.68, 1.32), (-2.45, 1.27)], 1.5, black, lambda q: at(q.x, q.y, q.z))

@@ -59,6 +59,73 @@ public class EffectsTests
     }
 
     [Fact]
+    public void TheTrenchCarriesTheExhaustAwayAsSteam()
+    {
+        var flight = new Flight(Stock.Build("OR-1"), Earth, GroundSite.Homebase);
+        var smoke = new Smoke(Earth, 1);
+        flight.Ignite();
+        for (int i = 0; i < 20; i++)
+        {
+            flight.Step();
+            Exhaust exhaust = Exhaust.Of(flight, Placement.Of(flight));
+            Assert.True(Deluge.OverTrench(exhaust, Earth.PointAbove(GroundSite.Homebase, 0, flight.State.Time)));
+            smoke.Burn(0, exhaust, flight.State.Time, Flight.StepLength, true, true);
+        }
+        Vec3d pad = Earth.PointAbove(GroundSite.Homebase, 0, 0);
+        Vec3d way = CelestialBody.East(pad) * Math.Cos(LaunchPad.TrenchTurn) + CelestialBody.North(pad) * Math.Sin(LaunchPad.TrenchTurn);
+        Assert.NotEqual(0, smoke.Count);
+        Assert.All(smoke.Puffs.Take(smoke.Count), p =>
+        {
+            Assert.True(p.Steam);
+            Assert.True(Vec3d.Dot(p.At - pad, way) > LaunchPad.Open);
+        });
+    }
+
+    [Fact]
+    public void TheDelugeStartsWithTheCountdownAndStopsAfterTheRocketIsGone()
+    {
+        var flight = new Flight(Stock.Build("OR-1"), Earth, GroundSite.Homebase);
+        var deluge = new Deluge();
+        var countdown = new Countdown();
+        countdown.Start();
+        while (!countdown.Advance(Flight.StepLength)) deluge.Advance(countdown.Running, Flight.StepLength);
+        Assert.True(deluge.Landing);
+        flight.Ignite();
+        while (flight.State.Time < 40)
+        {
+            flight.Step();
+            deluge.Advance(Deluge.Needs(Exhaust.Of(flight, Placement.Of(flight)), Earth.PointAbove(GroundSite.Homebase, 0, flight.State.Time)), Flight.StepLength);
+            if (flight.State.Time < 3) Assert.True(deluge.Landing);
+        }
+        Assert.False(deluge.Falling);
+    }
+
+    [Fact]
+    public void AStoppedCountdownStartsFromTheTopAgain()
+    {
+        var countdown = new Countdown();
+        Assert.False(countdown.Advance(10));
+        countdown.Start();
+        Assert.False(countdown.Advance(1));
+        Assert.Equal(Countdown.Length - 1, countdown.Left);
+        countdown.Stop();
+        Assert.False(countdown.Advance(10));
+        Assert.Equal(Countdown.Length, countdown.Left);
+        countdown.Start();
+        Assert.True(countdown.Advance(Countdown.Length));
+        Assert.False(countdown.Advance(1));
+    }
+
+    [Fact]
+    public void AnEngineFarFromThePadGetsNoWater()
+    {
+        Flight flight = Hovering("OR-1", Bare, 300);
+        flight.Ignite();
+        flight.Step();
+        Assert.False(Deluge.Needs(Exhaust.Of(flight, Placement.Of(flight)), Earth.PointAbove(GroundSite.Homebase, 0, flight.State.Time)));
+    }
+
+    [Fact]
     public void ThereIsNoSmokeInSpace()
     {
         Flight flight = Hovering("OR-1", Bare, 100_000);

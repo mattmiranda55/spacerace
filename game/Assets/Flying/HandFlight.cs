@@ -42,6 +42,8 @@ namespace SpaceRace.Flying
         public FlightView View => _view!;
         public Flight.Flight Flight => View.Flight;
         public FlightSounds Sounds => _sounds;
+        /// <summary>Only launches start it.</summary>
+        public readonly Countdown Countdown = new Countdown();
         /// <summary>Flies from this keyboard instead of whichever was used last. For measuring runs.</summary>
         public Keyboard? OnlyKeyboard;
 
@@ -136,6 +138,7 @@ namespace SpaceRace.Flying
                 view.Chase.Distance = _view.Chase.Distance;
             }
             _effects.Clear();
+            Countdown.Stop();
             view.Effects = _effects;
             _view = view;
             WriteTextNow();
@@ -182,7 +185,7 @@ namespace SpaceRace.Flying
             _effects.ShakeStrength = Settings.Shake.Strength;
             Look(Mouse.current);
             Steer(keys);
-            View.Frame(Time.deltaTime * Pace);
+            View.Frame(Time.deltaTime * Pace, Countdown.Running);
             _sounds.Follow(View);
             DrawOverlay();
         }
@@ -223,11 +226,16 @@ namespace SpaceRace.Flying
             if (keys.Pressed(Act.Sound)) Settings.Sound.On = !Settings.Sound.On;
             if (keys.Pressed(Act.TryAgain)) StartOver();
             Press(keys);
+            if (Countdown.Advance(Time.deltaTime)) Launch();
             Pilot.Right = Between(keys, Act.Left, Act.Right);
             Pilot.Forward = Between(keys, Act.Back, Act.Forward);
-            Pilot.Climb = Between(keys, Act.Down, Act.Up);
+            Pilot.Climb = Climb(keys);
             Pilot.Yaw = View.Chase.Yaw;
         }
+
+        /// <summary>The countdown got to zero.</summary>
+        protected virtual void Launch() { }
+        protected virtual double Climb(Keyboard keys) => Between(keys, Act.Down, Act.Up);
 
         private static double Between(Keyboard keys, Act less, Act more) => (keys.Held(more) ? 1 : 0) - (keys.Held(less) ? 1 : 0);
 

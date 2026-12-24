@@ -48,7 +48,7 @@ namespace SpaceRace.Flying
             _rocket = _contract == null ? CareerGame.Parts.Build(RocketPlan.Stock) : CareerGame.Build(CareerGame.Career!.Plan, _contract);
             _upper = new RocketModel(_rocket, Paints);
             _booster = new RocketModel(_rocket.Alone(0), Paints);
-            _panel = new LaunchPanel(GroundSite.Homebase, _contract);
+            _panel = new LaunchPanel(GroundSite.LandingPad, _contract);
             double orbit = _contract?.Orbit ?? PracticeOrbit;
             LoadingScreen.WaitFor(() => _planning == null);
             _planning = Task.Run(() => Timeline.PlanFor(_rocket, orbit, _stopPlanning.Token));
@@ -62,7 +62,7 @@ namespace SpaceRace.Flying
             _panel.Restart();
             _timeline = new Timeline(_plan);
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
-            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
+            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
             return new MissionView(new MissionClock(Mission), _upper, _booster, Scenery);
         }
 
@@ -132,6 +132,8 @@ namespace SpaceRace.Flying
             Mission mission = Mission!;
             if (keys.Pressed(Act.Swap)) Swap();
             if (keys.Pressed(Act.Autopilot)) mission.Autopilot = !mission.Autopilot;
+            if (OnThePad) Count(keys);
+            else Countdown.Stop();
             if (keys.Pressed(Act.Assist)) mission.Assist = !mission.Assist;
             if (keys.Pressed(Act.LetGo) && mission.Flown == MissionHalf.Upper) mission.Separate();
             if (mission.Flown == MissionHalf.Booster && !mission.Assist && !mission.Autopilot) BoosterFlight.PressBoosterKeys(keys, mission.Current);
@@ -143,6 +145,24 @@ namespace SpaceRace.Flying
             chase.Focus += (View.Rocket.Middle(Flight) - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
         }
 
+        /// <summary>Space or the autopilot starts the countdown. Ctrl stops it.</summary>
+        private void Count(Keyboard keys)
+        {
+            if (keys.Pressed(Act.Down)) Mission!.Autopilot = false;
+            if (keys.Pressed(Act.Down) || keys.Pressed(Act.Autopilot) && !Mission!.Autopilot) Countdown.Stop();
+            else if (keys.Pressed(Act.Up) || keys.Pressed(Act.Autopilot)) Countdown.Start();
+        }
+
+        protected override void Launch()
+        {
+            if (Mission!.Autopilot) return;
+            Flight.State.Throttle = Flight.Engine!.MinThrottle;
+            Flight.Ignite();
+        }
+
+        /// <summary>On the pad only the countdown lights the engine.</summary>
+        protected override double Climb(Keyboard keys) => OnThePad ? 0 : base.Climb(keys);
+
         private void Swap()
         {
             Mission mission = Mission!;
@@ -150,7 +170,7 @@ namespace SpaceRace.Flying
             _panel.Restart();
             WriteTextNow();
             View.Chase.Focus = View.Rocket.Middle(Flight);
-            Face(mission.Flown == MissionHalf.Upper ? Ascent.Ahead(Flight.State) : Touchdown.Predict(Flight).MissTo(GroundSite.Homebase, Flight));
+            Face(mission.Flown == MissionHalf.Upper ? Ascent.Ahead(Flight.State) : Touchdown.Predict(Flight).MissTo(GroundSite.LandingPad, Flight));
         }
 
         private static bool NothingToDo(Mission mission)
@@ -173,7 +193,7 @@ namespace SpaceRace.Flying
                 _timeline = new Timeline(_plan);
             }
             _timeline.Watch(Mission!.Upper, Mission.Booster);
-            _panel.Write(Mission, _timeline, Overlay, _fast ? FastText : "", Question);
+            _panel.Write(Mission, _timeline, Countdown.Left, Overlay, _fast ? FastText : "", Question);
         }
     }
 }

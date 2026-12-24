@@ -21,7 +21,7 @@ namespace SpaceRace.Flying
         private static Flight.Flight? _start;
         private static IReadOnlyList<Milestone> _plan = Array.Empty<Milestone>();
 
-        private readonly GroundSite _pad = GroundSite.Homebase;
+        private readonly GroundSite _pad = GroundSite.LandingPad;
         private BoosterHandPilot? _pilot;
         private RocketModel _model = null!;
         private BoosterPanel _panel = null!;

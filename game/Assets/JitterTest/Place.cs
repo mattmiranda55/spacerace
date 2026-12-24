@@ -69,7 +69,7 @@ namespace SpaceRace.JitterTest
                 Rocket rocket = parts.Build("OR-1");
                 upper ??= stage.Model(rocket);
                 booster ??= stage.Model(rocket.Alone(0));
-                var mission = new Mission(rocket, Earth, GroundSite.Homebase) { Autopilot = true };
+                var mission = new Mission(rocket, Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = true };
                 var clock = new MissionClock(mission);
                 while (!there(mission)) clock.Advance(Flight.Flight.StepLength);
                 mission.SwitchTo(seen);
@@ -101,10 +101,10 @@ namespace SpaceRace.JitterTest
         private static (Flight.Flight, IPilot?) FullSpeed(Catalog parts)
         {
             Flight.Flight booster = Practice.BoosterReturn(parts);
-            var pilot = new BoosterPilot(GroundSite.Homebase);
+            var pilot = new BoosterPilot(GroundSite.LandingPad);
             for (double before = 0; booster.Altitude > 30_000 || booster.SurfaceVelocity.Length > before; booster.Step(pilot))
                 before = booster.SurfaceVelocity.Length;
-            return (booster, new BoosterHandPilot(GroundSite.Homebase));
+            return (booster, new BoosterHandPilot(GroundSite.LandingPad));
         }
 
         /// <summary>The same fall just as the engine should light, held down until it stands on the ground.</summary>

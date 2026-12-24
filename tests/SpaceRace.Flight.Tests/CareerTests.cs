@@ -15,7 +15,7 @@ public class CareerTests
     private static Rocket Build(RocketPlan plan, Contract contract) => Stock.Build(plan.Design(Stock, contract));
 
     private static Mission Start(RocketPlan plan, Contract contract, bool autopilot) =>
-        new(Build(plan, contract), CelestialBody.Earth, GroundSite.Homebase, contract.Orbit) { Autopilot = autopilot };
+        new(Build(plan, contract), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, contract.Orbit) { Autopilot = autopilot };
 
     [Fact]
     public void WithNothingChangedItsTheStockLauncher()

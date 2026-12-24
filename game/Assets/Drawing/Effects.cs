@@ -3,7 +3,7 @@ using SpaceRace.Flight;
 
 namespace SpaceRace.Drawing
 {
-    /// <summary>Smoke and camera shake for one view. Hand it to a <see cref="FlightView"/>, which runs it.</summary>
+    /// <summary>Smoke, the launch pad's deluge and camera shake for one view. Hand it to a <see cref="FlightView"/>, which runs it.</summary>
     public sealed class Effects
     {
         /// <summary>In degrees: engines at full power, the hardest wind a booster falls through, and kicks.</summary>
@@ -12,12 +12,15 @@ namespace SpaceRace.Drawing
         /// <summary>Shaking is half as strong this many meters away.</summary>
         private const double HalfAway = 60;
 
+        private readonly CelestialBody _body;
         private readonly Smoke _smoke;
         private readonly SmokeModel _model;
         private readonly CameraShake _shake = new CameraShake();
+        public readonly Deluge Deluge = new Deluge();
 
         public Effects(CelestialBody body, int rockets, Paints paints)
         {
+            _body = body;
             _smoke = new Smoke(body, rockets);
             _model = new SmokeModel(_smoke, body, paints);
         }
@@ -30,27 +33,36 @@ namespace SpaceRace.Drawing
         {
             _smoke.Clear();
             _shake.Clear();
+            Deluge.Clear();
         }
 
         /// <summary>1 beside the camera, half at 60 m, and next to nothing from a few hundred.</summary>
-        public static double Near(FlightView view, int rocket)
+        public static double Near(FlightView view, int rocket) => Near(view, view.NowOf(rocket).Base);
+
+        public static double Near(FlightView view, Vec3d place)
         {
-            double away = (view.NowOf(rocket).Base - view.Chase.Position).Length / HalfAway;
+            double away = (place - view.Chase.Position).Length / HalfAway;
             return 1 / (1 + away * away);
         }
 
-        public void Advance(FlightView view, double seconds)
+        /// <param name="counting">In the last seconds before a launch, when the water is already on.</param>
+        public void Advance(FlightView view, double seconds, bool counting)
         {
             _smoke.Advance(seconds);
             double rumble = 0;
+            Vec3d pad = _body.PointAbove(GroundSite.Homebase, 0, view.Now.Time);
+            bool water = counting;
             for (int i = 0; i < view.Rockets.Count; i++)
             {
                 if (!(view.FlightOf(i) is Flight.Flight flight)) continue;
                 Exhaust exhaust = Exhaust.Of(flight, view.NowOf(i));
-                _smoke.Burn(i, exhaust, view.NowOf(i).Time, seconds);
+                water |= Deluge.Needs(exhaust, pad);
+                _smoke.Burn(i, exhaust, view.NowOf(i).Time, seconds, Deluge.OverTrench(exhaust, pad), Deluge.Falling);
                 double wind = flight.State.Phase == FlightPhase.Flying ? Math.Min(flight.Read().DynamicPressure / HardWind, 1) : 0;
                 rumble += Near(view, i) * (exhaust.Power * EngineShake * (0.3 + 0.7 * exhaust.Air) + wind * WindShake);
             }
+            Deluge.Advance(water, seconds);
+            if (Deluge.Landing) _smoke.Splash(pad, view.Now.Time, seconds);
             foreach (var (rocket, what) in view.News)
             {
                 if (what.Kind == FlightEventKind.Crashed)

@@ -1,10 +1,10 @@
 # Status
 
-**Now:** `0.6.0-alpha.9`, with a flight screen like SpaceX's webcasts and smoke that's cheaper to draw, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt flies with it and says what to change, then builds something with the boosters, fins and side couplers and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.10`, with a launch pad like a Falcon 9's: water, a flame trench, a countdown and a separate landing pad, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt flies with it and says what to change, then builds something with the boosters, fins and side couplers and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5`, `0.6.0-alpha.6`, `0.6.0-alpha.7`, `0.6.0-alpha.8` and `0.6.0-alpha.9`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5`, `0.6.0-alpha.6`, `0.6.0-alpha.7`, `0.6.0-alpha.8`, `0.6.0-alpha.9` and `0.6.0-alpha.10`.
 
 ## The VAB
 
@@ -36,6 +36,17 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - Not checked by a person: how the mouse feels, and scrolling on a trackpad.
 - A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. Three of seven runs went over the 11.1 ms limit, up to 17 ms. The Unity editor was busy during at least one of those, but it isn't proven to be the cause.
 
+## Launch pad
+
+Matt asked for a deluge and picked the Falcon 9 way of doing it from launch photos. Matt drew the water's path on a side view of the pad, and approved the result from pictures.
+
+- Space, X in a rocket from the VAB, or the autopilot starts the countdown. Ctrl stops it.
+- Water runs until 2 s after the engines are 90 m up or gone.
+- The engines light at zero. A real Falcon 9 lights them a few seconds earlier and is held down, so its trench cloud is already big at lift-off.
+- Boosters and the hopper use the landing pad. The mark for it is still a white ring.
+- The water doesn't make the pad look wet, and it goes straight through side boosters.
+- The water's sound is made in code, like the others. Matt hasn't said anything about it.
+
 ## Flight screen
 
 Matt asked for as much of the SpaceX webcast overlay as possible: its engines, speed and distance displays, and the half-circle timeline. DESIGN.md says how it works. No person has flown with it yet.
@@ -63,7 +74,7 @@ Matt picked the travel poster look from two rounds of drawings: the title with a
 Every flight and the base screen now use the look Matt picked: a model for each rocket part, the launch site, the coast, the sky and the light. The look test's own scene is gone, because the game shows the same place.
 
 - The launch site moved from Cape Canaveral to Cape Hatteras, 35.25 north and 75.53 west. The ground there turns 8.5 m/s slower in this game, and all the flight tests still pass.
-- The pad has a flame pit. Four posts and two tower arms hold the rocket until its engines light, then they get out of the way. A lid covers the pit after that, and in the hopper and booster flights.
+- The pad has a flame pit. Four posts and two tower arms hold the rocket until its engines light, then they get out of the way.
 - An arm higher than 4 m below the rocket's tip stays swung away, so rockets under about 20 m are held by one arm.
 - The noise in the look test's materials was saved wrong, so its mean was 0.26 instead of 0.5. Surfaces came out flatter than in Blender, with a few pale specks. They now match.
 
@@ -198,6 +209,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - `0.6.0-alpha.7` had one full set of runs, with the game's window behind others and never active. Everything timed kept its slowest 1% at 8.3 ms, except lifting off with side boosters: 20.8 ms, and the same in a run just before. The graphics chip took 9.6 ms a frame there, up from 6.2 in `0.6.0-alpha.6`. That rocket has none of the new parts. Whether being behind other windows makes it slower isn't known.
 - `0.6.0-alpha.8` had one full set of runs and a second VAB flight. Everything timed kept its slowest 1% at 8.3 ms, except lifting off with side boosters again: 20.8 ms both times, with 36 and 27 slow frames. `0.6.0-alpha.7` had 17 and 18. The slow frames come 2 to 7 s after the engines light, and the graphics chip takes 11 to 12 ms a frame on average there, against 3 to 4 in the other flights. It was the dust: see the next line.
 - `0.6.0-alpha.9` fixed the slow lift-off with side boosters. With the smoke hidden, the graphics chip took about 4 ms there. With it, up to 17. Hiding the flames, their light or the flight screen made no clear difference. In a full set of runs and a second VAB flight, all on battery, the slowest 1% of that lift-off was 8.3 ms both times, with 0 and 3 slow frames. Everything else timed was at 8.3 ms too, except the solid boosters in the second VAB flight: 11.5 ms and 13 slow frames, against 1 in the full set.
+- `0.6.0-alpha.10` had one full set of runs, on battery and in the background. Everything timed kept its slowest 1% at 8.3 ms, with the water and the trench cloud drawn. An earlier build of it once took 17.7 ms while the stages parted, with 25 slow frames, while other things ran on the computer. It didn't come back in the two launches after that.
 - The career loop test now takes 106 s, because launches load longer.
 - Test windows open behind the others and never take focus or the mouse, because Matt works on the same computer.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.

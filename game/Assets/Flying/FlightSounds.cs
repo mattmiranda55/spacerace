@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace SpaceRace.Flying
 {
-    /// <summary>Engines, wind and bangs, as loud as they'd be where the camera is. In space all that's left is a dull rumble through the hull.</summary>
+    /// <summary>Engines, wind, the pad's water and bangs, as loud as they'd be where the camera is. In space all that's left is a dull rumble through the hull.</summary>
     public sealed class FlightSounds : MonoBehaviour
     {
         private const double HardWind = 22_000, ThroughTheHull = 0.2;
@@ -44,7 +44,7 @@ namespace SpaceRace.Flying
 
         private readonly float[] _heard = new float[1024];
         private readonly List<Voice?> _engines = new List<Voice?>();
-        private Voice _wind = null!;
+        private Voice _wind = null!, _water = null!;
         private AudioSource _bangs = null!;
         private AudioClip _engine = null!, _whoosh = null!, _clunk = null!, _thump = null!, _boom = null!;
 
@@ -56,6 +56,7 @@ namespace SpaceRace.Flying
             _thump = Noises.Thump();
             _boom = Noises.Boom();
             _wind = new Voice(transform, Noises.Wind());
+            _water = new Voice(transform, Noises.Water());
             _bangs = gameObject.AddComponent<AudioSource>();
             _bangs.spatialBlend = 0;
         }
@@ -97,6 +98,7 @@ namespace SpaceRace.Flying
                 air = Math.Max(air, exhaust.Air);
             }
             _wind.Turn(wind * 0.4 * Settings.Wind.Strength, Math.Max(air, 0.1), 0.7 + 0.6 * wind);
+            _water.Turn((view.Effects!.Deluge.Front - view.Effects.Deluge.Tail) / Deluge.Fall * Effects.Near(view, view.Pad.At(view.Now.Time).Base) * 0.3 * Settings.Engines.Part, 1, 1);
             foreach (var (rocket, what) in view.News) Bang(what.Kind, (float)Effects.Near(view, rocket) * Settings.Engines.Part);
         }
 

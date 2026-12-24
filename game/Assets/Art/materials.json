@@ -1,5 +1,22 @@
 [
  {
+  "name": "White paint",
+  "a": "#D5D6D3",
+  "b": "#EDEDE9",
+  "rough": 0.38,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.2,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.25
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
   "name": "Carbon",
   "a": "#141517",
   "b": "#26282B",
@@ -136,11 +153,11 @@
   "hi": 0.65
  },
  {
-  "name": "Pipe",
-  "a": "#B9B7AF",
-  "b": "#B9B7AF",
-  "rough": 0.4,
-  "metal": 0.6,
+  "name": "Safety yellow",
+  "a": "#C99A1D",
+  "b": "#C99A1D",
+  "rough": 0.55,
+  "metal": 0.0,
   "glow": 0.0,
   "scale": 1,
   "bump": 0,

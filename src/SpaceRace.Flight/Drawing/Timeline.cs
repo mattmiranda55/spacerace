@@ -49,7 +49,7 @@ namespace SpaceRace.Flight
         /// <summary>Flies the whole launch on autopilot to see when everything happens. It takes about a second.</summary>
         public static IReadOnlyList<Milestone> PlanFor(Rocket rocket, double orbit, CancellationToken stop)
         {
-            var mission = new Mission(rocket, CelestialBody.Earth, GroundSite.Homebase, orbit) { Autopilot = true };
+            var mission = new Mission(rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, orbit) { Autopilot = true };
             var seen = new Timeline(Array.Empty<Milestone>());
             while (mission.Time < LongestFlight && !mission.Over)
             {
@@ -64,7 +64,7 @@ namespace SpaceRace.Flight
         public static IReadOnlyList<Milestone> PlanHome(Flight booster, CancellationToken stop)
         {
             var flight = new Flight(booster.Rocket, booster.Body, booster.State);
-            var pilot = new BoosterPilot(GroundSite.Homebase);
+            var pilot = new BoosterPilot(GroundSite.LandingPad);
             var seen = new Timeline(Array.Empty<Milestone>());
             while (flight.State.Time < LongestFlight && flight.State.Phase == FlightPhase.Flying)
             {

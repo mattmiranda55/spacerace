@@ -177,3 +177,15 @@ Rockets with liquid side boosters dropped frames for a few seconds after lift-of
 Puffs are hexagons now instead of squares, which leaves out their empty corners. There are half as many dust puffs, each one thicker. The worst second went from 11 to 17 ms on the graphics chip to about 5 or 6.
 
 ![Dust with half the puffs](devlog/0.6.0-alpha.9-dust.jpg)
+
+## 0.6.0-alpha.10: water on the pad (2026-12-23)
+
+Matt: "i forgot to add that i want to add a deluge system." The first try was seven thin arcs falling on the pad from a ring of nozzles. Matt: "i dont like that deluge at all." The second was a flame trench that blasted out white water, made from photos of Starbase and a model of a Falcon 9 pad. Matt liked the trench, but a Falcon 9's deluge is something else: two stacks beside the rocket that pour water onto the pad.
+
+So now there are both. Press launch and the clock counts down from 3. Thick sheets of water arc out of the stacks and land at the foot of the rocket. Matt drew the arc on a side view of the pad, and the water follows that line. Then the engines light, and a white cloud rolls out of the trench.
+
+A rocket can't land on a pad with a trench and two stacks on it, so boosters got their own pad 150 m to the north.
+
+![The deluge, a moment before the engines light](devlog/0.6.0-alpha.10-deluge.jpg)
+![The cloud out of the trench, with liquid side boosters](devlog/0.6.0-alpha.10-trench.jpg)
+![A booster on the new landing pad](devlog/0.6.0-alpha.10-landing-pad.jpg)

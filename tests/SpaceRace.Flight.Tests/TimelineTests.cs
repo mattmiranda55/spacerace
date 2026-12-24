@@ -7,7 +7,7 @@ public class TimelineTests
 {
     private static readonly Lazy<IReadOnlyList<Milestone>> Plan = new(() => Timeline.PlanFor(Help.Stock.Build("OR-1"), 100_000, default));
 
-    private static Mission Launch() => new(Help.Stock.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase);
+    private static Mission Launch() => new(Help.Stock.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad);
 
     private static double TimeOf(IEnumerable<Milestone> all, string name) => all.Single(m => m.Name == name).Time;
 

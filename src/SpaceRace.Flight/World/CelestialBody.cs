@@ -84,8 +84,10 @@ namespace SpaceRace.Flight
         public static GroundSite FromDegrees(double latitude, double longitude) =>
             new GroundSite(latitude * Constants.Degree, longitude * Constants.Degree);
 
-        /// <summary>The homebase on Florida's Space Coast.</summary>
+        /// <summary>The launch pad on the Outer Banks.</summary>
         public static readonly GroundSite Homebase = FromDegrees(35.25, -75.53);
+        /// <summary>Where boosters come back to, 150 m north of the launch pad.</summary>
+        public static readonly GroundSite LandingPad = new GroundSite(Homebase.Latitude + 150 / CelestialBody.Earth.Radius, Homebase.Longitude);
     }
 
     public static class Constants

@@ -35,7 +35,7 @@ namespace SpaceRace.Flying
             return keys.ToArray();
         }
 
-        public static Vec3d ToPad(Flight.Flight f) => (f.Body.PointAbove(GroundSite.Homebase, 0, f.State.Time) - f.State.Position)
+        public static Vec3d ToPad(Flight.Flight f) => (f.Body.PointAbove(GroundSite.LandingPad, 0, f.State.Time) - f.State.Position)
             .Without(CelestialBody.Up(f.State.Position));
     }
 }

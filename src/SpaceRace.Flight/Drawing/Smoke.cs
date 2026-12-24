@@ -3,7 +3,7 @@ using System;
 namespace SpaceRace.Flight
 {
     /// <summary>
-    /// Smoke from engines and crashes, and dust off the ground. Puffs hang in the air, which turns with the planet, so
+    /// Smoke from engines and crashes, dust off the ground, spray from the deluge and steam out of the launch pad's trench. Puffs hang in the air, which turns with the planet, so
     /// they're kept in the planet's own frame. Only for looks: nothing here changes a flight.
     /// </summary>
     public sealed class Smoke
@@ -15,6 +15,8 @@ namespace SpaceRace.Flight
         /// <summary>How far down a full-power exhaust still lifts dust, and how long its flame is.</summary>
         private const double DustReach = 40, FlameLength = 12;
         private const double WindSpeed = 2, Rise = 1;
+        /// <summary>Seconds between puffs out of the trench, and between puffs of spray.</summary>
+        private const double SteamEvery = 1 / 45.0, SplashEvery = 1 / 60.0;
 
         public struct Puff
         {
@@ -24,6 +26,10 @@ namespace SpaceRace.Flight
             internal Vec3d Thrown, Wind;
             internal double Slowing, Age, Life, FirstSize, Growth, Thickness, FirstHeat, Cooling;
             public bool Dust;
+            /// <summary>White water or steam.</summary>
+            public bool Steam;
+            /// <summary>How far under the simulation's ground it can go, in meters. The trench is deeper than the rest.</summary>
+            public double Depth;
             /// <summary>From 0 to 1, so no two look the same.</summary>
             public double Seed;
 
@@ -44,6 +50,7 @@ namespace SpaceRace.Flight
 
         private readonly CelestialBody _body;
         private readonly Trail[] _trails;
+        private double _splashDue;
         private readonly Random _random = new Random(1);
 
         /// <summary>The first <see cref="Count"/> are in the air, oldest first.</summary>
@@ -75,7 +82,7 @@ namespace SpaceRace.Flight
                 if (puff.Age >= puff.Life) continue;
                 puff.At += puff.Thrown * (puff.Slowing * (1 - Math.Exp(-seconds / puff.Slowing))) + puff.Wind * seconds;
                 puff.Thrown *= Math.Exp(-seconds / puff.Slowing);
-                double low = puff.Size * 0.25 - _body.Altitude(puff.At);
+                double low = puff.Size * 0.25 - puff.Depth - _body.Altitude(puff.At);
                 if (low > 0) HitGround(ref puff, low);
                 Puffs[kept++] = puff;
             }
@@ -95,7 +102,9 @@ namespace SpaceRace.Flight
             CelestialBody.East(from) * Math.Cos(turn) + CelestialBody.North(from) * Math.Sin(turn);
 
         /// <summary>Adds what a rocket's engines made since the last frame, spread along the way it came.</summary>
-        public void Burn(int rocket, Exhaust exhaust, double time, double seconds)
+        /// <param name="overTrench">Over the hole in the launch pad, so nothing blows across the ground.</param>
+        /// <param name="wet">Water is running into the trench, so what comes out is white.</param>
+        public void Burn(int rocket, Exhaust exhaust, double time, double seconds, bool overTrench = false, bool wet = false)
         {
             ref Trail trail = ref _trails[rocket];
             Quatd ground = Ground(time);
@@ -111,6 +120,7 @@ namespace SpaceRace.Flight
             {
                 Vec3d at = nozzle + (from - nozzle) * Math.Min(trail.TrailDue / seconds, 1);
                 double reach = Math.Min(FlameLength * exhaust.Power, Math.Max(exhaust.Height, 0));
+                if (overTrench && reach == exhaust.Height) continue;
                 Add(new Puff
                 {
                     At = at + down * reach + Scatter(0.4), Thrown = down * 25 + Scatter(3), Slowing = 0.6, Life = Between(2.5, 5),
@@ -122,6 +132,12 @@ namespace SpaceRace.Flight
 
             double push = exhaust.Throttle * (1 - exhaust.Height / (DustReach * exhaust.Power));
             if (push <= 0) return;
+            if (overTrench)
+            {
+                for (trail.DustDue += seconds; trail.DustDue >= SteamEvery; trail.DustDue -= SteamEvery)
+                    OutOfTrench(nozzle, 1.6 * exhaust.Power * Math.Sqrt(push), 0.95, 0.5, wet);
+                return;
+            }
             for (trail.DustDue += seconds * push; trail.DustDue >= DustEvery; trail.DustDue -= DustEvery)
             {
                 Vec3d up = CelestialBody.Up(nozzle);
@@ -133,6 +149,40 @@ namespace SpaceRace.Flight
                     Dust = true, Cooling = 1,
                 });
             }
+        }
+
+        /// <summary>Spray where the deluge hits the pad.</summary>
+        /// <param name="pad">The middle of the launch pad, in the world.</param>
+        public void Splash(Vec3d pad, double time, double seconds)
+        {
+            Vec3d middle = Ground(time).InverseRotate(pad), up = CelestialBody.Up(middle);
+            for (_splashDue += seconds; _splashDue >= SplashEvery; _splashDue -= SplashEvery)
+            {
+                Vec3d out1 = Away(middle, LaunchPad.StackTurn) * (_random.Next(2) * 2 - 1), aside = Vec3d.Cross(up, out1);
+                double across = Between(-0.5, 0.5);
+                Add(new Puff
+                {
+                    At = middle + out1 * (LaunchPad.Splash + Between(-0.6, 1)) + aside * (across * LaunchPad.LipWidth) + up * 0.3,
+                    Thrown = out1 * Between(-2, 3) + aside * (across * 12) + up * Between(0.3, 2.5), Slowing = 0.5, Life = Between(0.9, 2.2), FirstSize = 1,
+                    Growth = Between(1.8, 3.2), Thickness = 0.55, Cooling = 1,
+                });
+            }
+        }
+
+        private void OutOfTrench(Vec3d middle, double force, double thickness, double heat, bool wet)
+        {
+            Vec3d up = CelestialBody.Up(middle), foot = middle - up * _body.Altitude(middle);
+            Vec3d way = Away(foot, LaunchPad.TrenchTurn), aside = Vec3d.Cross(up, way);
+            // Some comes up through the open part, and the rest goes out of the mouth.
+            bool early = _random.NextDouble() < 0.25;
+            Vec3d thrown = early ? way * Between(3, 8) + up * Between(5, 11) + aside * Between(-3, 3)
+                : (way + up * Between(0.05, 0.6) + aside * Between(-0.7, 0.7)) * Between(8, 32);
+            Add(new Puff
+            {
+                At = foot + way * (early ? Between(LaunchPad.Open + 2, LaunchPad.Mouth) : LaunchPad.Mouth) + aside * Between(-1.2, 1.2) - up * Between(0.5, 2),
+                Thrown = thrown * force, Slowing = 0.9, Life = Between(3, 5.5), FirstSize = 2.5, Growth = Between(4, 7) * Math.Sqrt(force),
+                Thickness = thickness, FirstHeat = heat, Cooling = 0.2, Steam = wet, Depth = LaunchPad.Depth,
+            });
         }
 
         /// <summary>The cloud from a crash.</summary>

@@ -50,6 +50,7 @@ namespace SpaceRace.Editor
 
             paints.Planet = MakePlanet(list, noise, coast);
             paints.Sky = Make("Sky", "Space Race/Sky");
+            paints.Water = Make("Water", "Space Race/Water");
             Material filmPaint = Make("Film", "Space Race/Film");
             filmPaint.SetTexture("_Film", film);
             AddToRenderer(filmPaint);

@@ -43,6 +43,18 @@ namespace SpaceRace.Flying
             };
         });
 
+        /// <summary>The deluge hitting the pad.</summary>
+        public static AudioClip Water() => Loop("Water", 6, random =>
+        {
+            var body = new Band(250, 900);
+            var hiss = new Band(1_200, 4_500);
+            return () =>
+            {
+                double white = Next(random);
+                return body.Pass(white) * 1.6 + hiss.Pass(white) * 0.9;
+            };
+        });
+
         /// <summary>Engines catching.</summary>
         public static AudioClip Whoosh() => Once("Whoosh", 1.2, random =>
         {

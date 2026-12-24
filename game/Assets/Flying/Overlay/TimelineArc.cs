@@ -51,8 +51,8 @@ namespace SpaceRace.Flying
             milestones.Sort((a, b) => Rank(a) != Rank(b) ? Rank(a).CompareTo(Rank(b)) : a.Time.CompareTo(b.Time));
             _milestones = milestones;
             _now = now;
-            int seconds = (int)Math.Max(now, 0);
-            _clock.Show($"T+{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}");
+            int seconds = now < 0 ? (int)Math.Ceiling(-now) : (int)now;
+            _clock.Show($"T{(now < 0 ? '-' : '+')}{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}");
             if (_faster.text != faster) _faster.text = faster;
             PlaceLabels();
             _arc.MarkDirtyRepaint();

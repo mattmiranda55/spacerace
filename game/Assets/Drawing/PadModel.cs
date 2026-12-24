@@ -22,10 +22,11 @@ namespace SpaceRace.Drawing
         private static readonly int Hole = Shader.PropertyToID("_Hole");
 
         public readonly Transform Root;
+        public readonly WaterModel Water;
         private readonly CelestialBody _body;
         private readonly GroundSite _site;
         private readonly Transform[] _arms;
-        private readonly Transform _posts, _cover;
+        private readonly Transform _posts;
         private double _held, _open;
 
         public PadModel(CelestialBody body, GroundSite site, Paints paints)
@@ -35,11 +36,11 @@ namespace SpaceRace.Drawing
             Root = new GameObject("Pad").transform;
             Transform model = UnityEngine.Object.Instantiate(paints.Site, Root).transform;
             model.SetLocalPositionAndRotation(new Vector3(0, -Top, 0), Quaternion.Euler(0, Turn, 0));
+            Water = new WaterModel(Root, paints);
             _arms = new[] { Child("Arm low"), Child("Arm high") };
             _posts = Child("Posts");
             // Halfway between the legs.
             _posts.localRotation = Quaternion.Euler(0, 45 - Turn, 0);
-            _cover = Child("Pit cover");
             Shader.SetGlobalVector(Hole, new Vector4(Mathf.Cos(Turn * Mathf.Deg2Rad), Mathf.Sin(Turn * Mathf.Deg2Rad), HalfSize, TowardSea));
 
             Transform Child(string name)
@@ -74,7 +75,6 @@ namespace SpaceRace.Drawing
             foreach (Transform arm in _arms) arm.localRotation = Quaternion.Euler(0, Height(arm) < _held - NoseRoom ? ArmsOpen * part : ArmsOpen, 0);
             _posts.localPosition = new Vector3(0, -PostsSink * part, 0);
             _posts.gameObject.SetActive(_open < 1);
-            _cover.gameObject.SetActive(_open == 1);
         }
 
         public Placement At(double time)

@@ -31,9 +31,10 @@ namespace SpaceRace.Flying
         }
 
         /// <param name="timeline">Belongs to this mission.</param>
+        /// <param name="left">Seconds of the countdown to go.</param>
         /// <param name="fast">How many times faster it's going, or "".</param>
         /// <param name="question">Shown instead of what to do next, unless it's "".</param>
-        public void Write(Mission mission, Timeline timeline, FlightOverlay overlay, string fast, string question)
+        public void Write(Mission mission, Timeline timeline, double left, FlightOverlay overlay, string fast, string question)
         {
             bool goingUp = mission.Flown == MissionHalf.Upper;
             Flight.Flight upper = mission.Upper;
@@ -46,7 +47,7 @@ namespace SpaceRace.Flying
             }
 
             double? start = Timeline.Start(upper);
-            double now = mission.Time - start ?? 0;
+            double now = start == null ? -left : mission.Time - start.Value;
             bool coasting = upper.State.Stage == 1 && !upper.State.EngineOn && upper.State.Phase == FlightPhase.Flying
                 && HighEnough(mission, Ascent.Apoapsis(upper)) && !Ascent.InOrbit(upper);
             overlay.Timeline.Show(timeline.Read(upper, mission.Booster, now, coasting ? Ascent.SecondsToRounding(upper) : (double?)null), now, fast);
@@ -54,7 +55,7 @@ namespace SpaceRace.Flying
             overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") },
                 goingUp ? mission.Assist ? AssistKeys : HandKeys : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys,
                 goingUp ? LetGo : Nothing, mission.Booster == null ? Nothing : Swap, OtherKeys));
-            overlay.Message(question != "" ? question : Message(mission));
+            overlay.Message(question != "" ? question : Message(mission, left < Countdown.Length));
         }
 
         /// <summary>Before the booster is let go, it does the flying and the second stage waits.</summary>
@@ -90,7 +91,7 @@ namespace SpaceRace.Flying
 
         private static string Name(Flight.Flight upper) => upper.State.Stage switch { 0 => "rocket", 1 => "second stage", _ => "satellite" };
 
-        private string Message(Mission mission)
+        private string Message(Mission mission, bool counting)
         {
             string? up = UpperOutcome(mission), down = mission.Booster == null ? null : _booster.Outcome(mission.Booster);
             if (up != null && (down != null || mission.Booster == null))
@@ -102,7 +103,7 @@ namespace SpaceRace.Flying
             if (!mission.Assist || !Settings.Hints.On) return "";
             return mission.Upper.State.Stage switch
             {
-                0 => FirstStageHint(mission),
+                0 => FirstStageHint(mission, counting),
                 1 => SecondStageHint(mission),
                 _ => "The satellite was let go too low, so it will fall back.",
             };
@@ -131,12 +132,12 @@ namespace SpaceRace.Flying
                 : null;
         }
 
-        private static string FirstStageHint(Mission mission)
+        private static string FirstStageHint(Mission mission, bool counting)
         {
             Flight.Flight flight = mission.Upper;
             FlightState state = flight.State;
             double top = Ascent.Apoapsis(flight);
-            if (state.Phase == FlightPhase.Grounded) return state.EngineOn ? "" : $"Tap {Name(Act.Up)} to light the engine.";
+            if (state.Phase == FlightPhase.Grounded) return state.EngineOn || counting ? "" : $"Tap {Name(Act.Up)} to launch.";
             if (Stopping(mission)) return "The engine stops when the air is thin enough.";
             if (state.EngineOn)
             {

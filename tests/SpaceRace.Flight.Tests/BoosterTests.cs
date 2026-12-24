@@ -7,7 +7,7 @@ namespace SpaceRace.Flight.Tests;
 public class BoosterTests
 {
     internal static readonly Flight Start = Practice.BoosterReturn(Stock);
-    internal static readonly GroundSite Pad = GroundSite.Homebase;
+    internal static readonly GroundSite Pad = GroundSite.LandingPad;
 
     internal static Flight Again(FlightState? state = null) => new(Start.Rocket, Start.Body, state ?? Start.State);
 

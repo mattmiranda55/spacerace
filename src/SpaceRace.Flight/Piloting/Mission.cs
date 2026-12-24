@@ -16,16 +16,17 @@ namespace SpaceRace.Flight
         /// <summary>For a booster that isn't coming back. Running dry stops the engine before the air is thin enough.</summary>
         public const double ReserveToDrop = 0.02;
 
-        private readonly GroundSite _pad;
+        private readonly GroundSite _landing;
         private OrbitPilot? _orbitPilot;
         private BoosterPilot? _boosterPilot;
         private bool _autopilot;
 
-        public Mission(Rocket rocket, CelestialBody body, GroundSite pad, double orbitAltitude = 100_000, bool ascentAssist = true, bool landingAssist = true)
+        /// <param name="landing">Where the booster comes back to.</param>
+        public Mission(Rocket rocket, CelestialBody body, GroundSite pad, GroundSite landing, double orbitAltitude = 100_000, bool ascentAssist = true, bool landingAssist = true)
         {
             OrbitAltitude = orbitAltitude;
             BoosterReserve = rocket.Legs(0) == null ? ReserveToDrop : ReserveToLand;
-            _pad = pad;
+            _landing = landing;
             AscentAssist = ascentAssist;
             LandingAssist = landingAssist;
             Upper = new Flight(rocket, body, pad);
@@ -116,14 +117,14 @@ namespace SpaceRace.Flight
             if (half == Flown && !Autopilot) return Hands;
             // Made when it takes over, so it starts by looking at where things are.
             if (half == MissionHalf.Upper) return _orbitPilot ??= new OrbitPilot(OrbitAltitude, BoosterReserve);
-            return _boosterPilot ??= new BoosterPilot(_pad);
+            return _boosterPilot ??= new BoosterPilot(_landing);
         }
 
         private void TakeControls()
         {
             Hands = Flown == MissionHalf.Upper
                 ? new LaunchHandPilot(OrbitAltitude, BoosterReserve) { AscentAssist = AscentAssist }
-                : (HandControls)new BoosterHandPilot(_pad) { LandingAssist = LandingAssist };
+                : (HandControls)new BoosterHandPilot(_landing) { LandingAssist = LandingAssist };
             if (Autopilot) return;
             if (Flown == MissionHalf.Upper) _orbitPilot = null;
             else _boosterPilot = null;
