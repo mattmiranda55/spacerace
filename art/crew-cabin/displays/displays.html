@@ -135,7 +135,7 @@ const show = {
     const card = (title, color, rows, h = 50) => { const tall = 66 + rows.length * h; box(136, y, L - 136, tall, 10, '#4b67a6', 'rgba(8,18,54,.62)'); ring(164, y + 34, 11, color, 4); say(title, 188, y + 35, 28, white, 'left', 700); rows.forEach(([a, b, c], i) => { const q = y + 82 + i * h; if (i) line([[156, q - h / 2], [L - 20, q - h / 2]], '#263c74', 1.5); say(a, 156, q, 26, c ? white : '#c4d0ea'); say(b, L - 22, q, 26, c || white, 'right') }); y += tall + 18 }
     card('Before the burn', green, [['Visors down', 'Done', green], ['Straps tight', 'Done', green], ['Cargo tied down', 'Done', green]])
     card('Burn', gold, [['Point', 'Retrograde', gold], ['Length', '0:21'], ['Slow by', '62 m/s']])
-    card('On the way down', blue, [['Drop the engine section', '00:06:40'], ['Heat shield first', '00:10:00'], ['Parachutes', '00:14:20']])
+    card('On the way down', blue, [['Drop the trunk', '00:06:40'], ['Heat shield first', '00:10:00'], ['Parachutes', '00:14:20']])
     head('Coast', 'T-00:03:30', [['SPEED', '2.32', 'km/s'], ['ALTITUDE', '100.2', 'km'], ['APOAPSIS', '101.6', 'km'], ['PERIAPSIS', '99.1', 'km'], ['TILT', '35.4', '°']]); foot(0, 'Coasting', 'Prograde')
   },
   cabin() {
@@ -162,7 +162,7 @@ const show = {
   },
   tablet() {
     g.fillStyle = '#0c1220'; g.fillRect(0, 0, W, H); g.fillStyle = '#e9e4d6'; g.fillRect(0, 0, W, 74); say('Going home', 34, 39, 38, '#1c2230', 'left', 700); say('3 of 11', W - 34, 39, 30, '#6a6f7c', 'right')
-    ;['Visors down', 'Straps tight', 'Cargo tied down', 'Point retrograde', 'Burn', 'Drop engine section', 'Heat shield first', 'Seats back', 'Small parachutes', 'Main parachutes', 'Splashdown'].forEach((k, i) => { const y = 132 + i * 76; box(34, y - 20, 40, 40, 8, i < 3 ? green : '#76829c', null, 4); if (i < 3) line([[43, y], [52, y + 9], [66, y - 10]], green, 5); say(k, 98, y, 34, i < 3 ? '#8b95ab' : i === 3 ? gold : white); line([[34, y + 38], [W - 34, y + 38]], '#263046', 2) })
+    ;['Visors down', 'Straps tight', 'Cargo tied down', 'Point retrograde', 'Burn', 'Drop the trunk', 'Heat shield first', 'Seats back', 'Small parachutes', 'Main parachutes', 'Splashdown'].forEach((k, i) => { const y = 132 + i * 76; box(34, y - 20, 40, 40, 8, i < 3 ? green : '#76829c', null, 4); if (i < 3) line([[43, y], [52, y + 9], [66, y - 10]], green, 5); say(k, 98, y, 34, i < 3 ? '#8b95ab' : i === 3 ? gold : white); line([[34, y + 38], [W - 34, y + 38]], '#263046', 2) })
   },
   timeline() {
     g.fillStyle = '#0c1220'; g.fillRect(0, 0, W, H); g.fillStyle = '#e9e4d6'; g.fillRect(0, 0, W, 74); say('Today', 34, 39, 38, '#1c2230', 'left', 700); say('E 03:42', W - 34, 39, 30, '#6a6f7c', 'right')
@@ -182,7 +182,7 @@ const show = {
       const a = cloudy(x, y, z, 26, 5) - .5, b = cloudy(x, y, z + 5, 26, 5) - .5, lat = Math.asin(y * Math.cos(lat0) + z * Math.sin(lat0)) / rad(1) + a * 2.2, lon = lon0 + Math.atan2(x, z * Math.cos(lat0) - y * Math.sin(lat0)) / rad(1) + b * 2.6
       let c
       if (land(lon, lat)) { const dry = cloudy(x, y, z + 9, 9, 4); c = mixed([44, 74, 40], [142, 124, 84], (dry - .42) * 4 + (lon < -98 ? .5 : 0)); c = mixed(c, [30, 54, 34], (cloudy(x, y, z + 3, 60, 4) - .45) * 2.4) }
-      else { c = [9, 34, 82]; let near = 0; for (const [p, q] of [[.8, 0], [-.8, 0], [0, .8], [0, -.8]]) if (land(lon + p, lat + q)) near += .25; c = mixed(c, [28, 104, 128], near * .75) }
+      else { c = [9, 34, 82]; let near = 0; for (let k = 0; k < 16; k++) { const w = k * 2.4, v = .12 + k * .085; if (land(lon + v * Math.cos(w), lat + v * Math.sin(w))) near += .0625 } c = mixed(c, [28, 104, 128], near * .75) }
       const wx = cloudy(x, y, z + 21, 5, 4) - .5, wy = cloudy(x, y, z + 33, 5, 4) - .5, k = cloudy(x + wx * .30, y + wy * .22, z, 13, 7), cover = cloudy(x, y, z + 50, 4, 3); c = mixed(c, [246, 248, 250], (k - .565 + (cover - .5) * .5) * 6.5)
       const o = (j * W + i) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255
     }
@@ -193,7 +193,7 @@ const show = {
     const m = x => (x + .6) / 1.2 * W, key = (x, y, a, b, c = white) => { say(a, m(x), y, 22, c, 'center', 700, 1); if (b) say(b, m(x), y + 25, 22, c, 'center', 700, 1) }
     key(-.572, 66, 'CABIN', 'LIGHTS'); key(-.532, 66, 'PANEL', 'LIGHTS'); key(-.492, 66, 'CABIN', 'FAN'); key(-.572, 170, 'CALL', 'GROUND', blue); key(-.532, 170, 'SOUND', 'OFF'); key(-.492, 170, 'FIRE', 'GAS', red)
     key(-.424, 66, 'MAIN', 'A', green); key(-.375, 66, 'MAIN', 'B', green); key(-.326, 66, 'BATTERY', '', green); key(-.424, 170, 'RESET', 'A'); key(-.375, 170, 'RESET', 'B'); key(-.326, 170, 'BACKUP')
-    key(-.258, 66, 'SMALL', 'CHUTES'); key(-.2125, 66, 'MAIN', 'CHUTES'); key(-.167, 66, 'CUT', 'CHUTES'); key(-.258, 170, 'DROP', 'ENGINE'); key(-.2125, 170, 'DROP', 'SHIELD'); key(-.167, 170, 'ARM', '', red)
+    key(-.258, 66, 'SMALL', 'CHUTES'); key(-.2125, 66, 'MAIN', 'CHUTES'); key(-.167, 66, 'CUT', 'CHUTES'); key(-.258, 170, 'DROP', 'TRUNK'); key(-.2125, 170, 'DROP', 'SHIELD'); key(-.167, 170, 'ARM', '', red)
     key(.167, 66, 'PUMP', '1'); key(.220, 66, 'PUMP', '2'); key(.273, 66, 'PUMP', '3'); for (const x of [.167, .220, .273]) { box(m(x) - 24, 150, 48, 12, 4, null, blue); ring(m(x), 200, 16, blue, 4) }
     key(.498, 66, 'CALL', 'GROUND', blue); key(.538, 66, 'SOUND', 'OFF'); key(.578, 66, 'PANEL', 'LIGHTS'); key(.498, 170, 'DOCK', 'LIGHTS'); key(.538, 170, 'HATCH', 'LOCK'); key(.578, 170, 'BEACON')
   },

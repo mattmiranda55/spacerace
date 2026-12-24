@@ -1,10 +1,11 @@
 """The cabin's walls, ceiling, windows, lamps and floor."""
 WALL = [(1.12, .0), (1.24, .025), (1.46, .13), (1.66, .33), (1.77, .6), (1.79, .86), (1.73, 1.12), (1.59, 1.46), (1.44, 1.78), (1.33, 2.01)]
 INNER = [tuple(p) for p in curve(WALL, 8)]
+SKIN = [tuple(p) for p in curve([(2.28, -.34), (2.285, -.20), (2.15, .30), (1.99, .90), (1.86, 1.40), (1.70, 2.0), (1.51, 2.6), (1.31, 3.1), (1.13, 3.47)], 8)]  # The outside, see outside.py.
 
-def wall(turn, z):
+def wall(turn, z, shape=INNER):
     """The place on the wall at an angle from east and a height: its y points out of the cabin."""
-    i = next(k for k in range(1, len(INNER)) if INNER[k][1] >= z); (r0, z0), (r1, z1) = INNER[i - 1], INNER[i]; r = r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+    i = next(k for k in range(1, len(shape)) if shape[k][1] >= z); (r0, z0), (r1, z1) = shape[i - 1], shape[i]; r = r0 + (r1 - r0) * (z - z0) / (z1 - z0)
     a = math.radians(turn); d = V((z1 - z0, r0 - r1)).normalized(); return frame((r * math.cos(a), r * math.sin(a), z), (d.x * math.cos(a), d.x * math.sin(a), d.y))
 
 white = paint('white panel', '#d9dadd', .36, grain=.10, grain_size=900, wear=.35)
@@ -19,7 +20,7 @@ light = paint('light', '#fffaf4', glow=15.)
 soft = paint('soft light', '#fff8f0', glow=12.)
 
 piece('shell')
-OUTER = [(.52, 2.8), (1.5, 2.75), (1.98, 2.35), (2.15, 1.9), (2.3, 1.2), (2.3, .6), (2.1, .1), (1.7, -.3), (1.12, -.3)]
+OUTER = [(.52, 3.38), (1.10, 3.38)] + [(r - .03, z) for r, z in reversed(SKIN) if -.25 < z < 3.35] + [(1.12, -.3)]
 COVE = [(1.40, 2.035), (1.40, 2.11), (1.27, 2.10)]
 CEILING = [tuple(p) for p in curve([(1.25, 2.085), (1.16, 2.11), (.98, 2.19), (.76, 2.26), (.52, 2.29)], 6)]
 hull = lathe('Shell', INNER + COVE + CEILING + OUTER, white, 192, closed=True)
@@ -29,8 +30,8 @@ PORTS = [wall(a, 1.44) for a in (10, 170)]
 for p in PORTS:
     flare = [(.50, -.30), (.50, -.085)] + [(.305 + .195 * (1 - math.sin(q)), -.085 + .125 * (1 - math.cos(q))) for q in [math.pi / 2 * k / 12 for k in range(1, 13)]] + [(.305, .075), (.38, .11), (1.1, .8)]
     tools.append(lathe('Window cut', flare, white, 96, place=p @ Matrix.Rotation(-math.pi / 2, 4, 'X'), caps=True))
-NICHE = rounded([(-.60, 1.30), (.60, 1.30), (1.0, 1.99), (-1.0, 1.99)], [.12, .12, .07, .07], 8)
-tools.append(prism('Niche cut', NICHE, .25, 2.18, dark, slant=.26))
+NICHE = rounded([(-.60, 1.30), (.60, 1.30), (.80, 1.99), (-.80, 1.99)], [.12, .12, .07, .07], 8)
+tools.append(prism('Niche cut', NICHE, .25, 2.351, dark, slant=.439))
 LAMPS = [wall(a, 1.80) for a in (37, 143)]
 for p in LAMPS: tools.append(prism('Lamp cut', round_rect(.25, .085, .03), -.2, .07, darker, place=p))
 carve(hull, tools)
@@ -93,7 +94,7 @@ def ramp(at, stops):
     r = n.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[0].color = stops[0][0], linear(stops[0][1]); e[1].position, e[1].color = stops[-1][0], linear(stops[-1][1])
     for p, c in stops[1:-1]: e.new(p).color = linear(c)
     l.new(at, r.inputs[0]); return r.outputs[0]
-co = n.new('ShaderNodeTexCoord').outputs['Generated']
+turned = n.new('ShaderNodeVectorRotate'); turned.rotation_type = 'EULER_XYZ'; l.new(n.new('ShaderNodeTexCoord').outputs['Generated'], turned.inputs['Vector']); co = turned.outputs[0]  # look.py turns the sky for pictures from outside.
 SUN = V((.93, .10, .36)).normalized()
 DOWN = V((-.36, .36, -.86)).normalized()  # Where Earth's middle is.
 FAR = 1.157  # How far that is, in Earth radii, from an orbit 100 km up.

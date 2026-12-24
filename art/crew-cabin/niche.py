@@ -2,9 +2,9 @@
 door = paint('locker door', '#34383f', .46, grain=.22, grain_size=1300, wear=.3)
 plate = paint('number plate', '#e4e1d8', .5, edge=0)
 piece('niche')
-MIDDLE = 1.645; BACK = frame((0, 2.18 - .26 * MIDDLE, MIDDLE), (0, 1, .26))
-def edge_at(z): return .6 + .4 * (z / 1.033 + MIDDLE - 1.30) / .69
-ROWS_AT = ((-.315, -.030), (-.018, .285)); number = 2
+MIDDLE = 1.645; BACK = frame((0, 2.351 - .439 * MIDDLE, MIDDLE), (0, 1, .439))
+def edge_at(z): return .6 + .20 * (z / 1.092 + MIDDLE - 1.30) / .69
+ROWS_AT = ((-.335, -.030), (-.018, .305)); number = 2
 for low, high in ROWS_AT:
     for left, right in ((None, -.236), (-.224, .224), (.236, None)):
         number += 1
@@ -20,5 +20,5 @@ for low, high in ROWS_AT:
             for w, h in ((.062, .020), (.020, .062)): prism('First aid cross', round_rect(w, h, .002), -.0024 - w / 100, .0, plate, place=q)
         else:
             sweep('Locker pull', rounded([(-.055, 0, 0), (-.055, -.022, 0), (.055, -.022, 0), (.055, 0, 0)], .010, 5, False), round_rect(.013, .008, .003), steel, up=(0, 0, 1), place=BACK @ Matrix.Translation((mid.x, -.018, low + .055)))
-block('Strip light', (1.62, .010, .010), light, place=BACK, at=(0, -.060, .330), r=.002)
-block('Strip shade', (1.66, .030, .012), dark, place=BACK, at=(0, -.060, .342), r=.003)
+block('Strip light', (1.30, .010, .010), light, place=BACK, at=(0, -.050, .345), r=.002)
+block('Strip shade', (1.34, .030, .012), dark, place=BACK, at=(0, -.050, .357), r=.003)
