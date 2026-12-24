@@ -60,7 +60,8 @@ for p in PORTS:
     lathe('Window pane', [(.325, .115), (.0005, .115)], pane_glass, 96, place=p @ FLAT)
 
 # The gray foot, the seams, and the marks.
-lathe('Foot', [(2.283, .0 - .085), (2.300, -.10), (2.312, -.20), (2.312, -.33), (2.285, -.36), (2.22, -.36)], gray, 256)
+BAND = [(2.285, -.36), (2.312, -.33), (2.312, -.265), (2.312, -.20), (2.306, -.15), (2.300, -.10), (2.283, -.085)]
+lathe('Foot', list(reversed(BAND)) + [(2.22, -.36)], gray, 256)
 trace([(a, 2.34) for a in range(0, 360, 3)], 'Seam', GROOVE, line, closed=True)
 for a in (-14, 32, 148, 194): trace([(a, 2.34 + 1.1 * k / 16) for k in range(17)], 'Seam', GROOVE, line)
 for a in (-14, 32, 148, 194): trace([(a, 2.02 + .32 * k / 6) for k in range(7)], 'Seam', GROOVE, line)
@@ -97,6 +98,35 @@ def between(stops, z):
 smooth_stops = lambda pts: [tuple(p) for p in curve(pts, 8)]
 RISE = smooth_stops([(-.33, .055), (.05, .17), (.45, .275), (.80, .315), (1.15, .27), (1.55, .155), (1.90, .055), (2.15, .0)]); BROAD = smooth_stops([(-.33, .70), (.40, .68), (.90, .61), (1.35, .48), (1.75, .32), (2.02, .16), (2.15, .02)])
 def on_pod(turn, s, z, lift=0.): return out(turn + math.degrees(s * between(BROAD, z) / radius(z)), z) @ V((0, between(RISE, z) * max(0, 1 - abs(s) ** 2.7) ** .85 + lift, 0))
+def pod_band(turn):
+    """Carries the gray foot around the outside of a pod."""
+    M = 64; w = M + 1; v, back = [], []
+    for r, z in BAND:
+        h = max(z, -.33); lift = r - radius(h)
+        for i in range(w):
+            s = -1 + 2 * i / M; q = out(turn + math.degrees(s * (between(BROAD, h) + .022) / radius(h)), h); v.append(q @ V((0, between(RISE, h) * max(0, 1 - abs(s) ** 2.7) ** .85 + lift * (.35 + .65 * abs(s) ** 6), 0)) + V((0, 0, z - h))); back.append(q @ V((0, -.06, 0)) + V((0, 0, z - h)))
+    n = len(BAND); b = n * w; f = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(n - 1) for i in range(M)]; f += [tuple(b + k for k in reversed(q)) for q in f]
+    rim = list(range(w)) + [j * w + M for j in range(1, n)] + [(n - 1) * w + i for i in range(M - 1, -1, -1)] + [j * w for j in range(n - 2, 0, -1)]; c = len(rim); f += [(rim[(k + 1) % c], rim[k], b + rim[k], b + rim[(k + 1) % c]) for k in range(c)]
+    return facing(thing('Pod band', v + back, f, gray, smooth=0))
+def bolts(spots, y, place, r=.0085):
+    """Bolt heads on a flat wall, in one mesh."""
+    v, f = [], []
+    for x, z in spots:
+        at = len(v)
+        for e, h in ((r, 0), (r, .003), (r * .75, .0048)): v += [(x + e * math.cos(2 * math.pi * k / 12), y + h, z + e * math.sin(2 * math.pi * k / 12)) for k in range(12)]
+        f += [(at + j * 12 + k, at + j * 12 + (k + 1) % 12, at + (j + 1) * 12 + (k + 1) % 12, at + (j + 1) * 12 + k) for j in range(2) for k in range(12)] + [tuple(range(at + 24, at + 36))]
+    return facing(thing('Bolts', v, f, metal, place=place))
+def spaced(pts, step):
+    """Points along a closed outline, about a step apart, with one at each corner."""
+    return [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for a, b in zip(pts, pts[1:] + pts[:1]) for n in [max(1, round(math.dist(a, b) / step))] for k in range(n)]
+def scoop_panels(F):
+    """Three bolted panels on the wall behind the engines, and a small cover."""
+    box = lambda x0, x1, z0, z1: [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]; dome = lambda r, foot: [(-r, foot), (r, foot)] + [(r * math.cos(math.radians(a)), .20 + (r + .02) * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+    prism('Panel gap', box(-.375, .375, -.45, .20), .010, .0155, line, place=F)
+    for x0, x1 in ((-.385, -.006), (.006, .385)):
+        prism('Scoop panel', rounded(box(x0, x1, -.46, -.036), .018, 5), .012, .023, gray, place=F); bolts(spaced(box(x0 + .024, x1 - .024, -.436, -.060), .085), .023, F)
+    prism('Scoop panel', dome(.372, -.024), .012, .023, gray, place=F); bolts(spaced(dome(.346, .002)[:3] + dome(.346, .002)[3::2], .095), .023, F)
+    prism('Cover gap', round_rect(.172, .132, .022), .022, .0238, line, place=F @ Matrix.Translation((-.195, 0, -.25))); prism('Cover', round_rect(.160, .120, .018), .022, .029, shell_white, place=F @ Matrix.Translation((-.195, 0, -.25))); bolts([(-.195 + i * .062, -.25 + j * .042) for i in (-1, 1) for j in (-1, 1)], .029, F, .006)
 def pod(turn):
     N, M = 56, 48; w = M + 1; zs = [-.33 + 2.47 * j / N for j in range(N + 1)]; ss = [-1 + 2 * i / M for i in range(w)]
     v = [on_pod(turn, s, z, -.004) for z in zs for s in ss] + [out(turn + math.degrees(s * between(BROAD, z) / radius(z)), z) @ V((0, -.06, 0)) for z in zs for s in ss]; b = len(zs) * w
@@ -104,10 +134,11 @@ def pod(turn):
     rim = [i for i in range(w)] + [j * w + M for j in range(1, N + 1)] + [N * w + i for i in range(M - 1, -1, -1)] + [j * w for j in range(N - 1, 0, -1)]; f += [(rim[(k + 1) % len(rim)], rim[k], b + rim[k], b + rim[(k + 1) % len(rim)]) for k in range(len(rim))]
     o = facing(thing('Pod', v, f, shell_white, smooth=0)); F = out(turn, .40)
     arch = [(-.43, -1.2), (.43, -1.2)] + [(x * .40, .20 + .42 * h) for x, h in [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in range(0, 181, 5)]]
-    carve(o, [prism('Scoop', arch, .014, 1.2, gray, place=F)])
+    carve(o, [prism('Scoop', arch, .014, 1.2, gray, place=F)]); carve(pod_band(turn), [prism('Scoop', [(x * .988, z) for x, z in arch], .038, 1.2, gray, place=F)])
+    scoop_panels(F)
     for k in (-1, 1):
         d = F.to_3x3() @ V((k * .05, .20, -1)).normalized(); at = F @ V((k * .165, .115, .43))
-        lathe('Escape engine', [(.052, .06), (.056, .0), (.082, -.07), (.112, -.17), (.128, -.27), (.121, -.27), (.104, -.17), (.074, -.07), (.046, .0), (.0005, .01)], bell, 56, place=aimed(at, d)); lathe('Engine throat', [(.095, -.15), (.050, -.02), (.0005, -.01)], soot, 40, place=aimed(at, d))
+        lathe('Escape engine', [(.052, .06), (.056, .0), (.082, -.07), (.112, -.17), (.128, -.27), (.121, -.27), (.104, -.17), (.074, -.07), (.046, .0), (.0005, .01)], bell, 56, place=aimed(at, d)); lathe('Engine throat', [(.100, -.15), (.050, -.02), (.0005, -.01)], metal, 40, place=aimed(at, d))
 for a in PODS: pod(a)
 for a in (-90, 90):
     for k in (-1, 1): cup(a + k * 24.5, .92, .050, 1.5, k * 14); cup(a + k * 24.5, 1.13, .050, 1.5, k * 14); cup(a + k * 28.5, 1.52, .034)
