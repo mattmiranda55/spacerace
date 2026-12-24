@@ -15,23 +15,7 @@ pane_glass = window_glass()
 FLAT = Matrix.Rotation(-math.pi / 2, 4, 'X')  # Lays a lathe on a wall, facing out.
 def out(turn, z): return wall(turn, z, SKIN)
 def radius(z): return math.hypot(*out(0, z).translation.xy)
-def patch(name, a0, a1, z0, z1, m, lift=.002, on=out, sides=False):
-    """A piece that follows the skin between two angles and two heights."""
-    nx, nz = max(1, math.ceil((a1 - a0) / 2.5)), max(1, math.ceil((z1 - z0) / .06)); up = [on(a0 + (a1 - a0) * i / nx, z0 + (z1 - z0) * j / nz) for j in range(nz + 1) for i in range(nx + 1)]; w = nx + 1
-    v = [q @ V((0, lift, 0)) for q in up]; f = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(nz) for i in range(nx)]
-    if sides:
-        rim = [i for i in range(w)] + [j * w + nx for j in range(1, nz + 1)] + [nz * w + i for i in range(nx - 1, -1, -1)] + [j * w for j in range(nz - 1, 0, -1)]; at = len(v); v += [up[k] @ V((0, -.01, 0)) for k in rim]; c = len(rim); f += [(rim[k], at + k, at + (k + 1) % c, rim[(k + 1) % c]) for k in range(c)]
-    return thing(name, v, f, m)
-def words(text, turn, z, size, m, on=out, spread=1.):
-    """Paints words on the skin."""
-    c = bpy.data.curves.new('Words', 'FONT'); c.body = text; c.font = font; c.size = size; c.space_character = spread; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.resolution_u = 6; o = bpy.data.objects.new('Words', c); INTO.objects.link(o); scene().view_layers[0].update()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o, do_unlink=True); r = math.hypot(*on(turn, z).translation.xy)
-    for v in me.vertices: v.co = on(turn + math.degrees(v.co.x / r), z + v.co.y) @ V((0, .0020, 0))
-    me.materials.clear(); me.materials.append(m); o = bpy.data.objects.new('Words', me); o.visible_shadow = False; INTO.objects.link(o); return o
-def trace(pts, name, prof, m, on=out, lift=0., closed=False):
-    """Pulls an outline along (angle, height) points on the skin."""
-    f = [on(*p) for p in pts]; return sweep(name, [q @ V((0, lift, 0)) for q in f], prof, m, up=[q.col[1].xyz for q in f], closed=closed)
-GROOVE = [(-.004, -.001), (.004, -.001), (.004, .0012), (-.004, .0012)]
+exec(compile(open(HERE + 'skin.py').read(), 'skin.py', 'exec'), globals())
 def outline(turn, w0, w1, z0, z1, r):
     """A rounded shape on the skin, w0 wide at the bottom and w1 at the top."""
     o = [tuple(p) for p in rounded([(-w0 / 2, z0), (w0 / 2, z0), (w1 / 2, z1), (-w1 / 2, z1)], r, 10)]; pts = []
@@ -75,18 +59,6 @@ for x0, x1, z0, z1, n in ((.62, .59, .42, 1.64, 9), (.585, .42, 1.92, 2.60, 6)):
         for k in range(n): t = k / (n - 1); z = z0 + (z1 - z0) * t; lathe('Rivet', [(.0085, 0), (.007, .003), (.0005, .0035)], gray, 10, place=out(-90 + side_ * math.degrees((x0 + (x1 - x0) * t) / radius(z)), z) @ FLAT)
 q = out(-90, 1.03); lathe('Handle cup', [(.085, .001), (.082, .006), (.070, .006), (.066, .001), (.0005, .001)], gray, 56, place=q @ FLAT); sweep('Handle', [(-.058, .012, 0), (0, .016, 0), (.058, .012, 0)], round_rect(.022, .012, .005), red, up=(0, 1, 0), place=q @ Matrix.Rotation(math.radians(25), 4, 'Y'))
 
-def flag(turn, z, tall):
-    """Thirteen stripes and fifty stars."""
-    wide = tall * 1.9; deg = lambda x: turn + math.degrees(x / radius(z)); base = z - tall / 2
-    for k in range(13): patch('Stripe', deg(-wide / 2), deg(wide / 2), base + tall * k / 13, base + tall * (k + 1) / 13, flag_red if k % 2 == 0 else flag_white, .0022)
-    patch('Canton', deg(-wide / 2), deg(-wide / 2 + wide * .4), base + tall * 6 / 13, base + tall, flag_blue, .0030); v, f = [], []
-    for row in range(9):
-        for k in range(6 - row % 2):
-            x = -wide / 2 + wide * .4 * (2 * k + 1 + row % 2) / 12; y = base + tall * (1 - 7 / 13 * (row + 1) / 10); at = len(v); r = tall * .0308
-            for i in range(10): e = r if i % 2 == 0 else r * .4; a = math.radians(90 + 36 * i); v.append(out(deg(x + e * math.cos(a)), y + e * math.sin(a)) @ V((0, .0042, 0)))
-            f.append(tuple(range(at, at + 10)))
-    thing('Stars', v, f, flag_white, smooth=0).visible_shadow = False
-flag_red, flag_white, flag_blue = paint('flag red', '#a8203a', .5, edge=0), paint('flag white', '#f2f1ec', .5, edge=0), paint('flag blue', '#22305c', .5, edge=0)
 for a in (-42, 222): flag(a, 2.56, .23)
 
 # Four pods. Each stays upright while the cone leans in, and two escape engines sit at the top of its scoop.

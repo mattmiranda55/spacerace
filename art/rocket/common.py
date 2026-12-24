@@ -1,0 +1,39 @@
+"""What the rocket's pieces share: sizes, paint, and places on a round wall. Up is z, and each stage's joint is at its own z of 0."""
+R = 2.30
+BOOSTER, TANKS, UPPER = 43.5, 37.5, 9.5  # Heights. TANKS is where the booster's black interstage starts.
+CLOCK = (-90, 0, 90, 180)  # Where the legs and the grid fins sit.
+paint_white = paint('rocket white', '#e6e5e0', .42, edge=0, grain=.06, grain_size=120, wear=.12); shade_white = paint('band white', '#d3d3ce', .45, edge=.004, wear=.2)
+composite = paint('composite black', '#17181b', .48, edge=0, grain=.08, grain_size=200, wear=.2); leg_black = paint('leg black', '#1b1c1f', .5, edge=.008, grain=.08, grain_size=160, wear=.25)
+heat_gray = paint('heat plate', '#4b4d50', .6, .2, edge=.004, grain=.2, grain_size=40, wear=.4); titanium = paint('titanium', '#8f8b85', .42, .85, edge=.003, wear=.3)
+engine_metal = paint('engine metal', '#a3a5a6', .40, .6, edge=0, grain=.05, grain_size=30, wear=.2); engine_inside = paint('engine inside', '#55534f', .5, .5, edge=0); niobium = paint('thin nozzle', '#5d5a5c', .34, .9, edge=0)
+letter = paint('letters', '#1a2747', .5, edge=0); seam = paint('seam', '#a9aaa8', .6, edge=0); dark_seam = paint('dark seam', '#050506', .7, edge=0); boot = paint('boot', '#55534f', .8, edge=0, grain=.6, grain_size=50); copv = paint('gas bottle', '#1d1e22', .25, coat=.8, edge=0)
+
+def round_wall(r):
+    """Places on an upright cylinder. y points out."""
+    return lambda turn, z: frame((r * math.cos(math.radians(turn)), r * math.sin(math.radians(turn)), z), (math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0))
+body = round_wall(R)
+LAID = Matrix.Rotation(-math.pi / 2, 4, 'X')  # Lays a lathe on a wall, facing out.
+def studs(places, r=.022):
+    """Bolt heads on walls, in one mesh."""
+    v, f = [], []
+    for q in places:
+        n = len(v)
+        for e, h in ((r, 0), (r, r * .5), (r * .7, r * .75)): v += [q @ V((e * math.cos(math.pi * k / 3), h, e * math.sin(math.pi * k / 3))) for k in range(6)]
+        f += [(n + j * 6 + k, n + j * 6 + (k + 1) % 6, n + (j + 1) * 6 + (k + 1) % 6, n + (j + 1) * 6 + k) for j in range(2) for k in range(6)] + [tuple(range(n + 12, n + 18))]
+    return facing(thing('Studs', v, f, alu, smooth=0))
+def band(z, tall, m, lift=.012, r=R, name='Band'): lathe(name, [(r - .01, z), (r + lift, z + .004), (r + lift, z + tall - .004), (r - .01, z + tall)], m, 192)
+def weld(z, r=R, m=None): lathe('Weld', [(r + .0005, z - .010), (r + .0025, z), (r + .0005, z + .010)], m or seam, 192)
+def slab_on(turn, z, w, h, out_, m, on=body, r=.02):
+    """A thin plate on a wall."""
+    prism('Plate', round_rect(w, h, r), -.02, out_, m, place=on(turn, z))
+def raceway(turn, z0, z1, on=body, w=.24, bumps=()):
+    """The covered channel that carries cables and pipes past the tanks."""
+    sweep('Raceway', [on(turn, z) @ V((0, 0, 0)) for z in (z0, z1)], [(-w / 2, -.03), (-w / 2, .055), (-w * .36, .085), (w * .36, .085), (w / 2, .055), (w / 2, -.03)], paint_white, up=on(turn, 0).col[1].xyz)
+    n = int((z1 - z0) / .75)
+    for k in range(n + 1): block('Raceway strap', (w + .10, .10, .055), shade_white, place=on(turn, z0 + (z1 - z0) * k / n), at=(0, .045, 0))
+    for z in (z0, z1): lathe('Raceway end', [(.0005, .13), (w * .35, .115), (w * .58, .06), (w * .66, -.02)], shade_white, 40, place=on(turn, z) @ LAID @ Matrix.Diagonal((1, 1.6, 1, 1)))
+    for z in bumps: lathe('Raceway cover', [(.0005, .17), (w * .4, .15), (w * .62, .08), (w * .72, -.02)], shade_white, 40, place=on(turn, z) @ LAID @ Matrix.Diagonal((1, 1.8, 1, 1)))
+def stacked(text, turn, top, size, step, on=body):
+    """Letters one under another, as down the side of a rocket."""
+    for k, ch in enumerate(text):
+        if ch != ' ': words(ch, turn, top - k * step, size, letter, on, cut=.08)
