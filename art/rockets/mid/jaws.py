@@ -3,7 +3,6 @@ NR, COLLAR, JAW, SHOULDER, WALL = 2.95, UPPER + .05, 14.0, 8.3, .11
 def nose(z):
     """How wide the nose is at a height above the jaws' hinge."""
     return NR if z <= SHOULDER else NR * max(0, 1 - ((z - SHOULDER) / (JAW - SHOULDER)) ** 1.9) ** .70
-carbon_black = paint('nose black', '#141518', .34, edge=0, grain=.05, grain_size=220, coat=.25, wear=.12); chalk = paint('chalk letters', '#dcdbd5', .5, edge=0)
 lining = gridded('jaw lining', '#6e1712', '#0c0c0d', ((1.158, .83, .045), (1.158, .83, .045)), .62, vary=.14); line_red = paint('red line', '#c23a1c', .45, edge=0)
 wide_wall = round_wall(NR)
 
@@ -20,18 +19,7 @@ for a in (0, 180):
     rod('Hinge pin', (NR + .06, -.95, COLLAR), (NR + .06, .95, COLLAR), .055, alu, 24, place=turn)
 
 jaw = library('jaw')
-def lining_at(z): return z if z < SHOULDER else SHOULDER + (z - SHOULDER) * (JAW - WALL * 1.4 - SHOULDER) / (JAW - SHOULDER)
-zs = [SHOULDER * k / 16 for k in range(17)] + [SHOULDER + (JAW - SHOULDER) * (1 - (1 - k / 60) ** 2) for k in range(1, 61)]; na = 72; w = na + 1
-def skin_grid(inner):
-    v, uv, run, last = [], [], 0., None
-    for z in zs:
-        r = max(nose(z) - (WALL if z <= SHOULDER else WALL * (nose(z) / NR) ** .3 if nose(z) > .3 else nose(z) * .35), .0) if inner else nose(z); h = lining_at(z) if inner else z; run += math.dist((r, h), last) if last else 0; last = (r, h)
-        for i in range(w): a = math.radians(-90 + 180 * i / na); v.append((r * math.cos(a), r * math.sin(a), h)); uv.append((math.radians(180 * i / na) * (NR - WALL), run))
-    return v, uv
-grid = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(zs) - 1) for i in range(na)]
-v0, _ = skin_grid(False); v1, uv1 = skin_grid(True); facing(thing('Jaw', v0, grid, carbon_black)); lined = facing(thing('Jaw lining', v1, grid, lining, uv=uv1))
-rim = [j * w for j in range(len(zs) - 1, -1, -1)] + list(range(1, w)) + [j * w + na for j in range(1, len(zs))]; n = len(rim)
-facing(thing('Jaw rim', [v0[i] for i in rim] + [v1[i] for i in rim], [(k, k + 1, n + k + 1, n + k) for k in range(n - 1)], carbon_black, smooth=30))
+zs = [SHOULDER * k / 16 for k in range(17)] + [SHOULDER + (JAW - SHOULDER) * (1 - (1 - k / 60) ** 2) for k in range(1, 61)]; half_shell('Jaw', nose, zs, WALL, SHOULDER, carbon_black, lining)
 for y in (-1, 1):
     side_ = [V((.0, y * (nose(z) + .004), z)) for z in zs if z < JAW - .02]; sweep('Jaw edge', side_, [(-.012, -.03), (.055, -.03), (.055, .012), (-.012, .012)] if y > 0 else [(-.055, -.03), (.012, -.03), (.012, .012), (-.055, .012)], titanium, up=[V((0, y, 0))] * len(side_))
     sweep('Jaw seal', [V((.004, y * max(nose(z) - .055, 0), z - .02)) for z in zs if z < JAW - .25], circle(.018, 10), black, up=(1, 0, 0))

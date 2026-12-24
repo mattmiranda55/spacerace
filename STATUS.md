@@ -72,6 +72,15 @@ Rough room each needs in a fairing, packed:
 - The satellites in the game are still the old parts, and contracts still use those.
 - They haven't been cut down for the game. No triangle count or frame time yet.
 
+## Rockets in Blender
+
+Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of Falcon 9 and Neutron, large like Starship. They live in `art/rockets/`, one folder each, with shared tools beside them. Build the crew cabin and the satellites first, then `mid/build.py`, then `small/build.py`.
+
+- **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. That needs tuning in the game.
+- **Small:** modeled, waiting for Matt's look. 1.6 m wide like the parts in the game now, about 26 m tall.
+- **Large:** not started. Needs Matt's Starship pictures.
+- None of them has been cut down for the game.
+
 ## Flight screen
 
 Matt asked for as much of the SpaceX webcast overlay as possible: its engines, speed and distance displays, and the half-circle timeline. DESIGN.md says how it works. No person has flown with it yet.

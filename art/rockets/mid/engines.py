@@ -1,10 +1,4 @@
 """One booster engine, hanging from a plate at z = 0 and firing down, and the big nozzle for the upper stage."""
-def bell_of(name, prof, thick, place=UP, m=None):
-    """prof runs from the throat to the mouth, on the outside."""
-    r, z = prof[-1]; lathe(name, prof + [(r + thick, z - thick * .3), (r + thick, z - thick * 2.2), (r - thick, z - thick * 2.2)], m or engine_metal, 96, place=place)
-    lathe(name + ' inside', [(max(q - thick, .01), y) for q, y in prof] + [(r - thick, z - thick * 2.2)], engine_inside, 96, place=place); lathe(name + ' throat', [(prof[0][0], prof[0][1]), (.0005, prof[0][1] + .02)], dark_seam, 48, place=place)
-def ring_pipe(z, r, thick, m, place=UP): sweep('Ring pipe', [(r * math.cos(2 * math.pi * k / 72), r * math.sin(2 * math.pi * k / 72), z) for k in range(72)], circle(thick, 14), m, closed=True, place=place)
-
 engine = library('engine')
 contour = curve([(.185, -.30), (.215, -.40), (.300, -.56), (.395, -.82), (.470, -1.12), (.530, -1.44), (.575, -1.78)], 6)
 bell_of('Bell', [(p.x, p.y) for p in contour], .012)

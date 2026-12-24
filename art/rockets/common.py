@@ -1,7 +1,4 @@
-"""What the rocket's pieces share: sizes, paint, and places on a round wall. Up is z, and each stage's joint is at its own z of 0."""
-R = 2.30
-BOOSTER, TANKS, UPPER = 43.5, 37.5, 9.5  # Heights. TANKS is where the booster's black interstage starts.
-CLOCK = (-90, 0, 90, 180)  # Where the legs and the grid fins sit.
+"""What the rockets share: paint, places on a round wall, engine bells and split noses. R, how wide the rocket is from its middle, comes from build.py. Up is z, and each stage's joint is at its own z of 0."""
 paint_white = paint('rocket white', '#e6e5e0', .42, edge=0, grain=.06, grain_size=120, wear=.12); shade_white = paint('band white', '#d3d3ce', .45, edge=.004, wear=.2)
 composite = paint('composite black', '#17181b', .48, edge=0, grain=.08, grain_size=200, wear=.2); leg_black = paint('leg black', '#1b1c1f', .5, edge=.008, grain=.08, grain_size=160, wear=.25)
 heat_gray = paint('heat plate', '#4b4d50', .6, .2, edge=.004, grain=.2, grain_size=40, wear=.4); titanium = paint('titanium', '#8f8b85', .42, .85, edge=.003, wear=.3)
@@ -33,7 +30,23 @@ def raceway(turn, z0, z1, on=body, w=.24, bumps=()):
     for k in range(n + 1): block('Raceway strap', (w + .10, .10, .055), shade_white, place=on(turn, z0 + (z1 - z0) * k / n), at=(0, .045, 0))
     for z in (z0, z1): lathe('Raceway end', [(.0005, .13), (w * .35, .115), (w * .58, .06), (w * .66, -.02)], shade_white, 40, place=on(turn, z) @ LAID @ Matrix.Diagonal((1, 1.6, 1, 1)))
     for z in bumps: lathe('Raceway cover', [(.0005, .17), (w * .4, .15), (w * .62, .08), (w * .72, -.02)], shade_white, 40, place=on(turn, z) @ LAID @ Matrix.Diagonal((1, 1.8, 1, 1)))
-def stacked(text, turn, top, size, step, on=body):
+def stacked(text, turn, top, size, step, on=body, m=None):
     """Letters one under another, as down the side of a rocket."""
     for k, ch in enumerate(text):
-        if ch != ' ': words(ch, turn, top - k * step, size, letter, on, cut=.08)
+        if ch != ' ': words(ch, turn, top - k * step, size, m or letter, on, cut=R * .035)
+carbon_black = paint('nose black', '#141518', .34, edge=0, grain=.05, grain_size=220, coat=.25, wear=.12); chalk = paint('chalk letters', '#dcdbd5', .5, edge=0)
+
+def bell_of(name, prof, thick, place=UP, m=None):
+    """prof runs from the throat to the mouth, on the outside."""
+    r, z = prof[-1]; lathe(name, prof + [(r + thick, z - thick * .3), (r + thick, z - thick * 2.2), (r - thick, z - thick * 2.2)], m or engine_metal, 96, place=place)
+    lathe(name + ' inside', [(max(q - thick, .01), y) for q, y in prof] + [(r - thick, z - thick * 2.2)], engine_inside, 96, place=place); lathe(name + ' throat', [(prof[0][0], prof[0][1]), (.0005, prof[0][1] + .02)], dark_seam, 48, place=place)
+def ring_pipe(z, r, thick, m, place=UP): sweep('Ring pipe', [(r * math.cos(2 * math.pi * k / 72), r * math.sin(2 * math.pi * k / 72), z) for k in range(72)], circle(thick, 14), m, closed=True, place=place)
+
+def half_shell(name, nose, zs, thick, shoulder, m, lining):
+    """Half of a split nose, around +x, with its split in the plane x = 0. nose(z) is how wide it is, zs are the heights to build it from, and shoulder is where it starts to narrow."""
+    na, r0, tall = 72, nose(0), zs[-1]; w = na + 1; outer, inner, uv, run, last = [], [], [], 0., None
+    for z in zs:
+        r = nose(z); q = r - thick if z <= shoulder else max(r - thick * (r / r0) ** .3 if r > thick * 2.7 else r * .65, 0); h = z if z < shoulder else shoulder + (z - shoulder) * (tall - thick * 1.4 - shoulder) / (tall - shoulder); run += math.dist((q, h), last) if last else 0; last = (q, h)
+        for i in range(w): a = math.radians(-90 + 180 * i / na); outer.append((r * math.cos(a), r * math.sin(a), z)); inner.append((q * math.cos(a), q * math.sin(a), h)); uv.append((math.pi * i / na * (r0 - thick), run))
+    grid = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(zs) - 1) for i in range(na)]; facing(thing(name, outer, grid, m)); facing(thing(name + ' lining', inner, grid, lining, uv=uv))
+    rim = [j * w for j in range(len(zs) - 1, -1, -1)] + list(range(1, w)) + [j * w + na for j in range(1, len(zs))]; n = len(rim); facing(thing(name + ' rim', [outer[i] for i in rim] + [inner[i] for i in rim], [(k, k + 1, n + k + 1, n + k) for k in range(n - 1)], m, smooth=30))

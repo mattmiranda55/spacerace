@@ -213,3 +213,15 @@ They aren't in the game yet. All but the Earth one need a wider fairing than the
 ![The internet satellite with its wings open](devlog/satellites-internet.jpg)
 ![Slab satellites round their column, with one let go](devlog/satellites-slab-ring.jpg)
 ![The flat stack, with the top one let go](devlog/satellites-flat-stack.jpg)
+
+## Mid-size rocket, in Blender only (2026-12-24)
+
+Matt set the lineup: a small rocket like Rocket Lab's Electron, a mid-size one that crosses Falcon 9 with Rocket Lab's Neutron, and a large one like Starship.
+
+The mid-size one is 4.6 m wide, so the crew capsule doesn't overhang it. The body follows Falcon 9: nine engines, folding legs, grid fins. For satellites the nose follows Neutron's "hungry hippo" fairing. It opens like jaws and stays on the booster while the upper stage slides out. The capsule rides in the open on the same booster. Matt: "yeah thats great."
+
+It isn't in the game yet.
+
+![Both versions, with satellites and with the capsule](devlog/mid-rocket-both.jpg)
+![The jaws open in orbit](devlog/mid-rocket-jaws.jpg)
+![Landed, with the nose still on](devlog/mid-rocket-landed.jpg)
