@@ -80,58 +80,7 @@ for k in range(-23, 24):
     y = k * .041; x = math.sqrt(max(.985 ** 2 - y * y, 0)) - .012
     if x > .06: block('Floor rib', (2 * x, .021, .012), rubber, r=.004, at=(0, y, .005))
 
-s = scene()
-w = s.world = bpy.data.worlds.get('Cabin space') or bpy.data.worlds.new('Cabin space'); w.use_nodes = True
-t = w.node_tree; t.nodes.clear(); n, l = t.nodes, t.links
-def math_node(op, a, b=None, c=None):
-    m = n.new('ShaderNodeMath'); m.operation = op
-    for i, q in enumerate((a, b, c)):
-        if q is None: continue
-        if isinstance(q, (int, float)): m.inputs[i].default_value = q
-        else: l.new(q, m.inputs[i])
-    return m.outputs[0]
-def ramp(at, stops):
-    r = n.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[0].color = stops[0][0], linear(stops[0][1]); e[1].position, e[1].color = stops[-1][0], linear(stops[-1][1])
-    for p, c in stops[1:-1]: e.new(p).color = linear(c)
-    l.new(at, r.inputs[0]); return r.outputs[0]
-turned = n.new('ShaderNodeVectorRotate'); turned.rotation_type = 'EULER_XYZ'; l.new(n.new('ShaderNodeTexCoord').outputs['Generated'], turned.inputs['Vector']); co = turned.outputs[0]  # look.py turns the sky for pictures from outside.
-SUN = V((.93, .10, .36)).normalized()
-DOWN = V((-.36, .36, -.86)).normalized()  # Where Earth's middle is.
-FAR = 1.157  # How far that is, in Earth radii, from an orbit 100 km up.
-def vector(op, a, b, out='Vector'):
-    m = n.new('ShaderNodeVectorMath'); m.operation = op
-    for i, q in enumerate((a, b)):
-        if isinstance(q, (V, float)): m.inputs['Scale' if op == 'SCALE' and i else i].default_value = q
-        else: l.new(q, m.inputs['Scale' if op == 'SCALE' and i else i])
-    return m.outputs[out]
-dot = n.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; dot.inputs[1].default_value = DOWN; l.new(co, dot.inputs[0]); up = dot.outputs['Value']
-# Where each line of sight meets the ground, measured from Earth's middle.
-reach = math_node('SUBTRACT', math_node('MULTIPLY', up, FAR), math_node('SQRT', math_node('MAXIMUM', math_node('SUBTRACT', 1., math_node('MULTIPLY', FAR * FAR, math_node('SUBTRACT', 1., math_node('MULTIPLY', up, up)))), 0.)))
-spot = vector('SUBTRACT', vector('SCALE', co, reach), DOWN * FAR)
-north = V((-.62, .78, 0)); north = (north - DOWN * north.dot(DOWN)).normalized(); east = north.cross(-DOWN)
-place_on = n.new('ShaderNodeCombineXYZ')
-for i, d in enumerate((east, north)): l.new(math_node('ADD', math_node('DIVIDE', vector('DOT_PRODUCT', spot, d, 'Value'), 1.04), .5), place_on.inputs[i])
-pic = n.new('ShaderNodeTexImage'); pic.image = bpy.data.images.load(ROOT + 'art/crew-cabin/displays/earth.png', check_existing=True); pic.image.reload(); pic.extension = 'EXTEND'; l.new(place_on.outputs[0], pic.inputs[0])
-day = n.new('ShaderNodeCombineColor'); lit = math_node('MULTIPLY', math_node('MAXIMUM', vector('DOT_PRODUCT', spot, SUN, 'Value'), .02), .62)
-for i in range(3): l.new(lit, day.inputs[i])
-edge = n.new('ShaderNodeMapRange'); edge.inputs['From Min'].default_value = .485; edge.inputs['From Max'].default_value = .503; l.new(up, edge.inputs['Value'])
-air = ramp(edge.outputs[0], [(0, '#000000'), (.45, '#12397a'), (.85, '#8cc4f5'), (1, '#dcefff')])
-inside = n.new('ShaderNodeMapRange'); inside.inputs['From Min'].default_value = .502; inside.inputs['From Max'].default_value = .506; l.new(up, inside.inputs['Value'])
-star = n.new('ShaderNodeTexVoronoi'); star.inputs['Scale'].default_value = 90; l.new(co, star.inputs['Vector'])
-stars = ramp(star.outputs['Distance'], [(.0, '#ffffff'), (.07, '#000000')])
-def mix(f, a, b, kind='MIX'):
-    m = n.new('ShaderNodeMix'); m.data_type = 'RGBA'; m.blend_type = kind; i = [x for x in m.inputs if x.enabled]
-    if isinstance(f, (int, float)): i[0].default_value = f
-    else: l.new(f, i[0])
-    l.new(a, i[1]); l.new(b, i[2]); return next(o for o in m.outputs if o.enabled)
-slant = math_node('POWER', math_node('ADD', vector('DOT_PRODUCT', spot, co, 'Value'), 1.), 5.); haze = n.new('ShaderNodeRGB'); haze.outputs[0].default_value = linear('#4f8fd6')
-ground = mix(slant, mix(1., pic.outputs[0], day.outputs[0], 'MULTIPLY'), haze.outputs[0])
-sky = mix(1., stars, air, 'ADD'); whole = mix(inside.outputs[0], sky, ground)
-bg = n.new('ShaderNodeBackground'); bg.inputs['Strength'].default_value = 1.2; l.new(whole, bg.inputs[0]); l.new(bg.outputs[0], n.new('ShaderNodeOutputWorld').inputs[0])
-
-o = bpy.data.objects.get('Cabin sun') or bpy.data.objects.new('Cabin sun', bpy.data.lights.new('Cabin sun', 'SUN'))
-if o.name not in s.collection.objects: s.collection.objects.link(o)
-o.data.energy = 3.5; o.data.angle = math.radians(.5); o.data.color = linear('#fff0dc')[:3]; o.rotation_euler = SUN.to_track_quat('Z', 'Y').to_euler()
+exec(compile(open(HERE + 'space.py').read(), 'space.py', 'exec'), globals())
 
 piece('wall details')
 def fastener(turn, z): lathe('Fastener', [(.0085, .004), (.0085, -.0015), (.0070, -.0028), (.0035, -.0028), (.0030, -.0012), (.0005, -.0012)], steel, 16, place=wall(turn, z) @ Matrix.Rotation(-math.pi / 2, 4, 'X'))

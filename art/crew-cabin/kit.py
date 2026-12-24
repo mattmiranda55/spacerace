@@ -1,8 +1,8 @@
-"""Shapes and materials for the crew cabin. Up is z, the nose is up, the crew's feet point to -y."""
+"""Shapes and materials, for the crew cabin and the satellites. Set SCENE and KIND first to build in another scene. In the cabin up is z, the nose is up, and the crew's feet point to -y."""
 import bpy, math
 from mathutils import Vector, Matrix
 
-SCENE = 'Crew cabin'
+if 'SCENE' not in globals(): SCENE, KIND = 'Crew cabin', 'Cabin '  # KIND goes in front of every material's and collection's name.
 V = Vector
 
 def linear(h):
@@ -13,7 +13,7 @@ def shader(m, kind): return next(n for n in m.node_tree.nodes if n.type == kind)
 
 def paint(name, color, rough=.5, metal=0., glow=0., edge=.004, grain=0., grain_size=400., coat=0., mottle=None, wear=0.):
     """edge rounds the corners in the light, in meters. grain is how deep the surface's texture looks. mottle is a second color. wear is how dark corners and smudges get."""
-    name = 'Cabin ' + name; m = bpy.data.materials.get(name) or bpy.data.materials.new(name); m.use_nodes = True
+    name = KIND + name; m = bpy.data.materials.get(name) or bpy.data.materials.new(name); m.use_nodes = True
     t = m.node_tree; t.nodes.clear(); n, l = t.nodes, t.links
     out = n.new('ShaderNodeOutputMaterial'); b = n.new('ShaderNodeBsdfPrincipled'); l.new(b.outputs[0], out.inputs[0])
     b.inputs['Base Color'].default_value = linear(color); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .08
@@ -59,7 +59,7 @@ INTO = None
 def piece(name):
     """Starts a piece over: what it held before is removed."""
     global INTO
-    name = 'Cabin ' + name; c = bpy.data.collections.get(name)
+    name = KIND + name; c = bpy.data.collections.get(name)
     if c:
         for o in list(c.objects): bpy.data.objects.remove(o, do_unlink=True)
     else: c = bpy.data.collections.new(name); scene().collection.children.link(c)
