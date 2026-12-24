@@ -200,3 +200,16 @@ The suits will change. The capsule isn't in the game yet.
 
 ![Two of the crew in their seats](devlog/crew-capsule-inside.jpg)
 ![The capsule and its trunk over Earth](devlog/crew-capsule-outside.jpg)
+
+## Satellites, in Blender only (2026-12-24)
+
+Four satellites from Matt's old Godot game, rebuilt with more detail from the old models and Matt's pictures. Matt liked the old ones and asked to improve on them. One watches Earth, one is a big internet satellite, and two kinds are small ones launched by the dozen: slabs round a column, and flat plates in a stack.
+
+Every wing folds, so they can ride inside a fairing. Matt: "Looks good."
+
+They aren't in the game yet. All but the Earth one need a wider fairing than the 1.6 m one we have.
+
+![The Earth observation satellite](devlog/satellites-survey.jpg)
+![The internet satellite with its wings open](devlog/satellites-internet.jpg)
+![Slab satellites round their column, with one let go](devlog/satellites-slab-ring.jpg)
+![The flat stack, with the top one let go](devlog/satellites-flat-stack.jpg)

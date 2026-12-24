@@ -55,6 +55,23 @@ Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only
 - It's about 4.6 m across and 9.3 m tall with its trunk. Rockets in the game are 1.6 m across, so it needs wider parts before it can fly.
 - It hasn't been cut down for the game. No triangle count or frame time yet.
 
+## Satellites
+
+Matt approved the look of four satellites on 2026-12-24. They exist in Blender only, in `art/satellites/`. Run `build.py` from Blender to make them. `FOLD` sets how far the wings are open.
+
+Rough room each needs in a fairing, packed:
+
+| Satellite | Width | Height |
+|---|---|---|
+| Earth observation | 1.6 m | 3.1 m |
+| Slabs round a column | 3.2 m | 3.7 m |
+| Flat stack | 3.3 m | 2.8 m |
+| Internet | 3.6 m | under 1 m |
+
+- The fairing in the game is 1.6 m across. Matt is fine with redesigning it.
+- The satellites in the game are still the old parts, and contracts still use those.
+- They haven't been cut down for the game. No triangle count or frame time yet.
+
 ## Flight screen
 
 Matt asked for as much of the SpaceX webcast overlay as possible: its engines, speed and distance displays, and the half-circle timeline. DESIGN.md says how it works. No person has flown with it yet.
