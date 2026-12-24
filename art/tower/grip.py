@@ -1,25 +1,25 @@
 """The carriage that climbs the tower, its two catch arms, and the fuel arm for the ship. The arms' rails are at z = 0 here."""
 PINS = 53.04  # The underside of the catch pins, above the booster's base.
-LONG, PIVOT, APART = 21.0, 16.0, 5.9  # How long an arm is, how far out it hinges, and how far each stands from the middle.
+LONG, PIVOT, APART = 21.0, 16.0, 6.0  # How long an arm is, how far out it hinges, and how far each stands from the middle.
 arm = library('arm'); n = 7; under = [-(5.6 - 4.1 * k / n) for k in range(n + 1)]; along = [-LONG * k / n for k in range(n + 1)]
-for y in (-.62, .62): beam((.2, y, -1.05), (-LONG, y, -1.05), .42, cream)
+for y in (-.42, .42): beam((.2, y, -1.05), (-LONG, y, -1.05), .42, cream)
 beam((.2, 0, under[0]), (-LONG, 0, under[-1]), .52, cream)
 for k in range(n + 1):
-    beam((along[k], -.62, -1.05), (along[k], .62, -1.05), .24, cream)
-    for y in (-.62, .62):
+    beam((along[k], -.42, -1.05), (along[k], .42, -1.05), .24, cream)
+    for y in (-.42, .42):
         beam((along[k], y, -1.05), (along[k], 0, under[k]), .24, cream)
         if k < n: beam((along[k], y, -1.05), (along[k + 1], 0, under[k + 1]), .20, cream)
     block('Arm joint', (.9, .60, .7), cream, at=(along[k], 0, under[k]), r=.05)
 RAIL = (-7.5, -LONG)
-block('Catch rail', (RAIL[0] - RAIL[1], 1.16, .26), plain_steel, at=(sum(RAIL) / 2, 0, -.21), r=.03); block('Rail pad', (RAIL[0] - RAIL[1] - .3, .86, .08), rubber, at=(sum(RAIL) / 2, 0, -.04), r=.02)
+block('Catch rail', (RAIL[0] - RAIL[1], .92, .26), plain_steel, at=(sum(RAIL) / 2, 0, -.21), r=.03); block('Rail pad', (RAIL[0] - RAIL[1] - .3, .70, .08), rubber, at=(sum(RAIL) / 2, 0, -.04), r=.02)
 for k in range(12):  # Springs that take the weight as the pins come down.
     x = RAIL[0] - .6 - (RAIL[0] - RAIL[1] - 1.2) * k / 11
-    for y in (-.36, .36): lathe('Spring', [(.13, -.86), (.13, -.62), (.20, -.62), (.20, -.34), (.0005, -.34)], mount_gray, 20, place=T((x, y, 0))); [ring_pipe(-.80 + .07 * j, .15, .025, poppy, T((x, y, 0))) for j in range(3)]
+    for y in (-.24, .24): lathe('Spring', [(.13, -.86), (.13, -.62), (.20, -.62), (.20, -.34), (.0005, -.34)], mount_gray, 20, place=T((x, y, 0))); [ring_pipe(-.80 + .07 * j, .15, .025, poppy, T((x, y, 0))) for j in range(3)]
 for x in (RAIL[0], RAIL[1]): block('Rail stop', (.34, 1.3, 1.0), poppy, at=(x, 0, .12), r=.05)
 block('Arm tip', (.9, 1.7, 1.5), poppy, at=(-LONG - .2, 0, -1.2), r=.12); block('Tip lamp', (.05, .8, .4), lamp_white, at=(-LONG - .66, 0, -1.0))
-for x in (-2.0, -4.6): block('Arm band', (.5, 1.72, .46), poppy, at=(x, 0, -1.05), r=.03)
+for x in (-2.0, -4.6): block('Arm band', (.5, 1.32, .46), poppy, at=(x, 0, -1.05), r=.03)
 for z in (-1.05, -5.4): lathe('Hinge barrel', [(.0005, .5), (.78, .5), (.78, -.5), (.0005, -.5)], mount_gray, 40, place=T((0, 0, z)))
-boxes('Arm walk', [(-LONG / 2 + 2.6, 0, -.80, LONG * .34, .74, .05)], grate, T((6.0, 0, 0)))
+boxes('Arm walk', [(-LONG / 2 + 2.6, 0, -.80, LONG * .34, .60, .05)], grate, T((6.0, 0, 0)))
 
 frame_ = library('carriage'); xs = 17.7
 for s in (-1, 1):
