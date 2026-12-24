@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using SpaceRace.Menus;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace SpaceRace.Flying
+{
+    /// <summary>What's on screen in flight, laid out like a launch webcast: a craft in each bottom corner and the timeline between them.</summary>
+    public sealed class FlightOverlay
+    {
+        public static readonly Color Cream = new Color32(247, 246, 239, 255), Faint = new Color32(247, 246, 239, 72), Dark = new Color32(17, 30, 38, 255);
+
+        private readonly VisualElement _root;
+        private readonly VisualElement _keys = Widgets.Box("overlay-keys");
+        private readonly Label _message = Widgets.Text("", "overlay-message");
+        private string _keysShown = "";
+
+        public readonly CraftPanel Left = new CraftPanel(false), Right = new CraftPanel(true);
+        public readonly PathPanel Path = new PathPanel();
+        public readonly TimelineArc Timeline = new TimelineArc();
+
+        /// <param name="name">What this flight is called, under the clock.</param>
+        public FlightOverlay(string name)
+        {
+            // Behind the pause screen.
+            _root = MenuLook.NewScreen("Flight overlay", -10).rootVisualElement;
+            _root.pickingMode = PickingMode.Ignore;
+            VisualElement shade = Widgets.Box("overlay-shade"), top = Widgets.Box("overlay-top", _message);
+            shade.style.backgroundImage = Shade();
+            VisualElement page = Widgets.Box("overlay", shade, Left, Right, Path, Timeline, _keys, top);
+            foreach (VisualElement box in new[] { page, shade, top, _keys }) box.pickingMode = PickingMode.Ignore;
+            _root.Add(page);
+            Right.Hide();
+            Path.style.display = DisplayStyle.None;
+            Timeline.Name(name.ToUpperInvariant());
+            Message("");
+        }
+
+        public bool Visible { set => _root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
+
+        /// <summary>One or more lines at the top, or "" for none.</summary>
+        public void Message(string message)
+        {
+            _message.style.display = message == "" ? DisplayStyle.None : DisplayStyle.Flex;
+            if (_message.text != message) _message.text = message;
+        }
+
+        /// <summary>The settings can hide them.</summary>
+        public void Keys(params (string key, string act)[] keys)
+        {
+            string all = Settings.Hints.On ? string.Join("\n", keys) : "";
+            if (all == _keysShown) return;
+            _keysShown = all;
+            _keys.Clear();
+            if (all == "") return;
+            foreach (var (key, act) in keys)
+            {
+                VisualElement row = Widgets.Box("overlay-key", Widgets.Text(act, "key-act"), Widgets.Text(key, "key-cap"));
+                row.pickingMode = PickingMode.Ignore;
+                _keys.Add(row);
+            }
+        }
+
+        /// <summary>A point on a circle, by degrees clockwise from the top.</summary>
+        public static Vector2 Around(Vector2 middle, float radius, float degrees) =>
+            middle + new Vector2(Mathf.Sin(degrees * Mathf.Deg2Rad), -Mathf.Cos(degrees * Mathf.Deg2Rad)) * radius;
+
+        /// <summary>Clear at the top and nearly black at the bottom, so white shows on any ground.</summary>
+        private static Texture2D Shade()
+        {
+            const int tall = 64;
+            var shade = new Texture2D(1, tall, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < tall; y++)
+            {
+                float down = 1 - y / (tall - 1f);
+                shade.SetPixel(0, y, new Color(0.016f, 0.047f, 0.07f, 0.9f * Mathf.SmoothStep(0, 1, down * 1.15f)));
+            }
+            shade.Apply();
+            return shade;
+        }
+    }
+}

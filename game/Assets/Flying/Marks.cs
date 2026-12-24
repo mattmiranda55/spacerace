@@ -12,38 +12,34 @@ namespace SpaceRace.Flying
     public sealed class Marks
     {
         private const int Pixels = 64;
+        /// <summary>Share of the picture, from the bottom, that the overlay covers.</summary>
+        private const float Overlaid = 0.31f;
         private static readonly Color PadColor = Color.white, LandingColor = new Color(1, 0.85f, 0.2f);
 
         private readonly Texture2D _ring = Sign((x, y) => Math.Abs(Math.Sqrt(x * x + y * y) - 0.8));
         private readonly Texture2D _cross = Sign((x, y) => Math.Max(Math.Abs(Math.Abs(x) - Math.Abs(y)) * 0.7, Math.Max(Math.Abs(x), Math.Abs(y)) - 0.8));
 
-        public void Pad(Vec3d spot, FlightView view, Instruments instruments) => Draw(_ring, "Pad", "Pad, out of view", PadColor, spot, view, instruments, -1.1f);
+        public void Pad(Vec3d spot, FlightView view) => Draw(_ring, PadColor, spot, view);
 
-        public void Landing(Vec3d spot, FlightView view, Instruments instruments) => Draw(_cross, "Lands here", "Lands here, out of view", LandingColor, spot, view, instruments, 0.1f);
+        public void Landing(Vec3d spot, FlightView view) => Draw(_cross, LandingColor, spot, view);
 
-        private static void Draw(Texture2D sign, string name, string nameOutside, Color color, Vec3d spot, FlightView view, Instruments instruments, float textRise)
+        private static void Draw(Texture2D sign, Color color, Vec3d spot, FlightView view)
         {
             Vector3 seen = view.Lens.transform.InverseTransformPoint(ToUnity.Position(spot, view.Chase.Position));
             float tall = Mathf.Tan(view.Lens.fieldOfView * Mathf.Deg2Rad / 2);
-            float line = instruments.Line, halfWidth = Screen.width / 2f - line * 2, halfHeight = Screen.height / 2f - line * 2;
+            float line = Screen.height / 36f, halfWidth = Screen.width / 2f - line * 2, up = Screen.height / 2f - line * 2, down = Screen.height * (0.5f - Overlaid);
             var at = new Vector2(seen.x, -seen.y) * (Screen.height / 2f / tall);
-            float over = Mathf.Max(Mathf.Abs(at.x) / halfWidth, Mathf.Abs(at.y) / halfHeight);
+            float over = Mathf.Max(Mathf.Abs(at.x) / halfWidth, at.y < 0 ? -at.y / up : at.y / down);
             // Behind the camera or outside the picture: as far that way as fits.
             bool inView = seen.z > 0 && over <= seen.z;
             at = inView ? at / seen.z : at / over;
             at += new Vector2(Screen.width / 2f, Screen.height / 2f);
 
-            if (!inView)
-            {
-                name = nameOutside;
-                color.a = 0.5f;
-            }
+            if (!inView) color.a = 0.5f;
             float size = line * 1.4f;
             GUI.color = color;
             GUI.DrawTexture(new Rect(at.x - size / 2, at.y - size / 2, size, size), sign);
             GUI.color = Color.white;
-            float side = at.x > Screen.width - line * 9 ? -line * 8 : size * 0.6f;
-            instruments.DrawText(at.x + side, at.y + textRise * line, name, color);
         }
 
         /// <summary>Draws where the distance to a line is small. Coordinates run from -1 to 1.</summary>

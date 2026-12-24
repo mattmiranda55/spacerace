@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
@@ -13,19 +14,21 @@ namespace SpaceRace.Flying
     {
         public const string Scene = "Booster";
 
-        public static string AssistKeys => $"{Controls.Name(Act.Up)}  burn while held\n{Controls.Lean}  steer\n";
-        public static string HandKeys => $"{Controls.Name(Act.Up)} / {Controls.Name(Act.Down)}  throttle up / down\n{Controls.Lean}  swing the nose\n"
-            + $"{Controls.Name(Act.Engines)}  nine engines or one\n{Controls.Name(Act.Legs)}  legs down\n{Controls.Name(Act.Fins)}  fins out\n";
-        private static string OtherKeys => $"{Controls.Name(Act.Faster)}  hold to go faster, above 25 km\n{Controls.Name(Act.Assist)}  landing assist on or off\n{SharedKeys}";
+        public static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Burn") };
+        public static readonly (Act act, string does)[] HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down"), (Act.Engines, "Nine engines or one"), (Act.Legs, "Legs"), (Act.Fins, "Fins") };
 
         // A whole launch has to be flown to get here, so it's done once and kept.
         private static Flight.Flight? _start;
+        private static IReadOnlyList<Milestone> _plan = Array.Empty<Milestone>();
 
         private readonly GroundSite _pad = GroundSite.Homebase;
         private BoosterHandPilot? _pilot;
         private RocketModel _model = null!;
         private BoosterPanel _panel = null!;
         private bool _fast;
+        private Timeline _timeline = null!;
+
+        protected override string Title => "Booster landing";
 
         protected override HandControls Pilot => _pilot!;
         public BoosterHandPilot Booster => _pilot!;
@@ -36,9 +39,13 @@ namespace SpaceRace.Flying
             Catalog parts = StockParts.Load();
             if (_start == null)
             {
-                Task<Flight.Flight> launch = Task.Run(() => Practice.BoosterReturn(parts));
+                Task<(Flight.Flight, IReadOnlyList<Milestone>)> launch = Task.Run(() =>
+                {
+                    Flight.Flight booster = Practice.BoosterReturn(parts);
+                    return (booster, Timeline.PlanHome(booster, default));
+                });
                 while (!launch.IsCompleted) yield return null;
-                _start = launch.Result;
+                (_start, _plan) = launch.Result;
             }
             _panel = new BoosterPanel(_pad);
             _model = new RocketModel(_start.Rocket, Paints);
@@ -55,6 +62,7 @@ namespace SpaceRace.Flying
         private FlightView ViewFrom(FlightState state)
         {
             _panel.Restart();
+            _timeline = new Timeline(_plan);
             _pilot = new BoosterHandPilot(_pad) { LandingAssist = _pilot == null ? Settings.Assist.On : _pilot.LandingAssist };
             return new SoloView(new FlightClock(new Flight.Flight(_start!.Rocket, _start.Body, state), _pilot), _model, Scenery);
         }
@@ -83,18 +91,17 @@ namespace SpaceRace.Flying
             if (keys.Pressed(Act.Fins)) booster.PutGridFinsOut();
         }
 
-        protected override void DrawMarks() => _panel.DrawMarks(View, Instruments);
+        protected override void DrawMarks() => _panel.DrawMarks(View);
 
         protected override void DrawInstruments()
         {
-            if (_pilot == null)
-            {
-                Instruments.Message("Flying the launch up to where the booster is let go...");
-                return;
-            }
-            _panel.Write(Flight, Instruments, $"\nLanding assist  {(_pilot.LandingAssist ? "on" : "off")}{(_fast ? FastText : "")}");
-            Instruments.Keys((_pilot.LandingAssist ? AssistKeys : HandKeys) + OtherKeys);
-            Instruments.Message(_panel.Outcome(Flight) is string outcome ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : _panel.Hint(Flight, _pilot));
+            BoosterHandPilot pilot = _pilot!;
+            _panel.Write(Flight, Overlay.Left, pilot.LandingAssist ? "ASSIST" : "", true);
+            _timeline.Watch(null, Flight);
+            Overlay.Timeline.Show(_timeline.Read(null, Flight, Flight.State.Time), Flight.State.Time, _fast ? FastText : "");
+            Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, pilot.LandingAssist ? AssistKeys : HandKeys,
+                new[] { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Leave") }));
+            Overlay.Message(_panel.Outcome(Flight) is string outcome ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : _panel.Hint(Flight, pilot));
         }
     }
 }

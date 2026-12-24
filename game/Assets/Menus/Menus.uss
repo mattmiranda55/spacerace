@@ -97,3 +97,39 @@
 }
 .page .tip { font-size: 26px; }
 .page .loading { font-size: 26px; color: var(--mustard); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+
+.overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; color: rgb(247, 246, 239); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-600-Semi.ttf"); }
+.overlay Label { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-center; }
+.overlay-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 290px; -unity-background-scale-mode: stretch-to-fill; }
+.overlay-side { position: absolute; bottom: 0; width: 460px; height: 200px; }
+.overlay-side.waiting { opacity: 0.45; }
+.overlay-side.left { left: 20px; }
+.overlay-side.right { right: 20px; }
+.dial { position: absolute; top: 6px; width: 156px; height: 156px; }
+.overlay .dial-name, .overlay .dial-unit { position: absolute; left: 0; right: 0; font-size: 13px; letter-spacing: 1.5px; color: rgba(247, 246, 239, 0.75); }
+.overlay .dial-name { top: 40px; }
+.overlay .dial-unit { top: 101px; }
+.dial-value { position: absolute; left: 0; right: 0; top: 57px; }
+.dial-foot { position: absolute; left: -20px; right: -20px; top: 127px; height: 20px; flex-direction: row; justify-content: center; align-items: center; }
+.overlay .dial-foot > Label { font-size: 17px; margin-left: 4px; margin-right: 8px; color: rgb(245, 184, 46); -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.dial-foot > .foot-sign { width: 12px; height: 12px; }
+.engines { position: absolute; top: 24px; width: 124px; height: 124px; }
+.overlay .craft-name, .overlay .craft-tag { position: absolute; width: 124px; font-size: 15px; letter-spacing: 1.5px; -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.overlay .craft-name { top: 152px; }
+.overlay .craft-tag { top: 171px; font-size: 12px; color: rgba(247, 246, 239, 0.75); }
+.flown > .craft-name { color: rgb(245, 184, 46); }
+.fuel { position: absolute; top: 164px; width: 310px; height: 18px; }
+
+.figures { flex-direction: row; justify-content: center; align-items: center; -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.timeline { position: absolute; left: 50%; bottom: 0; width: 800px; height: 260px; margin-left: -400px; overflow: hidden; }
+.overlay .milestone { position: absolute; left: 0; top: 0; width: 200px; height: 20px; font-size: 15px; letter-spacing: 1px; transition-property: opacity; transition-duration: 0.3s; }
+.clock { position: absolute; left: 0; right: 0; top: 136px; height: 60px; }
+.overlay .mission-name { position: absolute; left: 0; right: 0; top: 200px; font-size: 16px; letter-spacing: 2.5px; color: rgba(247, 246, 239, 0.8); }
+.overlay .faster { position: absolute; left: 0; right: 0; top: 224px; font-size: 18px; color: rgb(245, 184, 46); }
+
+.overlay-top { position: absolute; left: 0; right: 0; top: 34px; align-items: center; }
+.overlay .overlay-message { padding: 7px 24px 9px 24px; border-radius: 22px; background-color: rgba(8, 48, 58, 0.92); font-size: 21px; }
+.overlay-keys { position: absolute; right: 24px; top: 28px; align-items: flex-end; }
+.overlay-key { flex-direction: row; align-items: center; height: 29px; }
+.overlay .key-act { font-size: 17px; text-shadow: 0 1px 4px rgb(0, 0, 0); }
+.overlay .key-cap { min-width: 26px; height: 23px; margin-left: 9px; padding: 0 7px; border-radius: 5px; background-color: rgba(4, 12, 18, 0.7); font-size: 14px; }

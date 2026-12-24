@@ -52,6 +52,10 @@ namespace SpaceRace.Menus
         /// <summary>The four keys that lean the rocket.</summary>
         public static string Lean => $"{Name(Act.Forward)} {Name(Act.Left)} {Name(Act.Back)} {Name(Act.Right)}";
 
+        /// <summary>What to print on key caps, with what each key does.</summary>
+        public static (string key, string does)[] Caps((string, string)[] first, params (Act act, string does)[][] rest) =>
+            first.Concat(rest.SelectMany(list => list).Select(k => (Name(k.act), k.does))).ToArray();
+
         public static bool CanUse(Key key) => !Taken.Contains(key);
 
         /// <summary>Whatever had this key before gets the old one in return.</summary>

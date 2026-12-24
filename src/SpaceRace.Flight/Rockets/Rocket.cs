@@ -177,6 +177,15 @@ namespace SpaceRace.Flight
             return (inside + pitch, inside + roll);
         }
 
+        /// <summary>A stage's engines, seen from below.</summary>
+        public IReadOnlyList<Bell> Bells(int stage, bool lit = false, bool landing = false)
+        {
+            var bells = new List<Bell>();
+            foreach (PlacedPart part in Parts)
+                if (part.Stage == stage && part.Spec.Engine != null) Bell.Add(bells, part.Spec.Engine, part.Spec.Diameter, 0, 0, lit, landing);
+            return bells;
+        }
+
         public double[] FullTanks() => Stages.Select(s => s.Propellant).ToArray();
 
         /// <summary>

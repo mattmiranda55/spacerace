@@ -94,12 +94,23 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 ## Menus
 
-- Title, loading, settings, keys and pause use the poster look. The VAB uses it too. The base and the text in flight keep their plain look for now.
+- Title, loading, settings, keys and pause use the poster look. The VAB uses it too. The base keeps its plain look for now.
 - Everything in flight stops while paused, sound too. Each way out of a flight says what it costs.
 - Full screen draws 1,080 lines whatever the screen has, because that's the size the speed target is for.
 - A setting counts at once. There's no button to apply it.
 - A menu shape that moves is drawn once and then moved. Unity can show a half-finished copy of one that's redrawn every frame, and it flickers.
 - Two controls never share a key. Picking one that's in use swaps the two.
+
+## Flight screen
+
+- It's laid out like SpaceX's launch webcasts: engines, speed and height in the bottom corners, and a clock under a half-circle timeline between them. The colors and fonts are the game's own.
+- The booster is on the left and the second stage on the right. The one the player is flying has its name in mustard. A rocket from the VAB has its highest and lowest point on the right.
+- Engines are drawn where they are on the rocket, seen from below. Filled means burning, a bright ring means ready, and the ring around them all is the throttle.
+- Mustard is for what the pilot has to act on: vertical speed, how high the path goes, how far the booster would miss by, when to start the landing burn, and propellant to leave in.
+- The timeline comes from the autopilot flying the same rocket in the background. When the player is late, everything still to come moves back. Nobody knows when the player will fire a VAB rocket's stages, so those wait at even distances.
+- Names on the timeline never overlap. The less important one hides.
+- Speeds are in km/h, like the webcasts.
+- Nothing on it may blink. The hopper test looks at every frame of 16 s of flight for that.
 
 ## Versions
 
@@ -124,6 +135,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.5` | Fixed fins that steady a rocket, and side couplers for boosters |
 | `0.6.0-alpha.6` | Steady frames on Macs, with Unity's Metal display link |
 | `0.6.0-alpha.7` | Two solid boosters and three more noses |
+| `0.6.0-alpha.8` | Flight screen laid out like a launch webcast, with a timeline |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

@@ -158,3 +158,14 @@ The noses are a curve, a cone and two cones stacked. They all drag less than the
 ![Building it in the VAB, with the new noses in the list](devlog/0.6.0-alpha.7-vab.jpg)
 ![Empty boosters let go](devlog/0.6.0-alpha.7-parting.jpg)
 ![The boosters and noses in Blender](devlog/0.6.0-alpha.7-blender.jpg)
+
+## 0.6.0-alpha.8: a flight screen like a webcast (2026-12-23)
+
+Matt: "i want to take as much inspiration from the SpaceX webcast overlay as possible." So the lines of text in the corners are gone. Each half of the rocket has its engines, speed, height and propellant in a bottom corner, and between them a clock sits under a half-circle timeline.
+
+The timeline is real. The autopilot flies the same rocket in the background first, and its times become the dots. Fly late and the rest of the dots move back.
+
+![Climbing, with the timeline ahead](devlog/0.6.0-alpha.8-climbing.jpg)
+![Both halves flying](devlog/0.6.0-alpha.8-both-halves.jpg)
+![The landing burn](devlog/0.6.0-alpha.8-landing.jpg)
+![Solid boosters from the VAB](devlog/0.6.0-alpha.8-vab.jpg)

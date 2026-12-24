@@ -12,11 +12,8 @@ namespace SpaceRace.Flying
     /// <summary>A rocket flown by hand: the camera, the keys every flight shares, and starting again.</summary>
     public abstract class HandFlight : MonoBehaviour
     {
-        public static string SharedKeys => $"{Controls.Name(Act.TryAgain)}  try again\nMouse  look, scroll to zoom\nEsc  pause\n{Controls.Name(Act.Sound)}  sound on or off\n"
-            + $"1 / 2 / 3  hopper / booster / launch\n{Controls.Name(Act.Leave)}  back to {(CareerGame.Home == CareerGame.BaseScene ? "base" : "the title")}";
-
         protected const double FastPace = 5;
-        protected static readonly string FastText = FormattableString.Invariant($"\n{FastPace:F0} times faster");
+        protected static readonly string FastText = FormattableString.Invariant($"{FastPace:F0}x");
 
         private const double LookSpeed = 0.0025, ZoomSpeed = 0.05;
         /// <summary>This much more on the mouse setting looks around twice as fast.</summary>
@@ -25,8 +22,8 @@ namespace SpaceRace.Flying
         /// <summary>The camera stays at least this far above the ground, in meters.</summary>
         private const double CameraClearance = 1;
 
-        /// <summary>Seconds between writing the text. Every frame would leave so much garbage that collecting it drops frames.</summary>
-        private const float TextEvery = 0.1f;
+        /// <summary>Seconds between drawing the overlay. Every frame would leave so much garbage that collecting it drops frames.</summary>
+        private const float OverlayEvery = 0.05f;
 
         [SerializeField] private Camera _lens = null!;
         [SerializeField] private Light _sun = null!;
@@ -35,10 +32,10 @@ namespace SpaceRace.Flying
         private FlightView? _view;
         private Effects _effects = null!;
         private FlightSounds _sounds = null!;
-        private float _writeTextAt;
+        private float _drawOverlayAt;
         private MenuPages? _pause;
 
-        protected readonly Instruments Instruments = new Instruments();
+        protected FlightOverlay Overlay { get; private set; } = null!;
         protected Scenery Scenery { get; private set; } = null!;
         protected Paints Paints => _paints;
 
@@ -57,7 +54,9 @@ namespace SpaceRace.Flying
         protected abstract void Press(Keyboard keys);
         /// <summary>Draws signs that follow things in the picture. Runs every frame.</summary>
         protected virtual void DrawMarks() { }
-        /// <summary>Writes the text. It stays up until the next time, a few frames later.</summary>
+        /// <summary>What it's called on the overlay.</summary>
+        protected abstract string Title { get; }
+        /// <summary>Puts the latest on the overlay. It stays up until the next time, a few frames later.</summary>
         protected abstract void DrawInstruments();
         protected abstract void Measure(string path);
         /// <summary>How many times faster than real time it runs.</summary>
@@ -66,6 +65,7 @@ namespace SpaceRace.Flying
         protected void Begin(double cameraDistance)
         {
             Scenery = new Scenery(_lens, _sun, _paints);
+            Overlay = new FlightOverlay(Title);
             _sounds = _lens.gameObject.AddComponent<FlightSounds>();
             _effects = new Effects(CelestialBody.Earth, MostRockets, _paints);
             Show(NewView());
@@ -92,14 +92,7 @@ namespace SpaceRace.Flying
         /// <summary>What leaving costs, or "".</summary>
         protected virtual string LeaveNote => "";
         /// <summary>Seconds since the engines first lit, or null before that.</summary>
-        protected virtual double? SecondsIn => SinceIgnition(Flight, Flight.State.Time);
-
-        protected static double? SinceIgnition(Flight.Flight flight, double now)
-        {
-            foreach (FlightEvent what in flight.Events)
-                if (what.Kind == FlightEventKind.Ignition) return now - what.Time;
-            return null;
-        }
+        protected virtual double? SecondsIn => Flight.State.Time - Timeline.Start(Flight);
 
         protected void GoHome()
         {
@@ -118,6 +111,7 @@ namespace SpaceRace.Flying
                 (Home switch { CareerGame.BaseScene => "Back to base", CareerGame.WorkshopScene => "Back to the VAB", _ => "Back to title" }, LeaveNote, GoHome),
                 ("Quit", LeaveNote, () => { PackUp(); Application.Quit(); }),
             };
+            Overlay.Visible = false;
             _pause = new MenuPages("Pause");
             _pause.Open(new PausePage(_pause, when, Resume, CanStartAgain ? ("Start again", StartAgainNote, () => { Resume(); StartAgain(); }) : ((string, string, Action)?)null, leaving));
         }
@@ -125,6 +119,7 @@ namespace SpaceRace.Flying
         private void Resume()
         {
             _pause!.Close();
+            Overlay.Visible = true;
             _pause = null;
             Time.timeScale = 1;
             AudioListener.pause = false;
@@ -146,8 +141,18 @@ namespace SpaceRace.Flying
             WriteTextNow();
         }
 
-        /// <summary>Writes the text again on this frame.</summary>
-        public void WriteTextNow() => _writeTextAt = 0;
+        /// <summary>Draws the overlay again on the next frame.</summary>
+        public void WriteTextNow() => _drawOverlayAt = 0;
+
+        /// <summary>For measuring runs.</summary>
+        public void ShowOverlay(bool on) => Overlay.Visible = on;
+
+        private void DrawOverlay()
+        {
+            if (Time.unscaledTime < _drawOverlayAt) return;
+            _drawOverlayAt = Time.unscaledTime + OverlayEvery;
+            DrawInstruments();
+        }
 
         /// <summary>Turns the camera to look along a direction over the ground.</summary>
         protected void Face(Vec3d way)
@@ -163,6 +168,7 @@ namespace SpaceRace.Flying
             if (LoadingScreen.Showing)
             {
                 View.Frame(0);
+                DrawOverlay();
                 return;
             }
             if (keys.escapeKey.wasPressedThisFrame)
@@ -178,6 +184,7 @@ namespace SpaceRace.Flying
             Steer(keys);
             View.Frame(Time.deltaTime * Pace);
             _sounds.Follow(View);
+            DrawOverlay();
         }
 
         protected virtual void GoElsewhere(Keyboard keys)
@@ -227,15 +234,7 @@ namespace SpaceRace.Flying
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || LoadingScreen.Covering || _pause != null) return;
-            Instruments.Begin();
             if (_view != null) DrawMarks();
-            if (Time.unscaledTime >= _writeTextAt)
-            {
-                _writeTextAt = Time.unscaledTime + TextEvery;
-                Instruments.Clear();
-                DrawInstruments();
-            }
-            Instruments.Show();
         }
     }
 }

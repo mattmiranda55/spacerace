@@ -5,6 +5,7 @@ using SpaceRace.Flying;
 using SpaceRace.Menus;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace SpaceRace.Building
 {
@@ -18,13 +19,15 @@ namespace SpaceRace.Building
         /// <summary>What to fly. The VAB sets it on the way here.</summary>
         public static BuiltRocket? Next;
 
-        private static string Keys => $"{Controls.Name(Act.LetGo)}  next stage\n{Controls.Name(Act.Up)} / {Controls.Name(Act.Down)}  throttle up / down\n{Controls.Lean}  swing the nose\n"
-            + $"{Controls.Name(Act.Engines)}  nine engines or one\n{Controls.Name(Act.Legs)}  legs down\n{Controls.Name(Act.Fins)}  fins out\n{Controls.Name(Act.Faster)}  hold to go faster\n"
-            + $"{Controls.Name(Act.TryAgain)}  try again\n{Controls.Name(Act.Leave)}  back to the VAB";
+        private static readonly (Act act, string does)[] Keys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down"), (Act.Engines, "Nine engines or one"),
+            (Act.Legs, "Legs"), (Act.Fins, "Fins"), (Act.Faster, "Faster"), (Act.TryAgain, "Try again"), (Act.Leave, "Back to the VAB") };
 
         private BuiltRocket _rocket = null!;
         private FlyingModel[] _models = null!;
         private bool _fast;
+        private Timeline _timeline = null!;
+
+        protected override string Title => _rocket.Name;
 
         public BuiltLaunch Launch { get; private set; } = null!;
         protected override HandControls Pilot => Launch.Hands;
@@ -41,6 +44,7 @@ namespace SpaceRace.Building
 
         protected override FlightView NewView()
         {
+            _timeline = new Timeline(Array.Empty<Milestone>());
             Launch = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.Homebase);
             return new BuiltView(new BuiltClock(Launch), _models, Scenery);
         }
@@ -66,14 +70,16 @@ namespace SpaceRace.Building
         protected override void DrawInstruments()
         {
             BuiltFlight rocket = Launch.Rocket;
-            double bottom = Ascent.Periapsis(rocket);
             var (left, full) = rocket.Supply;
-            string more = $"Engines  {(rocket.State.EngineOn ? Instruments.Throttle(rocket) : rocket.Burning ? "solid boosters only" : "off")}\nStage  {rocket.State.NextStage} / {rocket.Built.StageCount}\n"
-                + $"Path tops out at  {Instruments.Distance(Math.Max(Ascent.Apoapsis(rocket), 0))}\nPath bottoms out  {(bottom < 0 ? "underground" : "at  " + Instruments.Distance(bottom))}";
-            if (!rocket.Guided) more += "\nNothing aboard to steer it";
-            Instruments.Readouts(rocket, left, full, more + (_fast ? FastText : ""));
-            Instruments.Keys(Keys);
-            Instruments.Message(Message(rocket));
+            double now = SecondsIn ?? 0;
+            Overlay.Left.Show(rocket, "ROCKET", rocket.Guided ? "" : "NO GUIDANCE", true);
+            Overlay.Left.Mark(rocket, null);
+            Overlay.Left.Fuel(full > 0 ? left / full : -1, null);
+            Overlay.Path.style.display = DisplayStyle.Flex;
+            Overlay.Path.Show(rocket);
+            Overlay.Timeline.Show(_timeline.Read(rocket, now), now, _fast ? FastText : "");
+            Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, Keys));
+            Overlay.Message(Message(rocket));
         }
 
         private static string Message(BuiltFlight rocket)

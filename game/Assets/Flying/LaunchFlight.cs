@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Menus;
@@ -26,6 +29,12 @@ namespace SpaceRace.Flying
         private RocketModel _upper = null!, _booster = null!;
         private LaunchPanel _panel = null!;
         private bool _fast;
+        private Timeline _timeline = null!;
+        private IReadOnlyList<Milestone> _plan = Array.Empty<Milestone>();
+        private Task<IReadOnlyList<Milestone>>? _planning;
+        private readonly CancellationTokenSource _stopPlanning = new CancellationTokenSource();
+
+        protected override string Title => _contract?.Name ?? "Practice launch";
         private Act _askedAbout;
         private double _askedUntil;
 
@@ -40,12 +49,18 @@ namespace SpaceRace.Flying
             _upper = new RocketModel(_rocket, Paints);
             _booster = new RocketModel(_rocket.Alone(0), Paints);
             _panel = new LaunchPanel(GroundSite.Homebase, _contract);
+            double orbit = _contract?.Orbit ?? PracticeOrbit;
+            LoadingScreen.WaitFor(() => _planning == null);
+            _planning = Task.Run(() => Timeline.PlanFor(_rocket, orbit, _stopPlanning.Token));
             Begin(45);
         }
+
+        private void OnDestroy() => _stopPlanning.Cancel();
 
         protected override FlightView NewView()
         {
             _panel.Restart();
+            _timeline = new Timeline(_plan);
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
             Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
             return new MissionView(new MissionClock(Mission), _upper, _booster, Scenery);
@@ -91,7 +106,7 @@ namespace SpaceRace.Flying
             else CareerGame.Leave();
         }
 
-        protected override double? SecondsIn => SinceIgnition(Mission!.Upper, Mission.Time);
+        protected override double? SecondsIn => Mission!.Time - Timeline.Start(Mission.Upper);
         protected override bool CanStartAgain => _contract == null || OnThePad || !Paid;
         protected override string StartAgainNote => _contract == null || OnThePad ? "" : $"New rocket, {Instruments.Dollars(CareerGame.Career!.Last!.Cost)}";
         protected override string LeaveNote => _contract == null || Mission!.Over ? "" : OnThePad ? "Full refund" : "Loses this rocket";
@@ -147,11 +162,18 @@ namespace SpaceRace.Flying
             return boosterWaits && upperWaits;
         }
 
-        protected override void DrawMarks() => _panel.DrawMarks(View, Mission!, Instruments);
+        protected override void DrawMarks() => _panel.DrawMarks(View, Mission!);
 
         protected override void DrawInstruments()
         {
-            if (Mission != null) _panel.Write(Mission, Instruments, _fast ? FastText : "", Question);
+            if (_planning != null && _planning.IsCompleted)
+            {
+                _plan = _planning.GetAwaiter().GetResult();
+                _planning = null;
+                _timeline = new Timeline(_plan);
+            }
+            _timeline.Watch(Mission!.Upper, Mission.Booster);
+            _panel.Write(Mission, _timeline, Overlay, _fast ? FastText : "", Question);
         }
     }
 }

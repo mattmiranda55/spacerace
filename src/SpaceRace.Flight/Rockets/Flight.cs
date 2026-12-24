@@ -114,6 +114,8 @@ namespace SpaceRace.Flight
         public virtual bool Burning => _state.EngineOn;
         /// <summary>How many engines are burning.</summary>
         public virtual int EnginesLit => !_state.EngineOn ? 0 : _state.LandingEngines ? Engine!.LandingEngines : Engine!.Engines;
+        /// <summary>Every engine there is to see from below, for a picture of them.</summary>
+        public virtual IReadOnlyList<Bell> Bells => Rocket.Bells(_state.Stage, _state.EngineOn, _state.LandingEngines);
         /// <summary>What they push with, going by what the engines are rated at.</summary>
         public virtual double RatedPush => _state.EngineOn ? Engine!.Thrust * Lit(Engine) * RealThrottle(Engine) : 0;
 
@@ -436,6 +438,9 @@ namespace SpaceRace.Flight
             _state.TurnRate = _state.Attitude.InverseRotate(Body.Spin);
         }
 
+        /// <summary>How it last met the ground, in m/s and radians.</summary>
+        public (double down, double drift, double tilt) Touch { get; private set; }
+
         private void CheckGround()
         {
             Vec3d up = CelestialBody.Up(_state.Position);
@@ -447,6 +452,7 @@ namespace SpaceRace.Flight
             double drift = speed.Without(up).Length;
             double tilt = Vec3d.Angle(Nose, up);
             LegSpec? legs = Legs;
+            Touch = (down, drift, tilt);
             string how = (legs != null && !LegsDown ? "legs not down, " : "") + FormattableString.Invariant(
                 $"{down:F1} m/s down, {drift:F1} m/s sideways, {tilt / Constants.Degree:F1} deg tilt");
             _state.EngineOn = false;

@@ -9,10 +9,9 @@ namespace SpaceRace.Flying
     /// <summary>What's on screen for a whole launch: the half being flown, how the other one is doing, and what to do next.</summary>
     public sealed class LaunchPanel
     {
-        private static string AssistKeys => $"{Name(Act.Up)}  light the engine\n{Name(Act.Down)}  stop the engine\n{Controls.Lean}  steer off the path\n";
-        private static string HandKeys => $"{Name(Act.Up)} / {Name(Act.Down)}  throttle up / down\n{Controls.Lean}  swing the nose\n";
-        private static string OtherKeys => $"{Name(Act.Autopilot)}  autopilot on or off\n{Name(Act.Assist)}  assist on or off\n{Name(Act.Faster)}  hold to go faster between burns\n";
-        private static string ContractKeys => $"{Name(Act.TryAgain)}  buy another rocket\nMouse  look, scroll to zoom\nEsc  pause\n{Name(Act.Sound)}  sound on or off\n{Name(Act.Leave)}  back to base";
+        private static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Engine on"), (Act.Down, "Engine off") }, HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
+            LetGo = { (Act.LetGo, "Next stage") }, Swap = { (Act.Swap, "Swap") }, Nothing = { },
+            OtherKeys = { (Act.Faster, "Faster"), (Act.Autopilot, "Autopilot"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Leave") };
 
         private readonly BoosterPanel _booster;
         private readonly Contract? _contract;
@@ -26,46 +25,59 @@ namespace SpaceRace.Flying
 
         public void Restart() => _booster.Restart();
 
-        public void DrawMarks(FlightView view, Mission mission, Instruments instruments)
+        public void DrawMarks(FlightView view, Mission mission)
         {
-            if (mission.Flown == MissionHalf.Booster) _booster.DrawMarks(view, instruments);
+            if (mission.Flown == MissionHalf.Booster) _booster.DrawMarks(view);
         }
 
-        public void Write(Mission mission, Instruments instruments, string fast, string question)
+        /// <param name="timeline">Belongs to this mission.</param>
+        /// <param name="fast">How many times faster it's going, or "".</param>
+        /// <param name="question">Shown instead of what to do next, unless it's "".</param>
+        public void Write(Mission mission, Timeline timeline, FlightOverlay overlay, string fast, string question)
         {
             bool goingUp = mission.Flown == MissionHalf.Upper;
-            string more = $"\n{(goingUp ? "Ascent" : "Landing")} assist  {(mission.Assist ? "on" : "off")}\nAutopilot  {(mission.Autopilot ? "on" : "off")}";
-            if (mission.Booster != null) more += "\n\n" + (goingUp ? HowBoosterIs(mission) : HowUpperIs(mission));
-            if (_contract != null) more += $"\n\nContract  {_contract.Name}, {Kilometers(_contract.Lowest)} to {Kilometers(_contract.Highest)} km";
-            if (goingUp) WriteAscent(mission, instruments, more + fast);
-            else _booster.Write(mission.Current, instruments, more + fast);
+            Flight.Flight upper = mission.Upper;
+            string flying = mission.Autopilot ? "AUTO" : mission.Assist ? "ASSIST" : "";
+            if (mission.Booster == null) WriteWhole(mission, overlay, flying);
+            else
+            {
+                _booster.Write(mission.Booster, overlay.Left, goingUp ? "AUTO" : flying, !goingUp);
+                WriteUpper(mission, overlay.Right, goingUp ? flying : "AUTO", goingUp);
+            }
 
-            string keys = goingUp ? $"{Name(Act.LetGo)}  let the next stage go\n" + (mission.Assist ? AssistKeys : HandKeys)
-                : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys;
-            instruments.Keys((mission.Booster == null ? "" : $"{Name(Act.Swap)}  fly the {(goingUp ? "booster" : Name(mission.Upper))}\n") + keys + OtherKeys + (_contract == null ? HandFlight.SharedKeys : ContractKeys));
-            instruments.Message(question != "" ? question : Message(mission));
+            double? start = Timeline.Start(upper);
+            double now = mission.Time - start ?? 0;
+            bool coasting = upper.State.Stage == 1 && !upper.State.EngineOn && upper.State.Phase == FlightPhase.Flying
+                && HighEnough(mission, Ascent.Apoapsis(upper)) && !Ascent.InOrbit(upper);
+            overlay.Timeline.Show(timeline.Read(upper, mission.Booster, now, coasting ? Ascent.SecondsToRounding(upper) : (double?)null), now, fast);
+
+            overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") },
+                goingUp ? mission.Assist ? AssistKeys : HandKeys : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys,
+                goingUp ? LetGo : Nothing, mission.Booster == null ? Nothing : Swap, OtherKeys));
+            overlay.Message(question != "" ? question : Message(mission));
         }
 
-        private static void WriteAscent(Mission mission, Instruments instruments, string more)
+        /// <summary>Before the booster is let go, it does the flying and the second stage waits.</summary>
+        private static void WriteWhole(Mission mission, FlightOverlay overlay, string tag)
         {
             Flight.Flight flight = mission.Upper;
-            FlightState state = flight.State;
-            double top = Ascent.Apoapsis(flight), bottom = Ascent.Periapsis(flight);
-            string readouts = "";
-            if (flight.Engine != null)
-                readouts += $"Engine  {Instruments.Throttle(flight)}{(Stopping(mission) ? ", stopping when the air is thin enough" : "")}\n";
-            readouts += $"Path tops out at  {Instruments.Distance(top)}\nPath bottoms out  {(bottom < 0 ? "underground" : "at  " + Instruments.Distance(bottom))}";
-            if (flight.Altitude < flight.Body.Air.Top) readouts += $"\nDynamic pressure  {Pressure(flight.Read().DynamicPressure)}";
-            if (state.Stage == 1 && !state.EngineOn && HighEnough(mission, top) && !Ascent.InOrbit(flight))
-                readouts += FormattableString.Invariant($"\nNext burn in  {Ascent.SecondsToRounding(flight):F0} s");
-            float end = instruments.Readouts(flight, readouts + more);
-            if (state.Stage == 0)
-                instruments.Bar(instruments.Line, end + instruments.Line * 0.5f, state.Propellant[0] / flight.Rocket.Stages[0].Propellant,
-                    mission.BoosterReserve, mission.BoosterReserve == Mission.ReserveToLand ? "Leave what's left of the line for the booster" : "Leave a little, so the engine doesn't run dry");
+            overlay.Left.Show(flight, "BOOSTER", tag, true);
+            overlay.Left.Mark(flight, null);
+            overlay.Left.HeightFoot(flight.State.Phase == FlightPhase.Flying ? Ascent.Apoapsis(flight) : (double?)null, null, null);
+            overlay.Left.Fuel(flight.State.Propellant[0] / flight.Rocket.Stages[0].Propellant, mission.BoosterReserve);
+            overlay.Right.Wait(flight, "STAGE 2", flight.Rocket.Bells(1));
         }
 
-        private static string Pressure(double pascals) => pascals < 1_000
-            ? FormattableString.Invariant($"{pascals:F0} Pa") : FormattableString.Invariant($"{pascals / 1000:F1} kPa");
+        private static void WriteUpper(Mission mission, CraftPanel panel, string tag, bool flown)
+        {
+            Flight.Flight flight = mission.Upper;
+            double full = flight.Rocket.Stages[flight.State.Stage].Propellant, bottom = Ascent.Periapsis(flight);
+            panel.Show(flight, flight.State.Stage == 1 ? "STAGE 2" : "SATELLITE", tag, flown);
+            panel.Mark(flight, mission.OrbitAltitude);
+            if (flight.State.Phase == FlightPhase.Crashed) panel.HeightFoot(null, null, null);
+            else panel.HeightFoot(Ascent.Apoapsis(flight), bottom > 0 ? bottom : (double?)null, null);
+            panel.Fuel(full > 0 ? flight.State.Propellant[flight.State.Stage] / full : -1, null);
+        }
 
         private static bool Stopping(Mission mission) => !mission.Autopilot && mission.Hands is LaunchHandPilot { Stopping: true };
 
@@ -77,27 +89,6 @@ namespace SpaceRace.Flying
         private static string Name(Act act) => Controls.Name(act);
 
         private static string Name(Flight.Flight upper) => upper.State.Stage switch { 0 => "rocket", 1 => "second stage", _ => "satellite" };
-
-        private string HowBoosterIs(Mission mission)
-        {
-            Flight.Flight booster = mission.Booster!;
-            if (booster.State.Phase == FlightPhase.Flying) return "Booster  " + Doing(booster);
-            return $"Booster  {(booster.State.Phase == FlightPhase.Crashed ? "crashed" : "landed")}, {Instruments.Distance(_booster.FromPad(booster))} from the middle of the pad";
-        }
-
-        private static string HowUpperIs(Mission mission)
-        {
-            string name = mission.Upper.State.Stage == 1 ? "Second stage" : "Satellite";
-            if (mission.Upper.State.Phase == FlightPhase.Crashed) return $"{name}  crashed";
-            return $"{name}  {(Ascent.InOrbit(mission.Upper) ? "in orbit" : Doing(mission.Upper))}";
-        }
-
-        private static string Doing(Flight.Flight flight)
-        {
-            double climbing = Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(flight.State.Position));
-            return $"engine {(flight.State.EngineOn ? "on" : "off")}, {Instruments.Distance(flight.Altitude)} up, " +
-                FormattableString.Invariant($"{(climbing < 0 ? "falling" : "climbing")} at {Math.Abs(climbing):F0} m/s");
-        }
 
         private string Message(Mission mission)
         {
@@ -155,7 +146,7 @@ namespace SpaceRace.Flying
                 return $"Stop the engine with {Name(Act.Down)} when the path tops out at 60 km.";
             }
             if (flight.Read().DynamicPressure < Ascent.ThinAir) return $"Press {Name(Act.LetGo)} to let the booster go.";
-            return "Let the booster go when dynamic pressure is below 800 Pa.";
+            return "Wait for the air to thin.";
         }
 
         private static string SecondStageHint(Mission mission)

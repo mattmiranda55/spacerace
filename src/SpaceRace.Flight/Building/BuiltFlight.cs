@@ -15,6 +15,7 @@ namespace SpaceRace.Flight
 
         public readonly BuiltRocket Built;
         private readonly List<BuiltFlight> _pieces = new List<BuiltFlight>();
+        private readonly List<double> _firedAt = new List<double>();
         private BuiltPiece _now;
 
         public BuiltFlight(BuiltRocket rocket, CelestialBody body, GroundSite site, double time = 0) : base(body, rocket.OnPad(site, time))
@@ -33,6 +34,9 @@ namespace SpaceRace.Flight
 
         /// <summary>Everything it has let go of, in order.</summary>
         public IReadOnlyList<BuiltFlight> Pieces => _pieces;
+
+        /// <summary>When each stage was fired, from the first.</summary>
+        public IReadOnlyList<double> StagesFiredAt => _firedAt;
 
         public bool Guided => _now.Guided;
         /// <summary>Halfway up what's left of it.</summary>
@@ -115,6 +119,17 @@ namespace SpaceRace.Flight
                 foreach (BuiltPiece.Motor motor in _now.Motors)
                     if (Burns(motor)) lit += State.LandingEngines ? motor.Spec.LandingEngines : motor.Spec.Engines;
                 return lit;
+            }
+        }
+
+        public override IReadOnlyList<Bell> Bells
+        {
+            get
+            {
+                var bells = new List<Bell>();
+                foreach (BuiltPiece.Motor motor in _now.Motors)
+                    if (motor.Free) Bell.Add(bells, motor.Spec, Built.Parts[motor.Part].Spec.Diameter, motor.Bottom.X, motor.Bottom.Z, Burns(motor), State.LandingEngines);
+                return bells;
             }
         }
 
@@ -312,6 +327,7 @@ namespace SpaceRace.Flight
         {
             if (State.Phase == FlightPhase.Crashed || State.NextStage >= Built.StageCount) return;
             IReadOnlyList<int> stage = Built.Stages[State.NextStage++];
+            _firedAt.Add(State.Time);
             HashSet<int> before = CanBurnNow();
             bool wasOn = State.EngineOn;
             var parted = new List<(BuiltFlight piece, Vec3d joint, Vec3d way)>();

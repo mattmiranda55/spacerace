@@ -1,10 +1,10 @@
 # Status
 
-**Now:** `0.6.0-alpha.7`, with solid boosters and more noses, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt builds something with the boosters, fins and side couplers and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.8`, with a flight screen like SpaceX's webcasts, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt flies with it and says what to change, then builds something with the boosters, fins and side couplers and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5`, `0.6.0-alpha.6` and `0.6.0-alpha.7`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5`, `0.6.0-alpha.6`, `0.6.0-alpha.7` and `0.6.0-alpha.8`.
 
 ## The VAB
 
@@ -36,6 +36,16 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - Not checked by a person: how the mouse feels, and scrolling on a trackpad.
 - A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. Three of seven runs went over the 11.1 ms limit, up to 17 ms. The Unity editor was busy during at least one of those, but it isn't proven to be the cause.
 
+## Flight screen
+
+Matt asked for as much of the SpaceX webcast overlay as possible: its engines, speed and distance displays, and the half-circle timeline. DESIGN.md says how it works. No person has flown with it yet.
+
+- It replaced all the text in the corners. Dynamic pressure isn't shown anymore, and neither are the kilograms of propellant or a contract's orbit limits.
+- The pad and landing signs lost their names. The ring is the pad and the cross is where the booster would land.
+- Several names on the timeline are hidden while their dots are close together, such as MECO next to STAGE SEP.
+- The practice launch loads about a second longer, because the autopilot flies it first for the timeline.
+- Screens narrower than 16:10 haven't been tried. The dials would run into the timeline at 4:3.
+
 ## Screens
 
 Matt picked the travel poster look from two rounds of drawings: the title with a typed career slip, settings in a panel at the side, and the first loading and pause screens.
@@ -44,7 +54,7 @@ Matt picked the travel poster look from two rounds of drawings: the title with a
 - Esc pauses. Leaving a flight says what it costs: nothing on the pad, the rocket once it's flying.
 - Settings: sound for everything, engines, wind and buttons, full screen, a frame limit, camera shake, mouse speed, keys, and separate switches for hints and assist. Matt wants to keep working on this screen.
 - It now starts in full screen. "Everything" starts at 80%, so the game is about 20% quieter than before.
-- Turning hints off hides the list of keys as well.
+- Turning hints off hides the list of keys as well. The list in flight leaves out the mouse, Esc, sound and the 1, 2 and 3 keys.
 - Keys 1, 2, 3 and Esc can't be changed.
 - The loading rocket flickered when frames came fast. Matt spotted it. Its shape was redrawn every frame and Unity sometimes showed a half-finished copy. The menu test now looks at every frame of three loads for that.
 
@@ -186,6 +196,8 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - With the display link, a limit of 60 on a 120 Hz screen draws about 1 frame in 11 a refresh early or late. It was 1 in 220 without. The default limit of 120 is fine. Unity's own 60 fps target was just as uneven, and skipping every second drawing broke the flight's time steps.
 - `0.6.0-alpha.6` had one full set of runs, on mains and in focus. Everything timed kept its slowest 1% at 8.3 ms.
 - `0.6.0-alpha.7` had one full set of runs, with the game's window behind others and never active. Everything timed kept its slowest 1% at 8.3 ms, except lifting off with side boosters: 20.8 ms, and the same in a run just before. The graphics chip took 9.6 ms a frame there, up from 6.2 in `0.6.0-alpha.6`. That rocket has none of the new parts. Whether being behind other windows makes it slower isn't known.
+- `0.6.0-alpha.8` had one full set of runs and a second VAB flight. Everything timed kept its slowest 1% at 8.3 ms, except lifting off with side boosters again: 20.8 ms both times, with 36 and 27 slow frames. `0.6.0-alpha.7` had 17 and 18. The slow frames come 2 to 7 s after the engines light, and the graphics chip takes 11 to 12 ms a frame on average there, against 3 to 4 in the other flights. How much of that is the new flight screen isn't known.
+- The career loop test now takes 106 s, because launches load longer.
 - Test windows open behind the others and never take focus or the mouse, because Matt works on the same computer.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
 - Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.

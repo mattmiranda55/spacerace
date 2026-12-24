@@ -1,0 +1,80 @@
+{
+  "Date": "2026-12-23 19:01",
+  "Version": "0.6.0-alpha.8",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Charging",
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1790,
+    "TooSlow": 0,
+    "Fps": 120.00104289887969,
+    "AverageMs": 8.333260910429436,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 8.3333337679505348,
+    "GpuMs": 3.3659669227110203,
+    "SlowAt": []
+  },
+  "Parting": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1626,
+    "TooSlow": 6,
+    "Fps": 119.55967598009964,
+    "AverageMs": 8.3640240056057618,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 19.044876098632813,
+    "GpuMs": 1.6821369926446725,
+    "SlowAt": [
+      0.78,
+      3.42,
+      3.43,
+      6.19,
+      6.2,
+      9.78
+    ]
+  },
+  "Landing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 5605,
+    "TooSlow": 4,
+    "Fps": 119.91550359442894,
+    "AverageMs": 8.3392052739247156,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 16.66666753590107,
+    "GpuMs": 2.6128213797116921,
+    "SlowAt": [
+      0.51,
+      3.29,
+      40.53,
+      45.53
+    ]
+  },
+  "WithPictures": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.0 m/s sideways, 2.3 deg tilt",
+    "LowestKm": 99.6675901923246,
+    "HighestKm": 99.799345924100834,
+    "BoosterFromPad": 3.4276264621583068,
+    "Seconds": 326.35999999999314,
+    "Worked": true
+  },
+  "Timed": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.1 m/s sideways, 2.3 deg tilt",
+    "LowestKm": 99.653076883572155,
+    "HighestKm": 99.772972760835543,
+    "BoosterFromPad": 1.8341863065166888,
+    "Seconds": 326.55999999999295,
+    "Worked": true
+  },
+  "EngineSoundLevel": 0.089326759959258636,
+  "WentFaster": true,
+  "KeysWork": true,
+  "LostFocus": false,
+  "Passed": true
+}

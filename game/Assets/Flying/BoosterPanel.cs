@@ -49,40 +49,34 @@ namespace SpaceRace.Flying
             _mark = new GroundSite(_mark.Latitude + (_landing.Latitude - _mark.Latitude) * part, _mark.Longitude + (_landing.Longitude - _mark.Longitude) * part);
         }
 
-        public void DrawMarks(FlightView view, Instruments instruments)
+        public void DrawMarks(FlightView view)
         {
             Flight.Flight flight = view.Flight;
             double now = view.Now.Time;
-            _marks.Pad(flight.Body.PointAbove(_pad, 0, now), view, instruments);
+            _marks.Pad(flight.Body.PointAbove(_pad, 0, now), view);
             if (flight.State.Phase != FlightPhase.Flying) return;
             Predict(flight, now);
-            if (_lands) _marks.Landing(flight.Body.PointAbove(_mark, 0, now), view, instruments);
+            if (_lands) _marks.Landing(flight.Body.PointAbove(_mark, 0, now), view);
         }
 
-        /// <summary>Writes the readouts. Call it after <see cref="DrawMarks"/>.</summary>
-        public void Write(Flight.Flight flight, Instruments instruments, string more)
+        /// <summary>Puts it on its side of the overlay. The mark on the dial is the height to start the landing burn.</summary>
+        /// <param name="flown">The player is with it, so <see cref="DrawMarks"/> knows where it would land.</param>
+        public void Write(Flight.Flight flight, CraftPanel panel, string tag, bool flown)
         {
-            FlightState state = flight.State;
-            bool flying = state.Phase == FlightPhase.Flying;
-            int engines = state.LandingEngines ? flight.Engine!.LandingEngines : flight.Engine!.Engines;
-            string legs = flight.LegsDown ? "down" : double.IsInfinity(state.LegsDownAt) ? "folded" : "unfolding";
-            string readouts = $"Engines  {(state.EngineOn ? $"{engines} lit at {Instruments.Throttle(flight)}" : $"off, {engines} ready")}\nLegs  {legs}";
-            bool low = flight.Altitude < BurnHeightBelow;
-            _burnHeight = low ? BoosterHandPilot.BurnHeight(flight) : 0;
-            if (flying)
-            {
-                readouts += _lands ? $"\nWould miss the pad by  {Instruments.Distance(_miss)}" : "\nWouldn't come down soon";
-                if (low && !state.EngineOn)
-                    readouts += $"\nStart landing burn at  {(double.IsInfinity(_burnHeight) ? "too heavy to stop" : Instruments.Distance(_burnHeight))}";
-            }
-            instruments.Readouts(flight, readouts + more);
+            bool flying = flight.State.Phase == FlightPhase.Flying;
+            _burnHeight = flown && flying && flight.Altitude < BurnHeightBelow ? BoosterHandPilot.BurnHeight(flight) : 0;
+            panel.Show(flight, "BOOSTER", tag, flown);
+            panel.Mark(flight, _burnHeight > 0 && !flight.State.EngineOn ? _burnHeight : (double?)null);
+            panel.HeightFoot(null, null, flown && flying && _lands ? _miss : flying ? (double?)null : FromPad(flight));
+            panel.Fuel(flight.State.Propellant[0] / flight.Rocket.Stages[0].Propellant, null);
         }
 
         /// <summary>How it landed or crashed and how far from the pad, or null if it hasn't yet.</summary>
         public string? Outcome(Flight.Flight flight)
         {
             string? outcome = Instruments.Outcome(flight);
-            return outcome == null ? null : $"{outcome}\n{Instruments.Distance(FromPad(flight))} from the middle of the pad.";
+            string away = $"{Instruments.Distance(FromPad(flight))} from the middle of the pad.";
+            return outcome == null ? null : flight.State.Phase == FlightPhase.Crashed ? $"{outcome} {away}" : $"{outcome.TrimEnd('.')}, {away}";
         }
 
         public double FromPad(Flight.Flight flight)
@@ -100,6 +94,7 @@ namespace SpaceRace.Flying
                 return _miss > 2_500 ? $"Hold {burn} to burn back until the yellow cross reaches the pad."
                     : flight.State.EngineOn ? $"Let go of {burn}." : $"Hold {faster} to go faster.";
             if (flight.State.EngineOn) return $"Keep holding {burn}. Steer onto the pad.";
+            if (double.IsInfinity(_burnHeight)) return "Too heavy to stop.";
             if (flight.Altitude > LongFallAbove) return $"Hold {faster} to go faster.";
             if (flight.Altitude > BurnHeightBelow || flight.FootAltitude > _burnHeight * 1.3) return "Steer the yellow cross onto the pad. Look down to see them both.";
             return flight.FootAltitude > _burnHeight * 1.1 ? $"Get ready to hold {burn}." : $"Hold {burn} now.";
