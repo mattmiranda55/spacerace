@@ -233,3 +233,17 @@ The small rocket takes after Electron, one of Matt's favorites: a black body 1.6
 ![On its stand](devlog/small-rocket-pad.jpg)
 ![Pulled apart into its sections](devlog/small-rocket-apart.jpg)
 ![Next to the mid-size rocket](devlog/small-rocket-beside-mid.jpg)
+
+## Large rockets, in Blender only (2026-12-24)
+
+The first large rocket followed Starship closely. Matt liked it but dropped it, because it looked too much like the real one to put in a game. From then on, models can take ideas from real rockets but shouldn't read as a copy of one.
+
+Four rough mockups came next, and Matt picked two of them: a single tapered booster and a cluster of tanks. Both got the red fins from the space plane mockup and no landing legs, because Matt wants the boosters caught at the tower. They have catch pins near the top, and brake panels that open on the way down. The single booster first had a red pointed nose. It now carries a ship like the cluster's, as wide as the booster's top and 40 m tall.
+
+Catching isn't in the game yet, and the tower still needs a design.
+
+![The four mockups, with the mid-size rocket for scale](devlog/large-rocket-ideas.jpg)
+![All the rockets at the same scale](devlog/large-rocket-lineup.jpg)
+![The single booster on its way down](devlog/large-rocket-lifter.jpg)
+![The tank cluster on its way down](devlog/large-rocket-cluster.jpg)
+![The cluster ship's cargo door](devlog/large-rocket-cargo.jpg)

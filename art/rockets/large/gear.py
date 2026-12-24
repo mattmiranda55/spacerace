@@ -70,3 +70,7 @@ def cargo_bay(name, line, a0, a1, z0, z1, roof, spots):
         for i in (-.56, .56):
             for j in (-.955, .955): rod('Tension rod', (x + i, y + j, floor + .1), (x + i, y + j, floor + .47 + .222 * count), .024, red, 14)
     return c
+def ship_skin(cuts, door):
+    """The ship's paint, in stretches, with the door left out. The outline comes from line and f, as they stand when this is called."""
+    low = line[0][1]
+    for high, m in cuts: part = [(f(low), low)] + [p for p in line if low < p[1] < high] + [(f(high), high)]; plates('Ship', part, m, gap=door); low = high

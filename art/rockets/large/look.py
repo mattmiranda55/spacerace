@@ -28,7 +28,7 @@ piece('cluster unloading'); wide_ship_at(T((0, 0, -9)), 1.)
 for at, a, b in (((-4.2, -9.2, 1.2), 14, 8), ((-7.6, -10.6, -.6), 34, -12)): copy(bpy.data.collections['Satellite plate packed'], T(at) @ turned('Z', a) @ turned('X', b))
 VIEWS = {
     'all': (camera('all', (-6, -262, -6), (-4, 0, 41), 50), 'all', (2200, 1500), None),
-    'lifter': (camera('lifter', (46, -160, -4), (0, 0, 44.5), 50), 'lifter ready', (1400, 1800), None),
+    'lifter': (camera('lifter', (46, -160, -4), (0, 0, 41), 52), 'lifter ready', (1400, 1800), None),
     'cluster': (camera('cluster', (46, -160, -4), (0, 0, 39.5), 53), 'cluster ready', (1400, 1800), None),
     'lifter engines': (camera('lifter engines', (9, -19, -21), (0, 0, 1.2), 34), 'lifter whole', (1920, 1080), (8, (.35, -.15, .92))),
     'cluster engines': (camera('cluster engines', (9, -23, -24), (0, 0, 1.2), 34), 'cluster whole', (1920, 1080), (8, (.35, -.15, .92))),

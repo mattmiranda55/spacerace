@@ -1,4 +1,4 @@
-"""The heavy lifter: a tapered booster with eight engines, and a ship with a rounded body and a red nose."""
+"""The heavy lifter: a tapered booster with eight engines, and a round-nosed ship of the same width as the booster's top."""
 FINS = (28, 118, 208, 298)  # Where the fins, and the catch pins above them, sit round the body.
 line = [(7.15, 0)] + smooth_line([(7.10, 1.5), (6.50, 13), (5.60, 30), (5.00, 45), (4.80, 54)]) + [(4.80, 58)]; f = wide_at(line); skin_ = wall_of(line); R = 5.4; LIFT_TOP = 58.
 lift_fin = steer_fin('lifter fin', f, 12.2, 23.5, 11.0, 4.2); lift_leaf = leaf('lifter brake', f, 24, 44.6, 50.2)
@@ -20,21 +20,16 @@ def lifter_booster(name, open_):
     return c
 lift_down, lift_brake = lifter_booster('lifter booster', 0), lifter_booster('lifter booster braking', 52)
 
-DOOR = (-127.5, -52.5, 6.4, 15.4)
-line = [(4.80, 0), (4.80, 2.2)] + smooth_line([(4.82, 3.2), (5.20, 11), (5.10, 20), (4.45, 29), (3.10, 37), (1.60, 43), (.28, 46.5)]); line = lined(line, *DOOR[2:]); f = wide_at(line); skin_ = wall_of(line); R = 5.2
-lift_ship = library('lifter ship')
-def ship_skin(cuts, door):
-    """The ship's paint, in stretches, with the door left out."""
-    low = line[0][1]
-    for high, m in cuts: part = [(f(low), low)] + [p for p in line if low < p[1] < high] + [(f(high), high)]; plates('Ship', part, m, gap=door); low = high
-ship_skin([(1.6, plain_steel), (4.2, poppy), (37.4, cream), (46.45, poppy)], DOOR); tail(4.8, 3.5, 4, 2.45, .95)
-lathe('Nose collar', [(.40, 45.9), (.46, 46.2), (.30, 46.75), (.14, 46.9), (.10, 47.3), (.0005, 47.3)], plain_steel, 40); rod('Nose probe', (0, 0, 47.2), (0, 0, 50.2), .075, plain_steel); rod('Nose probe tip', (0, 0, 50.1), (0, 0, 50.7), .035, poppy)
-for z in (4.2, 17.3, 28.6, 37.4): joint(skin_, f, z, 120)
-for z, off in ((24.0, 0), (20.6, 7.5)): portholes(skin_, z, [15 * k + off for k in range(24)], .46)
-thrusters(skin_, 31.2, (-145, -35, 35, 145)); thrusters(skin_, 3.0, (-145, -35, 35, 145)); channel(-34, 5.0, 17.0, skin_, .45, .2); channel(-146, 5.0, 17.0, skin_, .45, .2)
-for a, z, w, h in ((-20, 10, .9, 1.3), (-160, 10, .9, 1.3), (-90, 34.4, .8, .8)): hatch(a, z, w, h, skin_)
-lift_door, place_lift_door = cargo_door('lifter door', line, *DOOR, 118); emblem(-90, 10.9, 3.2, letter, cream, lifted(skin_))
-lift_bay = cargo_bay('lifter bay', line, *DOOR, 16.8, [(i * 1.40, j * .98) for i in (-1, 1) for j in (-1, 1)])
+DOOR = (-127.5, -52.5, 6.0, 17.0)
+line = [(4.8, 0), (4.8, 28)] + smooth_line([(4.8, 28.8), (4.57, 32.5), (3.58, 36.6), (1.98, 39.1), (.1, 40)]); line = lined(line, *DOOR[2:]); f = wide_at(line); skin_ = wall_of(line); R = 4.8
+lift_ship = library('lifter ship'); ship_skin([(2.6, plain_steel), (18.6, cream), (20.8, poppy), (39.95, cream)], DOOR); tail(4.8, 3.5, 4, 2.45, .95)
+for z in (2.6, 18.6, 24.8, 30.6): joint(skin_, f, z, 120)
+portholes(skin_, 27.4, [15 * k for k in range(24)], .46); portholes(skin_, 23.2, [15 * k + 7.5 for k in range(24)], .46)
+thrusters(skin_, 32.2, (-145, -35, 35, 145)); thrusters(skin_, 1.4, (-145, -35, 35, 145)); channel(-36, 4.4, 17.8, skin_, .45, .2); channel(-144, 4.4, 17.8, skin_, .45, .2)
+for a, z, w, h in ((-20, 10, .9, 1.3), (-160, 10, .9, 1.3), (-90, 34.6, .8, .8)): hatch(a, z, w, h, skin_)
+lathe('Nose cap', [(.62, 39.6), (.65, 39.85), (.38, 40.1), (.0005, 40.2)], plain_steel, 40)
+lift_door, place_lift_door = cargo_door('lifter door', line, *DOOR, 118); emblem(-90, 11.5, 3.1, letter, cream, lifted(skin_))
+lift_bay = cargo_bay('lifter bay', line, *DOOR, 18.4, [(i * 1.40, j * .98) for i in (-1, 1) for j in (-1, 1)])
 def lifter_ship_at(at, open_=0.):
     copy(lift_ship, at); place_lift_door(at, open_)
     if open_: copy(lift_bay, at)
