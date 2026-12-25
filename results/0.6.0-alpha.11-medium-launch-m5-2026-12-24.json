@@ -1,0 +1,83 @@
+{
+  "Date": "2026-12-24 18:49",
+  "Version": "0.6.0-alpha.10",
+  "Machine": "Apple M5, Mac17,2, 16 GB",
+  "OperatingSystem": "Mac OS X 27.2.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 2146,
+    "TooSlow": 2,
+    "Fps": 119.83317297088878,
+    "AverageMs": 8.344934672162367,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 20.8320003002882,
+    "GpuMs": 4.6789829527674174,
+    "SlowAt": [
+      14.94,
+      15.14
+    ]
+  },
+  "Parting": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1634,
+    "TooSlow": 6,
+    "Fps": 119.56182457544756,
+    "AverageMs": 8.3638736992422373,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 17.842546105384827,
+    "GpuMs": 3.0940842003360696,
+    "SlowAt": [
+      0.38,
+      2.26,
+      3.01,
+      5.77,
+      9.4,
+      11.67
+    ]
+  },
+  "Landing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 6810,
+    "TooSlow": 4,
+    "Fps": 119.93037558424294,
+    "AverageMs": 8.3381711691344442,
+    "Slowest1PercentMs": 8.3333337679505348,
+    "SlowestMs": 18.384331837296486,
+    "GpuMs": 2.6621717388607946,
+    "SlowAt": [
+      1.01,
+      3.75,
+      6.42,
+      7.08
+    ]
+  },
+  "WithPictures": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.1 m/s sideways, 0.1 deg tilt",
+    "LowestKm": 99.841290002029965,
+    "HighestKm": 99.885182790435152,
+    "BoosterFromPad": 3.4471547318547304,
+    "Seconds": 345.31999999997589,
+    "Worked": true
+  },
+  "Timed": {
+    "Upper": "Satellite in orbit",
+    "Booster": "Landed: 2.0 m/s down, 0.1 m/s sideways, 0.1 deg tilt",
+    "LowestKm": 99.745860512514952,
+    "HighestKm": 99.873627220198983,
+    "BoosterFromPad": 1.4909567597117677,
+    "Seconds": 346.69999999997464,
+    "Worked": true
+  },
+  "EngineSoundLevel": 0.079890468945363224,
+  "WentFaster": true,
+  "KeysWork": true,
+  "LostFocus": true,
+  "Passed": true
+}

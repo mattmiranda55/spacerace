@@ -23,6 +23,9 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - The booster lands on its own pad 150 m north of the launch pad, on one engine of its nine. All nine at their lowest would push with about seven times its weight.
 - The player can swap between the two halves at any moment. The autopilot flies the other one, and takes over from wherever it was left.
 - On the way up, burns start with one press and stop with another. With the assist on, the first stage waits to stop until the air is thin enough, because in thicker air it always tumbles.
+- Two launchers come ready made: the satellite launcher, 1.6 m wide, and the medium launcher, 4.6 m wide. The medium one's nose is two halves that swing open, let the second stage out and shut again. It never comes off, so the booster lands with it, and there's no fairing to drop.
+- The booster holds still until its nose is shut, or it would hit the stage that's leaving.
+- Landing steers by how long the rocket takes to turn. A long booster answers later, so both the autopilot and the assist correct it more slowly and get it slow higher up.
 - The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
 - Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs, 8 for folding ones, which have to be down), 3 m/s sideways, 10 degrees of tilt.
 
@@ -84,6 +87,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - The launch site is a made-up space coast in North Carolina, where the game is made: Outer Banks dunes, sea oats, pines, sand fences, and a lighthouse with a black and white spiral.
 - Blender scripts in `art/` make the models, and Unity draws them with one shader that mixes two colors by noise. The sky and the film look are pictures saved from Blender, so Unity does no work for clouds. The scripts are the source: change them and export again, don't edit the exported files.
 - Every rocket part has its own model, made to stack with any other. Folded landing legs double as tail fins. A new part in `data/parts.json` needs a model in `art/outer-banks/parts.py`, or the game stops with an error.
+- Parts for the 4.6 m rocket live in `art/outer-banks/wide_parts.py`. They're lighter copies of the approved models in `art/rockets/mid`, so a change to the look goes into both.
 - It's always late afternoon under the camera, all the way round the planet. The sky, its light and the haze are worked out from the camera's height, so the air turns bluer on the way up and black with stars in space.
 - The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
 - The first launch pad works like a Falcon 9's. Two stacks beside the rocket pour water onto the pad from the start of the countdown, and a trench carries the exhaust out of one side as a white cloud. Rockets the size of Starship will get a raised ring on legs, like Starbase's. The trench's and stacks' places are written down twice, in `LaunchPad.cs` and `art/outer-banks/scene.py`, so change both.
@@ -140,6 +144,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.8` | Flight screen laid out like a launch webcast, with a timeline |
 | `0.6.0-alpha.9` | Smoke that's cheaper to draw |
 | `0.6.0-alpha.10` | Water deluge, flame trench, countdown and a landing pad |
+| `0.6.0-alpha.11` | A mid-size launcher, 4.6 m wide, with a nose that opens and stays on |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

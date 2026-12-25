@@ -259,3 +259,16 @@ Matt saw that the booster's open brake panels were in the way of the arms. A che
 ![Coming down between the open arms](devlog/catch-tower-coming-down.jpg)
 ![Panels folded, arms closing](devlog/catch-tower-arms-closing.jpg)
 ![Held by its pins](devlog/catch-tower-held.jpg)
+
+## 0.6.0-alpha.11: the mid-size rocket flies (2026-12-24)
+
+The mid-size rocket left Blender and went into the game. It has 13 new parts, all 4.6 m wide, and a stock design called the medium launcher. It can be built in the VAB, or picked under Practice for a whole launch or a booster landing.
+
+When the first stage is done, the nose swings open in two halves, the second stage flies out from between them, and the nose shuts again. Then the booster turns round and comes home with it still on.
+
+The booster is much longer than the small one and answers later, so the old landing swayed on the way down and set it down leaning. It now steers more slowly the longer the rocket is. The VAB had to grow too, because the rocket was taller than the hall.
+
+![In the bigger VAB](devlog/0.6.0-alpha.11-vab.jpg)
+![Lifting off](devlog/0.6.0-alpha.11-lift-off.jpg)
+![The second stage leaves through the open nose](devlog/0.6.0-alpha.11-nose-open.jpg)
+![Touching down with the nose shut](devlog/0.6.0-alpha.11-landing.jpg)

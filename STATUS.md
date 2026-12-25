@@ -1,10 +1,10 @@
 # Status
 
-**Now:** `0.6.0-alpha.10`, with a launch pad like a Falcon 9's: water, a flame trench, a countdown and a separate landing pad, timed on an M5 MacBook Pro (2026-12-23). **Next:** Matt flies with it and says what to change, then builds something with the boosters, fins and side couplers and says what's wrong. Then more parts and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.11`, with a mid-size launcher whose nose opens and stays on, timed on an M5 MacBook Pro (2026-12-24). **Next:** Matt flies it and says what to change. Then the heavy lifter and its catch tower go into the game. After those, parachutes, adapters and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
-**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5`, `0.6.0-alpha.6`, `0.6.0-alpha.7`, `0.6.0-alpha.8`, `0.6.0-alpha.9` and `0.6.0-alpha.10`.
+**Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5`, `0.6.0-alpha.6`, `0.6.0-alpha.7`, `0.6.0-alpha.8`, `0.6.0-alpha.9`, `0.6.0-alpha.10` and `0.6.0-alpha.11`.
 
 ## The VAB
 
@@ -32,7 +32,7 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - In the split view, boosters come off to the left and right. With three or more, some still stand behind each other.
 - The push for its weight isn't shown anymore, and neither is what a part weighs or costs on its own.
 - The hall is made of plain boxes in code. It gets modeled in Blender once Matt likes how it works.
-- Every part but the small side ones is 1.6 m wide. Wider and narrower ones are still to come, and so are parachutes and adapters.
+- Parts come in two widths, 1.6 m and 4.6 m, and nothing joins the two yet. Adapters and parachutes are still to come.
 - Not checked by a person: how the mouse feels, and scrolling on a trackpad.
 - A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. Three of seven runs went over the 11.1 ms limit, up to 17 ms. The Unity editor was busy during at least one of those, but it isn't proven to be the cause.
 
@@ -52,7 +52,7 @@ Matt asked for a deluge and picked the Falcon 9 way of doing it from launch phot
 Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only, in `art/crew-cabin/`. Run `build.py` from Blender to make it.
 
 - The suits wait for a new design from Matt.
-- It's about 4.6 m across and 9.3 m tall with its trunk. Rockets in the game are 1.6 m across, so it needs wider parts before it can fly.
+- It's about 4.6 m across and 9.3 m tall with its trunk. The 4.6 m parts are in the game now, so it has something to ride on.
 - It hasn't been cut down for the game. No triangle count or frame time yet.
 
 ## Satellites
@@ -76,12 +76,27 @@ Rough room each needs in a fairing, packed:
 
 Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of Falcon 9 and Neutron, and a large one of our own. The first large one looked too much like Starship, so Matt dropped it: models take ideas from real rockets but must not read as a copy of one. The files live in `art/rockets/`, one folder each, with shared tools beside them. Build the crew cabin and the satellites first, then `mid/build.py`, `small/build.py` and `large/build.py`.
 
-- **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. That needs tuning in the game.
+- **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. It's in the game, see below.
 - **Small:** look approved. 1.6 m wide like the parts in the game now, about 26 m tall. Landing legs stay a part you add in the VAB.
 - **Large:** look approved. The heavy lifter is about 98 m tall, with eight engines and a 9.6 m wide ship. It has no legs: the tower catches the booster by four pins near its top, and four brake panels open on the way down. The game has no catching yet.
 - **Catch tower:** look approved. `art/tower/build.py` makes the red gantry and the raised pad, and needs the large rocket built first. A catch goes in this order: arms open, brake panels fold, arms close, the booster settles on its pins, the carriage lowers it. The arms can't stack the ship yet, because it has no pins to lift by. `art/tower/ideas/build.py` holds the three rough versions.
 - **Mockups:** `ideas/build.py` holds the four rough shapes Matt chose from.
-- None of this has been cut down for the game.
+- Only the mid-size rocket has been cut down for the game.
+
+## Medium launcher
+
+The mid-size rocket is in the game as a stock design, `OR-2`: 68.9 m tall, 86.4 t, with 8 t of satellites.
+
+- Fly it from Practice (Whole launch or Booster landing, then Medium launcher), or open it in the VAB.
+- On autopilot it reaches a 99.6 km orbit and lands its booster 1.1 m from the middle of the pad. Forty landings from different starts all worked, with the worst miss at 1.3 m.
+- A pretend player with the assist on landed all of 100 tries, 2.5 m off on average and 5.8 m at worst. The small booster lands 2.1 m off on average.
+- **Matt hasn't flown it yet.** Weights, pushes and prices are our own guesses at what a rocket this size would have.
+- The landing pad is 34 m across and this booster's feet stand much wider, so there's less room for a miss than with the small one.
+- The tower is half as tall as this rocket, and its arms stand back instead of reaching it.
+- The nose only opens when the stage below it lets go. In the VAB there's no way to see it open.
+- Contracts still use the small launcher only.
+- There's no capsule version yet. The model exists in Blender.
+- The VAB hall grew from 80 to 160 m across and from 62 to 92 m high. It's still made of plain boxes. The heavy lifter won't fit in it.
 
 ## Flight screen
 
@@ -246,6 +261,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - `0.6.0-alpha.8` had one full set of runs and a second VAB flight. Everything timed kept its slowest 1% at 8.3 ms, except lifting off with side boosters again: 20.8 ms both times, with 36 and 27 slow frames. `0.6.0-alpha.7` had 17 and 18. The slow frames come 2 to 7 s after the engines light, and the graphics chip takes 11 to 12 ms a frame on average there, against 3 to 4 in the other flights. It was the dust: see the next line.
 - `0.6.0-alpha.9` fixed the slow lift-off with side boosters. With the smoke hidden, the graphics chip took about 4 ms there. With it, up to 17. Hiding the flames, their light or the flight screen made no clear difference. In a full set of runs and a second VAB flight, all on battery, the slowest 1% of that lift-off was 8.3 ms both times, with 0 and 3 slow frames. Everything else timed was at 8.3 ms too, except the solid boosters in the second VAB flight: 11.5 ms and 13 slow frames, against 1 in the full set.
 - `0.6.0-alpha.10` had one full set of runs, on battery and in the background. Everything timed kept its slowest 1% at 8.3 ms, with the water and the trench cloud drawn. An earlier build of it once took 17.7 ms while the stages parted, with 25 slow frames, while other things ran on the computer. It didn't come back in the two launches after that.
+- `0.6.0-alpha.11` had one full set of runs with the small launcher and one each of the medium launcher's VAB, launch and landing, on battery. Everything timed kept its slowest 1% at 8.3 ms. The VAB flight and the medium launch lost focus. The medium launch and landing ran on a build still numbered `0.6.0-alpha.10`, and only the VAB hall, its camera and the number changed after it.
 - The career loop test now takes 106 s, because launches load longer.
 - Test windows open behind the others and never take focus or the mouse, because Matt works on the same computer.
 - Every flight still has a few frames that miss a refresh, and one hopper run had a single frame of 91 ms.
