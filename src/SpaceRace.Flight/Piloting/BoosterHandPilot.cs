@@ -53,6 +53,12 @@ namespace SpaceRace.Flight
         private void TurnBack(Flight flight)
         {
             FlightState s = flight.State;
+            // Turning while the upper stage is still in the nose would hit it.
+            if (flight.JawsOpen)
+            {
+                s.NoseTarget = flight.Nose;
+                return;
+            }
             Vec3d miss = Miss(flight);
             if (miss.Length > Close || _home.LengthSquared == 0) _home = miss.Without(CelestialBody.Up(s.Position)).Normalized;
             s.NoseTarget = _home + Stick(flight) * Math.Tan(HomeLean);
@@ -83,10 +89,10 @@ namespace SpaceRace.Flight
             flight.State.LandingEngines = true;
             flight.Ignite();
             flight.UnfoldLegs();
-            Vec3d drift = flight.SurfaceVelocity.Without(CelestialBody.Up(flight.State.Position));
-            double foot = Math.Max(flight.FootAltitude, 0);
-            Vec3d wanted = Stick(flight) * Math.Min(DriftSpeed, foot * 0.25);
-            Falling.Accelerate(flight, (wanted - drift) * 0.8, LandingLean);
+            double foot = Math.Max(flight.FootAltitude, 0), turn = Falling.TurnTime(flight);
+            // Squared, because a stick that is all or nothing sets a long rocket swaying.
+            Vec3d wanted = Stick(flight) * Math.Min(DriftSpeed / turn, foot * 0.2 / (turn * turn));
+            Falling.Accelerate(flight, (wanted - Falling.DriftSoon(flight)) * (0.7 / (turn * turn)), LandingLean);
             Falling.Brake(flight);
         }
     }

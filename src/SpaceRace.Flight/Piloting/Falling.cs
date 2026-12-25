@@ -9,8 +9,8 @@ namespace SpaceRace.Flight
         private const double FallSpeed = 200, RiseSpeed = 50, TooLowToTurnBack = 20_000;
         /// <summary>The share of full thrust a landing burn plans on, leaving some to correct with.</summary>
         private const double PlannedThrust = 0.8;
-        /// <summary>Height at which it should already be down to touchdown speed, leaving time to stop drifting.</summary>
-        private const double SlowBy = 8;
+        /// <summary>Meters above the ground by which it should be down to touchdown speed, for each second of turn time. That leaves time to stop drifting.</summary>
+        private const double SlowByPerSecond = 10;
         /// <summary>The most it's ever told to tilt at the ground, and how much more is fine for every meter above it.</summary>
         private const double LandingTilt = 2 * Constants.Degree, TiltPerMeter = 1.2 * Constants.Degree;
 
@@ -26,6 +26,24 @@ namespace SpaceRace.Flight
         /// it leans no further than it can straighten up from before it lands.
         /// </summary>
         public static void Accelerate(Flight flight, Vec3d total, double maxLean) => Lean(flight, total, maxLean, true);
+
+        /// <summary>Seconds a rocket takes to answer when it leans on its engine. The longer the rocket, the slower.</summary>
+        public static double TurnTime(Flight flight)
+        {
+            MassProperties mass = flight.Mass;
+            double arm = mass.Center - flight.Rocket.Stages[flight.State.Stage].GimbalHeight;
+            return Math.Sqrt(mass.PitchInertia / (mass.Mass * arm * Constants.StandardGravity));
+        }
+
+        /// <summary>Sideways speed by the time a new lean takes hold. Steering a long rocket by its speed right now makes it sway.</summary>
+        public static Vec3d DriftSoon(Flight flight)
+        {
+            Readings now = flight.Read();
+            Vec3d push = flight.Nose * (now.Thrust / now.Mass) + now.AirAcceleration;
+            return (flight.SurfaceVelocity + push * (TurnTime(flight) / 2)).Without(CelestialBody.Up(flight.State.Position));
+        }
+
+        private static double SlowBy(Flight flight) => SlowByPerSecond * TurnTime(flight);
 
         private static void Lean(Flight flight, Vec3d across, double maxLean, bool total)
         {
@@ -74,15 +92,15 @@ namespace SpaceRace.Flight
                 fallen += down * dt;
                 down -= braking * dt;
             }
-            return fallen + SlowBy;
+            return fallen + SlowBy(flight);
         }
 
         /// <summary>Seconds to the ground when braking evenly to that height and settling from there.</summary>
         public static double SecondsLeft(Flight flight)
         {
-            double foot = Math.Max(flight.FootAltitude, 0);
+            double slowBy = SlowBy(flight), foot = Math.Max(flight.FootAltitude, 0);
             double down = Math.Max(-Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(flight.State.Position)), TouchdownSpeed);
-            return 2 * Math.Max(foot - SlowBy, 0) / (down + TouchdownSpeed) + Math.Min(foot, SlowBy) / TouchdownSpeed;
+            return 2 * Math.Max(foot - slowBy, 0) / (down + TouchdownSpeed) + Math.Min(foot, slowBy) / TouchdownSpeed;
         }
 
         /// <summary>Sets the throttle so it reaches the ground at touchdown speed.</summary>
@@ -92,7 +110,7 @@ namespace SpaceRace.Flight
             Vec3d up = CelestialBody.Up(s.Position);
             double down = -Vec3d.Dot(flight.SurfaceVelocity, up);
             double mass = flight.Mass.Mass, gravity = flight.Body.Gravity(s.Position).Length;
-            double left = flight.FootAltitude - SlowBy;
+            double left = flight.FootAltitude - SlowBy(flight);
             double braking = left > 0.5 && down > TouchdownSpeed
                 ? (down * down - TouchdownSpeed * TouchdownSpeed) / (2 * left)
                 : 1.5 * (down - TouchdownSpeed);

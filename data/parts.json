@@ -37,11 +37,31 @@
     { "id": "lander_leg_16", "name": "Fixed lander leg", "kind": "leg", "diameter": 0.3, "length": 1.5, "mass": 42, "price": 800, "dragArea": 0.12,
       "leg": { "maxDescentSpeed": 10, "reach": 0.8 } },
     { "id": "folding_leg_16", "name": "Folding leg", "kind": "leg", "diameter": 0.25, "length": 2.5, "mass": 60, "price": 1500,
-      "leg": { "maxDescentSpeed": 8, "reach": 1.5, "unfoldTime": 2 } },
+      "leg": { "maxDescentSpeed": 8, "reach": 1.5, "unfoldTime": 2, "hinge": { "up": 0.3, "in": 0, "footOut": 0, "footHeight": 0.15 } } },
 
     { "id": "flat_bus_16", "name": "Flat satellite bus", "kind": "satellite", "diameter": 1.6, "length": 0.4, "mass": 100, "price": 5000, "thrusterTorque": 20 },
     { "id": "flat_antenna_16", "name": "Flat relay antenna", "kind": "satellite", "diameter": 1.6, "length": 0.2, "mass": 30, "price": 3500 },
     { "id": "camera_bus_16", "name": "Camera satellite", "kind": "satellite", "diameter": 1.6, "length": 0.8, "mass": 280, "price": 14000, "thrusterTorque": 30 },
-    { "id": "radar_bus_16", "name": "Radar satellite", "kind": "satellite", "diameter": 1.6, "length": 1.2, "mass": 530, "price": 24000, "thrusterTorque": 40 }
+    { "id": "radar_bus_16", "name": "Radar satellite", "kind": "satellite", "diameter": 1.6, "length": 1.2, "mass": 530, "price": 24000, "thrusterTorque": 40 },
+
+    { "id": "cluster_sl_46", "name": "Wide nine-engine cluster", "kind": "engine", "diameter": 4.6, "length": 4.5, "mass": 3000, "price": 190000,
+      "engine": { "thrust": 2340000, "ratedAt": "seaLevel", "ispSeaLevel": 285, "ispVacuum": 311, "minThrottle": 0.4, "gimbal": 6, "engines": 9, "landingEngines": 1 } },
+    { "id": "engine_vac_46", "name": "Wide vacuum engine", "kind": "engine", "diameter": 4.6, "length": 6.75, "mass": 700, "price": 45000,
+      "engine": { "thrust": 300000, "ratedAt": "vacuum", "ispSeaLevel": 192, "ispVacuum": 320, "minThrottle": 0.4, "gimbal": 6 } },
+    { "id": "tank_short_46", "name": "Wide short tank", "kind": "tank", "diameter": 4.6, "length": 5.8, "mass": 980, "price": 9000, "propellant": 8840 },
+    { "id": "tank_medium_46", "name": "Wide medium tank", "kind": "tank", "diameter": 4.6, "length": 11.6, "mass": 1960, "price": 17000, "propellant": 17680 },
+    { "id": "tank_long_46", "name": "Wide long tank", "kind": "tank", "diameter": 4.6, "length": 23.2, "mass": 3920, "price": 32000, "propellant": 35360 },
+    { "id": "decoupler_46", "name": "Wide stack decoupler", "kind": "decoupler", "diameter": 4.6, "length": 1.5, "mass": 900, "price": 12000 },
+    { "id": "jaws_46", "name": "Jaws nose", "kind": "decoupler", "diameter": 4.6, "length": 1.5, "mass": 1000, "price": 85000, "thrusterTorque": 60000, "dragCoefficient": 0.33,
+      "shell": { "mass": 1900, "length": 28.05, "noseLength": 5.7, "jaws": { "hinge": 14.05, "diameter": 5.9, "flareBottom": 4.7, "flareTop": 6.8 } } },
+    { "id": "release_ring_46", "name": "Wide release ring", "kind": "decoupler", "diameter": 4.6, "length": 0.4, "mass": 120, "price": 4000 },
+    { "id": "guidance_46", "name": "Wide guidance unit", "kind": "guidance", "diameter": 4.6, "length": 1, "mass": 600, "price": 22000, "thrusterTorque": 12000 },
+    { "id": "thrusters_46", "name": "Large thruster pod", "kind": "thrusters", "diameter": 0.4, "length": 0.74, "mass": 60, "price": 4000, "thrusterForce": 15000 },
+    { "id": "grid_fin_46", "name": "Large grid fin", "kind": "fin", "diameter": 0.4, "length": 2.42, "mass": 150, "price": 9000,
+      "gridFin": { "area": 3.6, "slope": 3, "maxAngle": 20, "dragArea": 0.85 } },
+    { "id": "folding_leg_46", "name": "Large folding leg", "kind": "leg", "diameter": 0.6, "length": 10.05, "mass": 400, "price": 14000,
+      "leg": { "maxDescentSpeed": 8, "reach": 2.2, "unfoldTime": 3,
+        "hinge": { "up": 2.58, "in": 0.8, "footOut": 0.6, "footHeight": 0.28, "strutUp": 8.68, "strutAlong": 9.18 } } },
+    { "id": "satellite_stack_46", "name": "Stack of 70 satellites", "kind": "satellite", "diameter": 4.6, "length": 7.9, "mass": 8000, "price": 350000, "thrusterTorque": 2000 }
   ]
 }

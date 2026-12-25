@@ -78,7 +78,7 @@ namespace SpaceRace.Flight
                     foreach (AroundEntry side in entry.Around)
                     {
                         PartSpec s = find(side.Part);
-                        placed.Add(new PlacedPart(s, stage, height, side.Count, (spec.Diameter + s.Diameter) / 2));
+                        placed.Add(new PlacedPart(s, stage, height + side.Up, side.Count, (spec.Diameter + s.Diameter) / 2));
                     }
                     height += spec.Length;
                 }
@@ -122,7 +122,7 @@ namespace SpaceRace.Flight
                     dry[s, f] = DryMass(left, f == 1);
                     shapes[s, f] = AeroShape.Of(left, stages[s].Bottom, f == 1);
                 }
-            return (placed, stages, placed.Any(p => p.Spec.Shell != null), dry, shapes);
+            return (placed, stages, placed.Any(p => p.Spec.Shell != null && p.Spec.Shell.Jaws == null), dry, shapes);
         }
 
         /// <summary>The air's view of the rocket from a stage up.</summary>
@@ -157,6 +157,9 @@ namespace SpaceRace.Flight
                 if (p.Stage == stage && p.Spec.Leg != null) lowest = Math.Min(lowest, p.Bottom - p.Spec.Leg.Reach);
             return lowest;
         }
+
+        /// <summary>Whether a stage has a nose that opens and stays on it.</summary>
+        public bool HasJaws(int stage) => Parts.Any(p => p.Stage == stage && p.Spec.Shell?.Jaws != null);
 
         public LegSpec? Legs(int stage) =>
             Parts.Where(p => p.Stage == stage && p.Spec.Leg != null && p.Count >= 3).Select(p => p.Spec.Leg).FirstOrDefault();
@@ -210,8 +213,8 @@ namespace SpaceRace.Flight
                 total = total.Plus(p.Offset > 0
                     ? MassProperties.Ring(mass, p.Offset, middle)
                     : MassProperties.Cylinder(mass, p.Spec.Diameter / 2, p.Spec.Length, middle));
-                if (fairing && p.Spec.Shell is ShellSpec shell)
-                    total = total.Plus(MassProperties.Tube(shell.Mass, p.Spec.Diameter / 2, shell.Length, p.Top + shell.Length / 2));
+                if (p.Spec.Shell is ShellSpec shell && (fairing || shell.Jaws != null))
+                    total = total.Plus(MassProperties.Tube(shell.Mass, (shell.Jaws?.Diameter ?? p.Spec.Diameter) / 2, shell.Length, p.Top + shell.Length / 2));
             }
             return total;
         }

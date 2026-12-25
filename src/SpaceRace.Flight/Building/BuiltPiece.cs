@@ -133,7 +133,7 @@ namespace SpaceRace.Flight
                 PartSpec spec = part.Spec;
                 _dry = _dry.Plus(MassProperties.Cylinder(spec.Mass, spec.Diameter / 2, spec.Length, part.Middle, part.Up));
                 if (state.Shells[i])
-                    _dry = _dry.Plus(MassProperties.Tube(spec.Shell!.Mass, spec.Diameter / 2, spec.Shell.Length, part.Pose.Point(new Vec3d(0, spec.Length + spec.Shell.Length / 2, 0)), part.Up));
+                    _dry = _dry.Plus(MassProperties.Tube(spec.Shell!.Mass, (spec.Shell.Jaws?.Diameter ?? spec.Diameter) / 2, spec.Shell.Length, part.Pose.Point(new Vec3d(0, spec.Length + spec.Shell.Length / 2, 0)), part.Up));
                 if (spec.Propellant > 0) tanks.Add((rocket.TankOf(i), new Tank(part)));
                 if (spec.Engine != null)
                 {

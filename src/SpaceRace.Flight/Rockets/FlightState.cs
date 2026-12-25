@@ -29,6 +29,8 @@ namespace SpaceRace.Flight
         public bool GridFinsOut;
         /// <summary>When folding legs are all the way down. Infinite until they're told to unfold.</summary>
         public double LegsDownAt = double.PositiveInfinity;
+        /// <summary>When the nose that stays on the booster last opened. Infinite until then.</summary>
+        public double JawsOpenedAt = double.PositiveInfinity;
         /// <summary>What the pilot asks for, 0 to 1. The engine can't go below its own minimum.</summary>
         public double Throttle = 1;
         /// <summary>Where the pilot wants the nose, in world axes. Zero leaves the rocket alone.</summary>

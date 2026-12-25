@@ -96,6 +96,9 @@ namespace SpaceRace.Flight
         /// <summary>Null without enough of them to stand on.</summary>
         public virtual LegSpec? Legs => Rocket.Legs(_state.Stage);
 
+        /// <summary>Something is still on its way out through the nose.</summary>
+        public bool JawsOpen => _state.Time >= _state.JawsOpenedAt && _state.Time < _state.JawsOpenedAt + JawsSpec.ShutAfter;
+
         public bool LegsDown => _state.Time >= _state.LegsDownAt || Legs?.UnfoldTime == 0;
 
         /// <summary>The bottom of the engines, on the rocket.</summary>
@@ -147,6 +150,7 @@ namespace SpaceRace.Flight
         {
             if (_state.Phase != FlightPhase.Flying || _state.Stage + 1 >= Rocket.Stages.Count) return null;
             CutOff();
+            if (Rocket.HasJaws(_state.Stage)) _state.JawsOpenedAt = _state.Time;
             Flight dropped = LowestStage();
             Vec3d before = Mass.Balance;
             _state.Propellant[_state.Stage] = 0;
@@ -417,7 +421,7 @@ namespace SpaceRace.Flight
         private bool StageHasShell()
         {
             foreach (Rocket.PlacedPart p in Rocket.Parts)
-                if (p.Stage >= _state.Stage && p.Spec.Shell != null) return true;
+                if (p.Stage >= _state.Stage && p.Spec.Shell != null && p.Spec.Shell.Jaws == null) return true;
             return false;
         }
 

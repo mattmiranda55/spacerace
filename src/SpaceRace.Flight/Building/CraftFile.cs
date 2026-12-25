@@ -69,7 +69,7 @@ namespace SpaceRace.Flight
                         for (int k = 0; k < side.Count; k++)
                         {
                             Quatd turn = Quatd.FromAxisAngle(Vec3d.UnitY, 2 * Math.PI * k / side.Count + Math.PI / 2);
-                            Vec3d at = part.Pose.At + turn.Rotate(Fit.Front) * ((spec.Diameter + own.Diameter) / 2);
+                            Vec3d at = part.Pose.At + new Vec3d(0, side.Up, 0) + turn.Rotate(Fit.Front) * ((spec.Diameter + own.Diameter) / 2);
                             parts.Add(new CraftPart(parts.Count + 1, own, part.Id, new Pose(at, turn), Quatd.Identity, set));
                         }
                     }

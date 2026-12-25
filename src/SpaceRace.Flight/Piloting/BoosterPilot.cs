@@ -9,8 +9,8 @@ namespace SpaceRace.Flight
     public sealed class BoosterPilot : IPilot
     {
         private const double MaxLean = 12 * Constants.Degree, LandingLean = 10 * Constants.Degree;
-        /// <summary>Below this, it only closes in on the pad as fast as it can still stop.</summary>
-        private const double SettleHeight = 12;
+        /// <summary>Below this many meters for each second of turn time, it only closes in on the pad as fast as it can still stop.</summary>
+        private const double SettleHeight = 15;
         /// <summary>Burns this much early, so there's time to correct.</summary>
         private const double BurnMargin = 1.1;
 
@@ -30,6 +30,12 @@ namespace SpaceRace.Flight
             switch (Now)
             {
                 case Step.TurnRound:
+                    // Turning while the upper stage is still in the nose would hit it.
+                    if (flight.JawsOpen)
+                    {
+                        s.NoseTarget = flight.Nose;
+                        break;
+                    }
                     flight.PutGridFinsOut();
                     // It can be handed over at any point.
                     if (Falling.PastTurningBack(flight))
@@ -97,13 +103,14 @@ namespace SpaceRace.Flight
 
         private static void Land(Flight flight, Vec3d toPad)
         {
-            Vec3d drift = flight.SurfaceVelocity.Without(CelestialBody.Up(flight.State.Position));
+            double turn = Falling.TurnTime(flight);
+            Vec3d drift = Falling.DriftSoon(flight);
             // Get to the pad with no sideways speed left, both at touchdown.
-            double seconds = Math.Max(Falling.SecondsLeft(flight), 4.5);
+            double seconds = Math.Max(Falling.SecondsLeft(flight), 5.6 * turn);
             Vec3d across = toPad * (6 / (seconds * seconds)) - drift * (4 / seconds);
             // For the last few meters, standing still matters more than the middle of the pad.
             double foot = Math.Max(flight.FootAltitude, 0);
-            if (foot < SettleHeight) across = ((toPad * 0.3).ClampedTo(foot * 0.25) - drift) * 0.8;
+            if (foot < SettleHeight * turn) across = ((toPad * (0.24 / turn)).ClampedTo(foot * 0.2 / turn) - drift) * (0.64 / turn);
             Falling.Accelerate(flight, across, LandingLean);
             Falling.Brake(flight);
         }

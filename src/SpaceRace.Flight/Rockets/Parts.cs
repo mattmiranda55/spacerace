@@ -75,6 +75,22 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double Reach { get; set; }
         /// <summary>Seconds to swing down. 0 means it's fixed and always down.</summary>
         public double UnfoldTime { get; set; }
+        /// <summary>Only for a leg that swings down. The part's length is from the hinge to the foot.</summary>
+        public HingeSpec? Hinge { get; set; }
+    }
+
+    /// <summary>How a folding leg is hung, for drawing it. Meters, in the part's own frame while the leg is folded up.</summary>
+    public sealed class HingeSpec
+    {
+        /// <summary>How high the hinge is above the part's bottom, and how far in from its axis toward the rocket.</summary>
+        [JsonProperty(Required = Required.Always)] public double Up { get; set; }
+        [JsonProperty(Required = Required.Always)] public double In { get; set; }
+        /// <summary>How far the foot stands out from the line up through the hinge.</summary>
+        [JsonProperty(Required = Required.Always)] public double FootOut { get; set; }
+        [JsonProperty(Required = Required.Always)] public double FootHeight { get; set; }
+        /// <summary>For a leg with a strut: its height on the rocket, and how far along the leg it holds. 0 for none.</summary>
+        public double StrutUp { get; set; }
+        public double StrutAlong { get; set; }
     }
 
     /// <summary>One flat fin.</summary>
@@ -115,12 +131,34 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double DragArea { get; set; }
     }
 
-    /// <summary>The part of a fairing that's thrown away in flight.</summary>
+    /// <summary>What a fairing closes over the parts above it. It's thrown away in flight, or it opens and stays.</summary>
     public sealed class ShellSpec
     {
         [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
         [JsonProperty(Required = Required.Always)] public double Length { get; set; }
         [JsonProperty(Required = Required.Always)] public double NoseLength { get; set; }
+        /// <summary>For one that opens like jaws when its part lets go, and shuts again once the stage inside has left.</summary>
+        public JawsSpec? Jaws { get; set; }
+    }
+
+    /// <summary>A nose that stays on the booster. Heights are from the bottom of the shell.</summary>
+    public sealed class JawsSpec
+    {
+        /// <summary>Where the jaws are hinged. Below it is a collar that doesn't move.</summary>
+        [JsonProperty(Required = Required.Always)] public double Hinge { get; set; }
+        /// <summary>How wide the nose is, and where it widens to that.</summary>
+        [JsonProperty(Required = Required.Always)] public double Diameter { get; set; }
+        [JsonProperty(Required = Required.Always)] public double FlareBottom { get; set; }
+        [JsonProperty(Required = Required.Always)] public double FlareTop { get; set; }
+
+        private const double Opens = 0.8, StaysOpen = 5, Shuts = 2.5;
+        /// <summary>Seconds from letting go until the jaws are shut again.</summary>
+        public const double ShutAfter = Opens + StaysOpen + Shuts;
+
+        /// <summary>How far open they are, from 0 to 1.</summary>
+        /// <param name="since">Seconds since the stage inside was let go. Negative before that.</param>
+        public static double Openness(double since) =>
+            Math.Clamp(Math.Min(since / Opens, (ShutAfter - since) / Shuts), 0, 1);
     }
 
     /// <summary>The flared bottom of a booster. Heights are from the bottom of the part.</summary>
@@ -158,6 +196,8 @@ namespace SpaceRace.Flight
     {
         [JsonProperty(Required = Required.Always)] public string Part { get; set; } = "";
         [JsonProperty(Required = Required.Always)] public int Count { get; set; }
+        /// <summary>Meters above the bottom of what they're on.</summary>
+        public double Up { get; set; }
     }
 
     /// <summary>Every known part and stock design. A misspelled or missing field is an error, not a silent zero.</summary>

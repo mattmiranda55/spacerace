@@ -37,14 +37,14 @@ namespace SpaceRace.Flight
         {
             int[] away = Sections.CutsFromLast(rocket);
             var splits = Sections.Cuts.GroupBy(cut => cut.Decoupler.Id).ToDictionary(cuts => cuts.Key, cuts => cuts.Min(cut => Math.Min(away[cut.Below], away[cut.Above])));
-            List<StageItem> items = rocket.Where(part => part.Spec.Engine != null || part.Spec.Shell != null || splits.ContainsKey(part.Id))
+            List<StageItem> items = rocket.Where(part => part.Spec.Engine != null || part.Spec.Shell != null && part.Spec.Shell.Jaws == null || splits.ContainsKey(part.Id))
                 .GroupBy(part => (part.Set == 0 ? -part.Id : part.Set, part.Spec)).Select(same => new StageItem(same.ToList())).ToList();
             var stages = new List<List<StageItem>>();
             for (int left = away.Max(); left >= 0; left--)
             {
                 stages.Add(items.Where(item => splits.TryGetValue(item.Parts[0].Id, out int split) && split == left)
                     .Concat(items.Where(item => item.Spec.Engine != null && away[Sections.Of(item.Parts[0])] == left)).ToList());
-                stages.Add(items.Where(item => item.Spec.Shell != null && away[Sections.Of(item.Parts[0])] == left).ToList());
+                stages.Add(items.Where(item => item.Spec.Shell != null && item.Spec.Shell.Jaws == null && away[Sections.Of(item.Parts[0])] == left).ToList());
             }
             stages.RemoveAll(stage => stage.Count == 0);
             return stages;

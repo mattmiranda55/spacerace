@@ -13,7 +13,10 @@ namespace SpaceRace.Flight
         private readonly struct Lifter
         {
             public readonly double Height, Slope;
-            public Lifter(double height, double slope) { Height = height; Slope = slope; }
+            /// <summary>The slope when the rocket falls engines first.</summary>
+            public readonly double Falling;
+            public Lifter(double height, double slope) : this(height, slope, slope) { }
+            public Lifter(double height, double slope, double falling) { Height = height; Slope = slope; Falling = falling; }
         }
 
         private const double BluntDrag = 0.9;
@@ -38,12 +41,13 @@ namespace SpaceRace.Flight
         internal static AeroShape Of(IReadOnlyList<Rocket.PlacedPart> parts, double bottom, bool fairing, bool flatFins = true)
         {
             List<Rocket.PlacedPart> stack = parts.Where(p => p.Offset == 0).ToList();
-            double diameter = stack.Max(p => p.Spec.Diameter);
+            Rocket.PlacedPart? shroud = stack.FirstOrDefault(p => p.Spec.Shell != null && (fairing || p.Spec.Shell.Jaws != null));
+            JawsSpec? jaws = shroud?.Spec.Shell!.Jaws;
+            double body = stack.Max(p => p.Spec.Diameter), diameter = Math.Max(body, jaws?.Diameter ?? 0);
             double area = Math.PI * diameter * diameter / 4;
             double top = stack.Max(p => p.Top);
             double noseLength = 0, noseDrag = BluntDrag;
 
-            Rocket.PlacedPart? shroud = fairing ? stack.FirstOrDefault(p => p.Spec.Shell != null) : null;
             Rocket.PlacedPart last = stack.OrderBy(p => p.Top).Last();
             if (shroud != null)
             {
@@ -71,7 +75,11 @@ namespace SpaceRace.Flight
             }
 
             // Any closed nose: slope 2 per radian. An ogive's push acts 0.466 of its length behind the tip.
-            shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2));
+            // Falling, the bottom goes first, and that's only as wide as the body.
+            double narrow = body * body / (diameter * diameter);
+            shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2, 2 * narrow));
+            // Going up, the air closes in behind a wide nose. Falling, it meets a skirt there, which holds the rocket straight.
+            if (jaws != null) shape._lifters.Add(new Lifter(shroud!.Top + (jaws.FlareBottom + jaws.FlareTop) / 2, -2 * (1 - narrow), 2 * (1 - narrow)));
             foreach (Rocket.PlacedPart p in stack.Where(p => p.Spec.Skirt != null))
                 shape._lifters.Add(new Lifter(p.Bottom + p.Spec.Skirt!.PushAt(p.Spec.Diameter), p.Spec.Skirt.Slope(p.Spec.Diameter) / area));
             // Three or more all round, so half of them push any one way.
@@ -124,7 +132,7 @@ namespace SpaceRace.Flight
                 // The body's own push acts on whichever end goes first. The rest stay where they are.
                 double height = i == 0 && along < 0 ? _bottom : _lifters[i].Height;
                 Vec3d side = SidewaysAt(wind, turn, height - center) / speed;
-                Add(side * (-q * Area * _lifters[i].Slope * Math.Abs(along)), height - center);
+                Add(side * (-q * Area * (along < 0 ? _lifters[i].Falling : _lifters[i].Slope) * Math.Abs(along)), height - center);
             }
             if (gridFins && _gridArea > 0)
             {

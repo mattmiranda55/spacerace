@@ -20,6 +20,18 @@
         { "part": "release_ring_16" },
         { "part": "flat_bus_16" },
         { "part": "flat_antenna_16" }
+      ] },
+    { "id": "OR-2", "name": "Medium launcher",
+      "stack": [
+        { "part": "cluster_sl_46", "around": [ { "part": "folding_leg_46", "count": 4 } ] },
+        { "part": "tank_medium_46" },
+        { "part": "tank_long_46", "around": [ { "part": "thrusters_46", "count": 2, "up": 21.8 } ] },
+        { "part": "jaws_46", "around": [ { "part": "grid_fin_46", "count": 4, "up": 0.85 } ] },
+        { "part": "engine_vac_46" },
+        { "part": "tank_short_46" },
+        { "part": "guidance_46" },
+        { "part": "release_ring_46" },
+        { "part": "satellite_stack_46" }
       ] }
   ]
 }

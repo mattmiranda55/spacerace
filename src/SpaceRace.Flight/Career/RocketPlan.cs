@@ -7,7 +7,7 @@ namespace SpaceRace.Flight
     /// <summary>What the player changed on the stock launcher.</summary>
     public sealed class RocketPlan
     {
-        public const string Stock = "OR-1";
+        public const string Stock = "OR-1", Medium = "OR-2";
         /// <summary>Dollars per kilogram.</summary>
         public const double PropellantPrice = 1;
 

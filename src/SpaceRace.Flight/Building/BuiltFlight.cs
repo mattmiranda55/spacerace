@@ -342,7 +342,7 @@ namespace SpaceRace.Flight
                 Knock(joint, -push);
             }
             foreach (int part in stage)
-                if (Has(part) && State.Shells[part]) Open(part);
+                if (Has(part) && State.Shells[part] && Built.Parts[part].Spec.Shell!.Jaws == null) Open(part);
             // An engine with something still joined below it waits, and lights when that goes.
             foreach (int part in stage)
                 if (Has(part) && Built.Parts[part].Spec.Engine != null) State.Asked[part] = true;
@@ -374,6 +374,7 @@ namespace SpaceRace.Flight
             CraftPart part = Built.Parts[decoupler];
             List<Sections.Cut> cuts = Built.Sections.Cuts.Where(cut => cut.Decoupler.Id == part.Id && State.Attached[cut.Below] && State.Attached[cut.Above]).ToList();
             if (cuts.Count == 0) return;
+            if (part.Spec.Shell?.Jaws != null) State.JawsOpenedAt = State.Time;
             HashSet<int> kept = Joined(State.Attached[Built.Last] ? Built.Last : cuts[0].Above, cuts);
             FlightState whole = State.Copy();
             Vec3d balance = Mass.Balance;

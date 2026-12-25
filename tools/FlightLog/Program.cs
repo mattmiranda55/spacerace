@@ -7,19 +7,22 @@ using SpaceRace.Flight;
 //   dotnet run --project tools/FlightLog -- satellite
 //   dotnet run --project tools/FlightLog -- booster
 //   dotnet run --project tools/FlightLog -- mission
-// Add a file name to any but the last to save every tenth of a second as CSV.
+//   dotnet run --project tools/FlightLog -- mission OR-2
+// Any but the first take a stock launcher's id. Add a file name to any but the last to save every tenth of a second as CSV.
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 string which = args.Length > 0 ? args[0] : "";
 if (which != "hop" && which != "satellite" && which != "booster" && which != "mission")
 {
-    Console.Error.WriteLine("Usage: FlightLog hop|satellite|booster [file.csv], or FlightLog mission");
+    Console.Error.WriteLine("Usage: FlightLog hop|satellite|booster|mission [OR-1|OR-2] [file.csv]");
     return 2;
 }
 
 string data = Path.Combine(AppContext.BaseDirectory, "data");
 Catalog catalog = Catalog.FromJson(File.ReadAllText(Path.Combine(data, "parts.json")), File.ReadAllText(Path.Combine(data, "designs.json")));
-using StreamWriter? csv = args.Length > 1 ? new StreamWriter(args[1]) : null;
+string design = args.Skip(1).FirstOrDefault(catalog.DesignIds.Contains) ?? RocketPlan.Stock;
+string? file = args.Skip(1).FirstOrDefault(arg => arg != design);
+using StreamWriter? csv = file == null ? null : new StreamWriter(file);
 csv?.WriteLine("time_s,altitude_m,surface_speed_ms,orbital_speed_ms,pitch_deg,angle_of_attack_deg,mach,dynamic_pressure_pa,thrust_n,mass_kg,stage");
 
 var checks = new Checks();
@@ -51,7 +54,7 @@ int Hop()
 
 int Booster()
 {
-    Flight flight = Practice.BoosterReturn(catalog);
+    Flight flight = Practice.BoosterReturn(catalog, design);
     CelestialBody earth = flight.Body;
     var pilot = new BoosterPilot(GroundSite.LandingPad);
     Vec3d ToPad() => earth.PointAbove(GroundSite.LandingPad, 0, flight.State.Time) - flight.State.Position;
@@ -75,8 +78,8 @@ int Booster()
 
 int WholeMission()
 {
-    var mission = new Mission(catalog.Build("OR-1"), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = true };
-    Console.WriteLine("OR-1, both halves on autopilot\n\n  time     upper    speed  engine   booster    speed  engine");
+    var mission = new Mission(catalog.Build(design), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = true };
+    Console.WriteLine($"{design}, both halves on autopilot\n\n  time     upper    speed  engine   booster    speed  engine");
     double next = 0, apart = 0;
     while (mission.Time < 700 && !(mission.SatelliteInOrbit && mission.BoosterLanded))
     {
@@ -106,7 +109,7 @@ int WholeMission()
 int Satellite()
 {
     const double target = 100_000;
-    Rocket rocket = catalog.Build("OR-1");
+    Rocket rocket = catalog.Build(design);
     CelestialBody earth = CelestialBody.Earth;
     var flight = new Flight(rocket, earth, GroundSite.Homebase);
     var pilot = new OrbitPilot(target, boosterReserve: 0.15);
