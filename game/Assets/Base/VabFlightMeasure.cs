@@ -14,7 +14,7 @@ using Pose = SpaceRace.Flight.Pose;
 namespace SpaceRace.Base
 {
     /// <summary>Launches three rockets from the VAB with key presses: a stock one, one with side boosters and one with solid boosters. Saves pictures, times frames and quits.</summary>
-    public sealed class VabFlightMeasure : ScreenMeasure
+    public sealed class VabFlightMeasure : VabRun
     {
         private sealed class Results : RunInfo
         {
@@ -24,17 +24,6 @@ namespace SpaceRace.Base
         }
 
         private readonly Results _results = new Results();
-        private VabFlight? _flight;
-        private Workshop _shop = null!;
-
-        private BuiltLaunch Built => _flight!.Built;
-        private BuiltFlight Rocket => Built.Rocket;
-
-        public override void Take(HandFlight flight)
-        {
-            base.Take(flight);
-            _flight = flight as VabFlight;
-        }
 
         protected override IEnumerator Run()
         {
@@ -47,7 +36,7 @@ namespace SpaceRace.Base
             yield return ClickWithMouse("Launch");
             _results.EmptyStays = !LoadingScreen.Showing;
             yield return Picture("01 nothing to launch");
-            _shop.Open(CraftFile.FromDesign(CareerGame.Parts.Design("OR-1"), CareerGame.Parts, 3));
+            Shop.Open(CraftFile.FromDesign(CareerGame.Parts.Design("OR-1"), CareerGame.Parts, 3));
             yield return Frames(30);
             yield return Picture("02 launch button");
             yield return ToThePad();
@@ -90,9 +79,9 @@ namespace SpaceRace.Base
             yield return Picture("09 paused");
             yield return Click("Back to the VAB");
             yield return AtVab();
-            _results.StillInTheVab = _shop.Craft.Parts.Count > 20;
+            _results.StillInTheVab = Shop.Craft.Parts.Count > 20;
 
-            _shop.Open(WithBoosters());
+            Shop.Open(WithBoosters());
             yield return Frames(60);
             yield return Picture("10 boosters in the VAB");
             yield return ToThePad();
@@ -153,8 +142,8 @@ namespace SpaceRace.Base
             yield return Frames(20);
             yield return Click("Back to the VAB");
             yield return AtVab();
-            _shop.Open(WithSolids());
-            _results.SolidsStageFirst = _shop.Staging.Stages[0].Single().Spec.Engine!.Solid && _shop.Staging.Stages.Count == 2;
+            Shop.Open(WithSolids());
+            _results.SolidsStageFirst = Shop.Staging.Stages[0].Single().Spec.Engine!.Solid && Shop.Staging.Stages.Count == 2;
             yield return ClickWithMouse("Engines");
             yield return Frames(60);
             yield return Picture("15 solids in the VAB");
@@ -170,7 +159,7 @@ namespace SpaceRace.Base
             Vec3d up = Rocket.Nose;
             yield return Press(Key.X);
             double lit = Built.Time;
-            while (_flight!.Countdown.Running) yield return null;
+            while (Flight!.Countdown.Running) yield return null;
             _results.SolidsLit = Rocket.EnginesLit == 2;
             var timer = new FrameTimer();
             while (Built.Time < lit + 3)
@@ -197,31 +186,6 @@ namespace SpaceRace.Base
             yield return FlyTo(Built.Time + 0.7);
             _results.SolidsParted = Built.Pieces.Count == 2 && Rocket.EnginesLit == 9 && Vec3d.Angle(up, Rocket.Nose) < 2 * Constants.Degree;
             yield return Picture("20 solids parted");
-        }
-
-        private IEnumerator AtVab()
-        {
-            yield return Until("the VAB", () => FindAnyObjectByType<Workshop>() != null && !LoadingScreen.Covering);
-            _shop = FindAnyObjectByType<Workshop>();
-            yield return Frames(30);
-        }
-
-        private IEnumerator ToThePad()
-        {
-            _flight = null;
-            yield return ClickWithMouse("Launch");
-            yield return Until("the pad", () => _flight != null && _flight.Built != null && !LoadingScreen.Covering);
-            yield return Frames(20);
-        }
-
-        private IEnumerator FlyTo(double time)
-        {
-            while (Built.Time < time) yield return null;
-        }
-
-        private static IEnumerator Frames(int count)
-        {
-            for (int i = 0; i < count; i++) yield return null;
         }
 
         private static Craft WithBoosters()

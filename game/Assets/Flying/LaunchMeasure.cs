@@ -62,7 +62,8 @@ namespace SpaceRace.Flying
                 ("03 engines lit", () => Mission.Time > 2),
                 ("04 lifting off", () => Mission.Time > 6),
                 ("05 leaning over", () => Mission.Time > 45),
-                ("06 stopping", () => Mission.Hands is LaunchHandPilot { Stopping: true }),
+                // The air is so thin by then for the medium launcher that it stops at once.
+                ("06 stopping", () => Mission.Hands is LaunchHandPilot { Stopping: true } || !Mission.Upper.State.EngineOn),
                 ("07 coasting", () => !Mission.Upper.State.EngineOn && Mission.Upper.Read().DynamicPressure < 1_500),
                 ("08 parted", () => Mission.Booster != null && Mission.Booster.State.Time > Parted + 1.5),
                 ("09 flying the booster", () => Mission.Flown == MissionHalf.Booster && Mission.Booster!.State.EngineOn && Mission.Time > Parted + 9),
@@ -170,7 +171,7 @@ namespace SpaceRace.Flying
             double top = Ascent.Apoapsis(f);
             bool inAir = f.Altitude < f.Body.Air.Top, inOrbit = Ascent.InOrbit(f);
             if (s.EngineOn)
-                return !inOrbit && inAir && top > (s.Stage == 0 ? Ascent.StagingApoapsis : mission.OrbitAltitude) ? Key.LeftCtrl : (Key?)null;
+                return !inOrbit && mission.Hands is LaunchHandPilot { Rounding: false } && top > (s.Stage == 0 ? Ascent.StagingApoapsis : mission.OrbitAltitude) ? Key.LeftCtrl : (Key?)null;
             if (s.Phase == FlightPhase.Grounded) return Key.Space;
             if (s.Stage == 0) return f.Read().DynamicPressure < Ascent.ThinAir ? Key.X : (Key?)null;
             if (inOrbit) return Key.X;

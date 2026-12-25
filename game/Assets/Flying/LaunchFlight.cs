@@ -24,6 +24,9 @@ namespace SpaceRace.Flying
         /// <summary>Seconds a question about leaving a flight stays up.</summary>
         private const double AskFor = 4;
 
+        /// <summary>The stock launcher to practice with.</summary>
+        public static string Design = RocketPlan.Stock;
+
         private Contract? _contract;
         private Rocket _rocket = null!;
         private RocketModel _upper = null!, _booster = null!;
@@ -45,14 +48,14 @@ namespace SpaceRace.Flying
         private void Start()
         {
             _contract = CareerGame.Flying;
-            _rocket = _contract == null ? CareerGame.Parts.Build(RocketPlan.Stock) : CareerGame.Build(CareerGame.Career!.Plan, _contract);
+            _rocket = _contract == null ? CareerGame.Parts.Build(Design) : CareerGame.Build(CareerGame.Career!.Plan, _contract);
             _upper = new RocketModel(_rocket, Paints);
             _booster = new RocketModel(_rocket.Alone(0), Paints);
             _panel = new LaunchPanel(GroundSite.LandingPad, _contract);
             double orbit = _contract?.Orbit ?? PracticeOrbit;
             LoadingScreen.WaitFor(() => _planning == null);
             _planning = Task.Run(() => Timeline.PlanFor(_rocket, orbit, _stopPlanning.Token));
-            Begin(45);
+            Begin(Math.Max(45, _upper.Height * 1.75));
         }
 
         private void OnDestroy() => _stopPlanning.Cancel();

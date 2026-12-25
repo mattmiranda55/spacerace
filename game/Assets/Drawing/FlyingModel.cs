@@ -24,6 +24,8 @@ namespace SpaceRace.Drawing
         /// <summary>The parts that stay put on the rocket. Folding legs and grid fins move, so they aren't here.</summary>
         public readonly List<Box> Boxes = new List<Box>();
         public double Height { get; protected set; }
+        /// <summary>How wide it is where the pad holds it.</summary>
+        public double Width { get; protected set; }
 
         protected FlyingModel(string name) { Root = new GameObject(name).transform; }
 

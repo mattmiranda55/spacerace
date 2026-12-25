@@ -32,7 +32,6 @@ namespace SpaceRace.Drawing
             _light.type = LightType.Point;
             _light.shadows = LightShadows.None;
             _light.color = new Color(1, 0.62f, 0.3f);
-            _light.range = 90;
         }
 
         public void PutOut()
@@ -74,6 +73,7 @@ namespace SpaceRace.Drawing
             }
             if (_light == null) return;
             _light.enabled = brightest > 0;
+            _light.range = (float)Math.Max(90, across * 25);
             _light.intensity = (float)(brightest * Math.Max(exhaust.Power, 0.3) * LightPower);
             _light.transform.localPosition = ToUnity.Vector(new Vec3d(0, engine.Bottom - across * 2.5, 0));
         }

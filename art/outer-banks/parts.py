@@ -13,16 +13,16 @@ def tube(b, z0, z1, m, g=0, segs=96): b.lathe([(R + g, z0), (R + g, z1)], segs, 
 def grimy(*seams):
     """Dirt around each seam: a little above it, and a long way down below it."""
     return lambda z: max([0] + [1 - (z - s) / .05 if z >= s else 1 - (s - z) / .3 for s in seams])
-def skin(b, courses, seams=()):
+def skin(b, courses, seams=(), r=R):
     """The outside of a part from the bottom up, as (bottom, top, how far it stands out, material). Bands are painted on, so nothing lies on top of anything."""
     dirt = grimy(*seams); last = None
     for z0, z1, g, m in courses:
         cuts = sorted({z0, z1, *[z for s in seams for z in (s - .3, s, s + .05) if z0 < z < z1]})
-        b.lathe([(R + g, z) for z in cuts], 96, m, cap=False, sure=True, grime=dirt)
-        if last is not None and g != last[0]: b.lathe([(R + last[0], z0), (R + g, z0)], 96, m if g > last[0] else last[1], cap=False, sure=True, smooth=False)
+        b.lathe([(r + g, z) for z in cuts], 96, m, cap=False, sure=True, grime=dirt)
+        if last is not None and g != last[0]: b.lathe([(r + last[0], z0), (r + g, z0)], 96, m if g > last[0] else last[1], cap=False, sure=True, smooth=False)
         last = g, m
     for z, g, way in ((courses[0][0], courses[0][2], -1), (courses[-1][1], last[0], 1)):
-        i = len(b.v); b.v += [(r * math.cos(2 * math.pi * k / 96), r * math.sin(2 * math.pi * k / 96), z) for r in (R - .04, R + g) for k in range(96)]
+        i = len(b.v); b.v += [(q * math.cos(2 * math.pi * k / 96), q * math.sin(2 * math.pi * k / 96), z) for q in (r - .04, r + g) for k in range(96)]
         b.face(tuple(i + k for k in range(96))[::way], inside); b.sure.add(len(b.f) - 1)
         for k in range(96): q = (k + 1) % 96; b.face((i + k, i + 96 + k, i + 96 + q, i + q)[::way], metal); b.sure.add(len(b.f) - 1)
 def ribs(b, z0, z1, m, n=40, g=.014):
@@ -34,7 +34,7 @@ def ribs(b, z0, z1, m, n=40, g=.014):
     for j in range(3):
         for k in range(w): q = (k + 1) % w; b.face((i + j * w + k, i + j * w + q, i + (j + 1) * w + q, i + (j + 1) * w + k), m)
     b.sure.update(range(first, len(b.f)))
-def weld(b, z, m): b.lathe([(R - .002, z - .016), (R + .008, z), (R - .002, z + .016)], 96, m, cap=False, sure=True)
+def weld(b, z, m, r=R): b.lathe([(r - .002, z - .016), (r + .008, z), (r - .002, z + .016)], 96, m, cap=False, sure=True)
 def on(a, z, r=R):
     """A place on the skin: x round the rocket, y up, z out."""
     return lambda x, y, up: ((r + up) * math.cos(a + x / r), (r + up) * math.sin(a + x / r), z + y)
@@ -246,19 +246,21 @@ def folding_leg(b, L):
     for x in (-1, 1): b.beam((x * .045, 0, .75), (x * .045, 0, 2.1), .02, black, 8); b.beam((x * .07, 0, 0), (x * .15, 0, 0), .085, brass, 18)
     b.beam((-.17, 0, 0), (.17, 0, 0), .04, metal, 14); b.lathe([(.055, L - .3), (.075, L - .29), (.075, L - .22), (.055, L - .21)], 18, brass, cap=False)
 def foot(b, L): b.lathe([(.25, -.075), (.27, -.06), (.27, -.03), (.13, .05), (.08, .075)], 32, metal); b.lathe([(.14, .045), (.15, .06), (.1, .07)], 24, brass, cap=False)
-def grid_fin(b, L):
-    """A diagonal lattice in a frame with its outer corners cut."""
-    w = SIZES['grid_fin_16']['gridFin']['area'] / L; h, lo, cut = w / 2, .04, .15; edge = [(-h, lo), (h, lo), (h, L - cut), (h - cut, L), (-h + cut, L), (-h, L - cut)]
+def lattice(b, edge, step, deep, frame, web, middle, m, webs):
+    """Diagonal webs in a frame. The outline goes round counterclockwise, and middle is a height inside it."""
     def bar(p, q, deep, wide, m):
         d = Vector((q[0] - p[0], 0, q[1] - p[1])); o = d.normalized().cross(Vector((0, 1, 0))) * wide / 2; y = Vector((0, deep / 2, 0)); p, q = Vector((p[0], 0, p[1])), Vector((q[0], 0, q[1])); b.hull([p - o - y, p + o - y, p + o + y, p - o + y, q - o - y, q + o - y, q + o + y, q - o + y], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m)
-    for k in range(6): bar(edge[k], edge[(k + 1) % 6], .1, .035, brass)
+    n = len(edge)
+    for k in range(n): bar(edge[k], edge[(k + 1) % n], deep, frame, m)
     for way in (-1, 1):
         for j in range(-9, 10):
-            t0, t1 = -9, 9; p, d = (j * .16, lo), (way * .7071, .7071)
-            for k in range(6):
-                a, c = edge[k], edge[(k + 1) % 6]; nx, nz = c[1] - a[1], a[0] - c[0]; num, den = nx * (a[0] - p[0]) + nz * (a[1] - p[1]), nx * d[0] + nz * d[1]
+            t0, t1 = -9, 9; p, d = (j * step, middle), (way * .7071, .7071)
+            for k in range(n):
+                a, c = edge[k], edge[(k + 1) % n]; nx, nz = c[1] - a[1], a[0] - c[0]; num, den = nx * (a[0] - p[0]) + nz * (a[1] - p[1]), nx * d[0] + nz * d[1]
                 if abs(den) > 1e-6: t0, t1 = (t0, min(t1, num / den)) if den > 0 else (max(t0, num / den), t1)
-            if t1 - t0 > .03: bar((p[0] + d[0] * t0, p[1] + d[1] * t0), (p[0] + d[0] * t1, p[1] + d[1] * t1), .084 if way > 0 else .078, .014, metal)
+            if t1 - t0 > .03: bar((p[0] + d[0] * t0, p[1] + d[1] * t0), (p[0] + d[0] * t1, p[1] + d[1] * t1), deep * (.84 if way > 0 else .78), web, webs)
+def grid_fin(b, L):
+    w = SIZES['grid_fin_16']['gridFin']['area'] / L; h, lo, cut = w / 2, .04, .15; lattice(b, [(-h, lo), (h, lo), (h, L - cut), (h - cut, L), (-h + cut, L), (-h, L - cut)], .16, .1, .035, .014, lo, brass, metal)
     b.beam((-.2, 0, -.05), (.2, 0, -.05), .045, metal, 16)
     for x in (-1, 1): b.beam((x * .06, 0, -.05), (x * w * .3, 0, lo), .032, metal, 10); b.beam((x * .2, 0, -.05), (x * .16, 0, -.05), .05, black, 16)
 
@@ -296,9 +298,10 @@ def side_coupler(b, L):
     for x in (-1, 1):
         for a, c in ((.2, L - .2), (L - .2, .2)): b.beam((x * .15, y + .004, a), (x * .15, -y - .004, c), .018, redlead, 8)
 
+exec(open(ROOT + 'art/outer-banks/wide_parts.py').read())
 MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
     solid_short_16=solid, solid_long_16=solid, nose_blunt_16=nose_blunt, nose_ogive_16=nose_ogive, nose_cone_16=nose_cone, nose_two_cone_16=nose_two_cone, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
-MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')})
+MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')}); MAKERS.update(WIDE)
 missing = set(SIZES) - set(MAKERS)
 if missing: raise ValueError(f'No model for {missing}')
 
@@ -306,5 +309,5 @@ def make_parts(scene):
     """Every part at the middle of the scene, one on top of the other. They're only for exporting."""
     def one(name, make, L): b = Build(scene, name); make(b, L); return b.done()
     made = [one(k, make, SIZES[k]['length']) for k, make in MAKERS.items()]
-    made += [one(k + ' top', cream_tank, SIZES[k]['length']) for k in SIZES if k.startswith('tank')]
-    return made + [one('fairing_16 shell', shell, SIZES['fairing_16']['shell']['length']), one('folding_leg_16 foot', foot, 0)]
+    made += [one(k + ' top', WIDE.get(k, cream_tank), SIZES[k]['length']) for k in SIZES if k.startswith('tank')]
+    return made + [one('fairing_16 shell', shell, SIZES['fairing_16']['shell']['length']), one('folding_leg_16 foot', foot, 0)] + [one(*extra) for extra in WIDE_EXTRAS]

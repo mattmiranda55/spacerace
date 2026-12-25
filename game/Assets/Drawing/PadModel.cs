@@ -16,9 +16,11 @@ namespace SpaceRace.Drawing
         /// <summary>The model takes the planet's place this far each way, but only this far toward the sea.</summary>
         private const float HalfSize = 425, TowardSea = 205;
         private const double SwingTime = 1.6;
-        private const float ArmsOpen = 75, PostsSink = 1.6f;
+        private const float ArmsOpen = 75;
         /// <summary>The nose is too thin for an arm to reach this close to the top.</summary>
         private const double NoseRoom = 4;
+        /// <summary>The arms and the small posts are modeled for a rocket this wide. Anything wider than the second number gets the big posts.</summary>
+        private const double MadeFor = 1.6, Wide = 3;
         private static readonly int Hole = Shader.PropertyToID("_Hole");
 
         public readonly Transform Root;
@@ -26,7 +28,9 @@ namespace SpaceRace.Drawing
         private readonly CelestialBody _body;
         private readonly GroundSite _site;
         private readonly Transform[] _arms;
-        private readonly Transform _posts;
+        private readonly Vector3[] _armsAt;
+        private readonly Transform _smallPosts, _bigPosts;
+        private Transform _posts;
         private double _held, _open;
 
         public PadModel(CelestialBody body, GroundSite site, Paints paints)
@@ -38,9 +42,12 @@ namespace SpaceRace.Drawing
             model.SetLocalPositionAndRotation(new Vector3(0, -Top, 0), Quaternion.Euler(0, Turn, 0));
             Water = new WaterModel(Root, paints);
             _arms = new[] { Child("Arm low"), Child("Arm high") };
-            _posts = Child("Posts");
+            _armsAt = Array.ConvertAll(_arms, arm => arm.localPosition);
+            _smallPosts = Child("Posts");
+            _bigPosts = Child("Posts wide");
             // Halfway between the legs.
-            _posts.localRotation = Quaternion.Euler(0, 45 - Turn, 0);
+            _smallPosts.localRotation = _bigPosts.localRotation = Quaternion.Euler(0, 45 - Turn, 0);
+            _posts = _smallPosts;
             Shader.SetGlobalVector(Hole, new Vector4(Mathf.Cos(Turn * Mathf.Deg2Rad), Mathf.Sin(Turn * Mathf.Deg2Rad), HalfSize, TowardSea));
 
             Transform Child(string name)
@@ -52,8 +59,13 @@ namespace SpaceRace.Drawing
 
         /// <summary>Puts the arms and posts straight where they belong.</summary>
         /// <param name="held">Height of the rocket they hold, or 0 for none.</param>
-        public void Settle(double held)
+        public void Settle(double held, double width)
         {
+            _smallPosts.gameObject.SetActive(false);
+            _bigPosts.gameObject.SetActive(false);
+            _posts = width > Wide ? _bigPosts : _smallPosts;
+            // They stand back in the tower for a wide rocket.
+            for (int i = 0; i < _arms.Length; i++) _arms[i].localPosition = _armsAt[i] + _armsAt[i].normalized * (float)Math.Max((width - MadeFor) / 2, 0);
             _held = held;
             _open = held > 0 ? 0 : 1;
             Pose();
@@ -73,7 +85,7 @@ namespace SpaceRace.Drawing
         {
             float part = Mathf.SmoothStep(0, 1, (float)_open);
             foreach (Transform arm in _arms) arm.localRotation = Quaternion.Euler(0, Height(arm) < _held - NoseRoom ? ArmsOpen * part : ArmsOpen, 0);
-            _posts.localPosition = new Vector3(0, -PostsSink * part, 0);
+            _posts.localPosition = new Vector3(0, -(_posts.GetComponent<MeshFilter>().sharedMesh.bounds.max.y + 0.2f) * part, 0);
             _posts.gameObject.SetActive(_open < 1);
         }
 

@@ -40,10 +40,11 @@ namespace SpaceRace.Building
         private readonly Shared _shared;
         private double _finsOut;
 
-        private BuiltModel(string name, Shared? shared, Func<Transform, Shared> make, double height) : base(name)
+        private BuiltModel(string name, Shared? shared, Func<Transform, Shared> make, BuiltRocket rocket) : base(name)
         {
             _shared = shared ?? make(Root);
-            Height = height;
+            Height = rocket.Height;
+            Width = rocket.Parts[0].Spec.Diameter;
         }
 
         /// <summary>The rocket first, then one for each piece it can let go of.</summary>
@@ -51,7 +52,7 @@ namespace SpaceRace.Building
         {
             var models = new BuiltModel[rocket.Sections.Count];
             for (int i = 0; i < models.Length; i++)
-                models[i] = new BuiltModel(i == 0 ? "Rocket" : $"Piece {i}", i == 0 ? null : models[0]._shared, root => new Shared(rocket, shelf, root, paints), rocket.Height);
+                models[i] = new BuiltModel(i == 0 ? "Rocket" : $"Piece {i}", i == 0 ? null : models[0]._shared, root => new Shared(rocket, shelf, root, paints), rocket);
             return models;
         }
 
@@ -75,6 +76,7 @@ namespace SpaceRace.Building
                 PartModel part = _shared.Parts[i];
                 if (part.Root.parent != Root) part.Root.SetParent(Root, false);
                 if (part.Shell != null) part.Shell.gameObject.SetActive(state.Shells[i]);
+                part.Open(JawsSpec.Openness(now.Time - state.JawsOpenedAt));
                 if (part.Spec.Leg?.UnfoldTime > 0 || part.Spec.GridFin != null)
                     part.Swing(part.Spec.Leg == null ? 0 : 1 - Math.Clamp((state.LegsDownAt - now.Time) / part.Spec.Leg.UnfoldTime, 0, 1), _finsOut);
                 _shared.Flames[i]?.Show(_shared.Engines[i], burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds);

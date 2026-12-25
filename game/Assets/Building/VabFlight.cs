@@ -39,7 +39,7 @@ namespace SpaceRace.Building
         {
             _rocket = Next ?? throw new InvalidOperationException("There's no rocket to fly. Launch one from the VAB.");
             _models = BuiltModel.Of(_rocket, new PartShelf(Paints), Paints);
-            Begin(Math.Max(20, _rocket.Height * 2.2));
+            Begin(Math.Clamp(_rocket.Height * 2.2, 20, 120));
         }
 
         protected override FlightView NewView()

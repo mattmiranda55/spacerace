@@ -21,6 +21,7 @@ namespace SpaceRace.Building
         private readonly Transform? _capped, _open;
         private readonly FoldingLeg? _leg;
         private readonly GridFin? _fin;
+        private readonly Jaws? _jaws;
         private readonly Renderer[] _renderers;
         private Color _glow = Color.black;
 
@@ -29,6 +30,13 @@ namespace SpaceRace.Building
             Spec = spec;
             Root = new GameObject(spec.Id).transform;
             Root.SetParent(parent, false);
+            if (spec.Leg?.UnfoldTime > 0)
+            {
+                _leg = new FoldingLeg(spec, name => copy(name, Root), Vector3.zero, Vector3.forward);
+                _leg.Swing(0);
+                _renderers = Root.GetComponentsInChildren<Renderer>(true);
+                return;
+            }
             Transform main = copy(spec.Id, Root);
             main.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             if (spec.Kind == PartKind.Tank)
@@ -37,18 +45,13 @@ namespace SpaceRace.Building
                 _capped = copy(spec.Id + " top", Root);
                 _capped.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
-            if (spec.Leg?.UnfoldTime > 0)
-            {
-                main.localPosition = new Vector3(0, (float)RocketModel.HingeHeight, 0);
-                _leg = new FoldingLeg(main, copy(spec.Id + " foot", Root), spec, main.localPosition, Vector3.forward);
-                _leg.Swing(0);
-            }
-            else if (spec.Leg != null) main.localPosition = new Vector3(0, -(float)spec.Leg.Reach, 0);
+            if (spec.Leg != null) main.localPosition = new Vector3(0, -(float)spec.Leg.Reach, 0);
             if (spec.GridFin != null) _fin = new GridFin(main, Vector3.zero, Vector3.forward);
             if (spec.Shell != null)
             {
                 Shell = copy(spec.Id + " shell", Root);
                 Shell.SetLocalPositionAndRotation(new Vector3(0, (float)spec.Length, 0), Quaternion.identity);
+                if (spec.Shell.Jaws != null) _jaws = new Jaws(spec, name => copy(name, Shell));
             }
             _renderers = Root.GetComponentsInChildren<Renderer>(true);
         }
@@ -59,6 +62,9 @@ namespace SpaceRace.Building
             _leg?.Swing(leg);
             _fin?.Swing(fin);
         }
+
+        /// <summary>Opens a nose that stays on. 0 is shut.</summary>
+        public void Open(double jaws) => _jaws?.Swing(jaws);
 
         public void Place(Pose pose) => Root.SetLocalPositionAndRotation(ToUnity.Vector(pose.At), ToUnity.Rotation(pose.Turn));
 
@@ -99,8 +105,16 @@ namespace SpaceRace.Building
         public Outline Shell(PartSpec spec)
         {
             string id = spec.Id + " shell";
-            if (!_outlines.TryGetValue(id, out Outline outline)) _outlines.Add(id, outline = Wrapped(id));
+            if (!_outlines.TryGetValue(id, out Outline outline)) _outlines.Add(id, outline = spec.Shell!.Jaws == null ? Wrapped(id) : JawsShape(spec));
             return outline;
+        }
+
+        private static Outline JawsShape(PartSpec spec)
+        {
+            JawsSpec jaws = spec.Shell!.Jaws!;
+            double tall = spec.Shell.Length, shoulder = tall - spec.Shell.NoseLength, wide = jaws.Diameter / 2;
+            return Flight.Outline.Round((0, spec.Diameter / 2), (jaws.FlareBottom, spec.Diameter / 2), (jaws.FlareTop, wide), (shoulder, wide),
+                (shoulder + spec.Shell.NoseLength * 0.5, wide * 0.81), (shoulder + spec.Shell.NoseLength * 0.8, wide * 0.47), (tall, 0.05));
         }
 
         private Outline Shape(PartSpec spec)

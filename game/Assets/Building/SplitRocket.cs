@@ -50,7 +50,7 @@ namespace SpaceRace.Building
             if (rocket.Count == 0) return;
 
             Sections sections = staging.Sections;
-            int gaps = sections.Cuts.Count(cut => Upward(cut.Decoupler)) + rocket.Count(part => part.Spec.Shell != null), beside = sections.Cuts.All(cut => Upward(cut.Decoupler)) ? 0 : 2;
+            int gaps = sections.Cuts.Count(cut => Upward(cut.Decoupler)) + rocket.Count(Lifts), beside = sections.Cuts.All(cut => Upward(cut.Decoupler)) ? 0 : 2;
             _camera.transform.rotation = Quaternion.Euler(9, Facing(sections), 0);
             _model.Show(rocket, true);
             Rect whole = Seen();
@@ -68,7 +68,7 @@ namespace SpaceRace.Building
             List<CraftPart> apart = rocket.Select(part => part.With(new Pose(part.Pose.At + shifts[sections.Of(part)], part.Pose.Turn))).ToList();
             _model.Show(apart, true);
             var lifts = new Dictionary<int, double>();
-            foreach (CraftPart fairing in apart.Where(part => part.Spec.Shell != null))
+            foreach (CraftPart fairing in apart.Where(Lifts))
             {
                 double top = apart.Where(part => part.Id != fairing.Id).Select(part => fairing.Pose.Own(part.Pose.Point(new Vec3d(0, part.Spec.Length, 0))))
                     .Where(own => own.Y > 0 && own.Without(Vec3d.UnitY).Length < fairing.Spec.Diameter / 2).Select(own => own.Y).DefaultIfEmpty(fairing.Spec.Length).Max();
@@ -100,6 +100,9 @@ namespace SpaceRace.Building
             return Mathf.Atan2(-way.z, way.x) * Mathf.Rad2Deg;
         }
 
+        /// <summary>Its fairing is thrown away. A nose that opens stays on its decoupler.</summary>
+        private static bool Lifts(CraftPart part) => part.Spec.Shell != null && part.Spec.Shell.Jaws == null;
+
         private static bool Upward(CraftPart decoupler) => Mathf.Abs((float)decoupler.Split.Way.Y) > 0.7f;
 
         private void Mark(int stage, Staging staging, Sections sections, List<CraftPart> apart, Dictionary<int, double> lifts, double gap)
@@ -112,7 +115,7 @@ namespace SpaceRace.Building
                 foreach (Sections.Cut cut in sections.Cuts.Where(cut => cut.Decoupler.Id == part.Id)) split.Add(cut.Above);
                 Line(part.Split.At + part.Split.Way * (Rim(part) + gap / 2), Upward(part));
             }
-            foreach (CraftPart part in own.Where(part => part.Spec.Shell != null)) Line(part.Pose.Point(new Vec3d(0, lifts[part.Id] - gap / 2, 0)), true);
+            foreach (CraftPart part in own.Where(Lifts)) Line(part.Pose.Point(new Vec3d(0, lifts[part.Id] - gap / 2, 0)), true);
             foreach (var engines in own.Where(part => part.Spec.Engine != null && !split.Contains(sections.Of(part))).GroupBy(sections.Of))
             {
                 List<Vector2> ends = engines.Select(part => OnPicture(part.Pose.At)).ToList();

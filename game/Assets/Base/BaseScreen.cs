@@ -82,14 +82,21 @@ namespace SpaceRace.Base
             foot.AddToClassList("foot");
             foot.Add(Text("Practice, free", "quiet"));
             foot.Add(Action("Hopper", () => LoadingScreen.Go(HopperFlight.Scene)));
-            foot.Add(Action("Booster landing", () => LoadingScreen.Go(BoosterFlight.Scene)));
-            foot.Add(Action("Whole launch", () => LoadingScreen.Go(LaunchFlight.Scene)));
+            foot.Add(Action("Booster landing", () => Practice(BoosterFlight.Scene)));
+            foot.Add(Action("Whole launch", () => Practice(LaunchFlight.Scene)));
             VisualElement gap = new VisualElement();
             gap.AddToClassList("gap");
             foot.Add(gap);
             foot.Add(Action("Enter the VAB", () => LoadingScreen.Go(CareerGame.WorkshopScene)));
             foot.Add(Action("Title screen", () => LoadingScreen.Go(CareerGame.TitleScene)));
             page.Add(foot);
+        }
+
+        /// <summary>The base only has the rocket contracts are flown with.</summary>
+        private static void Practice(string scene)
+        {
+            LaunchFlight.Design = RocketPlan.Stock;
+            LoadingScreen.Go(scene);
         }
 
         private void ShowRocket(VisualElement page, Contract contract)

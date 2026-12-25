@@ -229,6 +229,11 @@ for name, z in (('Arm low', 6.69), ('Arm high', 16.55)):
 K = Build(s, 'Posts')
 for k in range(4): a = k * math.pi / 2; K.lathe([(.2, .1), (.2, .3), (.13, .4)], 16, redlead, (1.75 * math.cos(a), 1.75 * math.sin(a), 0)); K.beam((1.75 * math.cos(a), 1.75 * math.sin(a), .2), (.86 * math.cos(a), .86 * math.sin(a), BASE + 1.1), .11, redlead, 10, .07); K.beam((1.05 * math.cos(a), 1.05 * math.sin(a), BASE + 1.0), (.8 * math.cos(a), .8 * math.sin(a), BASE + 1.0), .09, brass, 12)
 K.done()
+K = Build(s, 'Posts wide')  # For the 4.6 m rocket, which is held higher up.
+for k in range(4):
+    a = k * math.pi / 2; q = lambda r, z: (r * math.cos(a), r * math.sin(a), z); K.lathe([(.42, .1), (.42, .34), (.28, .5)], 20, redlead, q(4.3, 0)); K.beam(q(4.3, .3), q(2.95, BASE + 2.3), .24, redlead, 12, .16)
+    K.beam(q(3.02, BASE + 2.4), q(2.64, BASE + 2.4), .17, brass, 16); K.beam(q(4.9, .2), q(3.3, BASE + 1.75), .09, steel, 10)
+K.done()
 
 h = Build(s, 'Buildings'); D = Vector((-36, 44, 0))
 h.lathe([(11.5, -1), (11.5, 1.6), (11.0, 1.8)], 96, conc, D); h.lathe([(10.2, 1.8), (10.2, 3.3)], 96, mat('Dome glass', '#0E1A1E', .06), D); h.lathe([(9.6, 1.8), (9.6, 3.2)], 64, warm, D)

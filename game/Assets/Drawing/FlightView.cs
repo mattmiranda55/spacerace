@@ -68,7 +68,7 @@ namespace SpaceRace.Drawing
 
         private void DrawPad(double seconds)
         {
-            if (!_padSettled) Pad.Settle(HeldByPad ? Rockets[0].Height : 0);
+            if (!_padSettled) Pad.Settle(HeldByPad ? Rockets[0].Height : 0, Rockets[0].Width);
             else if (!HeldByPad) Pad.Release(seconds);
             _padSettled = true;
             Pad.Water.Show(Effects?.Deluge, seconds);

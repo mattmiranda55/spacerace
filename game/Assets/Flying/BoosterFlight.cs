@@ -19,6 +19,7 @@ namespace SpaceRace.Flying
 
         // A whole launch has to be flown to get here, so it's done once and kept.
         private static Flight.Flight? _start;
+        private static string? _startedWith;
         private static IReadOnlyList<Milestone> _plan = Array.Empty<Milestone>();
 
         private readonly GroundSite _pad = GroundSite.LandingPad;
@@ -37,19 +38,21 @@ namespace SpaceRace.Flying
         {
             LoadingScreen.WaitFor(() => _pilot != null);
             Catalog parts = StockParts.Load();
-            if (_start == null)
+            if (_startedWith != LaunchFlight.Design)
             {
+                string design = LaunchFlight.Design;
                 Task<(Flight.Flight, IReadOnlyList<Milestone>)> launch = Task.Run(() =>
                 {
-                    Flight.Flight booster = Practice.BoosterReturn(parts);
+                    Flight.Flight booster = Practice.BoosterReturn(parts, design);
                     return (booster, Timeline.PlanHome(booster, default));
                 });
                 while (!launch.IsCompleted) yield return null;
                 (_start, _plan) = launch.Result;
+                _startedWith = design;
             }
             _panel = new BoosterPanel(_pad);
-            _model = new RocketModel(_start.Rocket, Paints);
-            Begin(35);
+            _model = new RocketModel(_start!.Rocket, Paints);
+            Begin(Math.Max(35, _model.Height * 1.6));
             Face(Touchdown.Predict(Flight).MissTo(_pad, Flight));
             View.Chase.Pitch = 0.6;
         }

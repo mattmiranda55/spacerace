@@ -134,6 +134,7 @@ namespace SpaceRace.Base
             _results.KeptCareer = Everything<Button>().Any(button => button.text == "Continue") && Career.Launches == 2;
             yield return ClickWithMouse("Practice");
             yield return ClickWithMouse("Booster landing");
+            yield return ClickWithMouse(CareerGame.Parts.Design(RocketPlan.Stock).Name);
             yield return Until("the booster", () => FindAnyObjectByType<BoosterFlight>() != null && !LoadingScreen.Showing);
             yield return Wait(0.5f);
             yield return Press(Key.Escape);

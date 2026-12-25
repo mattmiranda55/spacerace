@@ -81,8 +81,21 @@ namespace SpaceRace.Base
             var page = new TitlePage(null);
             page.Choices.Add(Widgets.Pill("Build in the VAB", "", () => LoadingScreen.Go(CareerGame.WorkshopScene), "pick"));
             page.Choices.Add(Widgets.Pill("Hopper", "", () => LoadingScreen.Go(HopperFlight.Scene)));
-            page.Choices.Add(Widgets.Pill("Booster landing", "", () => LoadingScreen.Go(BoosterFlight.Scene)));
-            page.Choices.Add(Widgets.Pill("Whole launch", "", () => LoadingScreen.Go(LaunchFlight.Scene)));
+            page.Choices.Add(Widgets.Pill("Booster landing", "", () => _pages!.Open(WhichRocket(BoosterFlight.Scene))));
+            page.Choices.Add(Widgets.Pill("Whole launch", "", () => _pages!.Open(WhichRocket(LaunchFlight.Scene))));
+            page.Choices.Add(Widgets.Pill("Back", "", () => _pages!.Back()));
+            return page;
+        }
+
+        private VisualElement WhichRocket(string scene)
+        {
+            var page = new TitlePage(null);
+            foreach (string id in new[] { RocketPlan.Stock, RocketPlan.Medium })
+                page.Choices.Add(Widgets.Pill(CareerGame.Parts.Design(id).Name, "", () =>
+                {
+                    LaunchFlight.Design = id;
+                    LoadingScreen.Go(scene);
+                }, id == RocketPlan.Stock ? new[] { "pick" } : new string[0]));
             page.Choices.Add(Widgets.Pill("Back", "", () => _pages!.Back()));
             return page;
         }

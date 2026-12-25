@@ -7,7 +7,10 @@ namespace SpaceRace.Building
     /// <summary>Goes round the rocket and up and down the hall, and never through a wall.</summary>
     public sealed class WorkshopCamera
     {
-        private const float Nearest = 2.5f, Farthest = 37, Soft = 0.09f, FromDoor = 1.6f;
+        private const float Nearest = 2.5f, Farthest = 72, Soft = 0.09f, FromDoor = 1.6f;
+
+        /// <summary>The lens in degrees: up close, and from the far wall, so a tall rocket still fits.</summary>
+        private const float Lens = 46, WideLens = 60, WidensFrom = 37;
 
         /// <summary>How far across the screen the rocket stands: near the middle of what the parts and stages leave free.</summary>
         private const float Across = 0.52f;
@@ -15,7 +18,7 @@ namespace SpaceRace.Building
         private readonly Camera _camera;
         private readonly Transform _lens;
         private float _yaw = 200, _pitch = 8, _distance = 15, _height = 15;
-        private float _yawNow = 180, _pitchNow = 2, _distanceNow = Farthest, _heightNow = 4;
+        private float _yawNow = 180, _pitchNow = 2, _distanceNow = 37, _heightNow = 4;
         private float _entered;
 
         public float Yaw => _yaw;
@@ -63,6 +66,7 @@ namespace SpaceRace.Building
             at.y = Mathf.Clamp(at.y, 0.6f, WorkshopRoom.Height - 9);
             _lens.SetPositionAndRotation(at, Quaternion.LookRotation(Middle - at, Vector3.up));
             _camera.ResetProjectionMatrix();
+            _camera.fieldOfView = Mathf.Lerp(Lens, WideLens, Mathf.InverseLerp(WidensFrom, Farthest, _distanceNow));
             Matrix4x4 projection = _camera.projectionMatrix;
             projection.m02 = 1 - 2 * Across;
             _camera.projectionMatrix = projection;

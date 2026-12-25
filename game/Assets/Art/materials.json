@@ -827,6 +827,197 @@
   "streak": 0.2
  },
  {
+  "name": "Rocket white",
+  "a": "#DDDCD6",
+  "b": "#ECEBE6",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.1,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.25
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.14
+ },
+ {
+  "name": "Band white",
+  "a": "#C8C8C3",
+  "b": "#D6D6D1",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.4,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.16
+ },
+ {
+  "name": "Composite",
+  "a": "#141518",
+  "b": "#1D1E22",
+  "rough": 0.46,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 2,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.1
+ },
+ {
+  "name": "Titanium",
+  "a": "#7F7B75",
+  "b": "#9D9993",
+  "rough": 0.42,
+  "metal": 0.85,
+  "glow": 0.0,
+  "scale": 3,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.25
+ },
+ {
+  "name": "Heat plate",
+  "a": "#424447",
+  "b": "#55575A",
+  "rough": 0.6,
+  "metal": 0.2,
+  "glow": 0.0,
+  "scale": 5,
+  "bump": 0.03,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Navy letters",
+  "a": "#1A2747",
+  "b": "#1A2747",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Chalk letters",
+  "a": "#DCDBD5",
+  "b": "#DCDBD5",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Red line",
+  "a": "#C23A1C",
+  "b": "#C23A1C",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Jaw lining",
+  "a": "#6E1712",
+  "b": "#6E1712",
+  "rough": 0.62,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Flag red",
+  "a": "#A8203A",
+  "b": "#A8203A",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Flag blue",
+  "a": "#22305C",
+  "b": "#22305C",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
   "name": "Lens",
   "a": "#0A1420",
   "b": "#0A1420",

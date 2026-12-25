@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Band white
+    second: {fileID: 2100000, guid: e793d1989a0a541ea83b6cefeb84595d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Bare steel
     second: {fileID: 2100000, guid: 3806c07b1e66d46129e2d9c4e01ebc6f, type: 2}
   - first:
@@ -42,8 +47,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Chalk letters
+    second: {fileID: 2100000, guid: 34ab3dd154d4944ba975101730a85d93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Chrome
     second: {fileID: 2100000, guid: b3cfd3b15dd0b4d4ea42a98d000e9b6b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Composite
+    second: {fileID: 2100000, guid: 1118fcfbd099244fc82eaa91173a6b5c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -77,6 +92,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Flag blue
+    second: {fileID: 2100000, guid: 690b34d5aaffc4f2ca6311b31e4def9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Flag red
+    second: {fileID: 2100000, guid: eaaac97a1a6304aa785695adf05e2683, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Foil
     second: {fileID: 2100000, guid: a5cf50bc9a0c64f8c88557c26479f4ec, type: 2}
   - first:
@@ -87,8 +112,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Heat plate
+    second: {fileID: 2100000, guid: 6a1c4cb01489d4a178245381c2028bef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Inside a bell
     second: {fileID: 2100000, guid: a0c5c7724a7054487a0aea252ed71200, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jaw lining
+    second: {fileID: 2100000, guid: e34a99a43e5354fcf83d87893469b5e4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -117,6 +152,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Navy letters
+    second: {fileID: 2100000, guid: 1985d651c7b8d4b7b87bf117078713e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Needles
     second: {fileID: 2100000, guid: 8efb8b035f14d4ed6bcdbd1620d8513d, type: 2}
   - first:
@@ -142,8 +182,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Red line
+    second: {fileID: 2100000, guid: 1ab2d56e7b61845dcb07b07b1fa53129, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Ribbed steel
     second: {fileID: 2100000, guid: 16e7a69c5ad5d453f80b826a8fe42993, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rocket white
+    second: {fileID: 2100000, guid: 997a825032a194eaa9bc2fad991339b8, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -194,6 +244,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Teal paint
     second: {fileID: 2100000, guid: 47dedfcb6c5b44213b0b64be4c5eb0c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Titanium
+    second: {fileID: 2100000, guid: d9d3cae078169419cb07b72457a50b4a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
