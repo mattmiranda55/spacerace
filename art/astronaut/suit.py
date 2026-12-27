@@ -69,40 +69,15 @@ def rib(p, k):
     s, r, _ = arm_at(p); z = p[:, 2]; along = np.where((r < .10) & (s > .08), s, np.where(z < .7, z, z - .10 * p[:, 1])); pitch = np.where((r < .10) & (s > .08), .0149, np.where(z < .7, .0172, .0100)); mid = np.where((r < .10) & (s > .08), ELBOW, np.where(z < .7, KNEE_AT, 1.052 + SOLE)); q = ((along - mid) / pitch) % 1
     return np.where(k == 2, np.sin(np.pi * q) ** .7 * np.where(along == s, .0050, np.where(z < .7, .0058, .0032)) - .0028, 0)
 
-# --- Building it.
-FINE = globals().get('FINE', .0052)
-v, q = surface(plain, (-.66, -.20, AN[2] - .01), (.66, .24, 1.60 + SOLE), FINE); v = pull(v, plain); v, q = finer(v, q); v = pull(v, plain, 1)
+# --- What the sewing in sew.py asks for.
+FINE = globals().get('FINE', .0052); BOUNDS = (-.66, -.20, AN[2] - .02), (.66, .24, 1.60 + SOLE)
 # Open ends at the neck, the wrists and the ankles, which the ring, the gloves and the boots cover.
 def ends(p): s, r, _ = arm_at(p); return np.minimum(np.minimum(np.maximum(1.494 + SOLE - p[..., 2] + .10 * p[..., 1], np.hypot(p[..., 0], p[..., 1] - .004) - .1185), np.where(r < .09, UPPER + FORE - .004 - s, 1)), p[..., 2] - (.29 + SOLE))
-f = triangles(q); marks = np.zeros(len(v), int)
-v, f, marks = cut(v, f, marks, ends, 1 << 12); f = f[ends(v[f].mean(1)) > 0]
-for k, (g, _) in enumerate(PANELS): v, f, marks = cut(v, f, marks, g, 1 << k)
-for k, g in enumerate(LINES): v, f, marks = cut(v, f, marks, g, 1 << (k + 8))
-used = np.unique(f); renew = np.full(len(v), -1); renew[used] = np.arange(len(used)); v, marks, f = v[used], marks[used], renew[f]
-kind = region(v[f].mean(1)); n = normals(v, f)
-e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); who = np.tile(np.arange(len(f)), 3); key = np.sort(e, 1); o = np.lexsort((key[:, 1], key[:, 0])); key, who = key[o], who[o]; same = np.nonzero((key[1:] == key[:-1]).all(1))[0]
-pairs, left, right = key[same], kind[who[same]], kind[who[same + 1]]
-def between(*ks): return pairs[(left != right) & np.isin(left, ks) & np.isin(right, ks)]
-def along_line(k, keep): p = pairs[((marks[pairs[:, 0]] & marks[pairs[:, 1]]) >> (k + 8) & 1).astype(bool) & (left == right)]; return p[keep(v[p].mean(1))]
+def hem(p): return 0.
 arm_part = lambda p: (arm_at(p)[1] < .10) & (arm_at(p)[0] > .05)
-SEAMS = {'yoke': pairs[(left != right) & ((left == 1) | (right == 1))], 'rib': pairs[(left != right) & ((left == 2) | (right == 2)) & (left != 1) & (right != 1)], 'seat': between(0, 3), 'flank': between(0, 4),
+def seams():
+    return {'yoke': pairs[(left != right) & ((left == 1) | (right == 1))], 'rib': pairs[(left != right) & ((left == 2) | (right == 2)) & (left != 1) & (right != 1)], 'seat': between(0, 3), 'flank': between(0, 4),
          'zip': along_line(0, lambda p: (p[:, 1] < 0) & (p[:, 2] > 1.082 + SOLE) & ~arm_part(p)), 'side': along_line(1, lambda p: ~arm_part(p) & (np.abs(p[:, 0]) > .10) & (p[:, 2] < 1.02 + SOLE) & (np.abs(p[:, 0]) > leg_mid(p[:, 2])[0])), 'sleeve': along_line(2, lambda p: arm_part(p) & (arm_at(p)[2][:, 2] > 0))}
-# Cloth puffs up between seams and dips into them.
-from mathutils.kdtree import KDTree
-line_points = np.unique(np.concatenate([s.ravel() for s in SEAMS.values()])); tree = KDTree(len(line_points))
-for i, k in enumerate(line_points): tree.insert(v[k], i)
-tree.balance(); near = np.array([tree.find(p)[2] for p in v])
-pk = np.zeros(len(v), int); np.maximum.at(pk, f.ravel(), np.repeat(kind, 3)); is_rib = np.zeros(len(v)); np.maximum.at(is_rib, f.ravel(), np.repeat((kind == 2) * 1, 3))
-REST = v.copy(); lift = np.where(is_rib > 0, rib(v, np.where(is_rib > 0, 2, 0)) * step(.0, .006, near) + .0015, folds(v, n) * step(0, .03, near)) + .0042 * (1 - np.exp(-near / .011)) - .0030
-v = v + n * lift[:, None]; N = normals(v, f)
-
-# --- Weights, from a plain closed body without fingers.
-wv, wq = surface(plain, (-.66, -.20, AN[2] - .02), (.66, .24, 1.60 + SOLE), .013); wv = pull(wv, plain)
-SKIN = Skin(wv, wq, heat(wv, wq, [b for b in NAMES if not any(x in b for x in ('Toes', 'Foot', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little', 'Head', 'Visor'))]), 5)
-piece('suit')
-SUIT = thing('Suit', v, f.tolist(), CLOTHS, of=kind.tolist(), smooth=0); SUIT.data.polygons.foreach_set('use_smooth', [True] * len(f)); groups(SUIT, SKIN.at(REST))
-
-def piping(name, edges, r, m, flat=1., lift=0.): cords(name, v, N, edges, [(a, b * flat) for a, b in circle(r, 8)], m, SKIN.wear, lift)
-piping('Yoke cord', SEAMS['yoke'], .0026, cord, lift=.0012); piping('Seat seam', SEAMS['seat'], .0016, black, lift=.0006); piping('Rib edge', SEAMS['rib'], .0022, black, lift=.0008)
-piping('Flank seam', SEAMS['flank'], .0013, stitch, lift=.0004); piping('Side seam', SEAMS['side'], .0013, stitch, lift=.0004); piping('Sleeve seam', SEAMS['sleeve'], .0013, stitch, lift=.0004); piping('Zip', SEAMS['zip'], .0052, black, .45, lift=.0014)
-print('suit', len(v), 'points', len(f), 'triangles')
+def sew():
+    piping('Yoke cord', SEAMS['yoke'], .0026, cord, lift=.0012); piping('Seat seam', SEAMS['seat'], .0016, black, lift=.0006); piping('Rib edge', SEAMS['rib'], .0022, black, lift=.0008)
+    piping('Flank seam', SEAMS['flank'], .0013, stitch, lift=.0004); piping('Side seam', SEAMS['side'], .0013, stitch, lift=.0004); piping('Sleeve seam', SEAMS['sleeve'], .0013, stitch, lift=.0004); piping('Zip', SEAMS['zip'], .0052, black, .45, lift=.0014)

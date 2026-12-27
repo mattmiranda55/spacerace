@@ -37,7 +37,7 @@ class Pose:
         return self
     def visor(self, up=1.):
         """Swings the visor, from 0 shut to 1 over the crown."""
-        self.lift = up; self.Q['Visor'] = self.q('Head') @ Matrix.Rotation(math.radians(-78 * up), 3, 'X'); return self
+        self.lift = up; self.Q['Visor'] = self.q(BONES[INDEX['Visor']][1]) @ Matrix.Rotation(math.radians(-78 * up), 3, 'X'); return self
     def show(self, rig=None):
         rig = rig or RIG
         for n, up, *_ in BONES:

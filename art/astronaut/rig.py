@@ -1,6 +1,6 @@
 """The skeleton, and what makes a mesh follow it. Bone names match Unity's humanoid parts."""
 BONES = [('Hips', None, 'hips', 'spine'), ('Spine', 'Hips', 'spine', 'chest'), ('Chest', 'Spine', 'chest', 'neck'), ('Neck', 'Chest', 'neck', 'head'), ('Head', 'Neck', 'head', 'top')]
-BONES.append(('Visor', 'Head', 'hinge', 'brow'))
+BONES.append(('Visor', globals().get('VISOR_ON') or 'Head', 'hinge', 'brow'))
 for s in ('Left', 'Right'):
     BONES += [(s + a, b if b in ('Chest', 'Hips') else s + b, c, d) for a, b, c, d in (('Shoulder', 'Chest', 'collar', 'shoulder'), ('UpperArm', 'Shoulder', 'shoulder', 'elbow'), ('LowerArm', 'UpperArm', 'elbow', 'wrist'), ('Hand', 'LowerArm', 'wrist', 'palm'),
               ('UpperLeg', 'Hips', 'hip', 'knee'), ('LowerLeg', 'UpperLeg', 'knee', 'ankle'), ('Foot', 'LowerLeg', 'ankle', 'ball'), ('Toes', 'Foot', 'ball', 'toe'))]
@@ -27,8 +27,8 @@ def end(bone, k):
     q = BONES[INDEX[bone]][2 + k]; return flip(JOINTS[q], side(bone)) if isinstance(q, str) else V(q)
 
 piece('skeleton')
-for o in [o for o in bpy.data.objects if o.type == 'ARMATURE' and o.name.startswith('Astronaut')]: bpy.data.objects.remove(o, do_unlink=True)
-RIG = bpy.data.objects.new('Astronaut', bpy.data.armatures.new('Astronaut')); INTO.objects.link(RIG); RIG.show_in_front = True; RIG.data.display_type = 'STICK'
+for o in [o for o in bpy.data.objects if o.type == 'ARMATURE' and o.name.startswith(KIND.strip())]: bpy.data.objects.remove(o, do_unlink=True)
+RIG = bpy.data.objects.new(KIND.strip(), bpy.data.armatures.new(KIND.strip())); INTO.objects.link(RIG); RIG.show_in_front = True; RIG.data.display_type = 'STICK'
 bpy.context.view_layer.objects.active = RIG; bpy.ops.object.mode_set(mode='EDIT')
 for n, up, a, b in BONES:
     e = RIG.data.edit_bones.new(n); e.head, e.tail = end(n, 0), end(n, 1)
