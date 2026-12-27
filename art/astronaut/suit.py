@@ -10,7 +10,7 @@ black = paint('black', '#121316', .55, edge=0)
 steel = paint('steel', '#b9bcc0', .26, 1., edge=0)
 
 SH, EL, WR, HI, KN, AN = (arr(JOINTS[k]) for k in ('shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle')); AX = arr(ARM)
-TORSO = [(z + SOLE, *q) for z, *q in ((.835, .130, .100, .012), (.90, .172, .124, .014), (.96, .180, .128, .012), (1.05, .163, .114, .006), (1.14, .160, .112, .004), (1.25, .172, .122, .006), (1.34, .180, .126, .012), (1.41, .166, .112, .016), (1.455, .136, .106, .012), (1.49, .116, .108, .006), (1.53, .112, .110, .004))]  # Height, half width, half depth, middle.
+TORSO = [(z + SOLE, *q) for z, *q in ((.835, .130, .100, .012), (.90, .172, .124, .014), (.96, .180, .128, .012), (1.05, .163, .114, .006), (1.14, .160, .112, .004), (1.25, .172, .122, .006), (1.34, .180, .126, .012), (1.41, .166, .112, .016), (1.455, .134, .112, .008), (1.49, .113, .113, .004), (1.53, .110, .110, .004))]  # Height, half width, half depth, middle.
 SLEEVE = [(-.05, .052), (.0, .067), (.05, .070), (.10, .066), (.20, .060), (.292, .0565), (.36, .0575), (.46, .050), (.55, .044), (.60, .043)]  # Along the arm.
 LEG = [(z + SOLE, r) for z, r in ((.96, .098), (.88, .100), (.76, .094), (.64, .083), (.55, .074), (.50, .071), (.44, .068), (.37, .063), (.33, .056), (.28, .053), (.10, .050))]
 def arm_at(p): q = p - SH; q = np.stack([np.abs(p[..., 0]) - SH[0], q[..., 1], q[..., 2]], -1); s = q @ AX; r = q - s[..., None] * AX; return s, np.linalg.norm(r, axis=-1), r
@@ -73,7 +73,7 @@ def rib(p, k):
 FINE = globals().get('FINE', .0052)
 v, q = surface(plain, (-.66, -.20, AN[2] - .01), (.66, .24, 1.60 + SOLE), FINE); v = pull(v, plain); v, q = finer(v, q); v = pull(v, plain, 1)
 # Open ends at the neck, the wrists and the ankles, which the ring, the gloves and the boots cover.
-def ends(p): s, r, _ = arm_at(p); return np.minimum(np.minimum(np.maximum(1.498 + SOLE - p[..., 2] + .10 * p[..., 1], np.hypot(p[..., 0], p[..., 1]) - .135), np.where(r < .09, UPPER + FORE - .004 - s, 1)), p[..., 2] - (.29 + SOLE))
+def ends(p): s, r, _ = arm_at(p); return np.minimum(np.minimum(np.maximum(1.494 + SOLE - p[..., 2] + .10 * p[..., 1], np.hypot(p[..., 0], p[..., 1] - .004) - .1185), np.where(r < .09, UPPER + FORE - .004 - s, 1)), p[..., 2] - (.29 + SOLE))
 f = triangles(q); marks = np.zeros(len(v), int)
 v, f, marks = cut(v, f, marks, ends, 1 << 12); f = f[ends(v[f].mean(1)) > 0]
 for k, (g, _) in enumerate(PANELS): v, f, marks = cut(v, f, marks, g, 1 << k)
@@ -98,7 +98,7 @@ v = v + n * lift[:, None]; N = normals(v, f)
 
 # --- Weights, from a plain closed body without fingers.
 wv, wq = surface(plain, (-.66, -.20, AN[2] - .02), (.66, .24, 1.60 + SOLE), .013); wv = pull(wv, plain)
-SKIN = Skin(wv, wq, heat(wv, wq, [b for b in NAMES if not any(x in b for x in ('Toes', 'Foot', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little', 'Head'))]), 5)
+SKIN = Skin(wv, wq, heat(wv, wq, [b for b in NAMES if not any(x in b for x in ('Toes', 'Foot', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little', 'Head', 'Visor'))]), 5)
 piece('suit')
 SUIT = thing('Suit', v, f.tolist(), CLOTHS, of=kind.tolist(), smooth=0); SUIT.data.polygons.foreach_set('use_smooth', [True] * len(f)); groups(SUIT, SKIN.at(REST))
 

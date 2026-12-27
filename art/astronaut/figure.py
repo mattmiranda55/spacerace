@@ -7,7 +7,7 @@ TALL, SOLE = 1.78, .028
 def at(x, y, z): return V((x, y, z + SOLE))
 LEAN = math.radians(38)  # How far the arms are from hanging straight down.
 ARM = V((math.sin(LEAN), 0, -math.cos(LEAN)))
-JOINTS = {'hips': at(0, .005, .955), 'spine': at(0, .010, 1.06), 'chest': at(0, .015, 1.20), 'neck': at(0, .022, 1.475), 'head': at(0, .008, 1.565), 'top': at(0, .008, TALL),
+JOINTS = {'hips': at(0, .005, .955), 'spine': at(0, .010, 1.06), 'chest': at(0, .015, 1.20), 'neck': at(0, .022, 1.475), 'head': at(0, .008, 1.565), 'top': at(0, .008, TALL), 'hinge': at(0, .000, 1.671), 'brow': at(0, -.140, 1.700),
           'collar': at(.030, .0, 1.405), 'shoulder': at(.180, .012, 1.402), 'hip': at(.090, .005, .915), 'knee': at(.098, -.004, .500), 'ankle': at(.104, .016, .082), 'ball': at(.112, -.112, .022), 'toe': at(.116, -.185, .022)}
 UPPER, FORE = .292, .258  # Shoulder to elbow, elbow to wrist.
 JOINTS['elbow'] = JOINTS['shoulder'] + ARM * UPPER + V((0, .006, 0))

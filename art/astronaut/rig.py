@@ -1,5 +1,6 @@
 """The skeleton, and what makes a mesh follow it. Bone names match Unity's humanoid parts."""
 BONES = [('Hips', None, 'hips', 'spine'), ('Spine', 'Hips', 'spine', 'chest'), ('Chest', 'Spine', 'chest', 'neck'), ('Neck', 'Chest', 'neck', 'head'), ('Head', 'Neck', 'head', 'top')]
+BONES.append(('Visor', 'Head', 'hinge', 'brow'))
 for s in ('Left', 'Right'):
     BONES += [(s + a, b if b in ('Chest', 'Hips') else s + b, c, d) for a, b, c, d in (('Shoulder', 'Chest', 'collar', 'shoulder'), ('UpperArm', 'Shoulder', 'shoulder', 'elbow'), ('LowerArm', 'UpperArm', 'elbow', 'wrist'), ('Hand', 'LowerArm', 'wrist', 'palm'),
               ('UpperLeg', 'Hips', 'hip', 'knee'), ('LowerLeg', 'UpperLeg', 'knee', 'ankle'), ('Foot', 'LowerLeg', 'ankle', 'ball'), ('Toes', 'Foot', 'ball', 'toe'))]

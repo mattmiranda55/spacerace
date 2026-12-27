@@ -35,6 +35,9 @@ class Pose:
             for j, a in enumerate([x * how for x in (70, 85, 55)] if isinstance(how, (int, float)) else how): b = s + n + PARTS[j]; ax = flip(ACROSS, side(s)) * side(s); r = Matrix.Rotation(math.radians(a) * side(s), 3, flip(ARM.cross(DOWN_PALM), side(s))); self.Q[b] = self.q(BONES[INDEX[b]][1]) @ r
         for j, a in enumerate((18, 30, 35)): b = s + 'Thumb' + PARTS[j]; d = THUMB[j + 1] - THUMB[j]; self.Q[b] = self.q(BONES[INDEX[b]][1]) @ Matrix.Rotation(math.radians(a * thumb) * side(s), 3, flip(d.cross(DOWN_PALM * .6 - ACROSS * .8), side(s)))
         return self
+    def visor(self, up=1.):
+        """Swings the visor, from 0 shut to 1 over the crown."""
+        self.lift = up; self.Q['Visor'] = self.q('Head') @ Matrix.Rotation(math.radians(-78 * up), 3, 'X'); return self
     def show(self, rig=None):
         rig = rig or RIG
         for n, up, *_ in BONES:
