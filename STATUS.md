@@ -63,6 +63,7 @@ One person, two suits, the same skeleton. Blender only, not in Unity yet.
 
 - `art/astronaut/build.py` makes the launch suit and `art/astronaut/spacewalk/build.py` the spacewalk suit. The spacewalk suit's look waits for Matt's approval.
 - Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX and textures in `out/astronaut/game/`.
+- In the spacewalk suit the head turns inside a fixed helmet. It can tilt back about 18 degrees before the cap touches the helmet.
 - The light versions have no frame time yet.
 - In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. The glow needs its own setup in Unity.
 
