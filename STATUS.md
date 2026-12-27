@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.22`, with a kei truck to drive around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the crew capsule in the game, after pictures from Matt of the lift and walkway. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.22`, with a kei truck to drive around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the crew capsule in the game, once Matt likes the crew tower's look in Blender of the lift and walkway. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -83,6 +83,15 @@ Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only
 - The outer seats can't reach the screens while strapped in. The middle two can reach their own screen, the middle one and the abort handle.
 - It's about 4.6 m across and 9.3 m tall with its trunk. The 4.6 m parts are in the game now, so it has something to ride on.
 - It hasn't been cut down for the game. No triangle count or frame time yet.
+
+## Crew tower
+
+- **Blender only, look not approved yet.** `art/crew-tower/build.py` makes the way up to the capsule, from Matt's pictures of a crew walkway: a lift, a landing, a hall with four windows on each side, and a round room at the capsule's hatch.
+- **Our own shape:** a cream car with an orange and navy stripe on a red girder, a round room with an orange saucer roof, and a tower that's a taller version of today's, saucer and brass mast included. No real marks.
+- **Sizes:** the walkway's floor is 59 m above the pad and 22 cm below the hatch's sill. The hall is 8.4 m long, 1.96 m wide and 2.3 m high. The lift is 1.9 m square inside. The tower is 71 m of steel, about 86 m with its mast.
+- **The room** has benches, a board with masks, extinguishers and a telephone, and a blank board with our planet where crews sign.
+- **Made to move later:** the arm hangs on a hinge at the tower's corner to swing away before launch, and the lift has sliding doors and a dial with a hand. Nothing moves yet.
+- The rocket in its pictures is a plain stand-in. `art/crew-tower/people.py` saves the two astronauts that show the scale.
 
 ## Astronaut
 
