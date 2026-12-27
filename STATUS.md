@@ -94,7 +94,7 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 
 - **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. It's in the game, see below.
 - **Small:** look approved. 1.6 m wide like the parts in the game now, about 26 m tall. Landing legs stay a part you add in the VAB.
-- **Large:** look approved. The heavy lifter is about 98 m tall, with eight engines and a 9.6 m wide ship. It has no legs: the tower catches the booster by four pins near its top, and four brake panels open on the way down. The game has no catching yet.
+- **Large:** look approved. The heavy lifter is about 98 m tall, with twelve engines and a 9.6 m wide ship. On 2026-12-27 Matt asked for more engines, two catch pins instead of four, no windows, and fins on the ship. The first three are in, and `large/ship_fins.py` draws three ideas for the fins. It has no legs: the tower catches the booster by two pins near its top, and four brake panels open on the way down. The game has no catching yet.
 - **Catch tower:** look approved. `art/tower/build.py` makes the red gantry and the raised pad, and needs the large rocket built first. A catch goes in this order: arms open, brake panels fold, arms close, the booster settles on its pins, the carriage lowers it. The arms can't stack the ship yet, because it has no pins to lift by. `art/tower/ideas/build.py` holds the three rough versions.
 - **Mockups:** `ideas/build.py` holds the four rough shapes Matt chose from.
 - Only the mid-size rocket has been cut down for the game.
