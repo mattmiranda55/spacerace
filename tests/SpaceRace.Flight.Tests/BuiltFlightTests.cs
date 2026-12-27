@@ -187,6 +187,7 @@ public class BuiltFlightTests
         Assert.Empty(f.Pieces);
         f.NextStage();
         Assert.Single(f.Pieces);
+        while (f.Parting) f.Step();
         Assert.Equal(1, f.EnginesLit);
         double heavy = f.Mass.Mass;
         f.NextStage();
@@ -212,6 +213,8 @@ public class BuiltFlightTests
         Assert.Equal(1, f.EnginesLit);
         Assert.True(f.Burns(0));
         f.NextStage();
+        Assert.False(f.Burns(3));
+        while (f.Parting) f.Step();
         Assert.True(f.Burns(3));
         Assert.False(f.Pieces.Single().State.EngineOn);
     }
@@ -226,6 +229,7 @@ public class BuiltFlightTests
         Assert.Contains(f.Events, e => e.Kind == FlightEventKind.OutOfPropellant);
         Near(590, f.State.Propellant.Sum(), 1e-9);
         f.NextStage();
+        while (f.Parting) f.Step();
         Assert.True(f.State.EngineOn);
         Near(1, f.State.Throttle, 0);
     }

@@ -15,7 +15,9 @@ public class JawsTests
         Flight whole = Hovering(Medium, Bare, 90_000);
         Assert.False(whole.State.Fairing);
         double before = whole.Mass.Mass;
-        Flight booster = whole.Separate()!;
+        Assert.Null(whole.Separate());
+        while (whole.Dropped == null) whole.Step();
+        Flight booster = whole.Dropped;
         Near(before, whole.Mass.Mass + booster.Mass.Mass, 1e-6);
         double nose = Stock.Part("jaws_46").Shell!.Mass, parts = booster.Rocket.Parts.Sum(part => part.Count * part.Spec.Mass);
         Near(parts + nose + booster.State.Propellant[0], booster.Mass.Mass, 1e-6);
@@ -41,7 +43,7 @@ public class JawsTests
             f.Step(pilot);
             Assert.True(Vec3d.Angle(nose, f.Nose) < 2 * Deg, $"turned {Vec3d.Angle(nose, f.Nose) / Deg:F1} degrees");
         }
-        Near(JawsSpec.ShutAfter, f.State.Time - Start.State.Time, 0.03);
+        Near(JawsSpec.ShutAfter, f.State.Time - Start.State.JawsOpenedAt, 0.03);
     }
 
     [Fact]
@@ -90,7 +92,7 @@ public class JawsTests
         f.NextStage();
         for (int i = 0; i < 500; i++) f.Step();
         f.NextStage();
-        while (f.LeavingJaws) f.Step();
+        while (f.Parting) f.Step();
         BuiltFlight booster = f.Pieces.Single();
         Assert.True(booster.JawsOpen);
         Assert.Contains(true, booster.State.Shells);

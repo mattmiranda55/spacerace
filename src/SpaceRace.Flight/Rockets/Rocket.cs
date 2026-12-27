@@ -159,7 +159,9 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Whether a stage has a nose that opens and stays on it.</summary>
-        public bool HasJaws(int stage) => Parts.Any(p => p.Stage == stage && p.Spec.Shell?.Jaws != null);
+        public bool HasJaws(int stage) => Jaws(stage) != null;
+        /// <summary>The jaws of a stage whose nose opens like that.</summary>
+        public JawsSpec? Jaws(int stage) => Parts.Select(p => p.Stage == stage ? p.Spec.Shell?.Jaws : null).FirstOrDefault(jaws => jaws != null);
 
         public LegSpec? Legs(int stage) =>
             Parts.Where(p => p.Stage == stage && p.Spec.Leg != null && p.Count >= 3).Select(p => p.Spec.Leg).FirstOrDefault();

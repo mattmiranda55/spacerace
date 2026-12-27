@@ -63,10 +63,14 @@ namespace SpaceRace.Base
             while (Rocket.State.EngineOn) yield return null;
             // Straight into the wind, so it doesn't tumble while it coasts up to thin air.
             yield return FlyTo(Built.Time + 1);
+            while (Rocket.Read().DynamicPressure > 1_000) yield return null;
             yield return Press(Key.X);
             yield return FlyTo(Built.Time + 1.5);
-            _results.StageParted = Built.Pieces.Count == 1 && Rocket.EnginesLit == 1;
-            yield return Picture("06 stock parted");
+            bool dark = Built.Pieces.Count == 1 && Rocket.EnginesLit == 0;
+            yield return Picture("06 stock parting");
+            yield return FlyTo(Built.Time + 1.7);
+            _results.StageParted = dark && Rocket.EnginesLit == 1;
+            yield return Picture("06 stock upper engine lit");
             yield return FlyTo(Built.Time + 5);
             yield return Press(Key.X);
             _results.FairingGone = !Rocket.State.Shells.Any(on => on);

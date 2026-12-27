@@ -101,7 +101,7 @@ namespace SpaceRace.Flight
         {
             Flight? dropped = Upper.Separate();
             Booster ??= dropped;
-            return dropped != null;
+            return dropped != null || Upper.Parting;
         }
 
         /// <summary>One flight step for both halves, so they stay at the same moment.</summary>

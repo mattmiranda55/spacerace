@@ -91,7 +91,7 @@ namespace SpaceRace.Base
             while (Rocket.Read().DynamicPressure > 1_000) yield return Watch();
             _results.StayedUp = _results.WorstLean < 45;
             yield return Press(Key.X);
-            yield return FlyTo(Built.Time + 2);
+            yield return FlyTo(Built.Time + SpaceRace.Flight.Flight.LightsAfter + 0.3);
             _results.Parted = Built.Pieces.Count == 1 && Rocket.Burning;
             yield return Picture("06 booster let go");
         }

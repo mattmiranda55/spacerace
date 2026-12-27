@@ -104,7 +104,7 @@ namespace SpaceRace.Flight
                 return;
             }
             // Made when it takes over, so it starts by looking at where things are. A stage on its way out of the booster lights first.
-            if (_pilots[craft] == null && flight.Guided && !flight.LeavingJaws)
+            if (_pilots[craft] == null && flight.Guided && !flight.Parting)
             {
                 if (craft == 0) _pilots[craft] = new Careful(OrbitPilot.ForBuilt(OrbitAltitude));
                 else if (SpotOf(craft) is GroundSite spot) _pilots[craft] = new Careful(new BoosterPilot(spot));

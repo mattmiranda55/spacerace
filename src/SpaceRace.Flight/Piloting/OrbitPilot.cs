@@ -68,6 +68,11 @@ namespace SpaceRace.Flight
         private void Climb(Flight flight)
         {
             FlightState s = flight.State;
+            if (flight.Parting)
+            {
+                s.NoseTarget = flight.SurfaceVelocity;
+                return;
+            }
             double apoapsis = Ascent.Apoapsis(flight);
             bool drops = s.Stage == 0 && !(flight is BuiltFlight);
             if (drops && (_staging || apoapsis >= _handover || s.Propellant[0] <= flight.Rocket.Stages[0].Propellant * _boosterReserve))
@@ -78,6 +83,7 @@ namespace SpaceRace.Flight
                 if (s.EngineOn) return;
                 if (flight.Read().DynamicPressure > _stagingPressure && flight.Altitude < apoapsis - 1_000) return;
                 flight.Separate();
+                return;
             }
             if (apoapsis >= _altitude)
             {

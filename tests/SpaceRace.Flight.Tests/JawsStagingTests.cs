@@ -63,7 +63,7 @@ public class JawsStagingTests
         Assert.InRange(Out(f, booster), Jaws.Hinge - 0.1, Jaws.Hinge + 0.5);
         Assert.True(JawsSpec.Openness(booster.State.Time - booster.State.JawsOpenedAt) > 0.99);
         Near(JawsSpec.Opens + Jaws.ClearAfter, f.State.Time - f.StagesFiredAt[^1], 0.02);
-        Assert.False(f.LeavingJaws);
+        Assert.False(f.Parting);
         // Straight out, without turning either of them.
         Assert.True(Vec3d.Angle(f.Nose, booster.Nose) < 1 * Deg);
         Fly(launch, 0.1);
@@ -144,14 +144,14 @@ public class JawsStagingTests
         f.State.Position *= (Bare.Radius + 200_000) / f.State.Position.Length;
         f.NextStage();
         f.NextStage();
-        Assert.True(f.LeavingJaws);
+        Assert.True(f.Parting);
         Assert.False(f.HotStaging);
         for (int i = 0; i < 1000 && !f.Burning; i++) f.Step();
         Assert.Single(f.Pieces);
-        Assert.False(f.LeavingJaws);
+        Assert.False(f.Parting);
         f.NextStage();
         Assert.True(f.HotStaging);
-        Assert.False(f.LeavingJaws);
+        Assert.False(f.Parting);
         for (int i = 0; i < BuiltFlight.HotFor / Flight.StepLength + 2; i++) f.Step();
         Assert.Equal(2, f.Pieces.Count);
         Assert.Equal(1, f.EnginesLit);

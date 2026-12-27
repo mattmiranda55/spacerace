@@ -34,6 +34,9 @@ namespace SpaceRace.Flight
         /// <summary>Seconds per step. Fixed, so a slow computer flies the same flight.</summary>
         public const double StepLength = 0.02;
 
+        /// <summary>A stage is pushed off the one below at this many meters a second, and its engine lights this many seconds later. In air thick enough to turn it over, it lights at once.</summary>
+        public const double StagingSpeed = 2, LightsAfter = 3;
+
         public const double MaxLandingDrift = 3;
         public const double MaxLandingTilt = 10 * Constants.Degree;
 
@@ -146,7 +149,7 @@ namespace SpaceRace.Flight
 
         public virtual void Ignite()
         {
-            if (_state.EngineOn || _state.Phase == FlightPhase.Crashed) return;
+            if (_state.EngineOn || _state.Phase == FlightPhase.Crashed || Parting) return;
             if (Engine == null || _state.Propellant[_state.Stage] <= 0) return;
             _state.EngineOn = true;
             Record(FlightEventKind.Ignition, $"stage {_state.Stage + 1}");
@@ -159,12 +162,29 @@ namespace SpaceRace.Flight
             Record(FlightEventKind.EngineCutoff, StageName);
         }
 
-        /// <summary>Lets go of the lowest stage and gives it back as a flight of its own. The rest carries on.</summary>
+        /// <summary>The stages are on their way apart, so nothing may light. The upper one's engine lights by itself when that's over.</summary>
+        public virtual bool Parting => !double.IsInfinity(_state.LetsGoAt) || !double.IsInfinity(_state.LightsAt);
+
+        /// <summary>
+        /// Lets go of the lowest stage and gives it back as a flight of its own. The rest carries on. A nose that opens like
+        /// jaws does that first, so then this gives back nothing, and the stage is in <see cref="Dropped"/> once it's gone.
+        /// </summary>
         public Flight? Separate()
         {
-            if (_state.Phase != FlightPhase.Flying || _state.Stage + 1 >= Rocket.Stages.Count) return null;
+            if (_state.Phase != FlightPhase.Flying || _state.Stage + 1 >= Rocket.Stages.Count || Parting) return null;
             CutOff();
-            if (Rocket.HasJaws(_state.Stage)) _state.JawsOpenedAt = _state.Time;
+            if (Rocket.Jaws(_state.Stage) == null) return LetGo();
+            _state.JawsOpenedAt = _state.Time;
+            _state.LetsGoAt = _state.Time + JawsSpec.Opens;
+            return null;
+        }
+
+        private Flight LetGo()
+        {
+            _state.LetsGoAt = double.PositiveInfinity;
+            JawsSpec? jaws = Rocket.Jaws(_state.Stage);
+            // Before the push, which adds just enough speed to matter right at the limit.
+            bool thick = Read().DynamicPressure > Ascent.ThinAir;
             Flight dropped = LowestStage();
             Vec3d before = Mass.Balance;
             _state.Propellant[_state.Stage] = 0;
@@ -173,6 +193,17 @@ namespace SpaceRace.Flight
             if (_state.Fairing && !StageHasShell()) _state.Fairing = false;
             MoveCenter(before);
             Record(FlightEventKind.StageSeparation, $"stage {_state.Stage}");
+            // A satellite only drifts off.
+            if (Engine != null)
+            {
+                double push = (jaws == null ? StagingSpeed : JawsSpec.ThrowSpeed) * Mass.Mass * dropped.Mass.Mass / (Mass.Mass + dropped.Mass.Mass);
+                foreach (var (flight, way) in new[] { (this, Vec3d.UnitY), (dropped, -Vec3d.UnitY) })
+                {
+                    if (jaws == null) flight.Knock(flight.Mass.Balance, way * push);
+                    else flight.Throw(flight.Mass.Balance, way * push);
+                }
+                if (_state.Propellant[_state.Stage] > 0) _state.LightsAt = _state.Time + (jaws?.ClearAfter ?? (thick ? 0 : LightsAfter));
+            }
             Dropped = dropped;
             return dropped;
         }
@@ -185,6 +216,7 @@ namespace SpaceRace.Flight
             its.Propellant = new[] { _state.Propellant[_state.Stage] };
             its.Fairing = alone.HasFairing && _state.Fairing;
             its.NoseTarget = Vec3d.Zero;
+            its.LightsAt = double.PositiveInfinity;
             var arm = new Vec3d(0, Rocket.Stages[_state.Stage].Bottom + alone.Mass(0, its.Fairing, its.Propellant).Center - Mass.Center, 0);
             its.Position += its.Attitude.Rotate(arm);
             its.Velocity += its.Attitude.Rotate(Vec3d.Cross(its.TurnRate, arm));
@@ -247,11 +279,11 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>
-        /// Whether the craft can skip ahead: nothing burning, above the air, and staying above it for that long.
+        /// Whether the craft can skip ahead: nothing burning or about to, above the air, and staying above it for that long.
         /// </summary>
         public bool CanCoast(double seconds)
         {
-            if (_state.Phase != FlightPhase.Flying || Burning || Altitude < Body.Air.Top) return false;
+            if (_state.Phase != FlightPhase.Flying || Burning || Parting || Altitude < Body.Air.Top) return false;
             return Orbit.TimeToFallBelow(Body.Radius + Body.Air.Top) > seconds;
         }
 
@@ -281,8 +313,39 @@ namespace SpaceRace.Flight
 
         // --- Inside ---
 
-        /// <summary>Anything that was set to happen by now.</summary>
-        private protected virtual void DoWhatsDue() { }
+        /// <summary>Does anything that was set to happen by now.</summary>
+        private void DoWhatsDue()
+        {
+            // Half a step early or late, whichever is nearer, so rounding never adds a step.
+            double now = _state.Time + StepLength / 2;
+            if (now >= _state.LetsGoAt) LetGoNow();
+            if (now >= _state.LightsAt)
+            {
+                _state.LightsAt = double.PositiveInfinity;
+                _state.Throttle = 1;
+                Ignite();
+            }
+            if (now < _state.ShoveUntil) Knock(_state.ShoveAt, _state.Shove);
+        }
+
+        private protected virtual void LetGoNow() => LetGo();
+
+        /// <summary>A short push at a point of the rocket, in its own axes and newton seconds.</summary>
+        private protected void Knock(Vec3d at, Vec3d push)
+        {
+            if (_state.Phase != FlightPhase.Flying) return;
+            MassProperties mass = Mass;
+            _state.Velocity += _state.Attitude.Rotate(push) / mass.Mass;
+            _state.TurnRate += mass.Inertia.Solve(Vec3d.Cross(at - mass.Balance, push));
+        }
+
+        /// <summary>The same as a knock, spread over the time jaws take to throw a stage out.</summary>
+        private protected void Throw(Vec3d at, Vec3d push)
+        {
+            _state.Shove = push * (StepLength / JawsSpec.ThrowTime);
+            _state.ShoveAt = at;
+            _state.ShoveUntil = _state.Time + JawsSpec.ThrowTime;
+        }
 
         private string StageName => $"stage {CurrentStage}";
         /// <summary>The first one is 1.</summary>

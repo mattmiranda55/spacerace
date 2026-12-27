@@ -65,8 +65,8 @@ namespace SpaceRace.Flight
         public bool HotStaging => LettingGo && _now.Motors.Any(motor => motor.InRing && State.Asked[motor.Part]);
         /// <summary>A stage has been set off, but it hasn't let go yet.</summary>
         private bool LettingGo => !double.IsInfinity(State.LetsGoAt);
-        /// <summary>The nose is opening, or the stage that was in it isn't out yet, so nothing may light.</summary>
-        public bool LeavingJaws => LettingGo && !HotStaging || !double.IsInfinity(State.LightsAt);
+        /// <summary>The nose is opening, or a stage that has just let go isn't clear yet, so nothing may light.</summary>
+        public override bool Parting => LettingGo && !HotStaging || !double.IsInfinity(State.LightsAt);
 
         private bool HoldsBack(in BuiltPiece.Motor motor) => HotStaging && !motor.InRing && !motor.Spec.Solid;
 
@@ -346,11 +346,20 @@ namespace SpaceRace.Flight
             {
                 Vec3d wind = SurfaceVelocity;
                 if (Body.Air.Density(Altitude) <= 0 || wind.Length < 1) return true;
-                Vec3d flow = Straight(0), side = Vec3d.Cross(flow, State.Attitude.Rotate(Vec3d.UnitX)).Normalized;
                 // Lined up now, and turning along with the path.
                 Vec3d noseSoon = Nose + Vec3d.Cross(State.Attitude.Rotate(State.TurnRate), Nose);
-                return Vec3d.Angle(Nose, flow) < LinedUp && Vec3d.Angle(noseSoon, Straight(1)) < LinedUp
-                    && MostLean(side, HeldLean, false) >= HeldLean && MostLean(Vec3d.Cross(flow, side), HeldLean, false) >= HeldLean;
+                return Vec3d.Angle(Nose, Straight(0)) < LinedUp && Vec3d.Angle(noseSoon, Straight(1)) < LinedUp && !AirCanTurnIt;
+            }
+        }
+
+        /// <summary>The air is thick enough to turn it over once the engines are off, however well it's lined up.</summary>
+        private bool AirCanTurnIt
+        {
+            get
+            {
+                if (Body.Air.Density(Altitude) <= 0 || SurfaceVelocity.Length < 1) return false;
+                Vec3d flow = Straight(0), side = Vec3d.Cross(flow, State.Attitude.Rotate(Vec3d.UnitX)).Normalized;
+                return MostLean(side, HeldLean, false) < HeldLean || MostLean(Vec3d.Cross(flow, side), HeldLean, false) < HeldLean;
             }
         }
 
@@ -455,7 +464,10 @@ namespace SpaceRace.Flight
         /// <summary>Lights the engines, or the first stage from the pad.</summary>
         public override void Ignite()
         {
-            if (State.EngineOn || State.Phase == FlightPhase.Crashed || LeavingJaws) return;
+            if (State.EngineOn || State.Phase == FlightPhase.Crashed || Parting) return;
+            for (int stage = 0; stage < State.NextStage; stage++)
+                foreach (int part in Built.Stages[stage])
+                    if (Has(part) && Built.Parts[part].Spec.Engine != null) State.Asked[part] = true;
             if (State.NextStage == 0)
             {
                 NextStage();
@@ -469,7 +481,7 @@ namespace SpaceRace.Flight
         /// <summary>Does everything in the player's next stage: lets go, opens, then lights. A hot staging ring lets go a moment after the engine above it lights. A nose that opens like jaws does it the other way round: it opens, throws the stage out, and that lights once it's clear.</summary>
         public void NextStage()
         {
-            if (State.Phase == FlightPhase.Crashed || LeavingJaws || State.NextStage >= Built.StageCount && !HotStaging) return;
+            if (State.Phase == FlightPhase.Crashed || Parting || State.NextStage >= Built.StageCount && !HotStaging) return;
             if (HotStaging)
             {
                 // Pressed again while the ring still holds, so it lets go now.
@@ -478,11 +490,15 @@ namespace SpaceRace.Flight
             }
             IReadOnlyList<int> stage = Built.Stages[State.NextStage++];
             _firedAt.Add(State.Time);
-            HashSet<int> before = CanBurnNow();
-            bool wasOn = State.EngineOn;
+            HashSet<int> before = CanBurnNow(), covered = Covered();
+            // Standing on what it lets go of, it can't wait.
+            bool wasOn = State.EngineOn, flying = State.Phase == FlightPhase.Flying;
             List<int> splits = stage.Where(part => Has(part) && Built.Parts[part].Spec.Kind == PartKind.Decoupler).ToList(), hot = splits.Where(part => LightsIn(part, stage)).ToList();
             List<int> jaws = splits.Where(part => JawsOf(part) != null && Holds(part)).ToList();
-            Part(splits.Except(hot).Except(jaws));
+            List<int> plain = splits.Except(hot).Except(jaws).ToList();
+            bool waits = flying && Uncovers(plain, stage);
+            if (waits) CutOff();
+            Part(plain);
             foreach (int part in stage)
                 if (Has(part) && State.Shells[part] && Built.Parts[part].Spec.Shell!.Jaws == null) Open(part);
             // An engine with something still joined below it waits, and lights when that goes.
@@ -495,6 +511,7 @@ namespace SpaceRace.Flight
                 State.JawsOpenedAt = State.Time;
                 State.LetsGoAt = State.Time + JawsSpec.Opens;
             }
+            else if (waits && CanBurnNow().Except(before).Any(covered.Contains)) LightLater(AirCanTurnIt ? 0 : LightsAfter, covered);
             else if (CanBurnNow().Except(before).Any())
             {
                 if (hot.Count > 0) State.LetsGoAt = State.Time + HotFor;
@@ -520,28 +537,38 @@ namespace SpaceRace.Flight
             return engine >= 0 && stage.Contains(_now.Motors[engine].Part) && State.Propellant[_now.Motors[engine].Tank] > 0 && !Burns(_now.Motors[engine]);
         }
 
-        private protected override void DoWhatsDue()
-        {
-            // Half a step early or late, whichever is nearer, so rounding never adds a step.
-            double now = State.Time + StepLength / 2;
-            if (now >= State.LetsGoAt) LetGoNow();
-            if (now >= State.LightsAt)
-            {
-                State.LightsAt = double.PositiveInfinity;
-                State.Throttle = 1;
-                Ignite();
-            }
-            if (now < State.ShoveUntil) Knock(State.ShoveAt, State.Shove);
-        }
-
-        private void LetGoNow()
+        private protected override void LetGoNow()
         {
             State.LetsGoAt = double.PositiveInfinity;
             List<int> waited = Built.Stages[State.NextStage - 1].Where(part => Holds(part) && (Built.Parts[part].Spec.HotStaging || JawsOf(part) != null)).ToList();
             Part(waited);
             double clear = waited.Select(part => JawsOf(part)?.ClearAfter ?? 0).DefaultIfEmpty(0).Max();
-            if (clear > 0 && AnyCanBurn) State.LightsAt = State.Time + clear;
+            if (clear > 0 && AnyCanBurn) LightLater(clear, Built.Stages[State.NextStage - 1]);
         }
+
+        /// <summary>Lights the engines of a stage that has just let go, once it's clear.</summary>
+        /// <param name="parts">The engines among them were still covered.</param>
+        private void LightLater(double seconds, IEnumerable<int> parts)
+        {
+            State.LightsAt = State.Time + seconds;
+            // Solid ones don't wait for the others, so these aren't told to light until then.
+            foreach (int part in parts)
+                if (Built.Parts[part].Spec.Engine?.Solid == true) State.Asked[part] = false;
+        }
+
+        /// <summary>Whether what's left after some decouplers go has an engine to light that was covered, and none that's still burning.</summary>
+        private bool Uncovers(IReadOnlyList<int> decouplers, IReadOnlyList<int> stage)
+        {
+            List<Sections.Cut> cuts = decouplers.SelectMany(CutsAt).ToList();
+            if (cuts.Count == 0) return false;
+            HashSet<int> kept = Joined(State.Attached[Built.Last] ? Built.Last : cuts[0].Above, cuts), covered = Covered();
+            bool Stays(in BuiltPiece.Motor motor) => kept.Contains(Built.Sections.Of(Built.Parts[motor.Part]));
+            return !_now.Motors.Any(motor => Stays(motor) && Burns(motor) && !motor.Spec.Solid)
+                && _now.Motors.Any(motor => Stays(motor) && covered.Contains(motor.Part) && State.Propellant[motor.Tank] > 0 && (State.Asked[motor.Part] || stage.Contains(motor.Part)));
+        }
+
+        /// <summary>Engines with something still joined below them, except in a hot staging ring.</summary>
+        private HashSet<int> Covered() => new HashSet<int>(_now.Motors.Where(motor => !motor.Free && !motor.InRing).Select(motor => motor.Part));
 
         private JawsSpec? JawsOf(int part) => Built.Parts[part].Spec.Shell?.Jaws;
 
@@ -554,8 +581,10 @@ namespace SpaceRace.Flight
         private void Part(IEnumerable<int> decouplers)
         {
             var parted = new List<(BuiltFlight piece, Vec3d joint, Vec3d way)>();
+            var speeds = new List<double>();
             foreach (int part in decouplers)
             {
+                HashSet<int> covered = Covered();
                 // Exhaust pushes the two apart, so a ring with an engine burning in it has no need of springs.
                 int engine = EngineIn(part);
                 bool pushed = engine >= 0 && Burns(_now.Motors[engine]);
@@ -569,11 +598,14 @@ namespace SpaceRace.Flight
                         Throw(joint, -push);
                     }
                 if (pushed || JawsOf(part) != null) parted.RemoveRange(before, parted.Count - before);
+                double speed = _now.Motors.Any(motor => motor.Free && covered.Contains(motor.Part)) ? StagingSpeed : PartingSpeed;
+                while (speeds.Count < parted.Count) speeds.Add(speed);
             }
             double left = Mass.Mass;
-            foreach (var (piece, joint, way) in parted)
+            for (int i = 0; i < parted.Count; i++)
             {
-                Vec3d push = way * (PartingSpeed * piece.Mass.Mass * left / (piece.Mass.Mass + left));
+                var (piece, joint, way) = parted[i];
+                Vec3d push = way * (speeds[i] * piece.Mass.Mass * left / (piece.Mass.Mass + left));
                 piece.Knock(joint, push);
                 Knock(joint, -push);
             }
@@ -668,23 +700,6 @@ namespace SpaceRace.Flight
             if (State.Phase != FlightPhase.Grounded) return;
             if (_now.Low < ground + 0.01) StandOnGround();
             else State.Phase = FlightPhase.Flying;
-        }
-
-        /// <summary>The same as a knock, spread over the time jaws take to throw a stage out.</summary>
-        private void Throw(Vec3d at, Vec3d push)
-        {
-            State.Shove = push * (StepLength / JawsSpec.ThrowTime);
-            State.ShoveAt = at;
-            State.ShoveUntil = State.Time + JawsSpec.ThrowTime;
-        }
-
-        /// <summary>A short push at a point of the rocket, in its own axes and newton seconds.</summary>
-        private void Knock(Vec3d at, Vec3d push)
-        {
-            if (State.Phase != FlightPhase.Flying) return;
-            MassProperties mass = Mass;
-            State.Velocity += State.Attitude.Rotate(push) / mass.Mass;
-            State.TurnRate += mass.Inertia.Solve(Vec3d.Cross(at - mass.Balance, push));
         }
     }
 }

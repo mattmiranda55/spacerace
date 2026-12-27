@@ -138,6 +138,7 @@ namespace SpaceRace.Flying
             FlightState state = flight.State;
             double top = Ascent.Apoapsis(flight);
             if (state.Phase == FlightPhase.Grounded) return state.EngineOn || counting ? "" : $"Tap {Name(Act.Up)} to launch.";
+            if (flight.Parting) return "";
             if (Stopping(mission)) return "The engine stops when the air is thin enough.";
             if (state.EngineOn)
             {
@@ -155,6 +156,8 @@ namespace SpaceRace.Flying
             Flight.Flight flight = mission.Upper;
             double top = Ascent.Apoapsis(flight);
             bool inAir = flight.Altitude < flight.Body.Air.Top;
+            // It lights by itself.
+            if (flight.Parting) return "";
             if (flight.State.EngineOn)
             {
                 if (((LaunchHandPilot)mission.Hands).Rounding) return "Rounding out the orbit. The engine stops itself.";

@@ -91,7 +91,7 @@ namespace SpaceRace.Building
             get
             {
                 if (Built.Current.State.Phase != FlightPhase.Flying || Pilot is BoosterHandPilot && Built.Current.Altitude < BoosterPanel.LongFallAbove) return false;
-                if (Built.Rocket.Burning) return false;
+                if (Built.Rocket.Burning || Built.Rocket.Parting) return false;
                 foreach (BuiltFlight piece in Built.Pieces)
                     if (piece.Burning) return false;
                 return true;

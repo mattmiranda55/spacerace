@@ -178,7 +178,7 @@ namespace SpaceRace.Flying
 
         private static bool NothingToDo(Mission mission)
         {
-            if (mission.Booster == null || mission.Upper.State.EngineOn || mission.Booster.State.EngineOn) return false;
+            if (mission.Booster == null || mission.Upper.State.EngineOn || mission.Upper.Parting || mission.Booster.State.EngineOn) return false;
             bool boosterWaits = mission.Booster.State.Phase != FlightPhase.Flying || mission.Booster.Altitude > BoosterPanel.LongFallAbove;
             bool upperWaits = mission.Upper.State.Phase == FlightPhase.Crashed || Ascent.InOrbit(mission.Upper)
                 || Ascent.SecondsToRounding(mission.Upper) > SlowBeforeBurn;
