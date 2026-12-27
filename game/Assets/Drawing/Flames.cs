@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using SpaceRace.Flight;
 using UnityEngine;
 
@@ -17,6 +18,10 @@ namespace SpaceRace.Drawing
         private static readonly int Shape = Shader.PropertyToID("_Shape"), Look = Shader.PropertyToID("_Look"), Ring = Shader.PropertyToID("_Ring");
 
         private readonly MeshRenderer[] _flames;
+        private EngineSpec? _placed;
+        /// <summary>Where each engine stands, for clusters whose rings are written out, and how far from the middle the furthest is.</summary>
+        private (double x, double z)[]? _places;
+        private double _furthest;
         private readonly double[] _burning;
         private readonly Light? _light;
         /// <summary>What comes out of a hot staging ring, on rockets with one.</summary>
@@ -62,7 +67,8 @@ namespace SpaceRace.Drawing
                 return;
             }
             int engines = engine.Spec.Engine!.Engines;
-            double across = engine.Spec.Diameter, width = across * (engines == 1 ? 0.6 : 0.24);
+            double across = engine.Spec.Diameter, width = engine.Spec.Engine.Rings != null ? engine.Spec.Engine.Mouth * 2 : across * (engines == 1 ? 0.6 : 0.24);
+            if (_placed != engine.Spec.Engine) FindPlaces(engine.Spec.Engine);
             // Thin air lets the flame spread out and fade.
             double air = Math.Pow(Math.Min(exhaust.Air, 1), 0.3), brightest = 0;
             if (_outward != null) ShowOutward(_outward, across, engine.Bottom, exhaust, air, time, inRing ? seconds / SwellsIn : -seconds / ThinsIn);
@@ -74,15 +80,23 @@ namespace SpaceRace.Drawing
                 if (_burning[i] == 0) continue;
                 // The first is in the middle, with the rest in a ring round it.
                 double turn = 2 * Math.PI * i / Math.Max(engines - 1, 1), away = i == 0 ? 0 : across * 0.33;
-                _flames[i].transform.localPosition = ToUnity.Vector(new Vec3d(Math.Cos(turn) * away, engine.Bottom, Math.Sin(turn) * away));
+                var (x, z) = _places != null ? _places[i] : (Math.Cos(turn) * away, Math.Sin(turn) * away);
+                _flames[i].transform.localPosition = ToUnity.Vector(new Vec3d(x, engine.Bottom, z));
                 double throttle = exhaust.Lit > 0 ? exhaust.Throttle : engine.Spec.Engine.MinThrottle;
                 double length = Lengths * across * Math.Sqrt(throttle) * (engine.Spec.Engine.Solid ? 1.5 : engines == 1 || exhaust.Lit <= 1 ? 0.7 : 1);
+                // Close together they run into one, longest in the middle.
+                double crowd = 0;
+                if (_places != null && engines > 9)
+                {
+                    length *= 0.75 * (1 - 0.6 * (x * x + z * z) / (_furthest * _furthest));
+                    crowd = 0.6;
+                }
                 double glow = i > 0 ? 0 : across * (exhaust.Lit > 1 ? 3 : 1.8);
                 // Down to the shield and no further.
                 _block.SetVector(Shape, inRing ? new Vector4((float)width, (float)across * 0.5f, 1, (float)across) : new Vector4((float)width, (float)length, (float)air, (float)glow));
                 _block.SetVector(Ring, Vector4.zero);
                 // The seconds start again now and then, because a 32-bit clock gets coarse.
-                _block.SetVector(Look, new Vector4((float)_burning[i], (float)(time % 100), i * 1.7f, 0));
+                _block.SetVector(Look, new Vector4((float)_burning[i], (float)(time % 100), i * 1.7f, (float)crowd));
                 _flames[i].SetPropertyBlock(_block);
             }
             if (_light == null) return;
@@ -90,6 +104,13 @@ namespace SpaceRace.Drawing
             _light.range = (float)Math.Max(90, across * 25);
             _light.intensity = (float)(brightest * Math.Max(exhaust.Power, 0.3) * LightPower);
             _light.transform.localPosition = ToUnity.Vector(new Vec3d(0, engine.Bottom - across * (inRing ? 0.3 : 2.5), 0));
+        }
+
+        private void FindPlaces(EngineSpec engine)
+        {
+            _placed = engine;
+            _places = engine.Rings == null ? null : Bell.Places(engine).ToArray();
+            _furthest = _places == null ? 0 : _places.Max(place => Math.Sqrt(place.x * place.x + place.z * place.z));
         }
 
         private void ShowOutward(MeshRenderer flame, double across, double bottom, Exhaust exhaust, double air, double time, double more)

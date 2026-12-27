@@ -16,15 +16,23 @@ namespace SpaceRace.Building
         /// <summary>Seconds the camera takes to look at the middle of what's left when part of the rocket goes.</summary>
         private const double FocusLag = 0.5;
 
-        /// <summary>What to fly. The VAB sets it on the way here.</summary>
-        public static BuiltRocket? Next;
+        private static BuiltRocket? _next;
+        private static string _from = CareerGame.WorkshopScene;
+
+        /// <param name="from">The scene to go back to afterward.</param>
+        public static void Go(BuiltRocket rocket, string from)
+        {
+            _next = rocket;
+            _from = from;
+            LoadingScreen.Go(Scene);
+        }
 
         /// <summary>Seconds that a reason for not swapping stays up.</summary>
         private const float SayFor = 3;
 
         private static readonly (Act act, string does)[] RocketKeys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
-            PartKeys = { (Act.Engines, "Nine engines or one"), (Act.Legs, "Legs"), (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
-            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Back to the VAB") };
+            PartKeys = { (Act.Engines, "Engines"), (Act.Legs, "Legs"), (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
+            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again") }, ToVab = { (Act.Leave, "Back to the VAB") }, ToTitle = { (Act.Leave, "Back to title") };
 
         private BuiltRocket _rocket = null!;
         private FlyingModel[] _models = null!;
@@ -39,14 +47,14 @@ namespace SpaceRace.Building
         protected override HandControls Pilot => Built.Hands;
         protected override int MostRockets => _models.Length;
         protected override double Pace => _fast ? FastPace : 1;
-        protected override string Home => CareerGame.WorkshopScene;
+        protected override string Home => _from;
 
         private void Start()
         {
-            _rocket = Next ?? throw new InvalidOperationException("There's no rocket to fly. Launch one from the VAB.");
+            _rocket = _next ?? throw new InvalidOperationException("There's no rocket to fly. Launch one from the VAB.");
             _booster = new BoosterPanel(GroundSite.LandingPad);
             _models = BuiltModel.Of(_rocket, new PartShelf(Paints), Paints);
-            Begin(Math.Clamp(_rocket.Height * 2.2, 20, 120));
+            Begin(Math.Clamp(_rocket.Height * 2.2, 20, 190));
         }
 
         protected override FlightView NewView()
@@ -145,7 +153,7 @@ namespace SpaceRace.Building
             Overlay.Timeline.Show(_timeline.Read(rocket, now), now, _fast ? FastText : "");
             bool lands = Pilot is BoosterHandPilot;
             Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, lands ? Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys : RocketKeys,
-                lands ? Nothing : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, OtherKeys));
+                lands ? Nothing : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : ToTitle));
             Overlay.Message(Message(Built.Current));
         }
 

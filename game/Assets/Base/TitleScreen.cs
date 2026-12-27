@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
@@ -96,6 +97,9 @@ namespace SpaceRace.Base
                     LaunchFlight.Design = id;
                     LoadingScreen.Go(scene);
                 }, id == RocketPlan.Stock ? new[] { "pick" } : new string[0]));
+            // It stages while its engines burn, which only rockets from the VAB can do.
+            if (scene == LaunchFlight.Scene)
+                page.Choices.Add(Widgets.Pill(CareerGame.Parts.Design(RocketPlan.Heavy).Name, "", () => VabFlight.Go(new BuiltRocket(SavedRockets.OpenStock(RocketPlan.Heavy)), CareerGame.TitleScene)));
             page.Choices.Add(Widgets.Pill("Back", "", () => _pages!.Back()));
             return page;
         }

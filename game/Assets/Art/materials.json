@@ -1018,6 +1018,146 @@
   "hi": 1
  },
  {
+  "name": "Lifter cream",
+  "a": "#E2DDCF",
+  "b": "#EFEBE0",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.9,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.25
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.12
+ },
+ {
+  "name": "Lifter red",
+  "a": "#AC2C1A",
+  "b": "#C03924",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.1,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.3
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.12
+ },
+ {
+  "name": "Lifter steel",
+  "a": "#A8ABAE",
+  "b": "#C6C9CC",
+  "rough": 0.36,
+  "metal": 0.86,
+  "glow": 0.0,
+  "scale": 1.6,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.16
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.12
+ },
+ {
+  "name": "Lifter bright steel",
+  "a": "#B2B5B8",
+  "b": "#D3D6D9",
+  "rough": 0.3,
+  "metal": 0.86,
+  "glow": 0.0,
+  "scale": 1.2,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   0.16
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "streak": 0.1
+ },
+ {
+  "name": "Lifter dark steel",
+  "a": "#55585C",
+  "b": "#55585C",
+  "rough": 0.45,
+  "metal": 0.7,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Scorched shield",
+  "a": "#3E3A36",
+  "b": "#6D5A48",
+  "rough": 0.62,
+  "metal": 0.45,
+  "glow": 0.0,
+  "scale": 1.6,
+  "bump": 0.03,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Lifter bell",
+  "a": "#77787A",
+  "b": "#77787A",
+  "rough": 0.34,
+  "metal": 0.8,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Lifter window",
+  "a": "#0C1420",
+  "b": "#0C1420",
+  "rough": 0.08,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
   "name": "Lens",
   "a": "#0A1420",
   "b": "#0A1420",

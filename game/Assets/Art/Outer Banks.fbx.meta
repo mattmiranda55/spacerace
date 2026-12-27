@@ -137,6 +137,41 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Lifter bell
+    second: {fileID: 2100000, guid: 8c12ef63b049c4d42af28d23248b34ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter bright steel
+    second: {fileID: 2100000, guid: c2703b9fefba84a76a27dc86ad9915ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter cream
+    second: {fileID: 2100000, guid: 22a43b53d6f634bec98858085ae0578e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter dark steel
+    second: {fileID: 2100000, guid: 776eba1ae3b6f4c83a4aad5579cbc97a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter red
+    second: {fileID: 2100000, guid: c76f8ae6897484843ae57dcc6cbf119e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter steel
+    second: {fileID: 2100000, guid: c7d01709bcb5e4534bd11c85174155fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter window
+    second: {fileID: 2100000, guid: 22ea678594af74662adab20ba20f2069, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Lighthouse black
     second: {fileID: 2100000, guid: 028266bb860fb4ebdae1c7a0194dfe46, type: 2}
   - first:
@@ -209,6 +244,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Scorched
     second: {fileID: 2100000, guid: 599d6b154f1b1452ca5837d860456a0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scorched shield
+    second: {fileID: 2100000, guid: 91c1fc529e8d9481abf700f3abe14b6a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

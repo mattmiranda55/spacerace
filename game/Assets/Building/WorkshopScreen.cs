@@ -249,8 +249,7 @@ namespace SpaceRace.Building
             else if (craft.Rocket.All(part => part.Spec.Engine == null)) Say("It needs an engine before it can launch.");
             else
             {
-                VabFlight.Next = new BuiltRocket(craft);
-                LoadingScreen.Go(VabFlight.Scene);
+                VabFlight.Go(new BuiltRocket(craft), CareerGame.WorkshopScene);
             }
         }
 

@@ -7,13 +7,13 @@ turned = math.radians
 RACEWAYS = (turned(-146), turned(34))
 
 def hoop(b, z, tall, lift, m, r=W): b.lathe([(r - .01, z), (r + lift, z + .006), (r + lift, z + tall - .006), (r - .01, z + tall)], 96, m, cap=False, sure=True)
-def words(b, text, a, z, tall, m, r=W, lift=.014):
+def words(b, text, a, z, tall, m, r=W, lift=.014, at=None, step=.12):
     """Painted words cut into narrow strips, so they bend round a wide skin without sinking into it."""
     import bmesh
     c = bpy.data.curves.new('Letters', 'FONT'); c.body, c.font, c.size, c.resolution_u, c.align_x, c.align_y = text, FONT, tall / .7, 2, 'CENTER', 'CENTER'
     o = bpy.data.objects.new('Letters', c); me = o.to_mesh(); bm = bmesh.new(); bm.from_mesh(me); wide = max(abs(v.co.x) for v in bm.verts)
-    for k in range(-int(wide / .12), int(wide / .12) + 1): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(k * .12, 0, 0), plane_no=(1, 0, 0), dist=1e-5)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5); bm.verts.index_update(); bm.normal_update(); p = on(a, z, r); i, first = len(b.v), len(b.f); b.v += [p(v.co.x, v.co.y, lift) for v in bm.verts]
+    for k in range(-int(wide / step), int(wide / step) + 1): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(k * step, 0, 0), plane_no=(1, 0, 0), dist=1e-5)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5); bm.verts.index_update(); bm.normal_update(); p = at or on(a, z, r); i, first = len(b.v), len(b.f); b.v += [p(v.co.x, v.co.y, lift) for v in bm.verts]
     for f in bm.faces: q = [v.index for v in f.verts]; b.face(tuple(i + k for k in (q if f.normal.z > 0 else reversed(q))), m)
     b.sure.update(range(first, len(b.f))); bm.free(); o.to_mesh_clear(); bpy.data.objects.remove(o); bpy.data.curves.remove(c)
 def patch(b, p, x0, x1, y0, y1, lift, m):
@@ -21,9 +21,9 @@ def patch(b, p, x0, x1, y0, y1, lift, m):
     for k in range(n + 1): x = x0 + (x1 - x0) * k / n; b.v += [p(x, y0, lift), p(x, y1, lift)]
     for k in range(n): b.face((i + 2 * k, i + 2 * k + 2, i + 2 * k + 3, i + 2 * k + 1), m)
     b.sure.update(range(first, len(b.f)))
-def flag(b, a, z, tall, r=W):
+def flag(b, a, z, tall, r=W, at=None):
     """Thirteen stripes and fifty stars."""
-    p = on(a, z, r); wide = tall * 1.9; left, low = -wide / 2, -tall / 2
+    p = at or on(a, z, r); wide = tall * 1.9; left, low = -wide / 2, -tall / 2
     for k in range(13): patch(b, p, left, -left, low + tall * k / 13, low + tall * (k + 1) / 13, .012, rocket_white if k % 2 else flag_red)
     patch(b, p, left, left + wide * .4, low + tall * 6 / 13, -low, .016, flag_blue)
     for row in range(9):

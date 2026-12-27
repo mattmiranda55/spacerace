@@ -20,7 +20,7 @@ namespace SpaceRace.Building
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.clear;
             camera.nearClipPlane = 1;
-            camera.farClipPlane = 60;
+            camera.farClipPlane = 100;
             thing.transform.rotation = Quaternion.Euler(14, 215, 0);
 
             var pictures = new Dictionary<PartSpec, RenderTexture>();
@@ -33,7 +33,7 @@ namespace SpaceRace.Building
                 if (spec.Fin != null || spec.Sideways) model.Root.rotation = Quaternion.Euler(0, -40, 0);
                 Bounds bounds = model.Root.GetComponentsInChildren<Renderer>().Select(renderer => renderer.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
                 camera.orthographicSize = Mathf.Max(bounds.extents.y * 1.1f + 0.1f, new Vector2(bounds.extents.x, bounds.extents.z).magnitude * 0.95f);
-                thing.transform.position = bounds.center - thing.transform.forward * 30;
+                thing.transform.position = bounds.center - thing.transform.forward * 45;
                 var picture = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { name = spec.Id };
                 camera.targetTexture = picture;
                 camera.Render();

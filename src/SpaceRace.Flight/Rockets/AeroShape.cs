@@ -62,6 +62,8 @@ namespace SpaceRace.Flight
             }
 
             double sideArea = diameter * (top - bottom - noseLength / 3);
+            List<Rocket.PlacedPart> tapered = stack.Where(p => p.Spec.Shape != null && p.Spec.Kind != PartKind.Nose).ToList();
+            if (tapered.Count > 0) sideArea *= stack.Sum(p => p.Spec.MeanWidth * p.Spec.Length) / (diameter * stack.Sum(p => p.Spec.Length));
             var shape = new AeroShape(area, noseDrag, sideArea, (bottom + top - noseLength / 3) / 2,
                 parts.Sum(p => p.Spec.DragArea * p.Count), bottom);
             foreach (Rocket.PlacedPart p in parts.Where(p => p.Spec.GridFin != null))
@@ -77,7 +79,11 @@ namespace SpaceRace.Flight
             // Any closed nose: slope 2 per radian. An ogive's push acts 0.466 of its length behind the tip.
             // Falling, the bottom goes first, and that's only as wide as the body.
             double narrow = body * body / (diameter * diameter);
-            shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2, 2 * narrow));
+            // Going up, a body that widens toward the bottom takes its share of the push where it widens.
+            double widens = tapered.Sum(p => 2 * Widening(p.Spec) / (diameter * diameter));
+            shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2 - widens, 2 * narrow));
+            foreach (Rocket.PlacedPart p in tapered)
+                shape._lifters.Add(new Lifter(p.Bottom + p.Spec.Length / 3 * (1 + p.Spec.WidthAt(p.Spec.Length) / (p.Spec.Diameter + p.Spec.WidthAt(p.Spec.Length))), 2 * Widening(p.Spec) / (diameter * diameter), 0));
             // Going up, the air closes in behind a wide nose. Falling, it meets a skirt there, which holds the rocket straight.
             if (jaws != null) shape._lifters.Add(new Lifter(shroud!.Top + (jaws.FlareBottom + jaws.FlareTop) / 2, -2 * (1 - narrow), 2 * (1 - narrow)));
             foreach (Rocket.PlacedPart p in stack.Where(p => p.Spec.Skirt != null))
@@ -87,6 +93,8 @@ namespace SpaceRace.Flight
                 shape._lifters.Add(new Lifter(p.Top - p.Spec.Fin!.PushBehindFront, p.Spec.Fin.Slope(diameter / 2) * p.Count / 2 / area));
             return shape;
         }
+
+        private static double Widening(PartSpec spec) => spec.Diameter * spec.Diameter - spec.WidthAt(spec.Length) * spec.WidthAt(spec.Length);
 
         /// <summary>Sideways push per radian of lean, for small angles.</summary>
         public double NormalSlope => _lifters.Sum(l => l.Slope);

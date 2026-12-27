@@ -30,6 +30,7 @@ namespace SpaceRace.Base
             string[] args = Environment.GetCommandLineArgs();
             ScreenMeasure run = args.Contains("-menus") ? thing.AddComponent<MenuMeasure>() : args.Contains("-vab") ? thing.AddComponent<WorkshopMeasure>()
                 : args.Contains("-wide") ? thing.AddComponent<WideRocketMeasure>()
+                : args.Contains("-heavy") ? thing.AddComponent<HeavyMeasure>()
                 : args.Contains("-staging") ? thing.AddComponent<StagingMeasure>()
                 : args.Contains("-vablanding") ? thing.AddComponent<VabLandingMeasure>()
                 : args.Contains("-vabflight") ? (ScreenMeasure)thing.AddComponent<VabFlightMeasure>() : thing.AddComponent<LoopMeasure>();

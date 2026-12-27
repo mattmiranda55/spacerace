@@ -21,6 +21,7 @@ namespace SpaceRace.Building
         private readonly Transform? _capped, _open;
         private readonly FoldingLeg? _leg;
         private readonly GridFin? _fin;
+        private readonly Petals? _petals;
         private readonly Jaws? _jaws;
         private readonly Renderer[] _renderers;
         private Color _glow = Color.black;
@@ -46,7 +47,8 @@ namespace SpaceRace.Building
                 _capped.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
             if (spec.Leg != null) main.localPosition = new Vector3(0, -(float)spec.Leg.Reach, 0);
-            if (spec.GridFin != null) _fin = new GridFin(main, Vector3.zero, Vector3.forward);
+            if (spec.GridFin?.Petals != null) _petals = new Petals(spec, name => copy(name, Root));
+            else if (spec.GridFin != null) _fin = new GridFin(main, Vector3.zero, Vector3.forward);
             if (spec.Shell != null)
             {
                 Shell = copy(spec.Id + " shell", Root);
@@ -61,6 +63,7 @@ namespace SpaceRace.Building
         {
             _leg?.Swing(leg);
             _fin?.Swing(fin);
+            _petals?.Swing(fin);
         }
 
         /// <summary>Opens a nose that stays on. 0 is shut.</summary>
@@ -120,6 +123,7 @@ namespace SpaceRace.Building
         private Outline Shape(PartSpec spec)
         {
             if (CraftPart.IsOnSide(spec)) return Boxed(spec);
+            if (spec.Shape != null) return Flight.Outline.Round(spec.Shape.Select(ring => (ring[0], ring[1] / 2)).ToArray());
             // The others have pipes, rims and skirts that would make parts stick out unevenly.
             if (spec.Kind == PartKind.Engine && !spec.Engine!.Solid || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite) return Wrapped(spec.Id);
             return Flight.Outline.Round((0, spec.Diameter / 2), (spec.Length, spec.Diameter / 2));

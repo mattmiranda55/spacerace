@@ -133,7 +133,7 @@ namespace SpaceRace.Flight
                 if (!_on[i]) continue;
                 CraftPart part = rocket.Parts[i];
                 PartSpec spec = part.Spec;
-                _dry = _dry.Plus(MassProperties.Cylinder(spec.Mass, spec.Diameter / 2, spec.Length, part.Middle, part.Up));
+                _dry = _dry.Plus(MassProperties.Cylinder(spec.Mass, spec.MeanWidth / 2, spec.Length, part.Middle, part.Up));
                 if (state.Shells[i])
                     _dry = _dry.Plus(MassProperties.Tube(spec.Shell!.Mass, (spec.Shell.Jaws?.Diameter ?? spec.Diameter) / 2, spec.Shell.Length, part.Pose.Point(new Vec3d(0, spec.Length + spec.Shell.Length / 2, 0)), part.Up));
                 if (spec.Propellant > 0) tanks.Add((rocket.TankOf(i), new Tank(part)));
@@ -187,7 +187,7 @@ namespace SpaceRace.Flight
                 {
                     // The column of propellant gets shorter as a tank drains.
                     double depth = (tank.Spec.Length - tank.Foot) * (tank.Solid ? 1 : full);
-                    total = total.Plus(MassProperties.Cylinder(tank.Spec.Propellant * full, tank.Spec.Diameter / 2, depth, tank.Bottom + tank.Up * (tank.Foot + depth / 2), tank.Up));
+                    total = total.Plus(MassProperties.Cylinder(tank.Spec.Propellant * full, tank.Spec.MeanWidth / 2, depth, tank.Bottom + tank.Up * (tank.Foot + depth / 2), tank.Up));
                 }
             }
             return total;
@@ -355,7 +355,7 @@ namespace SpaceRace.Flight
             {
                 PartSpec spec = part.Spec;
                 yield return new Rim(part, 0, spec.Diameter / 2);
-                yield return new Rim(part, spec.Length, spec.Kind == PartKind.Nose ? 0 : spec.Diameter / 2);
+                yield return new Rim(part, spec.Length, spec.Kind == PartKind.Nose ? 0 : spec.WidthAt(spec.Length) / 2);
                 if (spec.Leg != null) yield return new Rim(part, -spec.Leg.Reach, 0, spec.Leg.UnfoldTime > 0);
                 if (shell) yield return new Rim(part, spec.Length + spec.Shell!.Length, 0);
             }

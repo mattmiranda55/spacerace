@@ -21,6 +21,9 @@ namespace SpaceRace.Drawing
         private const double NoseRoom = 4;
         /// <summary>The arms and the small posts are modeled for a rocket this wide. Anything wider than the second number gets the big posts.</summary>
         private const double MadeFor = 1.6, Wide = 3;
+        /// <summary>A rocket this wide stands on its engines, because the posts would come up between them.</summary>
+        private const double TooWide = 10;
+        private bool _posted;
         private static readonly int Hole = Shader.PropertyToID("_Hole");
 
         public readonly Transform Root;
@@ -63,6 +66,7 @@ namespace SpaceRace.Drawing
         {
             _smallPosts.gameObject.SetActive(false);
             _bigPosts.gameObject.SetActive(false);
+            _posted = width < TooWide;
             _posts = width > Wide ? _bigPosts : _smallPosts;
             // They stand back in the tower for a wide rocket.
             for (int i = 0; i < _arms.Length; i++) _arms[i].localPosition = _armsAt[i] + _armsAt[i].normalized * (float)Math.Max((width - MadeFor) / 2, 0);
@@ -86,7 +90,7 @@ namespace SpaceRace.Drawing
             float part = Mathf.SmoothStep(0, 1, (float)_open);
             foreach (Transform arm in _arms) arm.localRotation = Quaternion.Euler(0, Height(arm) < _held - NoseRoom ? ArmsOpen * part : ArmsOpen, 0);
             _posts.localPosition = new Vector3(0, -(_posts.GetComponent<MeshFilter>().sharedMesh.bounds.max.y + 0.2f) * part, 0);
-            _posts.gameObject.SetActive(_open < 1);
+            _posts.gameObject.SetActive(_posted && _open < 1);
         }
 
         public Placement At(double time)

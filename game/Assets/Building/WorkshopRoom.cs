@@ -10,8 +10,9 @@ namespace SpaceRace.Building
     public sealed class WorkshopRoom
     {
         /// <summary>From the middle to a wall, and from the floor to the roof.</summary>
-        public const float Half = 80, Height = 92;
+        public const float Half = 110, Height = 126;
         private const float Bay = 10;
+        private const int DoorRows = 16;
         private static readonly int SkyFromWorld = Shader.PropertyToID("_SkyFromWorld"), Air = Shader.PropertyToID("_Height"), Below = Shader.PropertyToID("_Below"),
             SkyPicture = Shader.PropertyToID("_SkyPicture"), ClearSky = Shader.PropertyToID("_ClearSky"), SkyLight = Shader.PropertyToID("_SkyLight");
 
@@ -44,7 +45,7 @@ namespace SpaceRace.Building
             lens.clearFlags = CameraClearFlags.SolidColor;
             lens.backgroundColor = Color.black;
             lens.nearClipPlane = 0.1f;
-            lens.farClipPlane = 300;
+            lens.farClipPlane = 420;
             RenderSettings.fog = false;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = Color.black;
@@ -110,12 +111,12 @@ namespace SpaceRace.Building
             void Doors()
             {
                 for (int side = -1; side <= 1; side += 2)
-                    for (int row = 0; row < 11; row++)
+                    for (int row = 0; row < DoorRows; row++)
                     {
                         Slab(row % 2 == 0 ? "Teal paint" : "Ribbed steel", side * 4.45f, 3.5f + row * 7, Half - 1.4f, 8.7f, 6.8f, 0.4f);
                         Slab("Orange paint", side * 0.35f, 3.5f + row * 7, Half - 1.7f, 0.5f, 6.8f, 0.2f);
                     }
-                Slab("Orange paint", 0, 78, Half - 1.4f, 20, 1.6f, 1.2f);
+                Slab("Orange paint", 0, DoorRows * 7 + 1, Half - 1.4f, 20, 1.6f, 1.2f);
             }
 
             void Slab(string paint, float x, float y, float z, float width, float height, float depth) =>
@@ -126,7 +127,7 @@ namespace SpaceRace.Building
         {
             const float deep = 5, wide = 60;
             float middle = side * (Half - 1.2f - deep / 2), edge = side * (Half - 1.2f - deep);
-            for (float y = 9; y < 73; y += 9)
+            for (float y = 9; y < Height - 19; y += 9)
             {
                 Box("Ribbed steel", new Vector3(middle, y, 0), new Vector3(deep, 0.3f, wide), Quaternion.identity);
                 Box("Orange paint", new Vector3(edge, y, 0), new Vector3(0.25f, 0.6f, wide), Quaternion.identity);
@@ -134,7 +135,7 @@ namespace SpaceRace.Building
                 for (float z = -wide / 2; z <= wide / 2; z += 2.5f) Box("Orange paint", new Vector3(edge, y + 0.7f, z), new Vector3(0.07f, 1.1f, 0.07f), Quaternion.identity);
                 for (float z = -24; z <= 24; z += 8) Box("Lantern", new Vector3(middle, y - 0.2f, z), new Vector3(3, 0.08f, 0.4f), Quaternion.identity);
             }
-            foreach (float z in new[] { -wide / 2 + 0.5f, wide / 2 - 0.5f }) Box("Tower paint", new Vector3(edge + side * 0.6f, 32, z), new Vector3(0.6f, 64, 0.6f), Quaternion.identity);
+            foreach (float z in new[] { -wide / 2 + 0.5f, wide / 2 - 0.5f }) Box("Tower paint", new Vector3(edge + side * 0.6f, 50, z), new Vector3(0.6f, 100, 0.6f), Quaternion.identity);
         }
 
         private void Roof()
@@ -143,7 +144,7 @@ namespace SpaceRace.Building
             for (float z = -Half + Bay / 2; z < Half; z += Bay)
             {
                 Box("Steel", new Vector3(0, Height - 1.6f, z), new Vector3(Half * 2, 0.4f, 0.5f), Quaternion.identity);
-                for (float x = -72; x <= 72; x += 12) Box("Lantern", new Vector3(x, Height - 0.2f, z + 2.5f), new Vector3(6, 0.2f, 1.6f), Quaternion.identity);
+                for (float x = -96; x <= 96; x += 12) Box("Lantern", new Vector3(x, Height - 0.2f, z + 2.5f), new Vector3(6, 0.2f, 1.6f), Quaternion.identity);
             }
             foreach (float x in new[] { -Half + 1.8f, Half - 1.8f }) Box("Steel", new Vector3(x, Height - 9, 0), new Vector3(0.8f, 1, Half * 2), Quaternion.identity);
             foreach (float z in new[] { -2.5f, 2.5f }) Box("Orange paint", new Vector3(0, Height - 7.5f, z), new Vector3(Half * 2 - 3, 1.8f, 1), Quaternion.identity);

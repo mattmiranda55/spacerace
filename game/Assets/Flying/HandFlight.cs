@@ -18,7 +18,7 @@ namespace SpaceRace.Flying
         private const double LookSpeed = 0.0025, ZoomSpeed = 0.05;
         /// <summary>This much more on the mouse setting looks around twice as fast.</summary>
         private const double MouseDoubles = 25;
-        private const double Nearest = 8, Farthest = 150;
+        private const double Nearest = 8, Farthest = 220;
         /// <summary>The camera stays at least this far above the ground, in meters.</summary>
         private const double CameraClearance = 1;
 

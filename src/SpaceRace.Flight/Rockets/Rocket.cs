@@ -78,7 +78,7 @@ namespace SpaceRace.Flight
                     foreach (AroundEntry side in entry.Around)
                     {
                         PartSpec s = find(side.Part);
-                        placed.Add(new PlacedPart(s, stage, height + side.Up, side.Count, (spec.Diameter + s.Diameter) / 2));
+                        placed.Add(new PlacedPart(s, stage, height + side.Up, side.Count, (spec.WidthAt(side.Up + s.Length / 2) + s.Diameter) / 2));
                     }
                     height += spec.Length;
                 }
@@ -142,7 +142,7 @@ namespace SpaceRace.Flight
                     left -= here;
                     // Propellant sits at the bottom of its tank, so the column gets shorter as it drains.
                     double depth = tank.Spec.Length * here / tank.Spec.Propellant;
-                    total = total.Plus(MassProperties.Cylinder(here, tank.Spec.Diameter / 2, depth, tank.Bottom + depth / 2));
+                    total = total.Plus(MassProperties.Cylinder(here, tank.Spec.MeanWidth / 2, depth, tank.Bottom + depth / 2));
                 }
             }
             return total;
@@ -214,7 +214,7 @@ namespace SpaceRace.Flight
                 double middle = p.Bottom + p.Spec.Length / 2;
                 total = total.Plus(p.Offset > 0
                     ? MassProperties.Ring(mass, p.Offset, middle)
-                    : MassProperties.Cylinder(mass, p.Spec.Diameter / 2, p.Spec.Length, middle));
+                    : MassProperties.Cylinder(mass, p.Spec.MeanWidth / 2, p.Spec.Length, middle));
                 if (p.Spec.Shell is ShellSpec shell && (fairing || shell.Jaws != null))
                     total = total.Plus(MassProperties.Tube(shell.Mass, (shell.Jaws?.Diameter ?? p.Spec.Diameter) / 2, shell.Length, p.Top + shell.Length / 2));
             }

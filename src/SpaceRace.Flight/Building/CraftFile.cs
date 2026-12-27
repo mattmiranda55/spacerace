@@ -70,6 +70,14 @@ namespace SpaceRace.Flight
                         {
                             Quatd turn = Quatd.FromAxisAngle(Vec3d.UnitY, 2 * Math.PI * k / side.Count + Math.PI / 2);
                             Vec3d at = part.Pose.At + new Vec3d(0, side.Up, 0) + turn.Rotate(Fit.Front) * ((spec.Diameter + own.Diameter) / 2);
+                            if (spec.Shape != null)
+                            {
+                                // It lies along a side that leans in.
+                                double low = side.Up, high = side.Up + own.Length;
+                                turn = (turn * Quatd.FromAxisAngle(Vec3d.UnitX, -Math.Atan2((spec.WidthAt(low) - spec.WidthAt(high)) / 2, own.Length))).Normalized;
+                                Vec3d middle = part.Pose.At + new Vec3d(0, (low + high) / 2, 0) + Quatd.FromAxisAngle(Vec3d.UnitY, 2 * Math.PI * k / side.Count + Math.PI / 2).Rotate(Fit.Front) * ((spec.WidthAt(low) + spec.WidthAt(high)) / 4);
+                                at = middle + turn.Rotate(Fit.Front * (own.Diameter / 2) - new Vec3d(0, own.Length / 2, 0));
+                            }
                             parts.Add(new CraftPart(parts.Count + 1, own, part.Id, new Pose(at, turn), Quatd.Identity, set));
                         }
                     }

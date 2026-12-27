@@ -18,8 +18,11 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public string Id { get; set; } = "";
         [JsonProperty(Required = Required.Always)] public string Name { get; set; } = "";
         [JsonProperty(Required = Required.Always)] public PartKind Kind { get; set; }
+        /// <summary>At the bottom, if it isn't the same width all the way up.</summary>
         [JsonProperty(Required = Required.Always)] public double Diameter { get; set; }
         [JsonProperty(Required = Required.Always)] public double Length { get; set; }
+        /// <summary>For a part that changes width: heights above its bottom and the diameter at each, from the bottom up.</summary>
+        public double[][]? Shape { get; set; }
         /// <summary>Empty mass.</summary>
         [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
         [JsonProperty(Required = Required.Always)] public double Price { get; set; }
@@ -42,6 +45,19 @@ namespace SpaceRace.Flight
         public GridFinSpec? GridFin { get; set; }
         public ShellSpec? Shell { get; set; }
         public SkirtSpec? Skirt { get; set; }
+
+        /// <summary>The diameter at a height above the bottom.</summary>
+        public double WidthAt(double height)
+        {
+            if (Shape == null) return Diameter;
+            int i = 1;
+            while (i < Shape.Length - 1 && Shape[i][0] < height) i++;
+            double part = Math.Clamp((height - Shape[i - 1][0]) / (Shape[i][0] - Shape[i - 1][0]), 0, 1);
+            return Shape[i - 1][1] + (Shape[i][1] - Shape[i - 1][1]) * part;
+        }
+
+        /// <summary>The diameter of a cylinder that holds as much.</summary>
+        public double MeanWidth => Shape == null ? Diameter : Math.Sqrt((Diameter * Diameter + Diameter * WidthAt(Length) + WidthAt(Length) * WidthAt(Length)) / 3);
     }
 
     public sealed class EngineSpec
@@ -60,6 +76,10 @@ namespace SpaceRace.Flight
         public bool Solid { get; set; }
         /// <summary>How many stay lit for landing.</summary>
         public int LandingEngines { get; set; } = 1;
+        /// <summary>Where they sit, for a part that doesn't have one in the middle and the rest in one ring. The ones for landing come first.</summary>
+        public List<RingSpec>? Rings { get; set; }
+        /// <summary>Radius of one bell's mouth. Only goes with <see cref="Rings"/>.</summary>
+        public double Mouth { get; set; }
 
         /// <summary>Propellant per second at full throttle. It stays the same at every altitude; thrust follows Isp.</summary>
         public double MassFlow =>
@@ -68,6 +88,16 @@ namespace SpaceRace.Flight
         public double Isp(double pressure) => IspVacuum - (IspVacuum - IspSeaLevel) * Math.Min(pressure / 101_325, 1);
 
         public double FullThrust(double pressure) => MassFlow * Isp(pressure) * Constants.StandardGravity;
+    }
+
+    /// <summary>Engines spaced evenly round the middle.</summary>
+    public sealed class RingSpec
+    {
+        [JsonProperty(Required = Required.Always)] public int Count { get; set; }
+        /// <summary>Meters from the middle.</summary>
+        [JsonProperty(Required = Required.Always)] public double Out { get; set; }
+        /// <summary>Degrees that the first one is turned.</summary>
+        public double Turn { get; set; }
     }
 
     public sealed class LegSpec
@@ -131,6 +161,20 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double MaxAngle { get; set; }
         /// <summary>Drag when it's out, as coefficient times area.</summary>
         [JsonProperty(Required = Required.Always)] public double DragArea { get; set; }
+        /// <summary>For panels that are built into a part and open like petals. The numbers above are for all of them.</summary>
+        public PetalSpec? Petals { get; set; }
+    }
+
+    /// <summary>Brake panels in the side of a part, each hinged along its bottom.</summary>
+    public sealed class PetalSpec
+    {
+        [JsonProperty(Required = Required.Always)] public int Count { get; set; }
+        /// <summary>Degrees that the first one is turned.</summary>
+        [JsonProperty(Required = Required.Always)] public double Turn { get; set; }
+        /// <summary>Height of the hinge above the part's bottom.</summary>
+        [JsonProperty(Required = Required.Always)] public double Hinge { get; set; }
+        /// <summary>Degrees they open.</summary>
+        [JsonProperty(Required = Required.Always)] public double Opens { get; set; }
     }
 
     /// <summary>What a fairing closes over the parts above it. It's thrown away in flight, or it opens and stays.</summary>

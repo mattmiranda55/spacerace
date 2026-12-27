@@ -18,7 +18,7 @@ Shader "Space Race/Flame"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             float4 _Shape; // width, length, air, glow
-            float4 _Look;  // burning, seconds, seed
+            float4 _Look;  // burning, seconds, seed, how much thinner because others burn beside it
             float4 _Ring;  // radius of the ring, how far out it swells, streaks round it. All 0 for a plain flame
 
             struct Input { float3 at : POSITION; float2 kind : TEXCOORD0; };
@@ -99,7 +99,7 @@ Shader "Space Race/Flame"
                 half3 color = lerp(half3(1, 0.36, 0.08), half3(1, 0.72, 0.3), soft);
                 color = lerp(color, half3(0.75, 0.8, 1), 0.6 * (1 - air));
                 color = lerp(color, half3(1, 0.97, 0.88), saturate(core * 1.3 + diamonds * facing));
-                float strength = soft * ripple * fade * burning * lerp(0.24, 0.9, air);
+                float strength = soft * ripple * fade * burning * lerp(0.24, 0.9, air) * (1 - _Look.w);
                 return half4(color * color * strength * lerp(3, 9, air), strength * lerp(0.2, 0.8, air));
             }
             ENDHLSL

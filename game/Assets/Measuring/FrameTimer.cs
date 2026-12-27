@@ -25,6 +25,8 @@ namespace SpaceRace.Measuring
 
         private readonly List<double> _frames = new List<double>(), _gpu = new List<double>(), _slowAt = new List<double>();
         private double _seconds;
+        /// <summary>How long it has been timing.</summary>
+        public double Seconds => _seconds;
         private readonly FrameTiming[] _latest = new FrameTiming[1];
 
         public void Tick()

@@ -70,6 +70,34 @@ namespace SpaceRace.Drawing
         }
     }
 
+    /// <summary>Brake panels that lie in the side of a part and open like petals.</summary>
+    public sealed class Petals
+    {
+        private readonly (Transform panel, Vector3 way)[] _panels;
+        private readonly float _opens;
+
+        public Petals(PartSpec spec, Func<string, Transform> copy)
+        {
+            PetalSpec petals = spec.GridFin!.Petals!;
+            _opens = (float)petals.Opens;
+            _panels = new (Transform, Vector3)[petals.Count];
+            for (int i = 0; i < petals.Count; i++)
+            {
+                double turn = petals.Turn * Constants.Degree + 2 * Math.PI * i / petals.Count;
+                Vector3 way = ToUnity.Vector(new Vec3d(Math.Cos(turn), 0, Math.Sin(turn)));
+                _panels[i] = (copy(spec.Id + " petal"), way);
+                _panels[i].panel.localPosition = way * (float)(spec.WidthAt(petals.Hinge) / 2) + Vector3.up * (float)petals.Hinge;
+            }
+            Swing(0);
+        }
+
+        public void Swing(double part)
+        {
+            foreach (var (panel, way) in _panels)
+                panel.localRotation = Quaternion.AngleAxis(_opens * Mathf.SmoothStep(0, 1, (float)part), Vector3.Cross(Vector3.up, way)) * Quaternion.LookRotation(way, Vector3.up);
+        }
+    }
+
     /// <summary>A lattice that lies flat against the side and swings out square to it.</summary>
     public sealed class GridFin
     {

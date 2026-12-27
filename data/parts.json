@@ -63,6 +63,28 @@
     { "id": "folding_leg_46", "name": "Large folding leg", "kind": "leg", "diameter": 0.6, "length": 10.05, "mass": 400, "price": 14000,
       "leg": { "maxDescentSpeed": 8, "reach": 2.2, "unfoldTime": 3,
         "hinge": { "up": 2.58, "in": 0.8, "footOut": 0.6, "footHeight": 0.28, "strutUp": 8.68, "strutAlong": 9.18 } } },
-    { "id": "satellite_stack_46", "name": "Stack of 70 satellites", "kind": "satellite", "diameter": 4.6, "length": 7.9, "mass": 8000, "price": 350000, "thrusterTorque": 2000 }
+    { "id": "satellite_stack_46", "name": "Stack of 70 satellites", "kind": "satellite", "diameter": 4.6, "length": 7.9, "mass": 8000, "price": 350000, "thrusterTorque": 2000 },
+
+    { "id": "cluster_sl_96", "name": "Heavy sixteen-engine cluster", "kind": "engine", "diameter": 14.34, "length": 6.8, "shape": [[0, 14.34], [3.4, 14.34], [6.8, 14.06]], "mass": 14000, "price": 900000,
+      "engine": { "thrust": 8800000, "ratedAt": "seaLevel", "ispSeaLevel": 285, "ispVacuum": 311, "minThrottle": 0.3, "gimbal": 6, "engines": 16, "landingEngines": 6, "mouth": 1.24,
+        "rings": [ { "count": 1, "out": 0 }, { "count": 5, "out": 2.7 }, { "count": 10, "out": 5.4 } ] } },
+    { "id": "tank_booster_96", "name": "Heavy booster tank", "kind": "tank", "diameter": 14.06, "length": 29.6, "shape": [[0, 14.06], [29.6, 11]], "mass": 30000, "price": 180000, "propellant": 337000 },
+    { "id": "tank_shoulder_96", "name": "Heavy shoulder tank", "kind": "tank", "diameter": 11, "length": 9, "shape": [[0, 11], [9, 10.24]], "mass": 7000, "price": 50000, "propellant": 73000 },
+    { "id": "booster_head_96", "name": "Heavy booster head", "kind": "guidance", "diameter": 10.24, "length": 12.72, "shape": [[0, 10.24], [12, 9.6], [12.72, 9.6]], "mass": 9000, "price": 160000, "thrusterTorque": 500000,
+      "gridFin": { "area": 180, "slope": 3, "maxAngle": 12, "dragArea": 170, "petals": { "count": 4, "turn": 45, "hinge": 2.6, "opens": 52 } } },
+    { "id": "hot_ring_96", "name": "Heavy hot staging ring", "kind": "decoupler", "hotStaging": true, "diameter": 9.6, "length": 3.28, "mass": 6000, "price": 60000 },
+    { "id": "engine_vac_96", "name": "Heavy ship engines", "kind": "engine", "diameter": 9.6, "length": 5.8, "mass": 8000, "price": 240000, "propellant": 15000,
+      "engine": { "thrust": 1800000, "ratedAt": "vacuum", "ispSeaLevel": 192, "ispVacuum": 320, "minThrottle": 0.3, "gimbal": 6, "engines": 4, "landingEngines": 2, "mouth": 1.08, "rings": [ { "count": 4, "out": 2.45, "turn": 45 } ] } },
+    { "id": "cargo_bay_96", "name": "Heavy cargo bay", "kind": "tank", "diameter": 9.6, "length": 12.8, "mass": 9000, "price": 110000 },
+    { "id": "tank_short_96", "name": "Heavy short tank", "kind": "tank", "diameter": 9.6, "length": 2.2, "mass": 1500, "price": 12000, "propellant": 14600 },
+    { "id": "tank_medium_96", "name": "Heavy medium tank", "kind": "tank", "diameter": 9.6, "length": 8.8, "mass": 5800, "price": 44000, "propellant": 58600 },
+    { "id": "crew_deck_96", "name": "Heavy crew deck", "kind": "guidance", "diameter": 9.6, "length": 8, "mass": 6000, "price": 220000, "thrusterTorque": 300000 },
+    { "id": "nose_96", "name": "Heavy ship nose", "kind": "nose", "diameter": 9.6, "length": 11.4, "shape": [[0.0, 9.6], [1.22, 9.5], [2.44, 9.41], [3.7, 9.14], [5.1, 8.64], [6.54, 7.97], [7.8, 7.16], [8.81, 6.2], [9.64, 5.11], [10.3, 3.96], [10.72, 2.75], [10.96, 1.47], [11.2, 1.1], [11.4, 0.2]], "mass": 4000, "price": 70000, "propellant": 35000, "dragCoefficient": 0.33 },
+    { "id": "fin_96", "name": "Heavy booster fin", "kind": "fin", "diameter": 0.5, "length": 19.3, "mass": 2000, "price": 24000, "dragArea": 0.6,
+      "fin": { "span": 5.5, "rootChord": 19.3, "tipChord": 6.8, "sweep": 12.5 } },
+    { "id": "wing_96", "name": "Heavy ship wing", "kind": "fin", "diameter": 0.5, "length": 17, "mass": 1500, "price": 30000, "dragArea": 0.6,
+      "fin": { "span": 6.6, "rootChord": 17, "tipChord": 4.9, "sweep": 12.1 } },
+    { "id": "nose_fin_96", "name": "Heavy nose fin", "kind": "fin", "diameter": 0.5, "length": 6, "mass": 500, "price": 12000, "dragArea": 0.2,
+      "fin": { "span": 3, "rootChord": 6, "tipChord": 3.2, "sweep": 2.8 } }
   ]
 }

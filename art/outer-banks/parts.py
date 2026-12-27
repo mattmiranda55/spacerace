@@ -312,9 +312,10 @@ def side_coupler(b, L):
         for a, c in ((.2, L - .2), (L - .2, .2)): b.beam((x * .15, y + .004, a), (x * .15, -y - .004, c), .018, redlead, 8)
 
 exec(open(ROOT + 'art/outer-banks/wide_parts.py').read())
+exec(open(ROOT + 'art/outer-banks/heavy_parts.py').read())
 MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, hot_ring_16=hot_ring, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
     solid_short_16=solid, solid_long_16=solid, nose_blunt_16=nose_blunt, nose_ogive_16=nose_ogive, nose_cone_16=nose_cone, nose_two_cone_16=nose_two_cone, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
-MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')}); MAKERS.update(WIDE)
+MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')}); MAKERS.update(WIDE); MAKERS.update(HEAVY)
 missing = set(SIZES) - set(MAKERS)
 if missing: raise ValueError(f'No model for {missing}')
 
@@ -322,5 +323,5 @@ def make_parts(scene):
     """Every part at the middle of the scene, one on top of the other. They're only for exporting."""
     def one(name, make, L): b = Build(scene, name); make(b, L); return b.done()
     made = [one(k, make, SIZES[k]['length']) for k, make in MAKERS.items()]
-    made += [one(k + ' top', WIDE.get(k, cream_tank), SIZES[k]['length']) for k in SIZES if k.startswith('tank')]
-    return made + [one('fairing_16 shell', shell, SIZES['fairing_16']['shell']['length']), one('folding_leg_16 foot', foot, 0)] + [one(*extra) for extra in WIDE_EXTRAS]
+    made += [one(k + ' top', {**WIDE, **HEAVY}.get(k, cream_tank), SIZES[k]['length']) for k in SIZES if SIZES[k]['kind'] == 'tank']
+    return made + [one('fairing_16 shell', shell, SIZES['fairing_16']['shell']['length']), one('folding_leg_16 foot', foot, 0)] + [one(*extra) for extra in WIDE_EXTRAS + HEAVY_EXTRAS]
