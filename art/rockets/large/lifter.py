@@ -3,7 +3,7 @@ FINS, SIDES = (0, 90, 180, 270), (0, 180)  # Where the booster's fins sit round 
 line = [(7.15, 0)] + smooth_line([(7.10, 1.5), (6.50, 13), (5.60, 30), (5.00, 45), (4.80, 54)]) + [(4.80, 58)]; f = wide_at(line); skin_ = wall_of(line); R = 5.4; LIFT_TOP = 58.
 lift_fin = steer_fin('lifter fin', f, 12.2, 23.5, 11.0, 4.2); lift_leaf = leaf('lifter brake', f, 24, 44.6, 50.2)
 def lifter_booster(name, open_):
-    c = library(name); painted('Lifter', line, [(3.4, plain_steel), (36, cream), (38.6, poppy), (52.2, cream), (57.99, bare)])
+    c = library(name); painted('Lifter', line, [(3.4, plain_steel), (36, cream), (38.6, poppy), (52.2, cream), (54.72, bare)])
     lathe('Lifter lip', [(7.17, .30), (7.17, 0), (6.95, 0), (6.95, .9), (.0005, .9)], [heat_gray], 160); fire(10, 5.4, .9, 2.0); fire(5, 2.7, .9, 2.0); fire(1, 0, .9, 2.0); heads([(q * math.cos(2 * math.pi * k / 90), q * math.sin(2 * math.pi * k / 90)) for q in (6.84,) for k in range(90)], T((0, 0, .9)) @ turned('X', 180), .035)
     for k in range(90): a = 4 * k; block('Skirt rib', (.16, .10, 2.7), plain_steel, place=skin_(a, 1.75), at=(0, .03, 0))
     for z in (3.4, 9.2, 15., 20.8, 26.6, 32.4, 42.0): joint(skin_, f, z, 132)
@@ -14,8 +14,7 @@ def lifter_booster(name, open_):
     for a in SIDES: catch_pin(turned('Z', a) @ T((f(53.5) + .3, 0, 53.5)))
     channel(-45, 4.2, 43, skin_); channel(135, 4.2, 43, skin_)
     for a, z, w, h in ((-162, 6.4, 1.3, 1.7), (-152, 40.6, 1.0, 1.0), (-94, 40.6, 1.0, 1.0), (-12, 6.4, 1.3, 1.7), (-170, 29.4, .9, .9)): hatch(a, z, w, h, skin_)
-    for a in (-145, -125, 35, 55): port(a, 55.9, .22, skin_)
-    plates('Top wall', [(4.64, 53.6), (4.64, 57.95)], bay_wall); ribs('Top ribs', 72, 53.8, 57.6, .10, -.10, dark_steel, 4.64); lathe('Top edge', [(4.81, 57.85), (4.81, 58), (4.58, 58), (4.58, 57.85)], plain_steel, 160); lathe('Top dome', [(4.64, 53.7), (3.9, 54.4), (2.4, 55.0), (.0005, 55.3)], dark_steel, 128)
+    hot_ring(4.8, 54.72, 58)
     stacked('SPACE RACE', -135, 31.6, 2.2, 2.6, lifted(skin_), letter); flag(-162, 34.0, 1.3, lifted(skin_)); words('01', -135, 40.4, 1.5, letter, lifted(skin_), cut=.2)
     return c
 lift_down, lift_brake = lifter_booster('lifter booster', 0), lifter_booster('lifter booster braking', 52)

@@ -1,4 +1,5 @@
 """The large rocket's gear: fins, brakes that open like petals, catch points, engine rings, and the ship's cargo bay."""
+scorched = paint('scorched shield', '#4a4540', .62, .45, edge=0, mottle='#6d5a48', grain_size=1.6, wear=.3)
 def fire(count, r, z, scale):
     """A ring of booster engines, each through a boot in the base plate."""
     for k in range(count):
@@ -33,6 +34,18 @@ def catch_pin(place):
     """A thick pin that points along x. The tower's arms close under these."""
     q = place @ turned('Y', 90); lathe('Catch pin', [(.62, -.5), (.62, .30), (.46, .42), (.46, 1.45), (.70, 1.52), (.70, 1.78), (.60, 1.86), (.0005, 1.86)], plain_steel, 48, place=q); lathe('Catch pin mark', [(.55, 1.865), (.30, 1.875), (.0005, 1.875)], poppy, 40, place=q)
     for y in (-.45, .45): prism('Catch pin web', [(-.4, .5), (.55, .5), (.1, -1.9), (-.4, -1.9)], y - .06, y + .06, plain_steel, place=place)
+def hot_ring(r, z0, z1, count=32, skip=2):
+    """An open lattice between booster and ship. The ship lights its engines before it lets go, and the fire leaves between the beams. A shield under it turns the fire outward."""
+    low, high = z0 + .28, z1 - .30; m = r - .15
+    lathe('Ring foot', [(r + .02, z0 - .04), (r + .02, low), (r - .32, low), (r - .32, z0 - .04)], plain_steel, 160); lathe('Ring head', [(r + .01, high), (r + .01, z1), (r - .30, z1), (r - .30, high)], plain_steel, 160)
+    for k in range(count):
+        for way in (-1, 1):
+            turns = [math.radians(360 / count * (k + way * skip * j / 6)) for j in range(7)]; mid = turns[3]
+            sweep('Lattice beam', [(m * math.cos(t), m * math.sin(t), low - .04 + (high - low + .08) * j / 6) for j, t in enumerate(turns)], round_rect(.17, .20, .03), plain_steel, up=(math.cos(mid), math.sin(mid), 0))
+        q = turned('Z', 360 / count * k)
+        for z, s in ((low, 1), (high, -1)): prism('Lattice foot', [(-.30, 0), (.30, 0), (.17, s * .34), (-.17, s * .34)], -.03, .03, plain_steel, place=q @ T((r - .03, 0, z)) @ turned('Z', -90)); heads([(-.16, 0), (.16, 0)], q @ T((r + .015, 0, z - s * .14)) @ turned('Z', 90) @ turned('X', 90), .035)
+    shield = [(r - .30, z0 + .02), (r - .9, z0 + .10), (r - 1.9, z0 + .42), (r - 3.0, z0 + 1.02), (r - 3.9, z0 + 1.72), (.35, z0 + 2.15), (.0005, z0 + 2.2)]; lathe('Blast shield', smooth_line(shield, 6), scorched, 128)
+    for k in range(count // 2): a = 2 * math.pi * k / (count // 2); sweep('Shield seam', [((x + .01) * math.cos(a), (x + .01) * math.sin(a), z + .015) for x, z in smooth_line(shield[:5], 4)], round_rect(.09, .04, .01), dark_steel, up=(0, 0, 1))
 def tail(r, deep, count, at, scale):
     """The ship's underside: a deep skirt with ribs inside, and its engines."""
     plates('Tail wall', [(r - .14, .05), (r - .14, deep + .4)], bay_wall); ribs('Tail ribs', 84, .15, deep, .10, -.10, dark_steel, r - .14); lathe('Tail edge', [(r + .01, .12), (r + .01, 0), (r - .20, 0), (r - .20, .12)], plain_steel, 160); lathe('Tail dome', [(r - .14, deep + .35), (r * .8, deep + .12), (r * .5, deep), (.0005, deep)], dark_steel, 128)
