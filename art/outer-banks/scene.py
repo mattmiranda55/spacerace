@@ -36,20 +36,25 @@ LX, LY = (150 * math.cos(math.radians(90 - 247.3)), 150 * math.sin(math.radians(
 def from_landing(x, y): return math.hypot(x - LX, y - LY)
 def from_line(x, y, ex, ey): u = min(1, max(0, (x * ex + y * ey) / (ex * ex + ey * ey))); return math.hypot(x - u * ex, y - u * ey)
 def from_track(x, y): return from_line(x, y, LX, LY)
+# The heavy lifter's pad: 260 m south of this one, on a road that leaves the main one. heavy_pad.py builds it, and GroundSite.HeavyPad has its place too.
+def by_compass(east, north): return Vector((math.cos(math.radians(-247.3)) * east - math.sin(math.radians(-247.3)) * north, math.sin(math.radians(-247.3)) * east + math.cos(math.radians(-247.3)) * north))
+HEAVY_AT, FORK, FORK_END = by_compass(0, -260), by_compass(-98, -50), by_compass(-28, -230)
+def from_heavy(x, y): return math.hypot(x - HEAVY_AT.x, y - HEAVY_AT.y)
+def from_fork(x, y): return from_line(x - FORK.x, y - FORK.y, FORK_END.x - FORK.x, FORK_END.y - FORK.y)
 ROAD = math.radians(207 - 247.3); RX, RY = 202 * math.cos(ROAD), 202 * math.sin(ROAD)
 def hollow(x, y): a, b = by_trench(x, y); half = 3.4 + max(0, a - MOUTH) * .17; return (DEEP + .06) * (1 - smooth(34, 66, a)) * (1 - smooth(half, half + 6, b)) if a > 10 else 0
 def ground(x, y):
     if far(x, y) < 18: return -4.5  # Room for the trench.
     n1, n2 = noise.noise(Vector((x * .017, y * .026, 3))), noise.noise(Vector((x * .06, y * .08, 9)))
     dune = max(0, .35 + n1 * 1.3) * 4.2 + n2 * .7
-    near = smooth(24, 60, far(x, y)) * smooth(24, 50, from_landing(x, y)) * smooth(3, 14, from_track(x, y)); road = smooth(5, 16, from_line(x, y, RX, RY))
+    near = smooth(24, 60, far(x, y)) * smooth(24, 50, from_landing(x, y)) * smooth(3, 14, from_track(x, y)); road = smooth(5, 16, from_line(x, y, RX, RY)) * smooth(5, 16, from_fork(x, y)) * smooth(46, 90, from_heavy(x, y))
     a, b = by_trench(x, y); near *= 1 if a < 0 else max(smooth(14, 34, b), smooth(70, 100, a))
     line = smooth(150, 185, out(x, y)) * (1 - smooth(215, 250, out(x, y))) * (2.4 + 4.5 * n1)
     beach = smooth(235, 330, out(x, y)); edge = 1 - smooth(340, 440, max(abs(x), abs(y)))
     return .06 - far(x, y) ** 2 / 1274200 - .18 * edge + edge * (near * road * dune * (1 - smooth(200, 250, out(x, y))) * .62 + line) - beach * 2.2 - hollow(x, y)
 def cover(x, y):
     """How much grows here, from 0 on bare sand to 1."""
-    v = .5 + noise.noise(Vector((x * .045, y * .06, 21))) * 1.1 + noise.noise(Vector((x * .2, y * .2, 5))) * .5; return min(1, max(0, v)) * (1 - smooth(225, 240, out(x, y))) * smooth(21, 26, far(x, y)) * smooth(19, 25, from_landing(x, y)) * smooth(2.5, 5, from_track(x, y)) * (1 if hollow(x, y) < .1 else .25)
+    v = .5 + noise.noise(Vector((x * .045, y * .06, 21))) * 1.1 + noise.noise(Vector((x * .2, y * .2, 5))) * .5; return min(1, max(0, v)) * (1 - smooth(225, 240, out(x, y))) * smooth(21, 26, far(x, y)) * smooth(19, 25, from_landing(x, y)) * smooth(2.5, 5, from_track(x, y)) * smooth(40, 52, from_heavy(x, y)) * smooth(3, 5.5, from_fork(x, y)) * (1 if hollow(x, y) < .1 else .25)
 S, N = 900, 200
 def painted(o, value):
     c = o.data.color_attributes.new('Cover', 'FLOAT_COLOR', 'POINT')
@@ -76,7 +81,7 @@ painted(land(s, 'Dunes near', 2 * HOLE * STEP, 2 * HOLE * FINE, edge, dune), loo
 g = Build(s, 'Sea oats'); random.seed(3); blade = mottle(mat('Blade', '#7B7A45', 1), '#5E6636', '#A0935A', .2); oat = mat('Oat', '#C3A468', 1); n = 0
 while n < 15000:
     a, d = random.uniform(0, 2 * math.pi), 22 + 190 * random.random() ** 1.7; x, y = d * math.cos(a), d * math.sin(a)
-    if from_line(x, y, RX, RY) < 5 or random.random() > cover(x, y) ** 1.3: continue
+    if from_line(x, y, RX, RY) < 5 or from_fork(x, y) < 5 or random.random() > cover(x, y) ** 1.3: continue
     n += 1; z = ground(x, y) - .08; tall = random.uniform(.5, 1.1)
     for _ in range(4): t = random.uniform(0, math.pi); f = Vector((math.cos(t), math.sin(t), 0)) * .035; q = Vector((x + random.gauss(0, .14), y + random.gauss(0, .14), z)); g.hull([q - f, q + f, q + Vector((random.gauss(.18, .16), random.gauss(0, .16), tall * random.uniform(.7, 1.1)))], [(0, 1, 2)], blade)
     if random.random() < .22:
@@ -150,6 +155,7 @@ for k in range(16):
     a = 2 * math.pi * (k + .5) / 16
     if min(a, 2 * math.pi - a) > .25: p.beam(spoke(a, 5.5) + Vector((0, 0, .165)), spoke(a, 18.6) + Vector((0, 0, .165)), .022, dark)
 p.box((RX * 110 / 202, RY * 110 / 202, -1), (184, 7.5, 1.02), road, ROAD)
+way = FORK_END - FORK; p.box((*(FORK + FORK_END) / 2, -1), (way.length + 6, 6.5, 1.07), road, math.atan2(way.y, way.x))
 for k in range(20):
     a = 2 * math.pi * (k + .5) / 20
     if min(a, 2 * math.pi - a) < .2: continue

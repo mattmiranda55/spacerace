@@ -165,7 +165,7 @@ public class PartingTests
     [InlineData(400, true)]
     public void ItOnlyWaitsWhereTheAirCannotTurnItOver(double pressure, bool waits)
     {
-        var launch = new BuiltLaunch(new BuiltRocket(CraftFile.FromDesign(Stock.Design("OR-1"), Stock, 3)), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad);
+        var launch = new BuiltLaunch(new BuiltRocket(CraftFile.FromDesign(Stock.Design("OR-1"), Stock, 3)), CelestialBody.Earth, GroundSite.LandingPad);
         BuiltFlight f = launch.Rocket;
         f.NextStage();
         while (f.State.Time < 30 || f.Read().DynamicPressure > pressure) launch.Step();

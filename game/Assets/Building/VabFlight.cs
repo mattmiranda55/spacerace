@@ -15,6 +15,8 @@ namespace SpaceRace.Building
         public const string Scene = "VabFlight";
         /// <summary>Seconds the camera takes to look at the middle of what's left when part of the rocket goes.</summary>
         private const double FocusLag = 0.5;
+        /// <summary>Which way the camera looks at first on the raised pad, so its tower isn't behind the rocket.</summary>
+        private const double PastTheTower = -40 * Constants.Degree;
 
         private static BuiltRocket? _next;
         private static string _from = CareerGame.WorkshopScene;
@@ -55,6 +57,7 @@ namespace SpaceRace.Building
             _booster = new BoosterPanel(GroundSite.LandingPad);
             _models = BuiltModel.Of(_rocket, new PartShelf(Paints), Paints);
             Begin(Math.Clamp(_rocket.Height * 2.2, 20, 190));
+            if (Built.Pad == LaunchPad.Raised) View.Chase.Yaw = PastTheTower;
         }
 
         protected override FlightView NewView()
@@ -62,7 +65,7 @@ namespace SpaceRace.Building
             _timeline = new Timeline(Array.Empty<Milestone>());
             _booster.Restart(GroundSite.LandingPad);
             _cantSwapUntil = 0;
-            Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
+            Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
             return new BuiltView(new BuiltClock(Built), _models, Scenery);
         }
 

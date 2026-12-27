@@ -82,6 +82,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Deck grating
+    second: {fileID: 2100000, guid: 752349e0a9cd543fb85f1bca2e3be2c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Dome glass
     second: {fileID: 2100000, guid: 93c2551f684e84ba9b26e2e41759c090, type: 2}
   - first:
@@ -99,6 +104,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Flag red
     second: {fileID: 2100000, guid: eaaac97a1a6304aa785695adf05e2683, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Flood lamp
+    second: {fileID: 2100000, guid: aecb9e5a34ce24207b52f8de2b5a14b0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -187,6 +197,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mount gray
+    second: {fileID: 2100000, guid: 60163f3c18f24497bb47742eca0a5748, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Navy letters
     second: {fileID: 2100000, guid: 1985d651c7b8d4b7b87bf117078713e7, type: 2}
   - first:
@@ -207,8 +222,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Pale concrete
+    second: {fileID: 2100000, guid: 512303028fd514fb8a30e21da1924e54, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Pipe
     second: {fileID: 2100000, guid: a5d311368d05d401098d34e0444c479d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Red beacon
+    second: {fileID: 2100000, guid: 24af755323b1148a78684fa3b9015bcb, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -262,6 +287,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Shaft glass
+    second: {fileID: 2100000, guid: 91abd00144afc4665b8cce15d7d864ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Slat
     second: {fileID: 2100000, guid: 730d174eee30747ca85f20b5640511f4, type: 2}
   - first:
@@ -309,6 +339,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Tyre
     second: {fileID: 2100000, guid: e21a4f661fbd14b7e9ce07324bdded82, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Water blue
+    second: {fileID: 2100000, guid: 60cc1731628ad4871b86fca4bbb34fce, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

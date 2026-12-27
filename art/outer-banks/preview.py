@@ -1,4 +1,5 @@
-"""Renders a design from data/designs.json with the game's own light models. DESIGN picks it, and VIEWS says from where: name, eye, look, lens."""
+"""Renders a design from data/designs.json with the game's own light models. DESIGN picks it, and VIEWS says from where: name, eye, look, lens. STAND = True puts it on the heavy lifter's pad."""
+if 'STAND' not in globals(): STAND = False
 if 'DESIGN' not in globals(): DESIGN = 'OR-3'
 if 'VIEWS' not in globals(): VIEWS = [('whole', (-58, -190, 40), (0, 0, 49), 50), ('booster', (-24, -46, 12), (0, 0, 22), 30), ('ship', (-10, -58, 78), (0, 0, 80), 40), ('engines', (12, -20, -14), (0, 0, 3), 32), ('ring', (-16, -26, 62), (0, 0, 59), 36)]
 exec(open(ROOT + 'art/outer-banks/common.py').read()); redlead = mat('Red lead', '#9C3A22', .5); bell = mat('Bell', '#4B4643', .38, 1)
@@ -23,6 +24,15 @@ for entry in design['stack']:
             for k in range(ring['count']): a = 2 * math.pi * k / ring['count']; put(ring['part'], Matrix.Rotation(a + math.pi / 2, 4, 'Z') @ Matrix.Translation((0, -(r0 + r1) / 2, z + (lo + hi) / 2)) @ Matrix.Rotation(-tilt, 4, 'X') @ Matrix.Translation((0, -own['diameter'] / 2, -own['length'] / 2)))
         z += spec['length']
 print('triangles', total)
+if STAND:  # The way HeavyPadModel.cs puts it together.
+    conc, dark = mat('Concrete', '#8E8B84', .92), mat('Scorched', '#45423E', .95); exec(open(ROOT + 'art/outer-banks/heavy_pad.py').read()); shed = bpy.data.scenes.new('Shed'); piece = {o.name.split('.')[0]: o for o in make_heavy_pad(shed)}
+    root = Matrix.Translation((0, 0, 3.4)) @ Matrix.Rotation(math.pi / 2, 4, 'Z'); T3, turn = Matrix.Translation, lambda a: Matrix.Rotation(math.radians(a), 4, 'Z')
+    def stand(name, place=Matrix()): o = bpy.data.objects.new(name, piece[name].data); o.matrix_world = root @ place; s.collection.objects.link(o)
+    for name in ('Raised pad', 'Apron', 'Gantry'): stand(name)
+    stand('Carriage', T3((0, 0, 72))); stand('Fuel arm', T3((22, -7.2, 60.6)) @ turn(-10.1))
+    for k in range(8): stand('Clamp', turn(22.5 + 45 * k) @ T3((9.7, 0, 0)))
+    for e in (-1, 1): stand('Catch arm', T3((16, 6 * e, 72)) @ turn(-66 * e))
+    big = land(s, 'Field', 3000, 20, lambda x, y: -12.7, mat('Field', '#6B6B3E', 1))
 for name, o in sorted(made.items()):
     if '_96' in name: print(name, sum(len(f.vertices) - 2 for f in o.data.polygons))
 for name, eye, look, lens in VIEWS:

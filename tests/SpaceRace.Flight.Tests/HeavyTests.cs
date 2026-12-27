@@ -7,7 +7,7 @@ namespace SpaceRace.Flight.Tests;
 public class HeavyTests
 {
     private static Craft Standing => CraftFile.FromDesign(Stock.Design(RocketPlan.Heavy), Stock, 3);
-    private static BuiltFlight OnThePad => new(new BuiltRocket(Standing), CelestialBody.Earth, GroundSite.Homebase);
+    private static BuiltFlight OnThePad => new(new BuiltRocket(Standing), CelestialBody.Earth, LaunchPad.Raised.Site);
 
     [Fact]
     public void Is_over_a_hundred_meters_tall_and_can_lift_itself()

@@ -1173,5 +1173,124 @@
   ],
   "lo": 0,
   "hi": 1
+ },
+ {
+  "name": "Pale concrete",
+  "a": "#ABA79B",
+  "b": "#C5C1B7",
+  "rough": 0.85,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 0.3,
+  "bump": 0.1,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Mount gray",
+  "a": "#70757A",
+  "b": "#858A8F",
+  "rough": 0.5,
+  "metal": 0.3,
+  "glow": 0.0,
+  "scale": 1.2,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Deck grating",
+  "a": "#4F5458",
+  "b": "#666B70",
+  "rough": 0.6,
+  "metal": 0.4,
+  "glow": 0.0,
+  "scale": 4,
+  "bump": 0.08,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Water blue",
+  "a": "#46768C",
+  "b": "#5588A0",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1.0,
+  "bump": 0.02,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Flood lamp",
+  "a": "#FFF3DF",
+  "b": "#FFF3DF",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 3,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Red beacon",
+  "a": "#FF3322",
+  "b": "#FF3322",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 5,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Shaft glass",
+  "a": "#10191F",
+  "b": "#10191F",
+  "rough": 0.08,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
  }
 ]

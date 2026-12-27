@@ -45,7 +45,7 @@ namespace SpaceRace.JitterTest
         {
             _parts = StockParts.Load();
             _stage = new Place.Stage(new Scenery(_lens, _sun, _paints), NewModel);
-            foreach (Transform root in new[] { _stage.Scenery.Pad.Root, _stage.Scenery.Ground.Root })
+            foreach (Transform root in new[] { _stage.Scenery.Pad.Root, _stage.Scenery.HeavyPad.Root, _stage.Scenery.Ground.Root })
                 foreach (Transform thing in root.GetComponentsInChildren<Transform>(true)) thing.gameObject.layer = SceneryLayer;
             _effects = new Effects(CelestialBody.Earth, 2, _paints);
             Open(_place);
@@ -83,6 +83,7 @@ namespace SpaceRace.JitterTest
             _view = place.Start(_parts, _stage);
             foreach (RocketModel model in _models) model.Root.gameObject.SetActive(false);
             _stage.Scenery.Pad.Root.gameObject.SetActive(place.ShowsGround);
+            _stage.Scenery.HeavyPad.Root.gameObject.SetActive(place.ShowsGround);
             _stage.Scenery.Ground.Root.gameObject.SetActive(place.ShowsGround);
             PaintDots(_view);
             _effects.Clear();

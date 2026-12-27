@@ -98,7 +98,7 @@ namespace SpaceRace.Flying
                 air = Math.Max(air, exhaust.Air);
             }
             _wind.Turn(wind * 0.4 * Settings.Wind.Strength, Math.Max(air, 0.1), 0.7 + 0.6 * wind);
-            _water.Turn((view.Effects!.Deluge.Front - view.Effects.Deluge.Tail) / Deluge.Fall * Effects.Near(view, view.Pad.At(view.Now.Time).Base) * 0.3 * Settings.Engines.Part, 1, 1);
+            _water.Turn((view.Effects!.Deluge.Front - view.Effects.Deluge.Tail) / Deluge.Fall * Effects.Near(view, view.StartedFrom.Middle(CelestialBody.Earth, view.Now.Time)) * 0.3 * Settings.Engines.Part, 1, 1);
             foreach (var (rocket, what) in view.News) Bang(what.Kind, (float)Effects.Near(view, rocket) * Settings.Engines.Part);
         }
 

@@ -68,16 +68,17 @@ public class EffectsTests
         {
             flight.Step();
             Exhaust exhaust = Exhaust.Of(flight, Placement.Of(flight));
-            Assert.True(Deluge.OverTrench(exhaust, Earth.PointAbove(GroundSite.Homebase, 0, flight.State.Time)));
-            smoke.Burn(0, exhaust, flight.State.Time, Flight.StepLength, true, true);
+            Assert.True(Deluge.OverHole(exhaust, LaunchPad.Trench, Earth.PointAbove(GroundSite.Homebase, 0, flight.State.Time)));
+            smoke.Burn(0, exhaust, flight.State.Time, Flight.StepLength, LaunchPad.Trench, true);
         }
         Vec3d pad = Earth.PointAbove(GroundSite.Homebase, 0, 0);
-        Vec3d way = CelestialBody.East(pad) * Math.Cos(LaunchPad.TrenchTurn) + CelestialBody.North(pad) * Math.Sin(LaunchPad.TrenchTurn);
+        double turn = 150 * Constants.Degree, open = 9;
+        Vec3d way = CelestialBody.East(pad) * Math.Cos(turn) + CelestialBody.North(pad) * Math.Sin(turn);
         Assert.NotEqual(0, smoke.Count);
         Assert.All(smoke.Puffs.Take(smoke.Count), p =>
         {
             Assert.True(p.Steam);
-            Assert.True(Vec3d.Dot(p.At - pad, way) > LaunchPad.Open);
+            Assert.True(Vec3d.Dot(p.At - pad, way) > open);
         });
     }
 

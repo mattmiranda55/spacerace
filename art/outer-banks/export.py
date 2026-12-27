@@ -1,4 +1,4 @@
-"""Builds the launch site and rocket parts in Blender and saves them for Unity. In Blender: ROOT = '<repo>/'; RENDER_SKY = True; exec(open(ROOT + 'art/outer-banks/export.py').read()). RENDER_SKY = False keeps the saved sky and takes 3 s instead of 50. PARTS_ONLY = True saves nothing but the rocket parts and the list of materials."""
+"""Builds the launch site and rocket parts in Blender and saves them for Unity. In Blender: ROOT = '<repo>/'; RENDER_SKY = True; exec(open(ROOT + 'art/outer-banks/export.py').read()). RENDER_SKY = False keeps the saved sky and takes 3 s instead of 50. PARTS_ONLY = True saves nothing but the rocket parts, the heavy lifter's pad and the list of materials."""
 if 'PARTS_ONLY' not in globals(): PARTS_ONLY = False
 exec(open(ROOT + 'art/outer-banks/scene.py').read())
 import os
@@ -20,8 +20,10 @@ if old:
     bpy.data.scenes.remove(old)
 shelf = bpy.data.scenes.new('Rocket parts'); make_parts(shelf)
 save_models(shelf, 'Rocket parts.fbx')
+exec(open(ROOT + 'art/outer-banks/heavy_pad.py').read())
+stand = bpy.data.scenes.new('Heavy pad'); make_heavy_pad(stand); save_models(stand, 'Heavy pad.fbx')
 if not PARTS_ONLY: save_models(s, 'Outer Banks.fbx')
-used = {m.material.name for o in list(s.collection.all_objects) + list(shelf.collection.all_objects) for m in o.material_slots}; used |= {b for n in used if n in MADE for b in MADE[n].get('blend', ())}
+used = {m.material.name for o in [*s.collection.all_objects, *shelf.collection.all_objects, *stand.collection.all_objects] for m in o.material_slots}; used |= {b for n in used if n in MADE for b in MADE[n].get('blend', ())}
 json.dump([m for n, m in MADE.items() if n in used], open(SITE + 'materials.json', 'w'), indent=1)
 if not PARTS_ONLY: exec(open(ROOT + 'art/outer-banks/textures.py').read()); exec(open(ROOT + 'art/outer-banks/coast.py').read())
 if RENDER_SKY and not PARTS_ONLY: exec(open(ROOT + 'art/outer-banks/sky.py').read())

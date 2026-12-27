@@ -237,7 +237,7 @@ public class BuiltFlightTests
     [Fact]
     public void ADroppedBoosterFallsAndCrashesWhileTheRestFliesOn()
     {
-        var launch = new BuiltLaunch(new BuiltRocket(Stack("engine_sl_16", "tank_short_16", "decoupler_16", "engine_vac_16", "tank_short_16", "guidance_16", "nose_blunt_16")), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad);
+        var launch = new BuiltLaunch(new BuiltRocket(Stack("engine_sl_16", "tank_short_16", "decoupler_16", "engine_vac_16", "tank_short_16", "guidance_16", "nose_blunt_16")), CelestialBody.Earth, GroundSite.LandingPad);
         launch.Rocket.NextStage();
         for (int i = 0; i < 50 * 10; i++) launch.Step();
         launch.Rocket.NextStage();
@@ -351,7 +351,7 @@ public class BuiltFlightTests
     [Fact]
     public void ThePiecesAreDrawnWhereTheyWereBeforeTheyParted()
     {
-        var clock = new BuiltClock(new BuiltLaunch(FromStock("OR-1"), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad));
+        var clock = new BuiltClock(new BuiltLaunch(FromStock("OR-1"), CelestialBody.Earth, GroundSite.LandingPad));
         clock.Launch.Rocket.NextStage();
         clock.Advance(10.013);
         Placement before = clock.Of(0);

@@ -10,7 +10,7 @@ public class BuiltSwapTests
     private readonly ITestOutputHelper _out;
     public BuiltSwapTests(ITestOutputHelper output) => _out = output;
 
-    private static BuiltLaunch OnPad(Craft craft) => new(new BuiltRocket(craft), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad);
+    private static BuiltLaunch OnPad(Craft craft) => new(new BuiltRocket(craft), CelestialBody.Earth, GroundSite.LandingPad);
 
     /// <summary>Flies up with a lean to the east and lets the first stage go once its path tops out high enough.</summary>
     private static BuiltLaunch Staged(string design, double top = 80_000, double lean = 12)

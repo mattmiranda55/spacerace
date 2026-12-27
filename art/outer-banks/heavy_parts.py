@@ -42,9 +42,9 @@ def jets(b, f, spots):
         for x in (-.32, .32):
             for y in (-.24, .24): i = len(b.v); b.v += [p(x + r * math.cos(t), y + r * math.sin(t), up) for r, up in ((.16, .020), (.13, .022), (.12, .017)) for t in (2 * math.pi * k / 14 for k in range(14))]; [b.face((i + 14 * j + k, i + 14 * j + (k + 1) % 14, i + 14 * j + 14 + (k + 1) % 14, i + 14 * j + 14 + k), big_bell) for j in range(2) for k in range(14)]; b.face(tuple(range(i + 28, i + 42)), inside)
 def porthole(b, f, a, z, r): p = at_96(a, z, f); stud(b, p, 0, 0, r * 1.4, .07, plain_steel, 28); stud(b, p, 0, 0, r * 1.12, .095, dark_steel, 28); stud(b, p, 0, 0, r * 1.2, .105, ship_glass, 28)
-def saturn(b, f, a, z, size):
+def saturn(b, p, size):
     """The company's mark: a planet with a tilted ring."""
-    p = at_96(a, z, f); first = len(b.f)
+    first = len(b.f)
     def disc(x, y, r, up, m):
         i = len(b.v); b.v += [p(x + r * q * math.cos(t), y + r * q * math.sin(t), up) for q in (1, .7, .35) for t in (2 * math.pi * k / 40 for k in range(40))]; b.face(tuple(range(i + 80, i + 120)), m)
         for j in (0, 40):
@@ -133,7 +133,7 @@ def cargo_bay_96(b, L):
     for a in (-127.5, -52.5): p = at_96(a, (z0 + z1) / 2, f); plate(b, p, .10, z1 - z0 + .1, .012, plain_steel, .01); plate(b, p, .03, z1 - z0, .016, inside, .005)
     for z in (z0, z1):
         for k in range(5): p = at_96(-120 + 15 * k, z, f); plate(b, p, turned(15) * R96 + .01, .10, .012, plain_steel, .001); plate(b, p, turned(15) * R96 + .01, .03, .016, inside, .001)
-    saturn(b, f, -90, 5.7, 3.1)
+    saturn(b, at_96(-90, 5.7, f), 3.1)
     for a in (-30, -150): duct(b, f, GAP, 12.0, a, .45, .2, (False, True))
     for a in (20, 160): hatch_96(b, f, a, 4.2, .9, 1.3)
 def tank_short_96(b, L): f = shape_of('tank_short_96'); shell_96(b, f, L, [(L, poppy)], ()); seam_96(b, f, .08)

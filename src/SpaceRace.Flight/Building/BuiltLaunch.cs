@@ -22,10 +22,14 @@ namespace SpaceRace.Flight
         public double Time { get; private set; }
         public IReadOnlyList<BuiltFlight> Pieces => Rocket.Pieces;
 
+        /// <summary>Where the rocket stood.</summary>
+        public readonly LaunchPad Pad;
+
         /// <param name="landing">Where the first booster comes back to.</param>
-        public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite site, GroundSite landing, bool assist = true, bool landingAssist = true)
+        public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite landing, bool assist = true, bool landingAssist = true)
         {
-            Rocket = new BuiltFlight(rocket, body, site);
+            Pad = LaunchPad.For(rocket);
+            Rocket = new BuiltFlight(rocket, body, Pad.Site);
             _landing = landing;
             RocketAssist = assist;
             LandingAssist = landingAssist;

@@ -12,7 +12,7 @@ public class JawsStagingTests
     /// <summary>In space with the first stage burning.</summary>
     private static BuiltLaunch Climbing()
     {
-        var launch = new BuiltLaunch(new BuiltRocket(CraftFile.FromDesign(Stock.Design("OR-2"), Stock, 3)), Bare, GroundSite.Homebase, GroundSite.LandingPad, assist: false);
+        var launch = new BuiltLaunch(new BuiltRocket(CraftFile.FromDesign(Stock.Design("OR-2"), Stock, 3)), Bare, GroundSite.LandingPad, assist: false);
         FlightState s = launch.Rocket.State;
         s.Phase = FlightPhase.Flying;
         s.Position *= (Bare.Radius + 200_000) / s.Position.Length;

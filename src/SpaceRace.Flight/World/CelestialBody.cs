@@ -44,11 +44,12 @@ namespace SpaceRace.Flight
 
         public Vec3d SurfaceVelocity(Vec3d position, Vec3d velocity) => velocity - GroundVelocity(position);
 
+        /// <param name="altitude">Meters above the site, which can be raised itself.</param>
         public Vec3d PointAbove(GroundSite site, double altitude, double time)
         {
             double lon = site.Longitude + SpinRate * time;
             double c = Math.Cos(site.Latitude);
-            return new Vec3d(c * Math.Cos(lon), c * Math.Sin(lon), Math.Sin(site.Latitude)) * (Radius + altitude);
+            return new Vec3d(c * Math.Cos(lon), c * Math.Sin(lon), Math.Sin(site.Latitude)) * (Radius + site.Height + altitude);
         }
 
         /// <summary>The spot on the ground under a point.</summary>
@@ -78,14 +79,18 @@ namespace SpaceRace.Flight
     public readonly struct GroundSite
     {
         public readonly double Latitude, Longitude;
+        /// <summary>Meters above the flat ground, for a raised pad.</summary>
+        public readonly double Height;
 
-        public GroundSite(double latitude, double longitude) { Latitude = latitude; Longitude = longitude; }
+        public GroundSite(double latitude, double longitude, double height = 0) { Latitude = latitude; Longitude = longitude; Height = height; }
 
         public static GroundSite FromDegrees(double latitude, double longitude) =>
             new GroundSite(latitude * Constants.Degree, longitude * Constants.Degree);
 
         /// <summary>The launch pad on the Outer Banks.</summary>
         public static readonly GroundSite Homebase = FromDegrees(35.25, -75.53);
+        /// <summary>The raised pad for the heavy lifter, 260 m south of the first. The height is where the mouths of its engines go.</summary>
+        public static readonly GroundSite HeavyPad = new GroundSite(Homebase.Latitude - 260 / CelestialBody.Earth.Radius, Homebase.Longitude, 12.6);
         /// <summary>Where boosters come back to, 150 m north of the launch pad.</summary>
         public static readonly GroundSite LandingPad = new GroundSite(Homebase.Latitude + 150 / CelestialBody.Earth.Radius, Homebase.Longitude);
     }

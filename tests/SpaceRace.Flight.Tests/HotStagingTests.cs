@@ -14,7 +14,7 @@ public class HotStagingTests
     /// <summary>In space with the first stage burning.</summary>
     private static BuiltLaunch Climbing(params string[] parts)
     {
-        var launch = new BuiltLaunch(new BuiltRocket(BuiltAssistTests.Stack(parts)), Bare, GroundSite.Homebase, GroundSite.LandingPad, assist: false);
+        var launch = new BuiltLaunch(new BuiltRocket(BuiltAssistTests.Stack(parts)), Bare, GroundSite.LandingPad, assist: false);
         FlightState s = launch.Rocket.State;
         s.Phase = FlightPhase.Flying;
         s.Position *= (Bare.Radius + 200_000) / s.Position.Length;
@@ -140,7 +140,7 @@ public class HotStagingTests
         Craft craft = BuiltAssistTests.Stack(Small);
         var staging = new Staging(craft);
         craft.Arrange(staging.WithItemAlone(staging.Stages[1].Single(item => item.Spec.Engine != null), 1));
-        BuiltLaunch launch = new(new BuiltRocket(craft), Bare, GroundSite.Homebase, GroundSite.LandingPad, assist: false);
+        BuiltLaunch launch = new(new BuiltRocket(craft), Bare, GroundSite.LandingPad, assist: false);
         BuiltFlight f = launch.Rocket;
         f.State.Phase = FlightPhase.Flying;
         f.State.Position *= (Bare.Radius + 200_000) / f.State.Position.Length;

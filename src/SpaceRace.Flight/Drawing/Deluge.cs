@@ -26,8 +26,9 @@ namespace SpaceRace.Flight
         /// <param name="middle">The middle of the launch pad, in the world.</param>
         public static bool Needs(Exhaust exhaust, Vec3d middle) => exhaust.Lit > 0 && exhaust.Height < Below && Beyond(exhaust, middle) < Beside;
 
+        /// <summary>The engines blow into the pad.</summary>
         /// <param name="middle">The middle of the launch pad, in the world.</param>
-        public static bool OverTrench(Exhaust exhaust, Vec3d middle) => Beyond(exhaust, middle) < LaunchPad.Hole;
+        public static bool OverHole(Exhaust exhaust, LaunchPad pad, Vec3d middle) => Beyond(exhaust, middle) < pad.Hole;
 
         /// <summary>Meters along the ground from the middle of the pad to under the engines.</summary>
         private static double Beyond(Exhaust exhaust, Vec3d middle) => (exhaust.Nozzle - middle).Without(CelestialBody.Up(middle)).Length;

@@ -12,6 +12,8 @@ namespace SpaceRace.Drawing
         public readonly IReadOnlyList<FlyingModel> Rockets;
         private readonly Scenery _scenery;
         public PadModel Pad => _scenery.Pad;
+        /// <summary>Where the first rocket stood before it flew.</summary>
+        public virtual LaunchPad StartedFrom => LaunchPad.Trench;
         public Camera Lens => _scenery.Lens;
         private readonly bool[] _drawn;
         private readonly int[] _eventsSeen;
@@ -38,7 +40,7 @@ namespace SpaceRace.Drawing
         public abstract Flight.Flight? FlightOf(int rocket);
         public abstract Placement NowOf(int rocket);
         protected abstract void Advance(double seconds);
-        /// <summary>The tower's arms and the posts have hold of the first rocket.</summary>
+        /// <summary>Its launch pad has hold of the first rocket.</summary>
         protected abstract bool HeldByPad { get; }
 
         public Flight.Flight Flight => FlightOf(Followed)!;
@@ -68,11 +70,23 @@ namespace SpaceRace.Drawing
 
         private void DrawPad(double seconds)
         {
-            if (!_padSettled) Pad.Settle(HeldByPad ? Rockets[0].Height : 0, Rockets[0].Width);
-            else if (!HeldByPad) Pad.Release(seconds);
+            HeavyPadModel heavy = _scenery.HeavyPad;
+            bool raised = StartedFrom == LaunchPad.Raised;
+            if (!_padSettled)
+            {
+                Pad.Settle(HeldByPad && !raised ? Rockets[0].Height : 0, Rockets[0].Width);
+                heavy.Settle(HeldByPad && raised);
+            }
+            else if (!HeldByPad)
+            {
+                Pad.Release(seconds);
+                heavy.Release(seconds);
+            }
             _padSettled = true;
-            Pad.Water.Show(Effects?.Deluge, seconds);
+            Pad.Water.Show(raised ? null : Effects?.Deluge, seconds);
+            heavy.Water.Show(raised ? Effects?.Deluge : null, seconds);
             Place(Pad.Root, Pad.At(Now.Time));
+            Place(heavy.Root, heavy.At(Now.Time));
         }
 
         private void ReadNews()

@@ -35,7 +35,7 @@ namespace SpaceRace.Flight
             CraftPart own = flight.Built.Parts[part];
             EngineSpec engine = own.Spec.Engine!;
             Vec3d nozzle = now.PointAt(own.Pose.At), down = -now.Attitude.Rotate(own.Up);
-            double height = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(height) / ThickAir;
+            double altitude = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(altitude) / ThickAir, height = altitude - LaunchPad.GroundUnder(flight.Body, nozzle, now.Time);
             var (lit, throttle) = flight.Running(part);
             if (lit == 0) return new Exhaust(0, 0, nozzle, down, height, air, 0);
             return new Exhaust(lit, throttle, nozzle, down, height, air, Math.Pow(engine.Thrust * lit / engine.Engines * throttle / FullPower, 1.0 / 3));
@@ -45,7 +45,7 @@ namespace SpaceRace.Flight
         public static Exhaust Of(Flight flight, Placement now)
         {
             Vec3d nozzle = now.PointAt(flight.Nozzle), down = -now.Attitude.Rotate(Vec3d.UnitY);
-            double height = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(height) / ThickAir;
+            double altitude = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(altitude) / ThickAir, height = altitude - LaunchPad.GroundUnder(flight.Body, nozzle, now.Time);
             if (flight.EnginesLit == 0) return new Exhaust(0, 0, nozzle, down, height, air, 0);
             double throttle = Math.Clamp(flight.State.Throttle, flight.Engine!.MinThrottle, 1);
             return new Exhaust(flight.EnginesLit, throttle, nozzle, down, height, air, Math.Pow(flight.RatedPush / FullPower, 1.0 / 3));

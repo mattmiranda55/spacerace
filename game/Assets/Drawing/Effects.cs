@@ -50,19 +50,19 @@ namespace SpaceRace.Drawing
         {
             _smoke.Advance(seconds);
             double rumble = 0;
-            Vec3d pad = _body.PointAbove(GroundSite.Homebase, 0, view.Now.Time);
+            Vec3d pad = view.StartedFrom.Middle(_body, view.Now.Time);
             bool water = counting;
             for (int i = 0; i < view.Rockets.Count; i++)
             {
                 if (!(view.FlightOf(i) is Flight.Flight flight)) continue;
                 Exhaust exhaust = Exhaust.Of(flight, view.NowOf(i));
                 water |= Deluge.Needs(exhaust, pad);
-                _smoke.Burn(i, exhaust, view.NowOf(i).Time, seconds, Deluge.OverTrench(exhaust, pad), Deluge.Falling);
+                _smoke.Burn(i, exhaust, view.NowOf(i).Time, seconds, Deluge.OverHole(exhaust, view.StartedFrom, pad) ? view.StartedFrom : null, Deluge.Falling);
                 double wind = flight.State.Phase == FlightPhase.Flying ? Math.Min(flight.Read().DynamicPressure / HardWind, 1) : 0;
                 rumble += Near(view, i) * (exhaust.Power * EngineShake * (0.3 + 0.7 * exhaust.Air) + wind * WindShake);
             }
             Deluge.Advance(water, seconds);
-            if (Deluge.Landing) _smoke.Splash(pad, view.Now.Time, seconds);
+            if (Deluge.Landing) _smoke.Splash(view.StartedFrom, seconds);
             foreach (var (rocket, what) in view.News)
             {
                 if (what.Kind == FlightEventKind.Crashed)

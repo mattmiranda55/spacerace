@@ -90,7 +90,14 @@ namespace SpaceRace.Flight
         public Vec3d PointAt(double height) => _state.Position + _state.Attitude.Rotate(new Vec3d(0, height, 0) - Mass.Balance);
 
         /// <summary>How far the feet (or base) are above the ground.</summary>
-        public double FootAltitude => Body.Altitude(LowestPoint);
+        public double FootAltitude
+        {
+            get
+            {
+                Vec3d foot = LowestPoint;
+                return Body.Altitude(foot) - LaunchPad.GroundUnder(Body, foot, _state.Time);
+            }
+        }
 
         /// <summary>The first point to touch the ground, in the world.</summary>
         private protected virtual Vec3d LowestPoint => PointAt(StandsAt);
@@ -550,7 +557,8 @@ namespace SpaceRace.Flight
             }
             Record(FlightEventKind.Landed, how);
             _state.Phase = FlightPhase.Grounded;
-            _state.Spot = Body.SiteUnder(PointAt(StandsAt), _state.Time);
+            GroundSite under = Body.SiteUnder(PointAt(StandsAt), _state.Time);
+            _state.Spot = new GroundSite(under.Latitude, under.Longitude, LaunchPad.GroundUnder(Body, PointAt(StandsAt), _state.Time));
             Vec3d side = CelestialBody.Upright(_state.Position).InverseRotate(_state.Attitude.Rotate(Vec3d.UnitX));
             _state.Heading = Math.Atan2(-side.Z, side.X);
             StandOnGround();

@@ -43,7 +43,7 @@ namespace SpaceRace.Drawing
             Root = new GameObject("Pad").transform;
             Transform model = UnityEngine.Object.Instantiate(paints.Site, Root).transform;
             model.SetLocalPositionAndRotation(new Vector3(0, -Top, 0), Quaternion.Euler(0, Turn, 0));
-            Water = new WaterModel(Root, paints);
+            Water = new WaterModel(Root, LaunchPad.Trench, paints);
             _arms = new[] { Child("Arm low"), Child("Arm high") };
             _armsAt = Array.ConvertAll(_arms, arm => arm.localPosition);
             _smallPosts = Child("Posts");

@@ -7,6 +7,7 @@ namespace SpaceRace.Drawing
     public sealed class Scenery
     {
         public readonly PadModel Pad;
+        public readonly HeavyPadModel HeavyPad;
         public readonly GroundModel Ground;
         public readonly Daylight Daylight;
         public readonly Camera Lens;
@@ -15,6 +16,7 @@ namespace SpaceRace.Drawing
         {
             Lens = lens;
             Pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, paints);
+            HeavyPad = new HeavyPadModel(CelestialBody.Earth, paints);
             Ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, paints);
             Daylight = new Daylight(CelestialBody.Earth, lens, sun, paints);
         }
