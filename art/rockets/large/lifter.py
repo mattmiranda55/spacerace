@@ -1,10 +1,10 @@
-"""The heavy lifter: a tapered booster with twelve engines, and a round-nosed ship of the same width as the booster's top."""
+"""The heavy lifter: a tapered booster with sixteen engines, and a round-nosed ship of the same width as the booster's top. The ship has wings, to fall belly first."""
 FINS, PINS_AT = (28, 118, 208, 298), (28, 208)  # Where the fins sit round the body, and the two catch pins above them. The tower's arms come in on those two sides.
 line = [(7.15, 0)] + smooth_line([(7.10, 1.5), (6.50, 13), (5.60, 30), (5.00, 45), (4.80, 54)]) + [(4.80, 58)]; f = wide_at(line); skin_ = wall_of(line); R = 5.4; LIFT_TOP = 58.
 lift_fin = steer_fin('lifter fin', f, 12.2, 23.5, 11.0, 4.2); lift_leaf = leaf('lifter brake', f, 24, 44.6, 50.2)
 def lifter_booster(name, open_):
     c = library(name); painted('Lifter', line, [(3.4, plain_steel), (36, cream), (38.6, poppy), (52.2, cream), (57.99, bare)])
-    lathe('Lifter lip', [(7.17, .30), (7.17, 0), (6.95, 0), (6.95, .9), (.0005, .9)], [heat_gray], 160); fire(9, 5.2, .9, 2.2); fire(3, 1.9, .9, 2.2); heads([(q * math.cos(2 * math.pi * k / 90), q * math.sin(2 * math.pi * k / 90)) for q in (3.45, 6.75) for k in range(90)], T((0, 0, .9)) @ turned('X', 180), .035)
+    lathe('Lifter lip', [(7.17, .30), (7.17, 0), (6.95, 0), (6.95, .9), (.0005, .9)], [heat_gray], 160); fire(10, 5.4, .9, 2.0); fire(5, 2.7, .9, 2.0); fire(1, 0, .9, 2.0); heads([(q * math.cos(2 * math.pi * k / 90), q * math.sin(2 * math.pi * k / 90)) for q in (6.84,) for k in range(90)], T((0, 0, .9)) @ turned('X', 180), .035)
     for k in range(90): a = 4 * k; block('Skirt rib', (.16, .10, 2.7), plain_steel, place=skin_(a, 1.75), at=(0, .03, 0))
     for z in (3.4, 9.2, 15., 20.8, 26.6, 32.4, 42.0): joint(skin_, f, z, 132)
     for a in FINS: copy(lift_fin, turned('Z', a))
@@ -20,11 +20,16 @@ def lifter_booster(name, open_):
     return c
 lift_down, lift_brake = lifter_booster('lifter booster', 0), lifter_booster('lifter booster braking', 52)
 
+WINDOWS = ((-90, 22.9), (-90, 27.7))  # One for each deck above the cargo door.
+JETS = [(a, 32.2) for a in (-146.25, -33.75, 33.75, 146.25)] + [(a, 4.9) for a in (-110.625, -69.375, 48.75, 131.25)]  # Where the steering jets sit. Angles fall on the skin's own lines.
 DOOR = (-127.5, -52.5, 6.0, 17.0)
-line = [(4.8, 0), (4.8, 28)] + smooth_line([(4.8, 28.8), (4.57, 32.5), (3.58, 36.6), (1.98, 39.1), (.1, 40)]); line = lined(line, *DOOR[2:]); f = wide_at(line); skin_ = wall_of(line); R = 4.8
-lift_ship = library('lifter ship'); ship_skin([(2.6, plain_steel), (18.6, cream), (20.8, poppy), (39.95, cream)], DOOR); tail(4.8, 3.5, 4, 2.45, .95)
+line = [(4.8, 0), (4.8, 28)] + smooth_line([(4.8, 28.8), (4.57, 32.5), (3.58, 36.6), (1.98, 39.1), (.1, 40)]); line = lined(line, *DOOR[2:], *[z + e for z in (32.2, 4.9) for e in (-.5, .5)]); f = wide_at(line); skin_ = wall_of(line); R = 4.8
+ship_wing, ship_nose_fin = steer_fin('ship wing', f, 11.4, 17.5, 5.4, .5, 1.9), steer_fin('ship nose fin', f, 7.4, 35.4, 32.6, 29.4, 1.0)  # The door is at -90, on the ship's back, and its belly is at 90.
+lift_ship = library('lifter ship'); ship_skin([(2.6, plain_steel), (18.6, cream), (20.8, poppy), (39.95, cream)], [DOOR] + [jet_gap(*j) for j in JETS]); tail(4.8, 3.5, 4, 2.45, .95)
 for z in (2.6, 18.6, 24.8, 30.6): joint(skin_, f, z, 120)
-thrusters(skin_, 32.2, (-145, -35, 35, 145)); thrusters(skin_, 1.4, (-110, -70, 62, 118)); channel(-30, 4.4, 17.8, skin_, .45, .2); channel(-150, 4.4, 17.8, skin_, .45, .2)
+for a in (0, 180): copy(ship_wing, turned('Z', a)); copy(ship_nose_fin, turned('Z', a))
+for a, z in WINDOWS: portholes(skin_, z, [a], .62)
+thrusters(f, skin_, JETS); channel(-30, 4.4, 17.8, skin_, .45, .2); channel(-150, 4.4, 17.8, skin_, .45, .2)
 for a, z, w, h in ((20, 10, .9, 1.3), (160, 10, .9, 1.3), (-90, 34.6, .8, .8)): hatch(a, z, w, h, skin_)
 lathe('Nose cap', [(.62, 39.6), (.65, 39.85), (.38, 40.1), (.0005, 40.2)], plain_steel, 40)
 lift_door, place_lift_door = cargo_door('lifter door', line, *DOOR, 118); emblem(-90, 11.5, 3.1, letter, cream, lifted(skin_))

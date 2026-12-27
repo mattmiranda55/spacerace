@@ -38,11 +38,19 @@ def tail(r, deep, count, at, scale):
     plates('Tail wall', [(r - .14, .05), (r - .14, deep + .4)], bay_wall); ribs('Tail ribs', 84, .15, deep, .10, -.10, dark_steel, r - .14); lathe('Tail edge', [(r + .01, .12), (r + .01, 0), (r - .20, 0), (r - .20, .12)], plain_steel, 160); lathe('Tail dome', [(r - .14, deep + .35), (r * .8, deep + .12), (r * .5, deep), (.0005, deep)], dark_steel, 128)
     for z in (1.0, 2.1): lathe('Tail hoop', [(r - .15, z - .05), (r - .30, z - .04), (r - .30, z + .04), (r - .15, z + .05)], dark_steel, 128)
     for k in range(count): copy(space_engine, turned('Z', 360 / count * k + 45) @ T((at, 0, deep)) @ Matrix.Scale(scale, 4))
-def thrusters(on, z, turns):
-    """Clusters of small steering jets."""
-    for a in turns:
-        q = on(a, z); prism('Thruster plate', round_rect(1.5, 1.1, .2), -.05, .05, plain_steel, place=q); prism('Thruster bay', round_rect(1.26, .86, .14), .0, .055, dark_steel, place=q)
-        for x, z_ in ((-.36, .19), (.36, .19), (-.36, -.19), (.36, -.19)): nozzle(q @ T((x, .03, z_)) @ LAID, .15)
+def jet_gap(a, z): return (a - 7.5, a + 7.5, z - .5, z + .5)
+def thrusters(f, on, spots):
+    """Clusters of small steering jets, sunk into the skin so nothing sticks out. The skin needs a jet_gap at each spot."""
+    deep = .44
+    for a, z in spots:
+        a0, a1, z0, z1 = jet_gap(a, z); turns = [a0 + 1.875 * k for k in range(9)]
+        def at(turn, z, e): r = f(z) - e; return V((r * math.cos(math.radians(turn)), r * math.sin(math.radians(turn)), z))
+        edge = [(t, z0) for t in turns] + [(a1, z)] + [(t, z1) for t in reversed(turns)] + [(a0, z)]; n = len(edge)
+        facing(thing('Thruster bay', [at(t, h, 0) for t, h in edge] + [at(t, h, deep) for t, h in edge], [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)] + [tuple(range(n, 2 * n))], plain_steel, smooth=20))
+        for h in (z0, z1): sweep('Thruster rim', [at(t, h, .025) for t in turns], round_rect(.09, .05, .01), dark_steel)
+        for t in (a0, a1): sweep('Thruster rim', [at(t, h, .025) for h in (z0, z, z1)], round_rect(.09, .05, .01), dark_steel, up=(math.cos(math.radians(t)), math.sin(math.radians(t)), 0))
+        for x in (-.32, .32):
+            for y in (-.24, .24): nozzle(on(a, z) @ T((x, -.37, y)) @ LAID, .16)
 def cargo_door(name, line, a0, a1, z0, z1, swing_):
     """The door cut from the ship's skin, and a function that places it on a ship, opened by 0 to 1."""
     f = wide_at(line); on = wall_of(line); zs = [z0 + .03 + (z1 - z0 - .06) * k / 8 for k in range(9)]; round_ = [a0 + (a1 - a0) * k / 40 for k in range(41)]; c = library(name)

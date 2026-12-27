@@ -24,12 +24,13 @@ def steel(name, color, rough=.30, dots=True):
 bare = steel('bare steel', '#c3c6c9'); plain_steel = steel('plain steel', '#b7babd', .34, False); dark_steel = paint('dark steel', '#55585c', .45, .7, edge=.01, wear=.3); bay_wall = steel('bay wall', '#9a9da0', .42)
 
 def plates(name, prof, m, a0=-180., a1=180., gap=None):
-    """A turned skin with a UV map in meters. gap leaves out a stretch: two angles and two heights that fall on the skin's own lines."""
+    """A turned skin with a UV map in meters. gap leaves out a stretch, or a list of them: two angles and two heights that fall on the skin's own lines, which are 1.875 degrees apart."""
     na = round((a1 - a0) / 1.875); w = na + 1; v, uv, run, last = [], [], 0., None
     for r, z in prof:
         run += math.dist((r, z), last) if last else 0; last = (r, z)
         for i in range(w): a = math.radians(a0 + 1.875 * i); v.append((r * math.cos(a), r * math.sin(a), z)); uv.append((math.radians(a0 + 1.875 * i) * R, run))
-    f = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(prof) - 1) for i in range(na) if not (gap and gap[0] <= a0 + 1.875 * (i + .5) <= gap[1] and gap[2] <= (prof[j][1] + prof[j + 1][1]) / 2 <= gap[3])]
+    gaps = gap if isinstance(gap, list) else [gap] if gap else []
+    f = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(len(prof) - 1) for i in range(na) if not any(g[0] <= a0 + 1.875 * (i + .5) <= g[1] and g[2] <= (prof[j][1] + prof[j + 1][1]) / 2 <= g[3] for g in gaps)]
     return thing(name, v, f, m, uv=uv)
 def ribs(name, count, z0, z1, w, h, m, r=None, a0=0., a1=360.):
     """Upright stiffeners round a wall, in one mesh."""
