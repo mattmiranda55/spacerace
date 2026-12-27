@@ -33,9 +33,9 @@ def smooth(a, b, v): v = min(1, max(0, (v - a) / (b - a))); return v * v * (3 - 
 WAY, MOUTH, DEEP, HALF = math.radians(150 - 247.3), 19, 3, 2.3; TX, TY = math.cos(WAY), math.sin(WAY)
 def trench(a, b, z=0): return Vector((a * TX - b * TY, a * TY + b * TX, z))
 def by_trench(x, y): return x * TX + y * TY, abs(y * TX - x * TY)
-# Where boosters land: 150 m north of the pad.
-LX, LY = (150 * math.cos(math.radians(90 - 247.3)), 150 * math.sin(math.radians(90 - 247.3)))
-def from_landing(x, y): return math.hypot(x - LX, y - LY)
+# Where boosters land: 150 and 265 m north of the pad. landing.py builds the zones.
+LANDING = [Vector((d * math.cos(math.radians(90 - 247.3)), d * math.sin(math.radians(90 - 247.3)), 0)) for d in (150, 265)]; LX, LY = LANDING[0].xy
+def from_landing(x, y): return min(math.hypot(x - q.x, y - q.y) for q in LANDING)
 def from_line(x, y, ex, ey): u = min(1, max(0, (x * ex + y * ey) / (ex * ex + ey * ey))); return math.hypot(x - u * ex, y - u * ey)
 def from_track(x, y): return from_line(x, y, LX, LY)
 # The heavy lifter's pad: 260 m south of this one, on a road that leaves the main one. heavy_pad.py builds it, and GroundSite.HeavyPad has its place too.
@@ -49,14 +49,14 @@ def ground(x, y):
     if far(x, y) < 18: return -4.5  # Room for the trench.
     n1, n2 = noise.noise(Vector((x * .017, y * .026, 3))), noise.noise(Vector((x * .06, y * .08, 9)))
     dune = max(0, .35 + n1 * 1.3) * 4.2 + n2 * .7
-    near = smooth(24, 60, far(x, y)) * smooth(24, 50, from_landing(x, y)) * smooth(3, 14, from_track(x, y)); road = smooth(5, 16, from_line(x, y, RX, RY)) * smooth(5, 16, from_fork(x, y)) * smooth(46, 90, from_heavy(x, y))
+    near = smooth(24, 60, far(x, y)) * smooth(47, 78, from_landing(x, y)) * smooth(3, 14, from_track(x, y)); road = smooth(5, 16, from_line(x, y, RX, RY)) * smooth(5, 16, from_fork(x, y)) * smooth(46, 90, from_heavy(x, y))
     a, b = by_trench(x, y); near *= 1 if a < 0 else max(smooth(14, 34, b), smooth(70, 100, a))
     line = smooth(150, 185, out(x, y)) * (1 - smooth(215, 250, out(x, y))) * (2.4 + 4.5 * n1)
     beach = smooth(235, 330, out(x, y)); edge = 1 - smooth(340, 440, max(abs(x), abs(y)))
     return .06 - far(x, y) ** 2 / 1274200 - .18 * edge + edge * (near * road * dune * (1 - smooth(200, 250, out(x, y))) * .62 + line) - beach * 2.2 - hollow(x, y)
 def cover(x, y):
     """How much grows here, from 0 on bare sand to 1."""
-    v = .5 + noise.noise(Vector((x * .045, y * .06, 21))) * 1.1 + noise.noise(Vector((x * .2, y * .2, 5))) * .5; return min(1, max(0, v)) * (1 - smooth(225, 240, out(x, y))) * smooth(21, 26, far(x, y)) * smooth(19, 25, from_landing(x, y)) * smooth(2.5, 5, from_track(x, y)) * smooth(40, 52, from_heavy(x, y)) * smooth(3, 5.5, from_fork(x, y)) * (1 if hollow(x, y) < .1 else .25)
+    v = .5 + noise.noise(Vector((x * .045, y * .06, 21))) * 1.1 + noise.noise(Vector((x * .2, y * .2, 5))) * .5; return min(1, max(0, v)) * (1 - smooth(225, 240, out(x, y))) * smooth(21, 26, far(x, y)) * smooth(42, 50, from_landing(x, y)) * smooth(2.5, 5, from_track(x, y)) * smooth(40, 52, from_heavy(x, y)) * smooth(3, 5.5, from_fork(x, y)) * (1 if hollow(x, y) < .1 else .25)
 S, N = 900, 200
 def painted(o, value):
     c = o.data.color_attributes.new('Cover', 'FLOAT_COLOR', 'POINT')
@@ -94,7 +94,7 @@ w.done()
 tr = Build(s, 'Pines'); needles = mottle(mat('Needles', '#3E5230', 1), '#2F4327', '#5C6B3A', .3); bark = mottle(mat('Bark', '#6B5443', 1), '#523F33', '#83695A', 2, 8, .1, (1, 1, .3)); random.seed(12); n = 0
 while n < 70:
     along, side = random.uniform(95, 200), random.choice((random.uniform(-150, -34), random.uniform(70, 170))); q = eye + away * along + right * side; x, y = q.x, q.y
-    if far(x, y) < 55 or from_landing(x, y) < 40 or from_track(x, y) < 9 or math.hypot(x + 36, y - 44) < 19 or math.hypot(x - 25, y - 70) < 26: continue
+    if far(x, y) < 55 or from_landing(x, y) < 56 or from_track(x, y) < 9 or math.hypot(x + 36, y - 44) < 19 or math.hypot(x - 25, y - 70) < 26: continue
     n += 1; h = random.uniform(9, 17); z = ground(x, y) - .3; top = Vector((x + random.gauss(.8, .5), y, z + h)); base = Vector((x, y, z)); tr.beam(base, top, .2 + h * .008, bark, 7, .07)
     for k in range(12):
         t = .42 + .58 * k / 11; c = base.lerp(top, t); a = k * 2.4 + random.random(); reach = (1.2 - t) * h * .3 + .5; tip = c + Vector((math.cos(a) * reach + .35, math.sin(a) * reach, random.uniform(.2, .8))); tr.beam(c, tip, .06, bark, 3, .02)
@@ -196,14 +196,7 @@ W.beam((-33.5, 5, .7), (-31, -1.5, .7), .3, white, 20); W.beam((-31, -1.5, .7), 
 for x in (-27, -23, -20): W.box((x, -1.5, -.6), (.3, .9, 1.1), conc)
 W.done()
 
-G = Build(s, 'Landing pad'); LZ = -150 ** 2 / 1274200; at = (LX, LY, LZ)
-G.lathe([(17, -1.5), (17, .1), (16.8, .17), (.01, .17)], 96, conc, at)
-for r0, r1, m in ((14.6, 15.2, white), (9.4, 10.2, orange), (3.4, 4.0, white)): G.lathe([(r0, .165), (r1, .165), (r1, .182), (r0, .182), (r0, .165)], 96, m, at, cap=False)
-G.lathe([(.01, .165), (2.4, .165), (2.4, .178), (.01, .178)], 48, dark, at, cap=False)
-for k in range(4): a = math.pi / 2 * k + WAY; G.box((LX + 7.0 * math.cos(a), LY + 7.0 * math.sin(a), LZ + .1), (4.4, .6, .08), white, a)
-for k in range(16): a = 2 * math.pi * (k + .5) / 16; q = (LX + 16.2 * math.cos(a), LY + 16.2 * math.sin(a), LZ); G.lathe([(.2, .1), (.2, .32), (.13, .36)], 16, orange, q); G.ball((q[0], q[1], q[2] + .42), .13, warm, 12, 6)
-mid = Vector((LX, LY, 0)) / 2; G.box((mid.x, mid.y, -.9), (150 - 17 - RIM + 1, 4.2, .99), road, math.atan2(LY, LX))
-G.done()
+exec(compile(open(ROOT + 'art/outer-banks/landing.py').read(), 'landing.py', 'exec'), globals())
 
 T = Build(s, 'Tower'); X, Y = -10.9, 5.4
 truss(T, (X, Y), 4.4, .12, 26.4, 3.285, .15, redlead, 2.5)
