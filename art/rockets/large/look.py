@@ -24,11 +24,11 @@ piece('unloading'); lifter_ship_at(T((0, 0, -11.5)), 1.)
 for at, a, b in (((-3.4, -7.6, .6), 14, 8), ((-6.8, -9.4, -1.6), 34, -12)): copy(bpy.data.collections['Satellite plate packed'], T(at) @ turned('Z', a) @ turned('X', b))
 VIEWS = {
     'all': (camera('all', (0, -235, -6), (0, 0, 39), 52), 'all', (1800, 1500), None),
-    'lifter': (camera('lifter', (46, -160, -4), (0, 0, 41), 52), 'lifter ready', (1400, 1800), None),
+    'lifter': (camera('lifter', (-46, -160, -4), (0, 0, 41), 52), 'lifter ready', (1400, 1800), None),
     'lifter engines': (camera('lifter engines', (9, -19, -21), (0, 0, 1.2), 34), 'lifter whole', (1920, 1080), (8, (.35, -.15, .92))),
-    'lifter coming down': (camera('lifter coming down', (34, -72, -18), (0, 0, 27), 38), 'lifter coming down', (1400, 1800), None),
-    'catch points': (camera('catch points', (17, -26, 40), (0, 0, 48.4), 34), 'lifter coming down', (1920, 1080), (4, (.45, .30, .84))),
-    'staging': (camera('staging', (24, -38, -15), (0, 0, -2.2), 32), 'lifter apart', (1920, 1080), (10, (.42, -.35, .83))),
+    'lifter coming down': (camera('lifter coming down', (-34, -72, -18), (0, 0, 27), 38), 'lifter coming down', (1400, 1800), None),
+    'catch points': (camera('catch points', (-17, -26, 40), (0, 0, 48.4), 34), 'lifter coming down', (1920, 1080), (4, (.45, .30, .84))),
+    'staging': (camera('staging', (-24, -38, -15), (0, 0, -2.2), 32), 'lifter apart', (1920, 1080), (10, (.42, -.35, .83))),
     'cargo': (camera('cargo', (-9, -31, 8.5), (.8, 0, 1.5), 34), 'unloading', (1920, 1080), (10, (-.10, .35, .93))),
 }
 for v in VIEWS.values(): v[0].data.clip_end = 100000

@@ -1,5 +1,5 @@
 """The heavy lifter: a tapered booster with sixteen engines, and a round-nosed ship of the same width as the booster's top. The ship has wings, to fall belly first."""
-FINS, PINS_AT = (28, 118, 208, 298), (28, 208)  # Where the fins sit round the body, and the two catch pins above them. The tower's arms come in on those two sides.
+FINS, SIDES = (0, 90, 180, 270), (0, 180)  # Where the booster's fins sit round the body. The catch pins and the ship's wings and nose fins line up with the two at SIDES, and the tower's arms come in there.
 line = [(7.15, 0)] + smooth_line([(7.10, 1.5), (6.50, 13), (5.60, 30), (5.00, 45), (4.80, 54)]) + [(4.80, 58)]; f = wide_at(line); skin_ = wall_of(line); R = 5.4; LIFT_TOP = 58.
 lift_fin = steer_fin('lifter fin', f, 12.2, 23.5, 11.0, 4.2); lift_leaf = leaf('lifter brake', f, 24, 44.6, 50.2)
 def lifter_booster(name, open_):
@@ -11,12 +11,12 @@ def lifter_booster(name, open_):
     brakes(lift_leaf, f, 24, 44.6, 50.2, [turned('Z', a + 45) for a in FINS], open_)
     hoop(f, 52.4, .5, .16, plain_steel); hoop(f, 54.2, .5, .16, plain_steel)
     for k in range(60): block('Collar rib', (.12, .16, 1.4), plain_steel, place=skin_(6 * k, 53.55), at=(0, .05, 0))
-    for a in PINS_AT: catch_pin(turned('Z', a) @ T((f(53.5) + .3, 0, 53.5)))
-    channel(-112, 4.2, 43, skin_); channel(68, 4.2, 43, skin_)
-    for a, z, w, h in ((-60, 6.4, 1.3, 1.7), (-70, 40.6, 1.0, 1.0), (-128, 40.6, 1.0, 1.0), (150, 6.4, 1.3, 1.7), (-52, 29.4, .9, .9)): hatch(a, z, w, h, skin_)
-    for a in (-74, -94, 90, 110): port(a, 55.9, .22, skin_)
+    for a in SIDES: catch_pin(turned('Z', a) @ T((f(53.5) + .3, 0, 53.5)))
+    channel(-45, 4.2, 43, skin_); channel(135, 4.2, 43, skin_)
+    for a, z, w, h in ((-162, 6.4, 1.3, 1.7), (-152, 40.6, 1.0, 1.0), (-94, 40.6, 1.0, 1.0), (-12, 6.4, 1.3, 1.7), (-170, 29.4, .9, .9)): hatch(a, z, w, h, skin_)
+    for a in (-145, -125, 35, 55): port(a, 55.9, .22, skin_)
     plates('Top wall', [(4.64, 53.6), (4.64, 57.95)], bay_wall); ribs('Top ribs', 72, 53.8, 57.6, .10, -.10, dark_steel, 4.64); lathe('Top edge', [(4.81, 57.85), (4.81, 58), (4.58, 58), (4.58, 57.85)], plain_steel, 160); lathe('Top dome', [(4.64, 53.7), (3.9, 54.4), (2.4, 55.0), (.0005, 55.3)], dark_steel, 128)
-    stacked('SPACE RACE', -87, 31.6, 2.2, 2.6, lifted(skin_), letter); flag(-60, 34.0, 1.3, lifted(skin_)); words('01', -87, 40.4, 1.5, letter, lifted(skin_), cut=.2)
+    stacked('SPACE RACE', -135, 31.6, 2.2, 2.6, lifted(skin_), letter); flag(-162, 34.0, 1.3, lifted(skin_)); words('01', -135, 40.4, 1.5, letter, lifted(skin_), cut=.2)
     return c
 lift_down, lift_brake = lifter_booster('lifter booster', 0), lifter_booster('lifter booster braking', 52)
 
@@ -27,7 +27,7 @@ line = [(4.8, 0), (4.8, 28)] + smooth_line([(4.8, 28.8), (4.57, 32.5), (3.58, 36
 ship_wing, ship_nose_fin = steer_fin('ship wing', f, 11.4, 17.5, 5.4, .5, 1.9), steer_fin('ship nose fin', f, 7.4, 35.4, 32.6, 29.4, 1.0)  # The door is at -90, on the ship's back, and its belly is at 90.
 lift_ship = library('lifter ship'); ship_skin([(2.6, plain_steel), (18.6, cream), (20.8, poppy), (39.95, cream)], [DOOR] + [jet_gap(*j) for j in JETS]); tail(4.8, 3.5, 4, 2.45, .95)
 for z in (2.6, 18.6, 24.8, 30.6): joint(skin_, f, z, 120)
-for a in (0, 180): copy(ship_wing, turned('Z', a)); copy(ship_nose_fin, turned('Z', a))
+for a in SIDES: copy(ship_wing, turned('Z', a)); copy(ship_nose_fin, turned('Z', a))
 for a, z in WINDOWS: portholes(skin_, z, [a], .62)
 thrusters(f, skin_, JETS); channel(-30, 4.4, 17.8, skin_, .45, .2); channel(-150, 4.4, 17.8, skin_, .45, .2)
 for a, z, w, h in ((20, 10, .9, 1.3), (160, 10, .9, 1.3), (-90, 34.6, .8, .8)): hatch(a, z, w, h, skin_)

@@ -11,8 +11,9 @@ piece('whole'); copy(lifter, UP)
 piece('ship alone'); lifter_ship_at(UP)
 piece('booster alone'); copy(lift_down, UP)
 VIEWS = {
-    'whole': (camera('whole', (70, -230, 30), (0, 0, 47.5), 62), 'whole', (1400, 1800), 'studio'),
-    'ship': (camera('ship', (32, -92, 30), (0, 0, 19), 50), 'ship alone', (1920, 1500), 'studio'),
+    'whole': (camera('whole', (-70, -230, 30), (0, 0, 47.5), 62), 'whole', (1400, 1800), 'studio'),
+    'ship': (camera('ship', (-32, -92, 30), (0, 0, 19), 50), 'ship alone', (1920, 1500), 'studio'),
+    'from the top': (camera('from the top', (0, -.01, 1600), (0, 0, 0), 1750), 'whole', (1400, 1400), 'studio'),
     'engines': (camera('engines', (9, -19, -21), (0, 0, 1.2), 34), 'booster alone', (1920, 1080), (8, (.35, -.15, .92))),
     'engines from below': (camera('engines from below', (0, -2, -40), (0, 0, 0), 70), 'booster alone', (1400, 1400), 'studio'),
     'thrusters': (camera('thrusters', (13, -11, 34), (3.6, -2.4, 32.2), 50), 'ship alone', (1920, 1080), 'studio'),

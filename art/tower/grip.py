@@ -50,6 +50,6 @@ def work_the_tower(name, held, open_, away):
     for s in (-1, 1):
         q = T((PIVOT, s * APART, z)) @ turned('Z', -s * open_); copy(arm, q); a, b = V((xs - .8, s * 1.3, z - 3.2)), q @ V((-4.5, -s * .1, -3.2)); m = a.lerp(b, .55); rod('Swing ram', a, m, .24, plain_steel, 24); rod('Swing ram', m, b, .14, alu, 20); block('Ram eye', (.6, .6, .6), mount_gray, at=tuple(b), r=.08)
     for y in (-2.6, -2.2, 2.2, 2.6): rod('Lift cable', (xs, y, z + 3.6), (xs, y, TOP - 1.0), .055, wire, 8)
-    root = V((X - 1.5, -7.2, 61.0)); aim = V((3.75, -3.95, 61.0)) - root; copy(fuel_arm, T(root) @ turned('Z', math.degrees(math.atan2(-aim.y, -aim.x)) + away))  # It swings to the side where it misses the ship's wings.
-    for e in (-1.4, 1.4): prism('Boom bracket', [(X - 2.4, -HALF), (X - .6, -HALF), (X - 1.0, -7.6), (X - 2.0, -7.6)], -.16, .16, poppy, place=T((0, 0, 61.0 + e)) @ turned('X', -90) @ Matrix.Diagonal((1, 1, -1, 1)))
+    root = V((X - 1.5, -7.2, 60.6)); aim = V((3.75, -3.95, 60.6)) - root; copy(fuel_arm, T(root) @ turned('Z', math.degrees(math.atan2(-aim.y, -aim.x)) + away))  # It swings to the side where it misses the ship's wings.
+    for e in (-1.4, 1.4): prism('Boom bracket', [(X - 2.4, -HALF), (X - .6, -HALF), (X - 1.0, -7.6), (X - 2.0, -7.6)], -.16, .16, poppy, place=T((0, 0, 60.6 + e)) @ turned('X', -90) @ Matrix.Diagonal((1, 1, -1, 1)))
     return c
