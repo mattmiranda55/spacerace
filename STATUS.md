@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.14`, with hot staging and stages that move apart before they light, on top of the assist and booster landings for rockets from the VAB, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt flies it and says what to change. Then the heavy lifter and its catch tower go into the game. After those, parachutes, adapters and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.15`, with the heavy lifter in the VAB and in Practice, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt flies it and says what to change. Then its own raised pad and red tower go into the game, and after that the catch. After those, parachutes, adapters and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -38,7 +38,7 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - In the split view, boosters come off to the left and right. With three or more, some still stand behind each other.
 - The push for its weight isn't shown anymore, and neither is what a part weighs or costs on its own.
 - The hall is made of plain boxes in code. It gets modeled in Blender once Matt likes how it works.
-- Parts come in two widths, 1.6 m and 4.6 m, and nothing joins the two yet. Adapters and parachutes are still to come.
+- Parts come in three widths, 1.6 m, 4.6 m and 9.6 m, and nothing joins them yet. Adapters and parachutes are still to come.
 - Not checked by a person: how the mouse feels, and scrolling on a trackpad.
 - A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. Three of seven runs went over the 11.1 ms limit, up to 17 ms. The Unity editor was busy during at least one of those, but it isn't proven to be the cause.
 
@@ -97,10 +97,24 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 
 - **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. It's in the game, see below.
 - **Small:** look approved. 1.6 m wide like the parts in the game now, about 26 m tall. Landing legs stay a part you add in the VAB.
-- **Large:** look approved. The heavy lifter is about 98 m tall, with sixteen engines and a 9.6 m wide ship. On 2026-12-27 Matt picked wings and nose fins for the ship, to fall belly first, and asked for sixteen engines, two catch pins, two windows and steering jets sunk into the skin. Matt wants to keep the sixteen, and wants the ship's wings, the catch pins and two of the booster's fins in line from above, so they all sit at 0 and 180 degrees. A hot staging ring, an open lattice over a blast shield, joins the two, because Matt wants the ship to light its engines before it lets go. The game can hot stage since `0.6.0-alpha.13`, but its ring only comes in the small size until this rocket is in the game. The tower's fuel arm moved to its other side, where it swings clear of the wings. `large/pictures.py` renders the rocket by itself, and `large/open.py` saves it as a Blender file. It has no legs: the tower catches the booster by two pins near its top, and four brake panels open on the way down. The game has no catching yet.
+- **Large:** look approved. The heavy lifter is about 98 m tall, with sixteen engines and a 9.6 m wide ship. On 2026-12-27 Matt picked wings and nose fins for the ship, to fall belly first, and asked for sixteen engines, two catch pins, two windows and steering jets sunk into the skin. Matt wants to keep the sixteen, and wants the ship's wings, the catch pins and two of the booster's fins in line from above, so they all sit at 0 and 180 degrees. A hot staging ring, an open lattice over a blast shield, joins the two, because Matt wants the ship to light its engines before it lets go. The game can hot stage since `0.6.0-alpha.13`, but its ring came in the small size until `0.6.0-alpha.15` put this rocket in the game. The tower's fuel arm moved to its other side, where it swings clear of the wings. `large/pictures.py` renders the rocket by itself, and `large/open.py` saves it as a Blender file. It has no legs: the tower catches the booster by two pins near its top, and four brake panels open on the way down. The game has no catching yet.
 - **Catch tower:** look approved. `art/tower/build.py` makes the red gantry and the raised pad, and needs the large rocket built first. A catch goes in this order: arms open, brake panels fold, arms close, the booster settles on its pins, the carriage lowers it. The arms can't stack the ship yet, because it has no pins to lift by. `art/tower/ideas/build.py` holds the three rough versions.
 - **Mockups:** `ideas/build.py` holds the four rough shapes Matt chose from.
-- Only the mid-size rocket has been cut down for the game.
+- The mid-size rocket and the heavy lifter have been cut down for the game.
+
+## Heavy lifter
+
+The large rocket is in the game as a stock design, `OR-3`: 101.6 m tall, 581 t, in fourteen kinds of parts that the VAB offers too.
+
+- Fly it from Practice (Whole launch, then Heavy lifter), or open it in the VAB. It isn't under Booster landing, because nothing can catch it yet.
+- X lights the sixteen engines. The second X lights the ship inside its ring while the booster's middle six burn low, and a second later the ship lets go.
+- On autopilot, staged with a quarter of the booster's propellant left, it reaches a 100 km orbit.
+- **The booster can't come home yet.** It has no legs, so it's lost. With its four brake panels open (F) it turns engines first by itself and falls straight, at about 100 m/s near the ground. With them shut it comes down tilted.
+- **It still uses the medium launcher's pad.** The flame hole is 3 m in radius, much too small, the smoke is thin for a rocket this size, and it stands on its engines because the posts would come up between them. The old tower stands clear of its fins.
+- The cargo bay is empty and its door doesn't open. The rudders on the wings and fins don't move, and the ship can't fly home.
+- Weights, pushes and prices are our own guesses, picked so that it flies. How much more it could carry hasn't been worked out.
+- It holds 60 fps in the VAB, at liftoff and while staging. The first launch after a new build hitched once as the engines lit, 34 ms and 79 ms in two tries. The same build run again didn't, so it's probably the Mac preparing the graphics code.
+- The VAB's hall is 126 m high now so it fits, and the camera backs away further.
 
 ## Medium launcher
 

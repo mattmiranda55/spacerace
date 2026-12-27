@@ -23,10 +23,11 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - The booster lands on its own pad 150 m north of the launch pad, on one engine of its nine. All nine at their lowest would push with about seven times its weight.
 - The player can swap between the two halves at any moment. The autopilot flies the other one, and takes over from wherever it was left.
 - On the way up, burns start with one press and stop with another. With the assist on, the first stage waits to stop until the air is thin enough, because in thicker air it always tumbles.
-- Two launchers come ready made: the satellite launcher, 1.6 m wide, and the medium launcher, 4.6 m wide. The medium one's nose is two halves that swing open, let the second stage out and shut again. It never comes off, so the booster lands with it, and there's no fairing to drop.
+- Three launchers come ready made: the satellite launcher, 1.6 m wide, the medium launcher, 4.6 m wide, and the heavy lifter, 9.6 m wide at the ship and 14.3 m at the skirt. The medium one's nose is two halves that swing open, let the second stage out and shut again. It never comes off, so the booster lands with it, and there's no fairing to drop.
 - The booster holds still until its nose is shut, or it would hit the stage that's leaving.
 - The medium launcher parts the way Neutron does, because Matt didn't think this size needs hot staging: engines off, nose open, a push throws the second stage out, and that lights once its bell is past the hinges.
 - Small stages part the way Electron's do: engines off, a push apart, and a few seconds' wait before the upper engine lights by itself. Where the air could turn the stage over, it doesn't wait. Matt picked that after reading its payload guide.
+- The heavy lifter flies as a rocket from the VAB, in Practice too, because only those can hot stage. It has no contracts yet.
 - Hot staging is for the heavy lifter, and for small rockets with the ring from the VAB. The upper engine lights inside an open ring while the booster still burns low, and a second later its exhaust pushes the booster away. A second press lets go sooner.
 - Landing steers by how long the rocket takes to turn. A long booster answers later, so both the autopilot and the assist correct it more slowly and get it slow higher up.
 - The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
@@ -153,6 +154,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.12` | An assist, an air marker and swapping to dropped boosters, for rockets from the VAB |
 | `0.6.0-alpha.13` | Hot staging, and a nose that opens before the second stage leaves |
 | `0.6.0-alpha.14` | Small stages move apart before the upper engine lights, and Practice parts rockets like the VAB does |
+| `0.6.0-alpha.15` | The heavy lifter, 101.6 m tall with sixteen engines, flying and hot staging |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

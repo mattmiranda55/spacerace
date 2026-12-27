@@ -315,3 +315,15 @@ Practice and contracts part their rockets the same way as the VAB now, the mediu
 
 ![Pushed apart, with both engines off](devlog/0.6.0-alpha.14-apart.jpg)
 ![Lit once it's clear](devlog/0.6.0-alpha.14-lit.jpg)
+
+## 0.6.0-alpha.15: the heavy lifter flies (2026-12-27)
+
+The large rocket Matt approved in Blender is in the game: 101.6 m tall, 581 t, sixteen engines. It's the same shape, paint, fins and wings in a much lighter model, cut into parts that the VAB offers too. The hall had to grow by a third to hold it.
+
+It hot stages through its own ring. The ship lights inside the lattice while the booster's middle six engines burn low, and lets go a second later.
+
+The booster can't come home yet, because the tower that catches it isn't in the game. Its four brake panels already work, though. Opened after staging, they turn it engines first by themselves and it falls straight down.
+
+![In the VAB](devlog/0.6.0-alpha.15-vab.jpg)
+![Lit inside its ring](devlog/0.6.0-alpha.15-ring.jpg)
+![Brake panels open](devlog/0.6.0-alpha.15-panels.jpg)
