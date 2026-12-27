@@ -14,8 +14,6 @@ namespace SpaceRace.Walking
     {
         public const string Scene = "On foot";
         private const float FieldOfView = 66, NearestDrawn = 0.05f;
-        /// <summary>Past the horizon, even from the top of a tower. With the 2,000 km that a flight sees, Unity gets the shadows wrong.</summary>
-        private const float FarthestDrawn = 20_000;
         /// <summary>How far the eyes turn up and down, in radians.</summary>
         private const double MostUp = 80 * Constants.Degree, MostDown = 82 * Constants.Degree;
         /// <summary>On the road, looking up at the first rocket.</summary>
@@ -43,7 +41,6 @@ namespace SpaceRace.Walking
         {
             _lens.fieldOfView = FieldOfView;
             _lens.nearClipPlane = NearestDrawn;
-            _lens.farClipPlane = FarthestDrawn;
             _shadows = new CloseShadows();
             _site = new Site(new Scenery(_lens, _sun, _paints), _paints);
             _body = new AstronautMover(new AstronautModel(_paints.LaunchSuit), _paints.LaunchSuit);

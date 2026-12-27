@@ -365,3 +365,12 @@ Nobody had a shadow at first. The camera could see 2,000 km, as it does in a fli
 ![Your own shadow](devlog/0.6.0-alpha.18-shadow.jpg)
 ![Running](devlog/0.6.0-alpha.18-running.jpg)
 ![On the deck beside the heavy lifter](devlog/0.6.0-alpha.18-deck.jpg)
+
+## 0.6.0-alpha.19: sharper shadows (2026-12-27)
+
+Shadows in flights were so smeared that they came loose from what threw them. The camera always saw 2,000 km, and that stretched the shadows Unity draws. Now it only sees as far past the horizon as it needs to, however high it is, and the shadows are drawn with twice the detail in each direction.
+
+The first try saw only just past the horizon, and the sky covered the top of the planet in orbit. All the tests passed, and only the pictures showed it. The old camera did the same thing from higher up, at 400 km, so that's fixed too.
+
+![Before](devlog/0.6.0-alpha.19-before.jpg)
+![After](devlog/0.6.0-alpha.19-after.jpg)

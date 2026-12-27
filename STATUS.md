@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.18`, with walking around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt picks what comes next, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.19`, with sharper shadows and walking around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt picks what comes next, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -64,7 +64,7 @@ Explore on the title puts the player on the road by the first pad, in the launch
 - The player stops at the edge of the sea and 800 m from the first pad.
 - **The site was made to be seen from a rocket.** Up close the grass is big single blades, the ground is blurry and the sea has odd pale patches from the beach.
 - The red tower can't be climbed. Its stairs start 20 m up.
-- The camera only sees 20 km here. With the 2,000 km a flight sees, Unity got the shadows wrong and nearby things had none. Flights still have that problem.
+- The camera sees twice as far as the horizon plus 20 km, here and in flights. When it always saw 2,000 km, Unity got the shadows wrong: on foot nearby things had none, and in flights they were spread out and smeared. Seeing only just past the horizon is too little, because the sky then covers the planet's edge.
 - Not checked by a person: how the mouse and the speeds feel, and the footstep sounds.
 - `-walk -measure` walks, runs, jumps, climbs the stairs and tries the walls, in about 70 s.
 
@@ -327,6 +327,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - `0.6.0-alpha.16` was timed on the MacBook Air at 60 Hz, on battery: the heavy lifter, the medium launcher from the VAB, staging, the VAB, its flights, landing a VAB booster, and the whole launch from Practice. None had a slow frame. `-heavypad` is a new 15 s run that only takes pictures of the raised pad. The hopper and the booster scene weren't run again.
 - `0.6.0-alpha.17` was timed on the MacBook Air at 60 Hz, on battery: the catch (`-catch`, new, about 3 minutes), the heavy lifter, the medium launcher from the VAB, staging, the VAB, its flights, landing a VAB booster, the hopper, the booster scene and the whole launch from Practice. The slowest 1% was 16.7 ms everywhere. The hopper and the VAB had 2 slow frames each, up to 70 ms. A second try at those two ran far too slowly to finish, for a reason nobody has found, and was stopped. The menus run passed, and the career loop wasn't run again.
 - `0.6.0-alpha.18` was timed on the MacBook Air at 60 Hz, on battery, with `-walk`: no slow frames while running or looking round, and the graphics chip took 12.9 and 11.4 ms. That run was still numbered `0.6.0-alpha.17`, and only the number changed after it. The hopper had no slow frames either. The launches, the VAB, the menus and the career loop weren't run again.
+- `0.6.0-alpha.19` was timed on the MacBook Air at 60 Hz, on battery: walking, the hopper, the booster scene, the whole launch from Practice and the heavy lifter. The only slow frame was one of 34 ms as the heavy lifter lifted off. The graphics chip takes about as long as before. The menus run and the pictures of the raised pad passed too. The VAB ran on a build that differed only in how far the camera sees, with no slow frames. VAB flights, staging, the catch, the medium launcher and the career loop weren't run again.
 - A test window that opens fully covered by other windows only gets 3 frames a second from macOS, and the run stops with "Waited 15 s and 45 frames". Run it again.
 - On a 60 Hz screen the launch test takes 5 minutes, so give it 480 s.
 - The career loop test now takes 106 s, because launches load longer.

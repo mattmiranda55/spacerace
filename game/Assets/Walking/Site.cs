@@ -70,7 +70,7 @@ namespace SpaceRace.Walking
         {
             Vec3d place = _pad.Base + _pad.Attitude.Rotate(new Vec3d(camera.X, camera.Y, -camera.Z));
             _scenery.Lens.transform.SetPositionAndRotation(Vector3.zero, _turn * look);
-            _scenery.Daylight.Follow(place);
+            _scenery.Follow(place);
             foreach (var (thing, at) in _still) Put(thing, at, place);
             _scenery.Ground.Follow(place, 0);
             Put(_scenery.Ground.Root, _scenery.Ground.At(0), place);

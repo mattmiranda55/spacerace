@@ -64,7 +64,7 @@ namespace SpaceRace.Drawing
 
             for (int i = 0; i < Rockets.Count; i++) DrawRocket(i, seconds);
             Effects?.Draw(Chase.Position, Now.Time);
-            _scenery.Daylight.Follow(Chase.Position);
+            _scenery.Follow(Chase.Position);
             if (Pad.Root.gameObject.activeSelf) DrawPad(seconds);
             GroundModel ground = _scenery.Ground;
             if (!ground.Root.gameObject.activeSelf) return;
