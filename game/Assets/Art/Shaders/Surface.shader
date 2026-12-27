@@ -82,6 +82,7 @@ Shader "Space Race/Surface"
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Air.hlsl"
+            #include "Lit.hlsl"
 
             // The noise repeats every 8 lumps. The second, turned copy hides that and adds the fine grain.
             float Lumpy(float3 at)
@@ -123,30 +124,7 @@ Shader "Space Race/Surface"
                 float3 normal = Facing(p.normal, front);
                 if (_Bump > 0) normal = Bumped(normal, p.world, lump * _Bump);
 
-                InputData place = (InputData)0;
-                place.positionWS = p.world;
-                place.positionCS = p.clip;
-                place.normalWS = normal;
-                place.viewDirectionWS = GetWorldSpaceNormalizeViewDir(p.world);
-                place.shadowCoord = TransformWorldToShadowCoord(p.world);
-                place.bakedGI = LightFromSky(normal);
-                place.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(p.clip);
-                place.shadowMask = 1;
-                place.preExposureMultiplier = GetPreExposureMultiplier();
-
-                SurfaceData surface = (SurfaceData)0;
-                surface.albedo = color;
-                surface.metallic = _Metal;
-                surface.smoothness = 1 - rough;
-                surface.occlusion = 1;
-                surface.alpha = 1;
-                BRDFData finish = InitializeBRDFData(surface, false, false);
-                half3 mirrored = Mirrored(place.viewDirectionWS, normal, rough) * EnvironmentBRDFSpecular(finish, Pow4(1 - saturate(dot(normal, place.viewDirectionWS))));
-                #if defined(_SCREEN_SPACE_OCCLUSION)
-                    mirrored *= GetScreenSpaceAmbientOcclusion(place.normalizedScreenSpaceUV).indirectAmbientOcclusion;
-                #endif
-                surface.emission = _Glow.rgb + mirrored;
-                return half4(Hazy(UniversalFragmentPBR(place, surface, false, true, false, false, true, false, false).rgb, p.world), 1);
+                return Lit(p.clip, p.world, normal, color, _Metal, rough, 1, _Glow.rgb);
             }
             ENDHLSL
         }

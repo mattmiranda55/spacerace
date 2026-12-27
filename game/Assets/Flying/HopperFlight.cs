@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Menus;
@@ -32,7 +33,11 @@ namespace SpaceRace.Flying
             return new SoloView(new FlightClock(new Flight.Flight(_rocket, CelestialBody.Earth, GroundSite.LandingPad), _pilot), _model, Scenery);
         }
 
-        protected override void Measure(string path) => gameObject.AddComponent<HopperMeasure>().Begin(this, path);
+        protected override void Measure(string path)
+        {
+            if (Environment.GetCommandLineArgs().Contains(AstronautMeasure.Argument)) gameObject.AddComponent<AstronautMeasure>().Begin(this, Paints, path);
+            else gameObject.AddComponent<HopperMeasure>().Begin(this, path);
+        }
 
         protected override void Press(Keyboard keys)
         {

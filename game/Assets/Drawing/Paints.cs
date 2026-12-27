@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace SpaceRace.Drawing
@@ -9,5 +10,15 @@ namespace SpaceRace.Drawing
         public GameObject Parts = null!, Site = null!;
         public Material Planet = null!, Sky = null!, Flame = null!, Smoke = null!, Water = null!;
         public Texture SkyPicture = null!, ClearSky = null!, SkyLight = null!;
+        public Suit LaunchSuit = null!, SpacewalkSuit = null!;
+    }
+
+    /// <summary>An astronaut in one of the suits.</summary>
+    [Serializable]
+    public sealed class Suit
+    {
+        public GameObject Model = null!;
+        /// <summary>Each is a clip that holds still.</summary>
+        public AnimationClip[] Poses = { };
     }
 }

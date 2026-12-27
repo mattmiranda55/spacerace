@@ -1,5 +1,5 @@
 """The controls on the chest, the hoses to the pack, a checklist on the left arm, and patches."""
-screen_ = paint('screen', '#79cdbb', glow=.75); ink = paint('screen ink', '#0c2621', .4, edge=0); face_ = paint('panel face', '#24272c', .50, edge=.001); hull = paint('panel shell', '#e2dfd7', .42, edge=.003)
+screen_ = paint('screen', '#79cdbb', .30, edge=0); ink = paint('screen ink', '#0c2621', .4, edge=0); face_ = paint('panel face', '#24272c', .50, edge=.001); hull = paint('panel shell', '#e2dfd7', .42, edge=.003)
 piece('controls'); on_suit = lambda o: rigid(o, 'Chest'); flat = Matrix.Rotation(-math.pi / 2, 4, 'X')
 q = stuck((0, -1, 1.222 + SOLE), (0, 0, 1.222 + SOLE)) @ Matrix.Rotation(math.radians(-7), 4, 'X'); put = lambda x, y, z: q @ Matrix.Translation((x, y, z)); out = .034; SEEN = -1  # The wearer's right is at -x.
 if q.col[0].xyz.x < 0: SEEN = 1

@@ -59,13 +59,14 @@ Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only
 
 ## Astronaut
 
-One person, two suits, the same skeleton. Blender only, not in Unity yet.
+One person, two suits, the same skeleton. Both are in Unity since 2026-12-26, but nothing in the game shows them yet.
 
 - `art/astronaut/build.py` makes the launch suit and `art/astronaut/spacewalk/build.py` the spacewalk suit. Matt approved the look on 2026-12-26.
-- Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX and textures in `out/astronaut/game/`.
+- Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX with the poses, and textures, in `game/Assets/Art/Astronaut/`. Then pick Space Race > Build astronauts in Unity.
 - In the spacewalk suit the head turns inside a fixed helmet. It can tilt back about 18 degrees before the cap touches the helmet.
-- The light versions have no frame time yet.
-- In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights need a glow setup in Unity. Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
+- `AstronautModel` puts one in a scene, sets its pose and opens the visor. There are only still poses, no walking yet.
+- On the M5 MacBook Air, eight of them up close at 1920 × 1080 keep a steady 60 fps. The graphics chip takes 13.1 ms a frame, 9.7 ms with nobody there. Run `-astronauts -measure` to repeat it.
+- In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights glow. Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
 
 ## Satellites
 

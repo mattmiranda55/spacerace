@@ -16,7 +16,7 @@ namespace SpaceRace.Flying
             _taken = true;
             string[] args = Environment.GetCommandLineArgs();
             if (args.Contains("-medium")) LaunchFlight.Design = RocketPlan.Medium;
-            return args.Contains("-jitter") ? JitterTest.JitterTest.Scene : args.Contains("-hopper") ? HopperFlight.Scene
+            return args.Contains("-jitter") ? JitterTest.JitterTest.Scene : args.Contains("-hopper") || args.Contains(AstronautMeasure.Argument) ? HopperFlight.Scene
                 : args.Contains("-booster") ? BoosterFlight.Scene : args.Contains("-launch") ? LaunchFlight.Scene : null;
         }
     }

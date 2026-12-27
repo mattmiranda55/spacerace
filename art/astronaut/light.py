@@ -1,6 +1,6 @@
-"""A light copy of the astronaut for the game: few triangles, with the folds, seams, patches and colors baked into one set of textures. Run after build.py. Saves an FBX and textures in out/astronaut/game/."""
+"""A light copy of the astronaut for the game: few triangles, with the folds, seams, patches and colors baked into one set of textures. Run after build.py. Saves an FBX with the poses, and textures, in game/Assets/Art/Astronaut/. In Unity, run "Space Race/Build astronauts" after."""
 import os, re, time
-GAME = ROOT + 'out/astronaut/game/'; os.makedirs(GAME, exist_ok=True); SIZE = globals().get('SIZE') or 2048
+GAME = ROOT + 'game/Assets/Art/Astronaut/'; os.makedirs(GAME, exist_ok=True); SIZE = globals().get('SIZE') or 2048
 # What to thin out and to how many triangles a piece, what only leaves its picture, how sharp its texture is, and which bake it goes in. Neighbors go in different bakes, so nothing picks up the color of the piece next to it.
 LAUNCH = [('suit', {'Suit': 7600}, 'Rib edge|Flank seam|Seat seam|Side seam|Yoke cord|Sleeve seam|Patch|Flag|Zip|Zip pull|Name patch|Word|Pocket|Pocket flap|Pocket tab|Port base|Port|Port cap', 1., 0), ('boots', {'Boot': 1000}, 'Boot strap|Boot edge|Boot buckle|Boot buckle pin|Pull loop', 1., 1), ('soles', {'Sole': 260}, '', .8, 0), ('gloves', {'Glove': 1500}, 'Glove seam', 1.2, 1), ('cuffs', {'Cuff': 150, 'Wrist ring': 190, 'Wrist latch': 36, 'Cuff band': 110}, '', 1., 2),
           ('helmet', {'Helmet': 1500}, 'Nape edge', 1.1, 0), ('rims', {'Face seal': 420, 'Helmet foot': 380, 'Neck ring': 380, 'Neck seal': 480, 'Neck latch': 60}, 'Neck ring band', 1., 1), ('padding', {'Face padding': 420}, '', .6, 3), ('face', {'Face': 1500}, 'Brows', 2.6, 4), ('eyes', {'Eye': 110}, '', 2.6, 1), ('cap', {'Radio cap': 260}, 'Cap edge', .8, 2), ('microphone', {'Microphone': 180, 'Microphone tip': 52}, '', 1., 1), ('hinges', {'Visor frame': 560, 'Hinge': 110, 'Visor arm': 60}, 'Hinge ring|Hinge bolt', 1.1, 2)]
@@ -59,6 +59,15 @@ def joined(objects):
     if len(objects) > 1: bpy.ops.object.join()
     return objects[0]
 
+def keep_poses(rig):
+    """Makes a clip out of each pose, because Unity reads poses from animations."""
+    made = []; rig.animation_data_create()
+    for name, pose in POSES.items():
+        a = bpy.data.actions.new(name.capitalize()); rig.animation_data.action = a; pose().show(rig)
+        for p in rig.pose.bones:
+            for frame in (1, 2): p.keyframe_insert('rotation_quaternion', frame=frame); p.keyframe_insert('location', frame=frame)
+        made.append(a)
+    return made
 def lighten(title, rig, plan, clear, hidden={}, levels=((1, SIZE), (.36, SIZE // 2), (.14, SIZE // 4))):
     """Builds, bakes and saves the light model. clear is the visor, which stays see-through and keeps its own material. levels says how many triangles are left at each distance and how large the texture is. Gives the finished objects of each level."""
     t0 = time.time(); s = scene(); piece('light ' + title); rig.data.pose_position = 'REST'; kids = list(rig.children); before = {o: o.hide_render for o in s.collection.all_objects if o.type in ('MESH', 'CURVE', 'FONT')}; by = {}
@@ -107,8 +116,9 @@ def lighten(title, rig, plan, clear, hidden={}, levels=((1, SIZE), (.36, SIZE //
         done.append((one, *glass)); counts.append(sum(len(p.vertices) - 2 for o in done[-1] for p in o.data.polygons)); print('level', level, round(time.time() - t0, 1), flush=True)
     for o in full.values(): bpy.data.objects.remove(o, do_unlink=True)
     for o, h in before.items(): o.hide_render = h
-    pick([rig, *(o for level in done for o in level)]); bpy.ops.export_scene.fbx(filepath=GAME + title + '.fbx', use_selection=True, object_types={'MESH', 'ARMATURE'}, apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False, use_tspace=True, use_armature_deform_only=False)
-    rig.data.pose_position = 'POSE'; print('LIGHT', title, 'triangles by level', counts, 'time', round(time.time() - t0, 1), flush=True); return done
+    rig.data.pose_position = 'POSE'; clips = keep_poses(rig); s.frame_start, s.frame_end = 1, 2
+    pick([rig, *(o for level in done for o in level)]); bpy.ops.export_scene.fbx(filepath=GAME + title + '.fbx', use_selection=True, object_types={'MESH', 'ARMATURE'}, apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0, use_tspace=True, use_armature_deform_only=False)
+    rig.animation_data_clear(); [bpy.data.actions.remove(a) for a in clips]; print('LIGHT', title, 'triangles by level', counts, 'time', round(time.time() - t0, 1), flush=True); return done
 def shader_of(m): return any(n.type == 'BSDF_PRINCIPLED' for n in m.node_tree.nodes)
 def tidy(o):
     """Four bones a point at most, adding up to one."""

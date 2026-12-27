@@ -14,8 +14,8 @@ namespace SpaceRace.Editor
     /// <summary>Turns what art/outer-banks/export.py saved into the game's materials and renderer. Run it again after each export.</summary>
     public static class ArtBuilder
     {
-        private const string Folder = "Assets/Art/", Materials = Folder + "Materials/";
-        private const string Renderer = "Assets/Settings/PC_Renderer.asset", PaintsFile = "Assets/Materials/Paints.asset";
+        internal const string Folder = "Assets/Art/", PaintsFile = "Assets/Materials/Paints.asset";
+        private const string Materials = Folder + "Materials/", Renderer = "Assets/Settings/PC_Renderer.asset";
 
         // Single triangles, seen from both sides.
         private static readonly string[] TwoSided = { "Blade", "Oat", "Needles" };
@@ -54,6 +54,7 @@ namespace SpaceRace.Editor
             Material filmPaint = Make("Film", "Space Race/Film");
             filmPaint.SetTexture("_Film", film);
             AddToRenderer(filmPaint);
+            AstronautBuilder.Fill(paints);
             EditorUtility.SetDirty(paints);
             AssetDatabase.SaveAssets();
         }
@@ -91,7 +92,7 @@ namespace SpaceRace.Editor
             return Load<Texture>(Folder + file);
         }
 
-        private static void SetFormat(TextureImporter importer, int size, TextureImporterFormat format)
+        internal static void SetFormat(TextureImporter importer, int size, TextureImporterFormat format)
         {
             importer.maxTextureSize = size;
             importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = size, format = format });
@@ -204,7 +205,7 @@ namespace SpaceRace.Editor
             EditorUtility.SetDirty(renderer);
         }
 
-        private static Material Make(string name, string shader)
+        internal static Material Make(string name, string shader)
         {
             string path = Materials + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -214,7 +215,7 @@ namespace SpaceRace.Editor
             return material;
         }
 
-        private static T Load<T>(string path) where T : UnityEngine.Object
+        internal static T Load<T>(string path) where T : UnityEngine.Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             return asset != null ? asset : throw new FileNotFoundException(path);

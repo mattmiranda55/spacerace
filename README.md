@@ -100,6 +100,12 @@ The same for the booster, which takes a bit over a minute, and the whole launch,
 "out/SpaceRace.app/Contents/MacOS/Space Race" -launch -measure out/launch/results.json
 ```
 
+Time the astronauts. It stands them by the hopper, and takes about 40 seconds:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -astronauts -measure out/astronauts/results.json
+```
+
 Leave the game's window in front while it runs. If you click away, `LostFocus` in the results is `true`.
 
 ## Run the jitter test
@@ -119,6 +125,8 @@ Measure the shake and the speed. It takes about two minutes and saves the number
 ## Change the art
 
 Edit the scripts in `art/outer-banks/`: `scene.py` for the launch site, `parts.py` for the rocket parts, `coast.py` for the map. Run `export.py` in Blender the way its first line says, then pick Space Race > Build art in Unity.
+
+For the astronauts, edit the scripts in `art/astronaut/`. In Blender, run `build.py` and then `light.py`. For the spacewalk suit, run the same two in `spacewalk/`. Do one suit at a time, because each needs about 4 GB of memory. Then pick Space Race > Build astronauts in Unity.
 
 ## Where things are
 

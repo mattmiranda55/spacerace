@@ -22,3 +22,18 @@ MonoBehaviour:
   SkyPicture: {fileID: 2800000, guid: d80d5d16390f84c7aa446933eb8fdc00, type: 3}
   ClearSky: {fileID: 2800000, guid: e83e76e6ae238409f893f2b237eed4ec, type: 3}
   SkyLight: {fileID: 2800000, guid: d811f566ca136443aa2ce0216bd38b4f, type: 3}
+  LaunchSuit:
+    Model: {fileID: 7051942286495844761, guid: b9c73248cee904f039655f1e5d1e23ec, type: 3}
+    Poses:
+    - {fileID: -4463865392658087901, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
+    - {fileID: 2099582845365870472, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
+    - {fileID: -6006941870758431103, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
+    - {fileID: 4747724769925114420, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
+  SpacewalkSuit:
+    Model: {fileID: 753447348701645627, guid: a1c4c025d2dae4ba8b6cb91f6cb89d8d, type: 3}
+    Poses:
+    - {fileID: -6116050457509838938, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
+    - {fileID: -5841633903071174535, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
+    - {fileID: 3977537471094626176, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
+    - {fileID: -4323183784080846432, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
+    - {fileID: 5616966396089106249, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}

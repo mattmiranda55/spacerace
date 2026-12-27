@@ -272,3 +272,13 @@ The booster is much longer than the small one and answers later, so the old land
 ![Lifting off](devlog/0.6.0-alpha.11-lift-off.jpg)
 ![The second stage leaves through the open nose](devlog/0.6.0-alpha.11-nose-open.jpg)
 ![Touching down with the nose shut](devlog/0.6.0-alpha.11-landing.jpg)
+
+## Astronaut, in Unity (2026-12-26)
+
+One astronaut with two suits. The launch suit and the spacewalk suit each started from photos Matt sent. The face took three tries: the first was creepy, the second too cute, and the third stylized but grown up. The helmet moved in closer round the face, too.
+
+Both now have light versions in Unity, with visors that open, helmet lights and a few still poses. Eight of them close up keep a steady 60 fps on the MacBook Air. Nothing in the game shows them yet.
+
+![Both suits by the hopper, near and far](devlog/astronauts-in-game.jpg)
+![The launch suit](devlog/astronaut-launch-suit.jpg)
+![The spacewalk suit with the sun visor up](devlog/astronaut-spacewalk-suit.jpg)
