@@ -95,6 +95,14 @@ One person, two suits, the same skeleton. The player wears the launch suit on fo
 - On the M5 MacBook Air, eight of them up close at 1920 × 1080 keep a steady 60 fps. The graphics chip takes 13.1 ms a frame, 9.7 ms with nobody there. Run `-astronauts -measure` to repeat it.
 - In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights glow. Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
 
+## Kei truck
+
+Modeled in Blender from Matt's three pictures, not in the game yet, and Matt hasn't seen the look. `art/kei-truck/build.py` makes it. It takes ideas from 1990s kei trucks, with our own nose, lamps, stripe and mark, and no real badge.
+
+- 3.6 m long, 1.5 m wide and 1.96 m tall with its beacon, a little longer than a real one (3.4 m). The driver sits on the right.
+- The doors, the three bed sides, the four wheels and the steering wheel are pieces of their own, so they can move in the game. `open_up()` in `look.py` shows how the doors and sides swing.
+- It has about 220,000 triangles. The game needs a lighter version.
+
 ## Satellites
 
 Matt approved the look of four satellites on 2026-12-24. They exist in Blender only, in `art/satellites/`. Run `build.py` from Blender to make them. `FOLD` sets how far the wings are open.

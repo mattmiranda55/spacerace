@@ -1,0 +1,22 @@
+"""What hangs under the bed: frame, axles, tank, battery, spare wheel, and the panel with the rear lamps."""
+piece('under')
+for s in (-1, 1):
+    sweep('Frame rail', [(.45, s * .30, .345), (-.42, s * .30, .345), (-.62, s * .30, .49), (-1.45, s * .30, .49), (-1.62, s * .30, .56), (-2.38, s * .30, .56), (-2.52, s * .30, .52), (-2.88, s * .30, .52)], round_rect(.055, .10, .008), frame_gray)
+    for x in (-.80, -1.30, -1.75, -2.25, -2.70): prism('Bracket', [(x - .03, .64), (x + .03, .64), (x + .02, .56), (x - .02, .56)], *sorted((s * .30, s * .70)), bed_white)
+    way = [V((REAR + .370 * math.cos(math.radians(a)), 0, RADIUS + .02 + .345 * math.sin(math.radians(a)))) for a in range(20, 161, 7)]; way = [V((REAR + .455, 0, .395))] + way + [V((REAR - .455, 0, .395))]
+    thing('Mudguard', [(p.x, y, p.z) for y in (s * .50, s * .735) for p in way] + [(p.x, s * .735, p.z + .022) for p in way], [(j * len(way) + k, j * len(way) + k + 1, (j + 1) * len(way) + k + 1, (j + 1) * len(way) + k) for j in range(2) for k in range(len(way) - 1)], bed_white).modifiers.new('Thick', 'SOLIDIFY').thickness = .004
+    block('Rear flap', (.010, .20, .24), rubber, at=(REAR - .458, s * .625, .30), r=.004); sweep('Leaf spring', curve([(REAR + .46, s * .42, .44), (REAR, s * .42, .245), (REAR - .46, s * .42, .44)], 14), round_rect(.05, .026, .003), under_black)
+for x in (-.70, -1.42, -2.45, -2.86): block('Cross member', (.06, .60, .08), frame_gray, at=(x, 0, .53), r=.006)
+rod('Rear axle', (REAR, -.60, RADIUS), (REAR, .60, RADIUS), .035, under_black); lathe('Differential', [(.0005, -.10), (.07, -.09), (.11, -.03), (.11, .03), (.07, .09), (.0005, .10)], under_black, 32, place=T((REAR, .08, RADIUS)) @ ALONG_X); rod('Front axle', (0, -.58, RADIUS), (0, .58, RADIUS), .028, under_black); rod('Drive shaft', (-.35, .05, .38), (REAR + .08, .08, .30), .026, metal)
+block('Engine', (.72, .46, .26), under_black, at=(-.42, .02, .36), r=.03); block('Gearbox', (.42, .24, .20), frame_gray, at=(-.92, .04, .37), r=.03)
+block('Fuel tank', (.62, .27, .21), under_black, at=(-1.09, .50, .475), r=.035); [block('Tank strap', (.03, .276, .216), metal, at=(x, .50, .475), r=.036) for x in (-.93, -1.25)]; lathe('Fuel cap', [(.034, 0), (.034, .018), (.028, .024), (.0005, .024)], dark, 32, place=T((-.74, .725, .58)) @ ALONG_Y); block('Filler', (.09, .05, .09), bed_white, at=(-.74, .705, .58), r=.008)
+block('Battery shelf', (.36, .25, .012), frame_gray, at=(-1.16, -.555, .372)); [block('Battery bracket', (.018, .25, .27), frame_gray, at=(x, -.555, .505)) for x in (-.985, -1.335)]; block('Battery', (.26, .175, .20), dark, at=(-1.16, -.575, .480), r=.008); [lathe('Battery post', [(.011, 0), (.009, .022), (.0005, .022)], m_, 14, place=T((x, -.575, .58))) for x, m_ in ((-1.07, red), (-1.25, metal))]
+block('Tool box', (.26, .22, .20), bed_white, at=(-.815, -.565, .505), r=.012)
+lathe('Spare', [(.12, -.06), (.24, -.07), (.268, -.05), (.272, 0), (.268, .05), (.24, .07), (.12, .06)], rubber, 72, place=T((-2.47, .02, .375)), closed=True); lathe('Spare face', [(.13, -.02), (.09, -.045), (.0005, -.045)], steel, 48, place=T((-2.47, .02, .375)))
+sweep('Exhaust', rounded([V((-.70, -.16, .33)), V((-1.70, -.16, .33)), V((-2.05, -.17, .47)), V((-2.62, -.40, .47)), V((-2.96, -.40, .40))], .16, 8, closed=False), circle(.021, 16), metal); lathe('Muffler', [(.0005, -.17), (.07, -.165), (.078, -.15), (.078, .15), (.07, .165), (.0005, .17)], frame_gray, 32, place=T((-1.45, -.16, .335)) @ ALONG_X)
+prism('Tail panel', [tuple(p) for p in rounded([(-.742, .640), (-.742, .500), (-.60, .455), (.60, .455), (.742, .500), (.742, .640)], [.01, .03, .06, .06, .03, .01], 6)], X1 - .004, X1 + .016, bed_white, place=FLIP)
+for s in (-1, 1):
+    q = T((X1 - .004, s * .600, .565)) @ turned('Z', 90); prism('Tail lamp box', round_rect(.215, .090, .014), -.004, .008, dark, place=q)
+    for x, w, m_ in ((s * .062, .078, amber), (s * -.012, .062, tail_red), (s * -.072, .050, tail_red if s < 0 else lens)): block('Tail lamp', (w, .020, .074), m_, place=q, at=(x, .012, 0), r=.006)
+q = T((X1 - .004, .02, .555)) @ turned('Z', 90); prism('Number plate', round_rect(.33, .165, .012), 0, .005, white, place=q); prism('Plate edge', round_rect(.325, .160, .011), .0045, .0055, white, place=q); letters('SR 07', .105, navy, lambda u, v: q @ V((-u, .0066, v - .004)), 1.1)
+[lathe('Plate bolt', [(.008, 0), (.006, .004), (.0005, .005)], metal, 12, place=q @ T((x, .005, .062)) @ turned('X', -90)) for x in (-.11, .11)]; block('Plate lamp', (.03, .10, .022), dark, at=(X1 - .014, .02, .652), r=.005)
