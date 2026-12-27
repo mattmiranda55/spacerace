@@ -304,3 +304,14 @@ Matt didn't want that for the mid-size rocket and pointed to Neutron instead. It
 ![Lit inside the ring, with the booster still attached](devlog/0.6.0-alpha.13-hot-staging.jpg)
 ![Just after the ring lets go](devlog/0.6.0-alpha.13-let-go.jpg)
 ![Out through the nose, and only then lit](devlog/0.6.0-alpha.13-nose.jpg)
+
+## 0.6.0-alpha.14: small stages part like Electron's (2026-12-27)
+
+Matt flew the last version and said "yeah its good", then sent the payload guides for Electron and Starship. Electron doesn't hot stage: its engines stop, a pusher shoves the stages apart, and the upper engine lights a few seconds later. The small launcher does that now. It used to let go and light in the same instant.
+
+The first try flipped the second stage right over. At 43 km there's still enough air to turn it once its engine is off. So it only waits where the air is thin, and lights at once lower down.
+
+Practice and contracts part their rockets the same way as the VAB now, the medium launcher's nose included.
+
+![Pushed apart, with both engines off](devlog/0.6.0-alpha.14-apart.jpg)
+![Lit once it's clear](devlog/0.6.0-alpha.14-lit.jpg)

@@ -1,0 +1,43 @@
+{
+  "Date": "2026-12-27 12:20",
+  "Version": "0.6.0-alpha.14",
+  "Machine": "Apple M5, Mac17,3, 16 GB",
+  "OperatingSystem": "Mac OS X 27.3.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "Ring": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 168,
+    "TooSlow": 0,
+    "Fps": 59.99960843197033,
+    "AverageMs": 16.666775436273642,
+    "Slowest1PercentMs": 16.666000708937645,
+    "SlowestMs": 16.796251758933067,
+    "GpuMs": 6.0187199900708164,
+    "SlowAt": []
+  },
+  "Jaws": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 346,
+    "TooSlow": 0,
+    "Fps": 59.9996875074812,
+    "AverageMs": 16.666753470596205,
+    "Slowest1PercentMs": 16.666000708937645,
+    "SlowestMs": 16.796378418803215,
+    "GpuMs": 5.9466452312020177,
+    "SlowAt": []
+  },
+  "RingApart": 122.03225925707342,
+  "JawsApart": 169.32903462817967,
+  "LitInTheRing": true,
+  "RingLetGo": true,
+  "BoosterOff": true,
+  "NoseOpenFirst": true,
+  "ThrownOut": true,
+  "LitOutside": true,
+  "LostFocus": false,
+  "Passed": true
+}
