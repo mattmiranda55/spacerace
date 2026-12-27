@@ -9,6 +9,7 @@ stitch = paint('seam cord', '#8f8b82', .8, edge=0)
 black = paint('black', '#121316', .55, edge=0)
 steel = paint('steel', '#b9bcc0', .26, 1., edge=0)
 
+FAT = 0.  # How much thicker the gloves are.
 SH, EL, WR, HI, KN, AN = (arr(JOINTS[k]) for k in ('shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle')); AX = arr(ARM)
 TORSO = [(z + SOLE, *q) for z, *q in ((.835, .130, .100, .012), (.90, .172, .124, .014), (.96, .180, .128, .012), (1.05, .163, .114, .006), (1.14, .160, .112, .004), (1.25, .172, .122, .006), (1.34, .180, .126, .012), (1.41, .166, .112, .016), (1.455, .134, .112, .008), (1.49, .113, .113, .004), (1.53, .110, .110, .004))]  # Height, half width, half depth, middle.
 SLEEVE = [(-.05, .052), (.0, .067), (.05, .070), (.10, .066), (.20, .060), (.292, .0565), (.36, .0575), (.46, .050), (.55, .044), (.60, .043)]  # Along the arm.

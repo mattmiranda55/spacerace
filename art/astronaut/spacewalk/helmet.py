@@ -1,0 +1,29 @@
+"""The spacewalk helmet: a hard round shell fixed to the suit, a clear bubble, a gold sun visor that swings over the crown, and a pod on each side that holds the hinge and the lights."""
+shell = paint('helmet shell', '#e8e5de', .24, coat=.6, edge=0); trimc = paint('helmet trim', '#2b2e33', .36, coat=.3, edge=0); lining = paint('helmet lining', '#55585d', .9, edge=0); stripe = paint('helmet stripe', '#cf5a28', .24, coat=.6, edge=0); lamp_ = paint('lamp glass', '#fff4dc', glow=3.2)
+def glass(name, tint, glint, rough, mirror):
+    """See-through, with a mirror finish of a given strength on top."""
+    m = bpy.data.materials.get(KIND + name) or bpy.data.materials.new(KIND + name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); a, b, x, f, o, k = (t.nodes.new('ShaderNode' + n) for n in ('BsdfTransparent', 'BsdfGlossy', 'MixShader', 'Fresnel', 'OutputMaterial', 'Math')); a.inputs[0].default_value = linear(tint); b.inputs[0].default_value = linear(glint); b.inputs['Roughness'].default_value = rough
+    f.inputs['IOR'].default_value = 1.5; k.operation = 'ADD'; k.use_clamp = True; k.inputs[1].default_value = mirror; t.links.new(f.outputs[0], k.inputs[0]); t.links.new(k.outputs[0], x.inputs[0]); t.links.new(a.outputs[0], x.inputs[1]); t.links.new(b.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0]); m.diffuse_color = linear(glint)[:3] + (.6,); return m
+clear_ = glass('bubble', '#f4f6f6', '#ffffff', .02, .0); gold = glass('sun visor', '#a87a34', '#e8a948', .05, .60)
+HC = arr(JOINTS['hinge']); HR = arr((.160, .176, .176)); RING_Z = 1.532 + SOLE
+def dome(p): return grow(ball(p, HC, HR), capsule(p, (0, 0, 1.46 + SOLE), (0, 0, 1.55 + SOLE), .146, .146), .030)
+def window(p, grown=0.):
+    q = p - HC; a, e = np.arctan2(q[..., 0], -q[..., 1]), np.arctan2(q[..., 2], np.hypot(q[..., 0], q[..., 1])); w = math.radians(72); t = np.minimum(np.abs(a) / w, 1.3); up, down = .72 - .22 * t**2, -.575 + .20 * t**2; mid, half_ = (up + down) / 2, (up - down) / 2; k = (np.abs(a / w) ** 2.7 + np.abs((e - mid) / half_) ** 2.4) ** (1 / 2.55); return (1 - k) * .115 + grown
+def crown(p): q = p - HC; return np.minimum(.0110 - np.abs(q[..., 0]), q[..., 2] + np.where(q[..., 1] > 0, .02, -.02))
+def nape(p): q = p - HC; return np.minimum(-.045 - q[..., 2], q[..., 1] + .02)
+def bottom(p): return p[..., 2] - RING_Z
+piece('helmet'); on_suit = lambda o: rigid(o, 'Chest'); on_visor = lambda o: rigid(o, 'Visor'); low, high = HC - arr((.19, .21, .19)), HC + arr((.19, .21, .20)); pairs_ = lambda c: [(a, b) for a, b in zip(c[0], c[0][1:] + c[0][:1])]
+v, f, rest = solid(dome, low, high, .0056, (window, crown, nape, bottom), keep=lambda p: (window(p) < 0) & (bottom(p) > 0)); m = v[f].mean(1); kind = np.where(crown(m) > 0, 1, np.where(nape(m) > 0, 2, 0)); o = skinned('Helmet', v, f, [shell, stripe, trimc, lining, lining, lining], kind); t = o.modifiers.new('Thick', 'SOLIDIFY'); t.thickness = .006; t.offset = -1; t.material_offset = 3; t.material_offset_rim = 3; on_suit(o)
+_, rim = borders(f, kind); N = normals(v, f); face_rim = max(chains(rim), key=lambda c: v[c[0]][:, 2].max()); cords('Window ring', v, N, pairs_(face_rim), round_rect(.0110, .0080, .0025, 3), steel, on_suit, .0002)
+v, f, rest = solid(dome, low, high, .0056, (lambda p: window(p, .004),), keep=lambda p: window(p, .004) > 0, detail=lambda p: np.full(len(p), -.0035)); on_suit(skinned('Bubble', v, f, clear_))
+v, f, rest = solid(dome, low, high, .0056, (lambda p: window(p, .0115),), keep=lambda p: window(p, .0115) > 0, detail=lambda p: np.full(len(p), .0095)); VISOR = skinned('Visor', v, f, gold); on_visor(VISOR); _, rim = borders(f, np.zeros(len(f))); cords('Visor frame', v, normals(v, f), rim, round_rect(.0095, .0066, .0022, 3), trimc, on_visor); edge_line = v[np.unique(rim)]
+for k in (-1, 1):
+    # The pod stands off the shell on a round foot. The visor turns on a collar around that foot, so it swings through the gap.
+    out = V((k, 0, 0)); c_ = V(HC) + out * .1945; hub = Matrix.Translation(V(HC)) @ out.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    on_suit(block('Pod', (.027, .092, .074), shell, place=Matrix.Translation(c_ + V((0, .004, .006))), r=.0118)); on_suit(block('Pod nose', (.0215, .008, .062), trimc, place=Matrix.Translation(c_ + V((0, -.0415, .006))), r=.0035))
+    for z in (-.0165, .0165): on_suit(block('Lamp', (.0150, .005, .0235), lamp_, place=Matrix.Translation(c_ + V((0, -.0460, .006 + z))), r=.0022))
+    on_suit(lathe('Pod foot', [(.0240, .150), (.0240, .184)], trimc, 48, place=hub)); on_suit(lathe('Pod cap', [(.0190, .206), (.0190, .2095), (.0172, .2112), (.0005, .2112)], trimc, 48, place=hub)); on_suit(lathe('Pod ring', [(.0128, .2108), (.0124, .2122), (.0094, .2122), (.0090, .2108)], stripe, 40, place=hub))
+    on_visor(lathe('Hinge', [(.0252, .1665), (.0252, .1758), (.0350, .1758), (.0362, .1746), (.0362, .1677), (.0350, .1665), (.0252, .1665)], steel, 64, place=hub))
+    one = edge_line[edge_line[:, 0] * k > 0]; tip = one[np.argmin(np.hypot(one[:, 1] - HC[1], one[:, 2] - HC[2]))]; way = V(tip) - V(HC); way.x = 0; print('hinge gap mm', round((way.length - .0362) * 1000, 1)); on_visor(sweep('Visor arm', [V(HC) + out * .1712 + way.normalized() * .034, V((V(tip).x + k * .0012, tip[1], tip[2]))], round_rect(.034, .0062, .0022, 3), trimc, up=(k, 0, 0)))
+q = Matrix.Translation((0, 0, RING_Z)); on_suit(lathe('Neck ring', [(.146, -.016), (.1605, -.016), (.1640, -.012), (.1640, .006), (.1605, .010), (.146, .010)], steel, 128, place=q)); on_suit(lathe('Neck ring band', [(.1634, -.0065), (.1655, -.0055), (.1655, -.0005), (.1634, .0005)], trimc, 128, place=q)); on_suit(lathe('Neck cuff', [(.1500, .008), (.1575, .010), (.1575, .017), (.1490, .021)], black, 96, place=q))
+for a in (-90, 40, 140): on_suit(block('Neck latch', (.013, .040, .020), stripe if a == -90 else trimc, place=q @ Matrix.Rotation(math.radians(a), 4, 'Z'), at=(.1655, 0, -.003), r=.004))
