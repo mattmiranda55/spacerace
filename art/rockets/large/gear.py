@@ -47,8 +47,9 @@ def thrusters(f, on, spots):
         def at(turn, z, e): r = f(z) - e; return V((r * math.cos(math.radians(turn)), r * math.sin(math.radians(turn)), z))
         edge = [(t, z0) for t in turns] + [(a1, z)] + [(t, z1) for t in reversed(turns)] + [(a0, z)]; n = len(edge)
         facing(thing('Thruster bay', [at(t, h, 0) for t, h in edge] + [at(t, h, deep) for t, h in edge], [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)] + [tuple(range(n, 2 * n))], plain_steel, smooth=20))
-        for h in (z0, z1): sweep('Thruster rim', [at(t, h, .025) for t in turns], round_rect(.09, .05, .01), dark_steel)
-        for t in (a0, a1): sweep('Thruster rim', [at(t, h, .025) for h in (z0, z, z1)], round_rect(.09, .05, .01), dark_steel, up=(math.cos(math.radians(t)), math.sin(math.radians(t)), 0))
+        in_ = math.degrees(.047 / f(z)); b0, b1 = a0 + in_, a1 - in_  # The rim stays inside the opening.
+        for h in (z0 + .047, z1 - .047): sweep('Thruster rim', [at(b0 + (b1 - b0) * k / 8, h, .04) for k in range(9)], round_rect(.09, .05, .01), dark_steel)
+        for t in (b0, b1): sweep('Thruster rim', [at(t, h, .04) for h in (z0 + .01, z, z1 - .01)], round_rect(.09, .05, .01), dark_steel, up=(math.cos(math.radians(t)), math.sin(math.radians(t)), 0))
         for x in (-.32, .32):
             for y in (-.24, .24): nozzle(on(a, z) @ T((x, -.37, y)) @ LAID, .16)
 def cargo_door(name, line, a0, a1, z0, z1, swing_):
