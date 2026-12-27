@@ -69,9 +69,12 @@ namespace SpaceRace.Base
             yield return Press(Key.X);
             yield return FlyTo(Built.Time + 1.2);
             BuiltFlight booster = Built.Pieces.Single();
-            results.StageParted = Rocket.EnginesLit == 1;
+            bool dark = Rocket.EnginesLit == 0;
             results.NoseOpen = JawsSpec.Openness(booster.State.Time - booster.State.JawsOpenedAt);
             results.NoseStayedOn = booster.Built.Parts.Where((part, i) => part.Spec.Shell != null && booster.State.Shells[i]).Count() == 1;
+            yield return FlyTo(Built.Time + 2.6);
+            // It only lights once it's out of the nose.
+            results.StageParted = dark && Rocket.EnginesLit == 1;
             yield return Picture("05 out of the open nose");
             yield return FlyTo(Built.Time + 8);
             yield return Press(Key.X);
