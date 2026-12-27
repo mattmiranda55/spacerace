@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace SpaceRace.Menus
 {
     /// <summary>What a key can do in flight.</summary>
-    public enum Act { Forward, Back, Left, Right, Up, Down, LetGo, Swap, Autopilot, Assist, Faster, Engines, Legs, Fins, TryAgain, Sound, Leave }
+    public enum Act { Forward, Back, Left, Right, Run, Up, Down, LetGo, Swap, Autopilot, Assist, Faster, Engines, Legs, Fins, TryAgain, Sound, Leave }
 
     /// <summary>Which key does what. No two acts share a key.</summary>
     public static class Controls
@@ -16,12 +16,13 @@ namespace SpaceRace.Menus
 
         public static readonly IReadOnlyList<(Act act, string does, Key normal)> All = new[]
         {
-            (Act.Forward, "Lean forward", Key.W),
-            (Act.Back, "Lean back", Key.S),
-            (Act.Left, "Lean left", Key.A),
-            (Act.Right, "Lean right", Key.D),
-            (Act.Up, "Engine on, throttle up", Key.Space),
-            (Act.Down, "Engine off, throttle down", Key.LeftCtrl),
+            (Act.Forward, "Forward", Key.W),
+            (Act.Back, "Back", Key.S),
+            (Act.Left, "Left", Key.A),
+            (Act.Right, "Right", Key.D),
+            (Act.Run, "Run", Key.LeftShift),
+            (Act.Up, "Throttle up, jump", Key.Space),
+            (Act.Down, "Throttle down", Key.LeftCtrl),
             (Act.LetGo, "Let the next stage go", Key.X),
             (Act.Swap, "Swap halves", Key.Tab),
             (Act.Autopilot, "Autopilot", Key.P),
@@ -45,6 +46,9 @@ namespace SpaceRace.Menus
 
         public static bool Pressed(this Keyboard keys, Act act) =>
             IsCtrl(KeyFor(act)) ? keys.leftCtrlKey.wasPressedThisFrame || keys.rightCtrlKey.wasPressedThisFrame : keys[KeyFor(act)].wasPressedThisFrame;
+
+        /// <summary>1 for one key, -1 for the other, and 0 for neither or both.</summary>
+        public static double Between(this Keyboard keys, Act less, Act more) => (keys.Held(more) ? 1 : 0) - (keys.Held(less) ? 1 : 0);
 
         /// <summary>What's printed on the key, on the keyboard in use.</summary>
         public static string Name(Act act) => IsCtrl(KeyFor(act)) ? "Ctrl" : Keyboard.current[KeyFor(act)].displayName;

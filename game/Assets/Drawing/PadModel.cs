@@ -60,6 +60,13 @@ namespace SpaceRace.Drawing
             }
         }
 
+        /// <summary>Whether the model takes the planet's place at a spot east and north of the pad.</summary>
+        public static bool Covers(double east, double north)
+        {
+            float cos = Mathf.Cos(Turn * Mathf.Deg2Rad), sin = Mathf.Sin(Turn * Mathf.Deg2Rad);
+            return Math.Max(Math.Abs(east * cos - north * sin), Math.Abs(east * sin + north * cos)) < HalfSize && east < TowardSea;
+        }
+
         /// <summary>Puts the arms and posts straight where they belong.</summary>
         /// <param name="held">Height of the rocket they hold, or 0 for none.</param>
         public void Settle(double held, double width)

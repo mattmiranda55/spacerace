@@ -72,7 +72,31 @@ namespace SpaceRace.Editor
             importer.SaveAndReimport();
 
             AnimationClip[] poses = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().Where(clip => !clip.name.StartsWith("__")).ToArray();
-            return new Suit { Model = Ready(name, ArtBuilder.Load<GameObject>(file), poses.Single(pose => pose.name == "Stand")), Poses = poses };
+            string kind = name.Split(' ')[0];
+            return new Suit { Model = Ready(name, ArtBuilder.Load<GameObject>(file), poses.Single(pose => pose.name == "Stand")), Poses = poses, Moves = ImportMoves(kind + " moves") };
+        }
+
+        /// <summary>The clips that art/astronaut/moves.py made, which come without a body.</summary>
+        private static AnimationClip[] ImportMoves(string name)
+        {
+            string file = Folder + name + ".fbx";
+            var importer = (ModelImporter)AssetImporter.GetAtPath(file);
+            importer.importAnimation = true;
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.bakeAxisConversion = false;
+            // Without this Unity leaves out the top of the skeleton, and the clips would look for bones that aren't there.
+            importer.preserveHierarchy = true;
+            ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
+            foreach (ModelImporterClipAnimation clip in clips)
+            {
+                clip.name = clip.name.Split('|').Last();
+                clip.loopTime = clip.name != "Jump" && clip.name != "Land";
+            }
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().Where(clip => !clip.name.StartsWith("__")).ToArray();
         }
 
         private static Texture Picture(string name, bool color, TextureImporterFormat format)

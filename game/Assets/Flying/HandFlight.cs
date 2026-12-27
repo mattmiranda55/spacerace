@@ -15,9 +15,7 @@ namespace SpaceRace.Flying
         protected const double FastPace = 5;
         protected static readonly string FastText = FormattableString.Invariant($"{FastPace:F0}x");
 
-        private const double LookSpeed = 0.0025, ZoomSpeed = 0.05;
-        /// <summary>This much more on the mouse setting looks around twice as fast.</summary>
-        private const double MouseDoubles = 25;
+        private const double ZoomSpeed = 0.05;
         private const double Nearest = 8, Farthest = 220;
         /// <summary>The camera stays at least this far above the ground, in meters.</summary>
         private const double CameraClearance = 1;
@@ -75,7 +73,7 @@ namespace SpaceRace.Flying
             View.Chase.Pitch = 0.2;
 
             string? path = RunInfo.PathAfter("-measure");
-            if (path == null) HoldMouse();
+            if (path == null) MouseLook.Hold();
             else if (MeasureRun.Going != null) MeasureRun.Going.Take(this);
             else Measure(path);
         }
@@ -125,7 +123,7 @@ namespace SpaceRace.Flying
             _pause = null;
             Time.timeScale = 1;
             AudioListener.pause = false;
-            HoldMouse();
+            MouseLook.Hold();
         }
 
         protected void Show(FlightView view)
@@ -198,24 +196,13 @@ namespace SpaceRace.Flying
             if (keys.Pressed(Act.Leave)) GoHome();
         }
 
-        /// <summary>Not in a measuring run, because someone else is using the computer.</summary>
-        private static void HoldMouse()
-        {
-            if (RunInfo.PathAfter("-measure") == null) Cursor.lockState = CursorLockMode.Locked;
-        }
-
         private void Look(Mouse mouse)
         {
-            if (mouse.leftButton.wasPressedThisFrame) HoldMouse();
             ChaseCamera chase = View.Chase;
-            if (Cursor.lockState == CursorLockMode.Locked)
-            {
-                Vector2 moved = mouse.delta.ReadValue();
-                double speed = LookSpeed * Math.Pow(2, (Settings.MouseSpeed.Value - Settings.MouseSpeed.Normal) / MouseDoubles);
-                chase.Yaw -= moved.x * speed;
-                chase.Pitch -= moved.y * speed * (Settings.InvertMouse.On ? -1 : 1);
-                chase.Distance = Math.Clamp(chase.Distance * Math.Exp(-mouse.scroll.ReadValue().y * ZoomSpeed), Nearest, Farthest);
-            }
+            Vector2 looked = MouseLook.Read(mouse);
+            chase.Yaw -= looked.x;
+            chase.Pitch -= looked.y;
+            if (MouseLook.Held) chase.Distance = Math.Clamp(chase.Distance * Math.Exp(-mouse.scroll.ReadValue().y * ZoomSpeed), Nearest, Farthest);
             double focusHeight = Flight.Altitude - Flight.Mass.Center + chase.Focus;
             double lowest = Math.Asin(Math.Clamp((CameraClearance - focusHeight) / chase.Distance, -1, 1));
             chase.Pitch = Math.Clamp(chase.Pitch, Math.Max(lowest, -1.4), 1.5);
@@ -227,17 +214,15 @@ namespace SpaceRace.Flying
             if (keys.Pressed(Act.TryAgain)) StartOver();
             Press(keys);
             if (Countdown.Advance(Time.deltaTime)) Launch();
-            Pilot.Right = Between(keys, Act.Left, Act.Right);
-            Pilot.Forward = Between(keys, Act.Back, Act.Forward);
+            Pilot.Right = keys.Between(Act.Left, Act.Right);
+            Pilot.Forward = keys.Between(Act.Back, Act.Forward);
             Pilot.Climb = Climb(keys);
             Pilot.Yaw = View.Chase.Yaw;
         }
 
         /// <summary>The countdown got to zero.</summary>
         protected virtual void Launch() { }
-        protected virtual double Climb(Keyboard keys) => Between(keys, Act.Down, Act.Up);
-
-        private static double Between(Keyboard keys, Act less, Act more) => (keys.Held(more) ? 1 : 0) - (keys.Held(less) ? 1 : 0);
+        protected virtual double Climb(Keyboard keys) => keys.Between(Act.Down, Act.Up);
 
         private void OnGUI()
         {

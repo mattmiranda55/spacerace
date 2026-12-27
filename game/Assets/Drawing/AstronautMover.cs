@@ -1,0 +1,156 @@
+using System;
+using System.Linq;
+using SpaceRace.Flight;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+using UnityEngine.Rendering;
+
+namespace SpaceRace.Drawing
+{
+    /// <summary>Moves an astronaut's body on foot, mixed the way a <see cref="Stride"/> says, and knows where the eyes are.</summary>
+    public sealed class AstronautMover : IDisposable
+    {
+        /// <summary>What art/astronaut/moves.py calls them, in the order of <see cref="FootMove"/>.</summary>
+        private static readonly string[] Names = { "Idle", "Walk", "Walk back", "Walk left", "Walk right", "Run", "Run left", "Run right", "Jump", "Fall", "Land" };
+        /// <summary>The parts of the skeleton that would be in front of the eyes.</summary>
+        private static readonly string[] AroundTheEyes = { "Neck", "Head", "Visor" };
+
+        /// <summary>The base of the neck on someone who stands still, in meters from the feet.</summary>
+        private static readonly Vector3 NeckAtRest = new Vector3(0, 1.503f, -0.017f);
+        /// <summary>How far the eyes are ahead of and above the base of the neck.</summary>
+        private const float EyesAhead = 0.112f, EyesAbove = 0.197f;
+        /// <summary>How much of a look up or down comes from the neck. The rest is the eyes turning.</summary>
+        private const float FromTheNeck = 0.8f;
+        /// <summary>How much of the body's swaying reaches the eyes, sideways, up and forward. People steady their heads.</summary>
+        private static readonly Vector3 Sways = new Vector3(0.5f, 0.75f, 1);
+        /// <summary>How a look to the side is shared out over the back. The head does the rest.</summary>
+        private const float SpineTurns = 0.22f, ChestTurns = 0.3f;
+
+        /// <summary>
+        /// A runner's hands stay just under what the eyes see. Through the astronaut's own eyes each arm swings this much higher as it comes
+        /// forward, in degrees at the shoulder and the elbow, so the hands come into view.
+        /// </summary>
+        private const float ShoulderLifts = 42, ElbowLifts = 5;
+        /// <summary>How far ahead of the shoulder a hand is when it's all the way up, in meters.</summary>
+        private const float AllTheWayUp = 0.26f;
+        /// <summary>Someone who looks this far down sees their hands anyway, in radians.</summary>
+        private const float SeesHands = 0.9f;
+
+        public readonly AstronautModel Model;
+        private readonly PlayableGraph _graph;
+        private readonly AnimationMixerPlayable _mixer;
+        private readonly AnimationClipPlayable[] _moves;
+        private readonly Transform _spine, _chest, _neck, _head;
+        private readonly (Transform shoulder, Transform elbow, Transform hand)[] _arms;
+        private readonly LODGroup _levels;
+        private readonly Renderer _glass;
+        /// <summary>The body without a head, for the astronaut's own eyes, and the whole one that throws the shadow.</summary>
+        private readonly SkinnedMeshRenderer _own, _shadow;
+        private readonly SkinnedMeshRenderer[] _farther;
+        private readonly Transform[] _bones, _bonesInside;
+        private bool? _inside;
+
+        public AstronautMover(AstronautModel model, Suit suit)
+        {
+            Model = model;
+            _graph = PlayableGraph.Create("On foot");
+            _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            _mixer = AnimationMixerPlayable.Create(_graph, Names.Length);
+            _moves = Array.ConvertAll(Names, name => AnimationClipPlayable.Create(_graph, suit.Moves.Single(clip => clip.name == name)));
+            for (int i = 0; i < _moves.Length; i++)
+            {
+                _moves[i].SetApplyFootIK(false);
+                _graph.Connect(_moves[i], 0, _mixer, i);
+            }
+            AnimationPlayableOutput.Create(_graph, "Body", model.Animator).SetSourcePlayable(_mixer);
+
+            Transform[] all = model.Root.GetComponentsInChildren<Transform>();
+            Transform Bone(string name) => all.Single(bone => bone.name == name);
+            (_spine, _chest, _neck, _head) = (Bone("Spine"), Bone("Chest"), Bone("Neck"), Bone("Head"));
+
+            _arms = Array.ConvertAll(new[] { "Left", "Right" }, side => (Bone(side + "UpperArm"), Bone(side + "LowerArm"), Bone(side + "Hand")));
+
+            _levels = model.Root.GetComponent<LODGroup>();
+            SkinnedMeshRenderer[] skins = model.Root.GetComponentsInChildren<SkinnedMeshRenderer>();
+            _own = skins.Single(skin => skin.name.EndsWith("suit_LOD0", StringComparison.Ordinal));
+            _glass = skins.Single(skin => skin.name.EndsWith("visor_LOD0", StringComparison.Ordinal));
+            _farther = skins.Where(skin => !skin.name.EndsWith("_LOD0", StringComparison.Ordinal)).ToArray();
+            _own.updateWhenOffscreen = true;
+            _shadow = UnityEngine.Object.Instantiate(_own, _own.transform.parent);
+            _shadow.name = "Shadow";
+            _shadow.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+
+            // Everything that hangs on these bones shrinks to a point at the base of the neck.
+            var nothing = new GameObject("Nothing").transform;
+            nothing.SetParent(_chest, false);
+            nothing.position = _neck.position;
+            nothing.localScale = Vector3.one * 0.001f;
+            _bones = _own.bones;
+            _bonesInside = Array.ConvertAll(_bones, bone => AroundTheEyes.Contains(bone.name) ? nothing : bone);
+        }
+
+        /// <summary>Takes the head out of the way for a camera that's inside it. The shadow keeps it.</summary>
+        public void SeenFromInside(bool inside)
+        {
+            if (_inside == inside) return;
+            _inside = inside;
+            _levels.enabled = !inside;
+            _glass.enabled = !inside;
+            foreach (SkinnedMeshRenderer farther in _farther) farther.enabled = !inside;
+            _shadow.enabled = inside;
+            _own.bones = inside ? _bonesInside : _bones;
+            _own.shadowCastingMode = inside ? ShadowCastingMode.Off : ShadowCastingMode.On;
+        }
+
+        /// <param name="aside">How far to the right of the hips the astronaut looks, in radians.</param>
+        /// <param name="up">How far up they look, in radians.</param>
+        public void Show(Stride stride, float aside, float up)
+        {
+            for (int i = 0; i < _moves.Length; i++)
+            {
+                _moves[i].SetTime(stride.TimeIn((FootMove)i));
+                _mixer.SetInputWeight(i, (float)stride.Weight((FootMove)i));
+            }
+            _graph.Evaluate();
+            Model.Refresh();
+
+            Transform root = Model.Root;
+            Vector3 swayed = root.InverseTransformPoint(_neck.position) - NeckAtRest;
+            Neck = NeckAtRest + Vector3.Scale(swayed, Sways);
+            float degrees = aside * Mathf.Rad2Deg;
+            Turn(_spine, degrees * SpineTurns, root.up);
+            Turn(_chest, degrees * ChestTurns, root.up);
+            Turn(_head, degrees * (1 - SpineTurns - ChestTurns), root.up);
+            if (_inside == true) LiftHands(stride, up);
+            Turn(_head, -up * Mathf.Rad2Deg * FromTheNeck, Quaternion.AngleAxis(degrees, root.up) * root.right);
+        }
+
+        private void LiftHands(Stride stride, float up)
+        {
+            float running = (float)(stride.Weight(FootMove.Run) + stride.Weight(FootMove.RunLeft) + stride.Weight(FootMove.RunRight)) * Mathf.Clamp01(1 + up / SeesHands);
+            if (running <= 0) return;
+            foreach (var (shoulder, elbow, hand) in _arms)
+            {
+                float lift = running * Mathf.SmoothStep(0, 1, Vector3.Dot(hand.position - shoulder.position, Model.Root.forward) / AllTheWayUp);
+                Turn(shoulder, -ShoulderLifts * lift, Model.Root.right);
+                Turn(elbow, -ElbowLifts * lift, Model.Root.right);
+            }
+        }
+
+        private static void Turn(Transform bone, float degrees, Vector3 axis) => bone.rotation = Quaternion.AngleAxis(degrees, axis) * bone.rotation;
+
+        /// <summary>Where the neck starts for the eyes, seen from the feet. It sways less than the body.</summary>
+        public Vector3 Neck { get; private set; } = NeckAtRest;
+
+        /// <summary>Where the eyes are from there: X right, Y up and Z ahead.</summary>
+        /// <param name="up">How far up they look, in radians.</param>
+        public static Vector3 EyesFromNeck(float up)
+        {
+            float down = -up * FromTheNeck, cos = Mathf.Cos(down), sin = Mathf.Sin(down);
+            return new Vector3(0, EyesAbove * cos - EyesAhead * sin, EyesAhead * cos + EyesAbove * sin);
+        }
+
+        public void Dispose() => _graph.Destroy();
+    }
+}

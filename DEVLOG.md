@@ -353,3 +353,15 @@ By hand it's the same landing assist as before, with a little help over the last
 ![Coming down between the open arms](devlog/0.6.0-alpha.17-between.jpg)
 ![Hanging on its pins](devlog/0.6.0-alpha.17-caught.jpg)
 ![Back in its clamps](devlog/0.6.0-alpha.17-back.jpg)
+
+## 0.6.0-alpha.18: walking around (2026-12-27)
+
+The first time on foot. Explore on the title puts you on the road by the first pad, in the launch suit. You can walk, run and jump, look down at your own body, and climb the stairs up the raised pad to stand beside the heavy lifter.
+
+The first run looked wrong to Matt, because the head never moved and the body crouched before setting off. The new one stands tall. Matt also asked to see the hands swing while running, so they now come up into view in turn.
+
+Nobody had a shadow at first. The camera could see 2,000 km, as it does in a flight, and that made Unity lose the shadows of everything nearby. On foot it sees 20 km, and now the grass and the rails have shadows, and so do you.
+
+![Your own shadow](devlog/0.6.0-alpha.18-shadow.jpg)
+![Running](devlog/0.6.0-alpha.18-running.jpg)
+![On the deck beside the heavy lifter](devlog/0.6.0-alpha.18-deck.jpg)

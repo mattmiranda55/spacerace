@@ -28,7 +28,7 @@ namespace SpaceRace.Base
             DontDestroyOnLoad(thing);
             if (File.Exists(CareerGame.SavePath)) File.Delete(CareerGame.SavePath);
             string[] args = Environment.GetCommandLineArgs();
-            ScreenMeasure run = args.Contains("-menus") ? thing.AddComponent<MenuMeasure>() : args.Contains("-vab") ? thing.AddComponent<WorkshopMeasure>()
+            ScreenMeasure run = args.Contains("-walk") ? (ScreenMeasure)thing.AddComponent<WalkMeasure>() : args.Contains("-menus") ? thing.AddComponent<MenuMeasure>() : args.Contains("-vab") ? thing.AddComponent<WorkshopMeasure>()
                 : args.Contains("-wide") ? thing.AddComponent<WideRocketMeasure>()
                 : args.Contains("-heavy") ? thing.AddComponent<HeavyMeasure>()
                 : args.Contains("-catch") ? thing.AddComponent<CatchMeasure>()

@@ -75,10 +75,11 @@ def raised_pad(b):
         for p in way[1:-1]: b.ball(p, .55, pipe_blue, 16, 8)
         for x in (30, 36): b.beam(q(x - .16, e, GROUND + .9), q(x + .16, e, GROUND + .9), .76, plain_steel, 16); bar(b, q(x, e, GROUND - .3), q(x, e, GROUND + .5), .6, pale, 1.4)
         for t in (.2, .5, .8): z = LIP_Z + (DECK_Z - LIP_Z) * t; bar(b, q(slope(z) + .35, e - .75, z + .3), q(slope(z) + .35, e + .75, z + .3), .5, mount_gray, 1.0)
-    q = round_z(4); n = 44  # Stairs up the side that faces away from the tower.
-    for k in range(n): u = (k + .5) / n; p = q(LOW + .5 - (LOW - HIGH + .5) * u, 0, GROUND + 1 + (DECK_Z - GROUND - 1) * u); brick_at(b, *p, .62, 2.5, .34, pale)
+    # Stairs up the side that faces away from the tower. The first three are in front of the pad's foot, down to the ground.
+    q = round_z(4); n = 44; up = lambda u, y: q(LOW + .5 - (LOW - HIGH + .5) * u, y, GROUND + 1 + (DECK_Z - GROUND - 1) * u)
+    for k in range(-3, n): brick_at(b, *up((k + .5) / n, 0), .62, 2.5, .34, pale)
     for e in (-1.35, 1.35):
-        p, r = q(LOW + .5, e, GROUND + 1.0), q(HIGH, e, DECK_Z); bar(b, p, r, .22, mount_gray, .5)
+        p, r = up(-.068, e), up(1, e); bar(b, p, r, .22, mount_gray, .5)
         for k in range(13): u = p.lerp(r, k / 12); b.beam(u, u + Vector((0, 0, 1.2)), .04, mount_gray, 4)
         for z in (.65, 1.2): b.beam(p + Vector((0, 0, z)), r + Vector((0, 0, z)), .04, mount_gray, 4)
     saturn(b, on_pad_side(3, -6.2), 5.0); words(b, 'SPACE RACE', 0, 0, 1.9, navy, at=on_pad_side(3, -11.9), step=5)

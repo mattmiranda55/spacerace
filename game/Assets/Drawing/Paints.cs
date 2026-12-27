@@ -20,5 +20,7 @@ namespace SpaceRace.Drawing
         public GameObject Model = null!;
         /// <summary>Each is a clip that holds still.</summary>
         public AnimationClip[] Poses = { };
+        /// <summary>Walking, running and jumping, one clip each.</summary>
+        public AnimationClip[] Moves = { };
     }
 }

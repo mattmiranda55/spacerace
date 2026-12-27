@@ -43,8 +43,8 @@ namespace SpaceRace.Editor
             Directory.CreateDirectory(Materials);
             List<Paint> list = JsonConvert.DeserializeObject<List<Paint>>(File.ReadAllText(Folder + "materials.json"))!;
             Dictionary<string, Material> made = MakeSurfaces(list, noise);
-            paints.Site = ImportModel("Outer Banks.fbx", made);
-            paints.HeavyPad = ImportModel("Heavy pad.fbx", made);
+            paints.Site = ImportModel("Outer Banks.fbx", made, readable: true);
+            paints.HeavyPad = ImportModel("Heavy pad.fbx", made, readable: true);
             paints.Parts = ImportModel("Rocket parts.fbx", made, readable: true);
             Vector3 arm = paints.Site.transform.Find("Arm low").localPosition;
             if (Vector3.Distance(arm, new Vector3(10.9f, 0, -5.4f)) > 0.01f) throw new Exception($"The tower came out at {arm}, so the axes aren't what the game expects.");
@@ -162,7 +162,7 @@ namespace SpaceRace.Editor
             importer.animationType = ModelImporterAnimationType.None;
             importer.importNormals = ModelImporterNormals.Import;
             importer.importTangents = ModelImporterTangents.None;
-            // The workshop works out what the mouse can touch from the points of a part.
+            // The workshop works out what the mouse can touch from the points of a part, and walking does the same for what's solid.
             importer.isReadable = readable;
             foreach (KeyValuePair<string, Material> paint in paints)
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), paint.Key), paint.Value);

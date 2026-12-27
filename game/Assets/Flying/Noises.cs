@@ -1,4 +1,5 @@
 using System;
+using SpaceRace.Flight;
 using UnityEngine;
 
 namespace SpaceRace.Flying
@@ -75,6 +76,34 @@ namespace SpaceRace.Flying
             var gravel = new Band(200, 1_500);
             return t => Ring(t, 115, 0.1) + Ring(t, 230, 0.06) * 0.8 + gravel.Pass(Next(random)) * 2 * Math.Exp(-t / 0.08);
         });
+
+        /// <summary>One footstep: sand hisses, concrete knocks and steel rings.</summary>
+        public static AudioClip Step(Footing footing) => footing switch
+        {
+            Footing.Sand => Once("Step on sand", 0.3, random =>
+            {
+                var grains = new Band(500, 3_200);
+                var press = new Band(90, 300);
+                // The heel sinks in first, and then the sole pushes off.
+                return t => grains.Pass(Next(random)) * (Swell(t, 0.02, 0.05) + 0.6 * Swell(t - 0.09, 0.03, 0.05)) + press.Pass(Next(random)) * 1.5 * Swell(t, 0.01, 0.05);
+            }),
+            Footing.Stone => Once("Step on concrete", 0.25, random =>
+            {
+                var grit = new Band(900, 4_000);
+                var knock = new Band(120, 600);
+                return t => knock.Pass(Next(random)) * 3 * Swell(t, 0.003, 0.022) + Ring(t, 95, 0.03) * 0.5 * Swell(t, 0.003, 0.05)
+                    + grit.Pass(Next(random)) * (0.35 * Swell(t, 0.004, 0.02) + 0.3 * Swell(t - 0.07, 0.01, 0.025));
+            }),
+            _ => Once("Step on steel", 0.6, random =>
+            {
+                var knock = new Band(150, 900);
+                return t => knock.Pass(Next(random)) * 2.5 * Swell(t, 0.002, 0.02)
+                    + (Ring(t, 212, 0.09) * 0.35 + Ring(t, 387, 0.07) * 0.25 + Ring(t, 911, 0.04) * 0.12 + Ring(t, 1_640, 0.03) * 0.06) * Swell(t, 0.002, 1);
+            }),
+        };
+
+        /// <summary>Comes up and dies away again. Nothing before 0.</summary>
+        private static double Swell(double t, double rises, double lasts) => t <= 0 ? 0 : Math.Min(t / rises, 1) * Math.Exp(-t / lasts);
 
         public static AudioClip Boom() => Once("Boom", 3.5, random =>
         {

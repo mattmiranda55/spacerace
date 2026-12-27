@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.17`, with the red tower catching the heavy lifter's booster, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt picks what comes next, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't flown a catch yet.
+**Now:** `0.6.0-alpha.18`, with walking around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt picks what comes next, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -53,6 +53,21 @@ Matt asked for a deluge and picked the Falcon 9 way of doing it from launch phot
 - The water doesn't make the pad look wet, and it goes straight through side boosters.
 - The water's sound is made in code, like the others. Matt hasn't said anything about it.
 
+## On foot
+
+Explore on the title puts the player on the road by the first pad, in the launch suit, seen through their own eyes. WASD walks, Shift runs, Space jumps, Esc pauses, R goes back to the start and B leaves.
+
+- Walking is 1.7 m/s, running 4.8, and a jump is 0.46 m high. These are first guesses for Matt to try.
+- Looking down shows the body. The hips stay put until the head turns more than 55 degrees.
+- The run's hands stay just out of sight, so in first person the arms swing higher as they come forward. From outside, the run is the one Matt approved.
+- The ground, buildings, pads, rockets and pine trunks are solid. Grass isn't. The stairs up the raised pad can be climbed, to the deck beside the heavy lifter.
+- The player stops at the edge of the sea and 800 m from the first pad.
+- **The site was made to be seen from a rocket.** Up close the grass is big single blades, the ground is blurry and the sea has odd pale patches from the beach.
+- The red tower can't be climbed. Its stairs start 20 m up.
+- The camera only sees 20 km here. With the 2,000 km a flight sees, Unity got the shadows wrong and nearby things had none. Flights still have that problem.
+- Not checked by a person: how the mouse and the speeds feel, and the footstep sounds.
+- `-walk -measure` walks, runs, jumps, climbs the stairs and tries the walls, in about 70 s.
+
 ## Crew capsule
 
 Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only, in `art/crew-cabin/`. Run `build.py` from Blender to make it.
@@ -65,12 +80,12 @@ Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only
 
 ## Astronaut
 
-One person, two suits, the same skeleton. Both are in Unity since 2026-12-26, but nothing in the game shows them yet.
+One person, two suits, the same skeleton. The player wears the launch suit on foot. The spacewalk suit is in Unity too, but nothing in the game shows it yet.
 
 - `art/astronaut/build.py` makes the launch suit and `art/astronaut/spacewalk/build.py` the spacewalk suit. Matt approved the look on 2026-12-26.
 - Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX with the poses, and textures, in `game/Assets/Art/Astronaut/`. Then pick Space Race > Build astronauts in Unity.
 - In the spacewalk suit the head turns inside a fixed helmet. It can tilt back about 18 degrees before the cap touches the helmet.
-- `AstronautModel` puts one in a scene, sets its pose and opens the visor. There are only still poses, no walking yet.
+- `AstronautModel` puts one in a scene, sets its pose and opens the visor. `AstronautMover` makes it walk, run, jump and look around. The moves for floating and for a jet pack exist, but nothing uses them yet.
 - On the M5 MacBook Air, eight of them up close at 1920 × 1080 keep a steady 60 fps. The graphics chip takes 13.1 ms a frame, 9.7 ms with nobody there. Run `-astronauts -measure` to repeat it.
 - In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights glow. Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
 
@@ -311,6 +326,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - `0.6.0-alpha.14` was timed on the MacBook Air at 60 Hz, on battery and in front: VAB flights, landing a VAB booster, the medium launcher from the VAB, both special kinds of staging, and the whole launch from Practice. None had a slow frame, except one VAB flight that lost focus and stood still for a second, so that one was run again. The whole launch reached a 99.6 by 99.8 km orbit and landed its booster 2.3 and 3.9 m from the middle of the pad.
 - `0.6.0-alpha.16` was timed on the MacBook Air at 60 Hz, on battery: the heavy lifter, the medium launcher from the VAB, staging, the VAB, its flights, landing a VAB booster, and the whole launch from Practice. None had a slow frame. `-heavypad` is a new 15 s run that only takes pictures of the raised pad. The hopper and the booster scene weren't run again.
 - `0.6.0-alpha.17` was timed on the MacBook Air at 60 Hz, on battery: the catch (`-catch`, new, about 3 minutes), the heavy lifter, the medium launcher from the VAB, staging, the VAB, its flights, landing a VAB booster, the hopper, the booster scene and the whole launch from Practice. The slowest 1% was 16.7 ms everywhere. The hopper and the VAB had 2 slow frames each, up to 70 ms. A second try at those two ran far too slowly to finish, for a reason nobody has found, and was stopped. The menus run passed, and the career loop wasn't run again.
+- `0.6.0-alpha.18` was timed on the MacBook Air at 60 Hz, on battery, with `-walk`: no slow frames while running or looking round, and the graphics chip took 12.9 and 11.4 ms. That run was still numbered `0.6.0-alpha.17`, and only the number changed after it. The hopper had no slow frames either. The launches, the VAB, the menus and the career loop weren't run again.
 - A test window that opens fully covered by other windows only gets 3 frames a second from macOS, and the run stops with "Waited 15 s and 45 frames". Run it again.
 - On a 60 Hz screen the launch test takes 5 minutes, so give it 480 s.
 - The career loop test now takes 106 s, because launches load longer.
@@ -319,6 +335,6 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Once, the base screen opened with all its text stretched into tall white streaks. 32 more starts didn't repeat it, and the cause isn't known. Matt is happy to leave it, since the fonts and screens will change.
 - The text on screen is rewritten ten times a second. Writing it every frame, along with working out the landing in the same frame as the flight step, missed 37 of 1,601 refreshes just after the halves part and 709 of 4,925 while landing.
 - Letting the satellite go before it's in orbit loses it, and nothing stops a player pressing X twice.
-- Buildings are only drawn. A rocket flies straight through them.
+- Buildings are only solid on foot. A rocket flies straight through them.
 - The ground is rebuilt after every 500 m of travel, which takes 3 to 4.5 ms of one frame.
 - The jitter test only counts points on screen, which 0.2.0-alpha didn't, so the two versions' moving camera numbers don't compare. Its pictures are coarse: a real 0.1 pixel nudge reads as 0.13.

@@ -1,0 +1,6 @@
+{
+    "name": "SpaceRace.Walking",
+    "rootNamespace": "SpaceRace.Walking",
+    "references": [ "SpaceRace.Flight", "SpaceRace.Drawing", "SpaceRace.Measuring", "SpaceRace.Flying", "SpaceRace.Menus", "SpaceRace.Building", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime" ],
+    "autoReferenced": false
+}

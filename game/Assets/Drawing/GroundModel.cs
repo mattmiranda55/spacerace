@@ -91,6 +91,9 @@ namespace SpaceRace.Drawing
             _mesh.SetTriangles(corners, 0);
         }
 
+        /// <summary>How high the drawn ground is above a flat plane through the pad, this many meters from it.</summary>
+        public static double HeightAt(double away) => -Drop(away / Tile, 0) - away * away / (2 * CelestialBody.Earth.Radius);
+
         /// <summary>How far under the simulation's ground it's drawn, in meters.</summary>
         private static double Drop(double east, double north)
         {

@@ -6,6 +6,7 @@ using SpaceRace.Flight;
 using SpaceRace.Flying;
 using SpaceRace.Measuring;
 using SpaceRace.Menus;
+using SpaceRace.Walking;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -72,6 +73,7 @@ namespace SpaceRace.Base
             else page.Choices.Add(Widgets.Pill("New career", "", StartOver, "pick"));
             if (started) page.Choices.Add(Widgets.Pill("New career", "", () => _pages!.Open(SureAboutStartingOver())));
             page.Choices.Add(Widgets.Pill("Sandbox", "", () => LoadingScreen.Go(CareerGame.WorkshopScene)));
+            page.Choices.Add(Widgets.Pill("Explore", "", () => LoadingScreen.Go(OnFoot.Scene)));
             page.Choices.Add(Widgets.Pill("Practice", "", () => _pages!.Open(Practice())));
             page.Choices.Add(Widgets.Pill("Settings", "", () => _pages!.Open(new SettingsPage(_pages))));
             page.Choices.Add(Widgets.Pill("Quit", "", Application.Quit));
