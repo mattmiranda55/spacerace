@@ -7,15 +7,16 @@ using UnityEngine.UIElements;
 
 namespace SpaceRace.Flying
 {
-    /// <summary>One craft in a bottom corner: its engines from below, how fast, how high, and how much propellant is left.</summary>
+    /// <summary>One craft in a bottom corner: its throttle, its engines from below, how fast, how high, and how much propellant is left.</summary>
     public sealed class CraftPanel : VisualElement
     {
-        private const float Ring = 56;
+        private const float Ring = 55, Thick = 7;
         /// <summary>Below this height a pilot has to see how fast it slides sideways, in meters.</summary>
         private const double Low = 2_000;
 
         private readonly Dial _speed, _height;
-        private readonly Drawn _engines, _fuel;
+        private readonly Drawn _engines, _lever;
+        private readonly VisualElement _circle, _slot;
         private readonly Label _name = Widgets.Text("", "craft-name"), _tag = Widgets.Text("", "craft-tag");
         private readonly List<(FootSign, string)> _foot = new List<(FootSign, string)>();
         private IReadOnlyList<Bell> _bells = Array.Empty<Bell>();
@@ -27,21 +28,22 @@ namespace SpaceRace.Flying
             pickingMode = PickingMode.Ignore;
             AddToClassList("overlay-side");
             AddToClassList(onTheRight ? "right" : "left");
-            float dials = onTheRight ? 0 : 136, engines = onTheRight ? 336 : 0;
+            float dials = onTheRight ? 0 : 158, engines = onTheRight ? 336 : 22, lever = onTheRight ? 464 : 0;
             _speed = Dial.Speed(dials);
             _height = Dial.Height("ALTITUDE", dials + 164);
             _engines = new Drawn(DrawEngines);
-            _fuel = new Drawn(DrawFuel);
-            VisualElement circle = Widgets.Box("engines", _engines), bar = Widgets.Box("fuel", _fuel);
-            circle.pickingMode = bar.pickingMode = PickingMode.Ignore;
-            circle.style.left = _name.style.left = _tag.style.left = engines;
-            bar.style.left = dials + 5;
-            Add(circle);
+            _lever = new Drawn(DrawLever);
+            _circle = Widgets.Box("engines", _engines);
+            _slot = Widgets.Box("throttle", _lever);
+            _circle.pickingMode = _slot.pickingMode = PickingMode.Ignore;
+            _slot.style.left = lever;
+            _circle.style.left = _name.style.left = _tag.style.left = engines;
+            Add(_slot);
+            Add(_circle);
             Add(_speed);
             Add(_height);
             Add(_name);
             Add(_tag);
-            Add(bar);
         }
 
         /// <param name="flight">Where its speed and height come from.</param>
@@ -53,9 +55,7 @@ namespace SpaceRace.Flying
             RemoveFromClassList("waiting");
             EnableInClassList("flown", flown);
             Say(name, tag);
-            _bells = flight.Bells;
-            _throttle = flight.State.EngineOn && flight.Engine != null ? Math.Clamp(flight.State.Throttle, flight.Engine.MinThrottle, 1) : flight.Burning ? 1 : 0;
-            _engines.MarkDirtyRepaint();
+            ShowEngines(flight.Bells, flight.State.EngineOn && flight.Engine != null ? Math.Clamp(flight.State.Throttle, flight.Engine.MinThrottle, 1) : flight.Burning ? 1 : 0);
             ReadDials(flight);
         }
 
@@ -66,13 +66,21 @@ namespace SpaceRace.Flying
             AddToClassList("waiting");
             RemoveFromClassList("flown");
             Say(name, "");
-            _bells = bells;
-            _throttle = 0;
-            _engines.MarkDirtyRepaint();
+            ShowEngines(bells, 0);
             ReadDials(carrier);
             HeightFoot(null, null, null);
             Mark(carrier, null);
             Fuel(1, null);
+        }
+
+        /// <summary>Nothing at all for a craft without engines, like a satellite.</summary>
+        private void ShowEngines(IReadOnlyList<Bell> bells, double throttle)
+        {
+            _bells = bells;
+            _throttle = throttle;
+            _circle.style.display = _slot.style.display = bells.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _lever.MarkDirtyRepaint();
+            _engines.MarkDirtyRepaint();
         }
 
         public void Hide() => style.display = DisplayStyle.None;
@@ -123,7 +131,27 @@ namespace SpaceRace.Flying
         {
             _left = left;
             _reserve = reserve;
-            _fuel.MarkDirtyRepaint();
+            _engines.MarkDirtyRepaint();
+        }
+
+        /// <summary>Goes up and down like the keys do. Mustard marks where it stands.</summary>
+        private void DrawLever(Painter2D painter, Vector2 size)
+        {
+            const float knob = 5;
+            float middle = size.x / 2, bottom = size.y - knob / 2, at = Mathf.Lerp(bottom, knob / 2, (float)_throttle);
+            Line(FlightOverlay.Faint, 8, new Vector2(middle, bottom), new Vector2(middle, knob / 2));
+            if (_throttle > 0) Line(FlightOverlay.Cream, 8, new Vector2(middle, bottom), new Vector2(middle, at));
+            Line(MenuLook.Mustard, knob, new Vector2(0, at), new Vector2(size.x, at));
+
+            void Line(Color color, float wide, Vector2 from, Vector2 to)
+            {
+                painter.strokeColor = color;
+                painter.lineWidth = wide;
+                painter.BeginPath();
+                painter.MoveTo(from);
+                painter.LineTo(to);
+                painter.Stroke();
+            }
         }
 
         private void DrawEngines(Painter2D painter, Vector2 size)
@@ -133,34 +161,38 @@ namespace SpaceRace.Flying
             painter.BeginPath();
             painter.Arc(middle, Ring, 0, 360);
             painter.Fill();
-            painter.lineWidth = 4;
-            Dial.Arc(painter, middle, Ring, 0, 360, FlightOverlay.Faint);
-            if (_throttle > 0) Dial.Arc(painter, middle, Ring, -180, -180 + 360 * (float)_throttle, FlightOverlay.Cream);
+            DrawFuel(painter, middle);
             double wide = 0.8;
             foreach (Bell bell in _bells) wide = Math.Max(wide, Math.Sqrt(bell.X * bell.X + bell.Z * bell.Z) + bell.Radius);
-            float scale = (Ring - 9) / (float)wide;
+            float scale = (Ring - 10) / (float)wide;
             painter.lineWidth = 2;
             foreach (Bell bell in _bells)
             {
                 Color color = bell.Lit || bell.Ready ? FlightOverlay.Cream : FlightOverlay.Faint;
                 painter.fillColor = painter.strokeColor = color;
+                Vector2 at = middle + new Vector2((float)bell.X, (float)bell.Z) * scale;
+                float radius = Math.Max((float)bell.Radius * scale - 1.5f, 1.5f);
                 painter.BeginPath();
-                painter.Arc(middle + new Vector2((float)bell.X, (float)bell.Z) * scale, Math.Max((float)bell.Radius * scale - 1.5f, 1.5f), 0, 360);
+                painter.Arc(at, radius, 0, 360);
                 painter.ClosePath();
                 if (bell.Lit) painter.Fill();
                 painter.Stroke();
             }
         }
 
-        private void DrawFuel(Painter2D painter, Vector2 size)
+        /// <summary>A ring around the engines that empties back to the top.</summary>
+        private void DrawFuel(Painter2D painter, Vector2 middle)
         {
-            if (_left < 0) return;
-            Bar(0, size.x, 6, 7, FlightOverlay.Faint);
-            Bar(0, size.x * (float)_left, 6, 7, FlightOverlay.Cream);
-            if (_reserve is double part) Bar(size.x * (float)part - 2, 4, 1, 17, MenuLook.Mustard);
-
-            void Bar(float x, float wide, float y, float tall, Color color) => Drawn.Polygon(painter, color,
-                new Vector2(x, y), new Vector2(x + wide, y), new Vector2(x + wide, y + tall), new Vector2(x, y + tall));
+            painter.lineWidth = Thick;
+            Dial.Arc(painter, middle, Ring, 0, 360, FlightOverlay.Faint);
+            if (_left > 0.002) Dial.Arc(painter, middle, Ring, 0, 360 * (float)Math.Min(_left, 1), FlightOverlay.Cream);
+            if (!(_reserve is double part)) return;
+            painter.lineWidth = 5;
+            painter.strokeColor = MenuLook.Mustard;
+            painter.BeginPath();
+            painter.MoveTo(FlightOverlay.Around(middle, Ring - 7, 360 * (float)part));
+            painter.LineTo(FlightOverlay.Around(middle, Ring + 7, 360 * (float)part));
+            painter.Stroke();
         }
     }
 }

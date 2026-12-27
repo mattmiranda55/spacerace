@@ -15,7 +15,7 @@ namespace SpaceRace.Flying
         /// <summary>Seconds the landing mark takes to catch up, so it slides instead of jumping once a step.</summary>
         private const double MarkLag = 0.1;
 
-        private readonly GroundSite _pad;
+        private GroundSite _pad;
         private readonly Marks _marks = new Marks();
         private double _predictedAt = double.NegativeInfinity, _seenAt, _markMovedAt, _miss, _burnHeight;
         private GroundSite _landing, _mark;
@@ -25,6 +25,13 @@ namespace SpaceRace.Flying
 
         /// <summary>For when it's a different flight, or hasn't been on screen for a while.</summary>
         public void Restart() => _predictedAt = double.NegativeInfinity;
+
+        /// <summary>The same for one that comes down somewhere else.</summary>
+        public void Restart(GroundSite pad)
+        {
+            _pad = pad;
+            Restart();
+        }
 
         /// <summary>Works out where it would come down after it has moved. It's slow, so it stays off the frame that flew the step if it can.</summary>
         private void Predict(Flight.Flight flight, double now)
@@ -60,15 +67,16 @@ namespace SpaceRace.Flying
         }
 
         /// <summary>Puts it on its side of the overlay. The mark on the dial is the height to start the landing burn.</summary>
-        /// <param name="flown">The player is with it, so <see cref="DrawMarks"/> knows where it would land.</param>
-        public void Write(Flight.Flight flight, CraftPanel panel, string tag, bool flown)
+        /// <param name="pilot">The player's, if they're with it. Then <see cref="DrawMarks"/> knows where it would land.</param>
+        public void Write(Flight.Flight flight, CraftPanel panel, string tag, BoosterHandPilot? pilot)
         {
-            bool flying = flight.State.Phase == FlightPhase.Flying;
-            _burnHeight = flown && flying && flight.Altitude < BurnHeightBelow ? BoosterHandPilot.BurnHeight(flight) : 0;
+            bool flown = pilot != null, flying = flight.State.Phase == FlightPhase.Flying;
+            _burnHeight = flown && flying && flight.Altitude < BurnHeightBelow ? pilot!.BurnHeight(flight) : 0;
             panel.Show(flight, "BOOSTER", tag, flown);
             panel.Mark(flight, _burnHeight > 0 && !flight.State.EngineOn ? _burnHeight : (double?)null);
             panel.HeightFoot(null, null, flown && flying && _lands ? _miss : flying ? (double?)null : FromPad(flight));
-            panel.Fuel(flight.State.Propellant[0] / flight.Rocket.Stages[0].Propellant, null);
+            var (left, full) = flight is BuiltFlight built ? built.Supply : (flight.State.Propellant[0], flight.Rocket.Stages[0].Propellant);
+            panel.Fuel(left / full, null);
         }
 
         /// <summary>How it landed or crashed and how far from the pad, or null if it hasn't yet.</summary>

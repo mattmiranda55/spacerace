@@ -125,6 +125,20 @@ namespace SpaceRace.Flight
         /// <summary>Thrust here with everything that would be lit at full throttle.</summary>
         public virtual double FullThrust => Engine == null ? 0 : Engine.FullThrust(Body.Air.Pressure(Altitude)) * Lit(Engine);
 
+        /// <summary>Everything that could be lit, at full throttle in some air pressure. For a landing, only the engines meant for it.</summary>
+        internal virtual double ThrustIn(double pressure, bool landing = false) =>
+            Engine == null ? 0 : landing ? Engine.FullThrust(pressure) * Engine.LandingEngines / Engine.Engines : Engine.FullThrust(pressure);
+
+        /// <summary>The height on the rocket that its engines swing from.</summary>
+        internal virtual double EnginePivot => Rocket.Stages[_state.Stage].GimbalHeight;
+
+        /// <summary>What the air does to it here at some speed, in its own axes.</summary>
+        internal virtual Vec3d AirForce(Vec3d wind) =>
+            Shape.Push(wind, Vec3d.Zero, Body.Air.Density(Altitude), Atmosphere.SpeedOfSound(Altitude), Mass.Center, _state.GridFinsOut).force;
+
+        /// <summary>Drag when falling engines first, as coefficient times area.</summary>
+        internal virtual double FallingDragArea(bool gridFins) => Shape.FallingDragArea(gridFins);
+
         /// <summary>How the air sees it now.</summary>
         public AeroShape Shape => Rocket.Shape(_state.Stage, _state.Fairing);
 

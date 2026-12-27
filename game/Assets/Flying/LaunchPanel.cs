@@ -42,7 +42,7 @@ namespace SpaceRace.Flying
             if (mission.Booster == null) WriteWhole(mission, overlay, flying);
             else
             {
-                _booster.Write(mission.Booster, overlay.Left, goingUp ? "AUTO" : flying, !goingUp);
+                _booster.Write(mission.Booster, overlay.Left, goingUp ? "AUTO" : flying, mission.Hands as BoosterHandPilot);
                 WriteUpper(mission, overlay.Right, goingUp ? flying : "AUTO", goingUp);
             }
 

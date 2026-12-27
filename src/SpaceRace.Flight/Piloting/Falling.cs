@@ -5,7 +5,7 @@ namespace SpaceRace.Flight
     /// <summary>Steers and brakes a rocket falling engines first. Autopilots and assists share it.</summary>
     internal static class Falling
     {
-        private const double TouchdownSpeed = 2;
+        private const double TouchdownSpeed = 2, FastFall = 20;
         private const double FallSpeed = 200, RiseSpeed = 50, TooLowToTurnBack = 20_000;
         /// <summary>The share of full thrust a landing burn plans on, leaving some to correct with.</summary>
         private const double PlannedThrust = 0.8;
@@ -31,7 +31,7 @@ namespace SpaceRace.Flight
         public static double TurnTime(Flight flight)
         {
             MassProperties mass = flight.Mass;
-            double arm = mass.Center - flight.Rocket.Stages[flight.State.Stage].GimbalHeight;
+            double arm = mass.Center - flight.EnginePivot;
             return Math.Sqrt(mass.PitchInertia / (mass.Mass * arm * Constants.StandardGravity));
         }
 
@@ -53,8 +53,7 @@ namespace SpaceRace.Flight
             Vec3d rest = speed.Without(up) * (-1 / Math.Max(20, -Vec3d.Dot(speed, up)));
             Readings now = flight.Read();
             const double small = 0.1;
-            double air = -flight.Shape.Push(new Vec3d(Math.Sin(small), -Math.Cos(small), 0) * speed.Length, Vec3d.Zero, now.Density,
-                Atmosphere.SpeedOfSound(now.Altitude), flight.Mass.Center, s.GridFinsOut).force.X / small;
+            double air = -flight.AirForce(new Vec3d(Math.Sin(small), -Math.Cos(small), 0) * speed.Length).X / small;
             double thrust = s.EngineOn ? now.Thrust : 0;
             // Even at rest the engine pushes along that lean, and the air slows it down.
             if (total) across -= rest * (thrust / now.Mass) + now.AirAcceleration.Without(up);
@@ -74,14 +73,15 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Height at which a landing burn has to start, for the feet to arrive at touchdown speed.</summary>
-        public static double BurnHeight(Flight flight)
+        /// <param name="few">On the engines meant for landing. Otherwise on all of them.</param>
+        public static double BurnHeight(Flight flight, bool few = true)
         {
             if (flight.Engine == null) return 0;
             Vec3d up = CelestialBody.Up(flight.State.Position);
             double down = -Vec3d.Dot(flight.SurfaceVelocity, up);
             double mass = flight.Mass.Mass, gravity = flight.Body.Gravity(flight.State.Position).Length;
-            double thrust = LandingThrust(flight) * PlannedThrust;
-            double drag = flight.Shape.FallingDragArea(flight.State.GridFinsOut) / 2;
+            double thrust = flight.ThrustIn(flight.Body.Air.Pressure(0), few) * PlannedThrust;
+            double drag = flight.FallingDragArea(flight.State.GridFinsOut) / 2;
             double foot = flight.FootAltitude, fallen = 0;
             const double dt = 0.1;
             while (down > TouchdownSpeed)
@@ -93,6 +93,14 @@ namespace SpaceRace.Flight
                 down -= braking * dt;
             }
             return fallen + SlowBy(flight);
+        }
+
+        /// <summary>Goes over to the few engines once they can do the rest.</summary>
+        private static void PickEngines(Flight flight, double down)
+        {
+            if (flight.State.LandingEngines) return;
+            flight.State.LandingEngines = BurnHeight(flight) < flight.FootAltitude
+                || down < FastFall && flight.ThrustIn(flight.Body.Air.Pressure(0), true) > flight.Mass.Mass * Constants.StandardGravity * 1.1;
         }
 
         /// <summary>Seconds to the ground when braking evenly to that height and settling from there.</summary>
@@ -109,6 +117,7 @@ namespace SpaceRace.Flight
             FlightState s = flight.State;
             Vec3d up = CelestialBody.Up(s.Position);
             double down = -Vec3d.Dot(flight.SurfaceVelocity, up);
+            PickEngines(flight, down);
             double mass = flight.Mass.Mass, gravity = flight.Body.Gravity(s.Position).Length;
             double left = flight.FootAltitude - SlowBy(flight);
             double braking = left > 0.5 && down > TouchdownSpeed
@@ -117,8 +126,5 @@ namespace SpaceRace.Flight
             double drag = Vec3d.Dot(flight.Read().AirAcceleration, up);
             s.Throttle = Math.Clamp((gravity + braking - drag) * mass / (flight.FullThrust * Math.Max(Vec3d.Dot(flight.Nose, up), 0.5)), 0, 1);
         }
-
-        private static double LandingThrust(Flight flight) =>
-            flight.Engine!.FullThrust(flight.Body.Air.Pressure(0)) * flight.Engine.LandingEngines / flight.Engine.Engines;
     }
 }

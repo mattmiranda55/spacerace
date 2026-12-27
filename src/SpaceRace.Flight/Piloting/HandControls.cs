@@ -29,7 +29,8 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>The stick swings the nose, and it stays where it's left.</summary>
-        protected void SwingNose(Flight flight)
+        /// <param name="limit">Brings back a direction that's too far for the rocket. Null leaves it all to the player.</param>
+        protected void SwingNose(Flight flight, Func<Vec3d, Vec3d>? limit = null)
         {
             FlightState s = flight.State;
             if (_held.LengthSquared == 0) _held = flight.Nose;
@@ -38,6 +39,7 @@ namespace SpaceRace.Flight
             if (Vec3d.Dot(stick, _held) < 0) stick += CelestialBody.Up(s.Position) * (stick.Length * 0.1);
             Vec3d way = stick.Without(_held);
             if (way.Length > 0.02) _held = (_held + way.Normalized * (SwingRate * Math.Min(stick.Length, 1) * Flight.StepLength)).Normalized;
+            if (limit != null) _held = limit(_held);
             s.NoseTarget = _held;
         }
 
@@ -45,7 +47,8 @@ namespace SpaceRace.Flight
         protected void LetGoOfNose() => _held = Vec3d.Zero;
 
         /// <summary>Moves the throttle. It runs from the least the engine can do to full, and below the bottom is off.</summary>
-        protected void MoveThrottle(Flight flight)
+        /// <param name="stop">What to do instead of stopping the engine at once.</param>
+        protected void MoveThrottle(Flight flight, Action? stop = null)
         {
             FlightState s = flight.State;
             if (flight.Engine == null) return;
@@ -59,7 +62,11 @@ namespace SpaceRace.Flight
                 return;
             }
             double throttle = Math.Max(s.Throttle, least) + climb * (1 - least) / ThrottleTime * Flight.StepLength;
-            if (throttle < least) flight.CutOff();
+            if (throttle < least)
+            {
+                if (stop == null) flight.CutOff();
+                else stop();
+            }
             s.Throttle = Math.Clamp(throttle, least, 1);
         }
     }

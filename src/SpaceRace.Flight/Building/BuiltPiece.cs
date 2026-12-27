@@ -250,6 +250,33 @@ namespace SpaceRace.Flight
             return (force, torque);
         }
 
+        /// <summary>Drag when falling engines first, as coefficient times area.</summary>
+        public double FallingDragArea(bool gridFins)
+        {
+            double all = 0;
+            foreach (Column column in _columns) all += column.Shape.FallingDragArea(gridFins);
+            return all;
+        }
+
+        /// <summary>How high up the air's sideways push acts when it leans a little, going up. Below the balance point it flies straight on its own.</summary>
+        public double SidePushHeight()
+        {
+            const double speed = 100, across = 0.01;
+            double force = 0, torque = 0;
+            foreach (Vec3d side in new[] { Vec3d.UnitX, Vec3d.UnitZ })
+            {
+                // From both sides, so what a lopsided rocket feels going straight cancels out.
+                var (one, turnOne) = Lean(side * across);
+                var (other, turnOther) = Lean(side * -across);
+                Vec3d push = one - other, turn = turnOne - turnOther;
+                force += Vec3d.Dot(push, side);
+                torque += Vec3d.Dot(turn, Vec3d.Cross(Vec3d.UnitY, side));
+            }
+            return torque / force;
+
+            (Vec3d, Vec3d) Lean(Vec3d wind) => Air(wind + Vec3d.UnitY * speed, Vec3d.Zero, 1, 340, Vec3d.Zero, false);
+        }
+
         /// <summary>The most grid fins can push sideways, and how high they do it from the center of mass.</summary>
         public (double push, double arm) GridFins(double dynamicPressure, Vec3d balance)
         {

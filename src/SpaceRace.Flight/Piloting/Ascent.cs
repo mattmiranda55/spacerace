@@ -65,7 +65,7 @@ namespace SpaceRace.Flight
             double altitude = flight.Altitude;
             Readings now = flight.Read();
             double most = Constants.StandardGravity * Math.Min(1.7 + altitude / 10_000, 4);
-            double limit = most * now.Mass / flight.Engine!.FullThrust(flight.Body.Air.Pressure(altitude));
+            double limit = most * now.Mass / flight.ThrustIn(flight.Body.Air.Pressure(altitude));
             double ease = 1 - (now.DynamicPressure - MaxPressure * 0.9) / (MaxPressure * 0.2);
             return Math.Clamp(Math.Min(limit, ease), 0, 1);
         }
@@ -89,7 +89,7 @@ namespace SpaceRace.Flight
             if (flight.Engine == null || !orbit.IsClosed) return 0;
             double atTop = orbit.AngularMomentum / orbit.ApoapsisRadius;
             double needed = Math.Sqrt(flight.Body.Mu / orbit.ApoapsisRadius) - atTop;
-            double push = flight.Engine.FullThrust(0) / flight.Mass.Mass;
+            double push = flight.ThrustIn(0) / flight.Mass.Mass;
             double left = orbit.TimeToApoapsis;
             return left < orbit.Period / 2 ? Math.Max(left - needed / push / 2, 0) : 0;
         }

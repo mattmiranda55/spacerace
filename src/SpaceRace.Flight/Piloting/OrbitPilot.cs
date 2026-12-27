@@ -36,6 +36,9 @@ namespace SpaceRace.Flight
             _boosterReserve = boosterReserve;
         }
 
+        /// <summary>Takes what's left of a rocket from the VAB the rest of the way up. Its stages, fairing and payload stay with the player.</summary>
+        internal static OrbitPilot ForBuilt(double altitude) => new OrbitPilot(altitude, 0);
+
         public Step Now { get; private set; } = Step.Climb;
 
         public void Fly(Flight flight)
@@ -52,6 +55,7 @@ namespace SpaceRace.Flight
                 case Step.Circularize: Circularize(flight); break;
                 case Step.Orbit:
                     if (s.Time - _orbitAt < PayloadWait) break;
+                    if (flight is BuiltFlight) { Now = Step.Done; break; }
                     // Out of propellant too soon. There's no point letting the satellite go.
                     if (!Ascent.InOrbit(flight)) { Now = Step.Done; break; }
                     flight.Separate();
@@ -64,9 +68,9 @@ namespace SpaceRace.Flight
         private void Climb(Flight flight)
         {
             FlightState s = flight.State;
-            Rocket.Stage stage = flight.Rocket.Stages[s.Stage];
             double apoapsis = Ascent.Apoapsis(flight);
-            if (s.Stage == 0 && (_staging || apoapsis >= _handover || s.Propellant[0] <= stage.Propellant * _boosterReserve))
+            bool drops = s.Stage == 0 && !(flight is BuiltFlight);
+            if (drops && (_staging || apoapsis >= _handover || s.Propellant[0] <= flight.Rocket.Stages[0].Propellant * _boosterReserve))
             {
                 // Coast nose first until the air is too thin to turn over either half, then let go.
                 _staging = true;
@@ -82,7 +86,7 @@ namespace SpaceRace.Flight
                 return;
             }
             // Straight into the airflow before the engine stops, or the thrusters alone can't hold it.
-            bool stopping = apoapsis > (s.Stage == 0 ? _handover : _altitude) * 0.85;
+            bool stopping = apoapsis > (drops ? _handover : _altitude) * 0.85;
             s.NoseTarget = stopping ? flight.SurfaceVelocity : _ascent.Nose(flight);
             s.Throttle = Ascent.Throttle(flight);
             LightWhenLinedUp(flight);
@@ -134,13 +138,13 @@ namespace SpaceRace.Flight
         {
             FlightState s = flight.State;
             Vec3d missing = Ascent.Missing(flight);
-            double push = flight.Engine!.FullThrust(0) / flight.Mass.Mass;
+            double push = flight.ThrustIn(0) / flight.Mass.Mass;
             // The direction swings wildly over the last few m/s, so it stays where it was.
             if (missing.Length > 5) _lastNose = missing;
             s.NoseTarget = _lastNose;
             s.Throttle = Math.Clamp(missing.Length / push, 0, 1);
             if (!LightWhenLinedUp(flight)) return;
-            double perStep = push * Math.Max(s.Throttle, flight.Engine.MinThrottle) * Flight.StepLength;
+            double perStep = push * Math.Max(s.Throttle, flight.Engine!.MinThrottle) * Flight.StepLength;
             if (s.EngineOn && Vec3d.Dot(missing, flight.Nose) > perStep / 2) return;
             flight.CutOff();
             _orbitAt = s.Time;

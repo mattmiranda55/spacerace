@@ -16,6 +16,8 @@ namespace SpaceRace.Flight
         /// <summary>Newtons at sea level, from engines with nothing joined below them.</summary>
         public readonly double Thrust;
         public readonly Vec3d PushedAt, PushedTo;
+        /// <summary>Where the air pushes when the rocket leans. Below <see cref="Balance"/> it flies straight on its own.</summary>
+        public readonly Vec3d AirAt;
 
         public double ThrustToWeight => Thrust / (Mass * Constants.StandardGravity);
 
@@ -44,6 +46,9 @@ namespace SpaceRace.Flight
             if (rocket.Count == 0) return;
             Height = high - low;
             Balance /= Mass;
+            var built = new BuiltRocket(craft);
+            double air = new BuiltPiece(built, built.OnPad(default, 0)).SidePushHeight();
+            AirAt = new Vec3d(Balance.X, air + rocket[0].Pose.At.Y - built.Parts[0].Pose.At.Y, Balance.Z);
             if (Thrust == 0) return;
             PushedAt /= Thrust;
             PushedTo = PushedTo.Normalized;

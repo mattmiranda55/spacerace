@@ -19,12 +19,18 @@ namespace SpaceRace.Building
         /// <summary>What to fly. The VAB sets it on the way here.</summary>
         public static BuiltRocket? Next;
 
-        private static readonly (Act act, string does)[] Keys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down"), (Act.Engines, "Nine engines or one"),
-            (Act.Legs, "Legs"), (Act.Fins, "Fins"), (Act.Faster, "Faster"), (Act.TryAgain, "Try again"), (Act.Leave, "Back to the VAB") };
+        /// <summary>Seconds that a reason for not swapping stays up.</summary>
+        private const float SayFor = 3;
+
+        private static readonly (Act act, string does)[] RocketKeys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
+            PartKeys = { (Act.Engines, "Nine engines or one"), (Act.Legs, "Legs"), (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
+            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Back to the VAB") };
 
         private BuiltRocket _rocket = null!;
         private FlyingModel[] _models = null!;
+        private BoosterPanel _booster = null!;
         private bool _fast;
+        private float _cantSwapUntil;
         private Timeline _timeline = null!;
 
         protected override string Title => _rocket.Name;
@@ -38,6 +44,7 @@ namespace SpaceRace.Building
         private void Start()
         {
             _rocket = Next ?? throw new InvalidOperationException("There's no rocket to fly. Launch one from the VAB.");
+            _booster = new BoosterPanel(GroundSite.LandingPad);
             _models = BuiltModel.Of(_rocket, new PartShelf(Paints), Paints);
             Begin(Math.Clamp(_rocket.Height * 2.2, 20, 120));
         }
@@ -45,7 +52,9 @@ namespace SpaceRace.Building
         protected override FlightView NewView()
         {
             _timeline = new Timeline(Array.Empty<Milestone>());
-            Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.Homebase);
+            _booster.Restart(GroundSite.LandingPad);
+            _cantSwapUntil = 0;
+            Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
             return new BuiltView(new BuiltClock(Built), _models, Scenery);
         }
 
@@ -56,45 +65,129 @@ namespace SpaceRace.Building
             if (keys.Pressed(Act.Leave)) GoHome();
         }
 
+        /// <summary>By the rocket's clock, whichever piece the player is with.</summary>
+        protected override double? SecondsIn => Built.Current.State.Time - Timeline.Start(Built.Rocket);
+
         protected override void Press(Keyboard keys)
         {
             BuiltFlight rocket = Built.Rocket;
+            if (keys.Pressed(Act.Swap)) Swap();
             bool waiting = rocket.State.NextStage == 0 && rocket.State.Phase == FlightPhase.Grounded;
             if (waiting && keys.Pressed(Act.Down)) Countdown.Stop();
-            if (keys.Pressed(Act.LetGo))
+            if (keys.Pressed(Act.LetGo) && Built.Flown == 0)
             {
                 if (waiting) Countdown.Start();
                 else rocket.NextStage();
             }
-            if (keys.Pressed(Act.Engines)) rocket.State.LandingEngines = !rocket.State.LandingEngines;
-            if (keys.Pressed(Act.Legs)) rocket.UnfoldLegs();
-            if (keys.Pressed(Act.Fins)) rocket.PutGridFinsOut();
-            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && !rocket.Burning && rocket.State.Phase == FlightPhase.Flying;
-            View.Chase.Focus += (rocket.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
+            if (keys.Pressed(Act.Assist)) Built.Assist = !Built.Assist;
+            if (!(Pilot is BoosterHandPilot { LandingAssist: true })) BoosterFlight.PressBoosterKeys(keys, Built.Current);
+            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo;
+            View.Chase.Focus += (Built.Current.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
+        }
+
+        /// <summary>Nothing is burning, and nobody has to land soon.</summary>
+        private bool NothingToDo
+        {
+            get
+            {
+                if (Built.Current.State.Phase != FlightPhase.Flying || Pilot is BoosterHandPilot && Built.Current.Altitude < BoosterPanel.LongFallAbove) return false;
+                if (Built.Rocket.Burning) return false;
+                foreach (BuiltFlight piece in Built.Pieces)
+                    if (piece.Burning) return false;
+                return true;
+            }
+        }
+
+        private void Swap()
+        {
+            if (!Built.SwitchTo(Built.Next))
+            {
+                if (Built.Pieces.Count > 0) _cantSwapUntil = Time.unscaledTime + SayFor;
+                WriteTextNow();
+                return;
+            }
+            GroundSite spot = Built.SpotOf(Built.Flown) ?? GroundSite.LandingPad;
+            _booster.Restart(spot);
+            WriteTextNow();
+            View.Chase.Focus = Built.Current.Middle;
+            Face(Pilot is BoosterHandPilot ? Touchdown.Predict(Built.Current).MissTo(spot, Built.Current) : Ascent.Ahead(Built.Current.State));
         }
 
         protected override void Launch() => Built.Rocket.NextStage();
 
+        protected override void DrawMarks()
+        {
+            if (Pilot is BoosterHandPilot) _booster.DrawMarks(View);
+        }
+
+        /// <summary>The piece to show beside the rocket: the one being flown, or one that's landing itself. 0 for none.</summary>
+        private int Beside
+        {
+            get
+            {
+                if (Built.Flown > 0) return Built.Flown;
+                for (int piece = 1; piece <= Built.Pieces.Count; piece++)
+                    if (Built.SpotOf(piece) != null && Built.Of(piece).State.Phase == FlightPhase.Flying) return piece;
+                return 0;
+            }
+        }
+
         protected override void DrawInstruments()
         {
             BuiltFlight rocket = Built.Rocket;
-            var (left, full) = rocket.Supply;
+            int beside = Beside;
             double now = SecondsIn ?? -Countdown.Left;
-            Overlay.Left.Show(rocket, "ROCKET", rocket.Guided ? "" : "NO GUIDANCE", true);
-            Overlay.Left.Mark(rocket, null);
-            Overlay.Left.Fuel(full > 0 ? left / full : -1, null);
-            Overlay.Path.style.display = DisplayStyle.Flex;
-            Overlay.Path.Show(rocket);
+            WriteRocket(rocket, beside == 0 ? Overlay.Left : Overlay.Right);
+            if (beside == 0) Overlay.Right.Hide();
+            else WritePiece(beside);
+            Overlay.Path.style.display = beside == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (beside == 0) Overlay.Path.Show(rocket);
             Overlay.Timeline.Show(_timeline.Read(rocket, now), now, _fast ? FastText : "");
-            Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, Keys));
-            Overlay.Message(Message(rocket));
+            bool lands = Pilot is BoosterHandPilot;
+            Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, lands ? Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys : RocketKeys,
+                lands ? Nothing : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, OtherKeys));
+            Overlay.Message(Message(Built.Current));
         }
 
-        private string Message(BuiltFlight rocket)
+        private void WriteRocket(BuiltFlight rocket, CraftPanel panel)
         {
-            if (Instruments.Outcome(rocket) is string outcome) return $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again.";
-            if (rocket.State.Phase != FlightPhase.Grounded) return "";
-            if (rocket.Burning) return rocket.State.Throttle == 1 ? "Too heavy to lift off." : "";
+            bool flown = Built.Flown == 0, flying = rocket.State.Phase == FlightPhase.Flying;
+            var (left, full) = rocket.Supply;
+            panel.Show(rocket, "ROCKET", !rocket.Guided ? "NO GUIDANCE" : !flown ? "AUTO" : Built.Assist ? "ASSIST" : "", flown);
+            panel.Mark(rocket, null);
+            double bottom = flying ? Ascent.Periapsis(rocket) : 0;
+            // The big dials show these when it's alone.
+            panel.HeightFoot(flying && panel == Overlay.Right ? Ascent.Apoapsis(rocket) : (double?)null, bottom > 0 && panel == Overlay.Right ? bottom : (double?)null, null);
+            panel.Fuel(full > 0 ? left / full : -1, null);
+        }
+
+        private void WritePiece(int craft)
+        {
+            BuiltFlight piece = Built.Of(craft);
+            bool flown = craft == Built.Flown;
+            string tag = !flown ? "AUTO" : Built.Assist ? "ASSIST" : "";
+            if (Built.SpotOf(craft) != null)
+            {
+                _booster.Write(piece, Overlay.Left, tag, flown ? Pilot as BoosterHandPilot : null);
+                return;
+            }
+            var (left, full) = piece.Supply;
+            Overlay.Left.Show(piece, "STAGE", tag, flown);
+            Overlay.Left.Mark(piece, null);
+            Overlay.Left.HeightFoot(null, null, null);
+            Overlay.Left.Fuel(full > 0 ? left / full : -1, null);
+        }
+
+        private string Message(BuiltFlight flown)
+        {
+            if (Time.unscaledTime < _cantSwapUntil) return "Nothing aboard to steer it with.";
+            var landing = Pilot as BoosterHandPilot;
+            if ((landing == null ? Instruments.Outcome(flown) : _booster.Outcome(flown)) is string outcome)
+                return Built.Next == Built.Flown ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : $"{outcome} Press {Controls.Name(Act.Swap)} to swap.";
+            if (landing != null) return _booster.Hint(flown, landing);
+            if (Pilot is BuiltHandPilot { Stopping: true }) return "The engine stops when the air is thin enough.";
+            if (flown.State.Phase != FlightPhase.Grounded) return "";
+            if (flown.Burning) return flown.State.Throttle == 1 ? "Too heavy to lift off." : "";
             return Settings.Hints.On && !Countdown.Running ? $"Press {Controls.Name(Act.LetGo)} to launch." : "";
         }
     }

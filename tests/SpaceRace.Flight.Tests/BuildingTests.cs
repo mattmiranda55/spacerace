@@ -154,5 +154,6 @@ public class BuildingTests
         Near(new Vec3d(0, sums.Balance.Y, 0), sums.Balance, 1e-9);
         Near(rocket.Stages[0].Engine!.FullThrust(101_325), sums.Thrust, 1e-6);
         Near(Vec3d.UnitY, sums.PushedTo, 1e-9);
+        Near(rocket.Shape(0, rocket.HasFairing).CenterOfPressure, sums.AirAt.Y - read.Rocket[0].Pose.At.Y, 0.02);
     }
 }

@@ -110,6 +110,18 @@ public class FinTests
     }
 
     [Fact]
+    public void The_air_marker_is_under_the_balance_point_once_there_are_enough_fins()
+    {
+        CraftSums bare = new(Dart(0)), finned = new(Dart(4));
+        Assert.True(bare.AirAt.Y > bare.Balance.Y, $"{bare.AirAt.Y} above {bare.Balance.Y}");
+        Assert.True(finned.AirAt.Y < finned.Balance.Y, $"{finned.AirAt.Y} below {finned.Balance.Y}");
+        // It stays with the rocket when that moves.
+        Craft moved = Dart(4);
+        moved.Shift(new Vec3d(3, 5, 0));
+        Near(finned.AirAt + new Vec3d(3, 5, 0), new CraftSums(moved).AirAt, 1e-9);
+    }
+
+    [Fact]
     public void It_climbs_off_the_pad_with_nothing_steering()
     {
         // Four aren't enough to the end: the balance point sinks below them as the tank drains.

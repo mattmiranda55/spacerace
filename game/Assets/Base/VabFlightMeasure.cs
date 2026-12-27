@@ -20,7 +20,7 @@ namespace SpaceRace.Base
         {
             public FrameTimer.Speed LiftOff = new FrameTimer.Speed(), Parting = new FrameTimer.Speed(), Solids = new FrameTimer.Speed();
             public double SteeredTo, StockHighestKm, BoosterApart;
-            public bool EmptyStays, OnThePad, LiftedOff, Steered, StageParted, FairingGone, SatelliteGone, StillInTheVab, BoostersLit, BoostersParted, CoreLit, FlewStraight, BoostersCrashed, StartedAgain, SolidsStageFirst, SolidsLit, SolidsKeptBurning, SolidsBurntOut, SolidsParted, LostFocus, Passed;
+            public bool AssistOff, EmptyStays, OnThePad, LiftedOff, Steered, StageParted, FairingGone, SatelliteGone, StillInTheVab, BoostersLit, BoostersParted, CoreLit, FlewStraight, BoostersCrashed, StartedAgain, SolidsStageFirst, SolidsLit, SolidsKeptBurning, SolidsBurntOut, SolidsParted, LostFocus, Passed;
         }
 
         private readonly Results _results = new Results();
@@ -41,6 +41,9 @@ namespace SpaceRace.Base
             yield return Picture("02 launch button");
             yield return ToThePad();
             _results.OnThePad = Rocket.State.Phase == FlightPhase.Grounded && Math.Abs(Rocket.FootAltitude) < 0.01;
+            // On the player alone. The landing run flies with it on.
+            yield return Press(Key.H);
+            _results.AssistOff = !Built.Assist;
             yield return Picture("03 stock on the pad");
             yield return Press(Key.X);
             double lit = Built.Time;
@@ -221,7 +224,7 @@ namespace SpaceRace.Base
         }
 
         /// <summary>Parts from the bottom up, numbered from 1.</summary>
-        private static List<CraftPart> Stacked(params string[] ids)
+        internal static List<CraftPart> Stacked(params string[] ids)
         {
             var parts = new List<CraftPart>();
             double height = 3;
@@ -233,9 +236,9 @@ namespace SpaceRace.Base
             return parts;
         }
 
-        private static Quatd Out(double degrees) => Quatd.FromAxisAngle(Vec3d.UnitY, -degrees * Constants.Degree);
+        internal static Quatd Out(double degrees) => Quatd.FromAxisAngle(Vec3d.UnitY, -degrees * Constants.Degree);
 
-        private static void Add(List<CraftPart> parts, string id, int? on, Vec3d at, Quatd turn, int set) =>
+        internal static void Add(List<CraftPart> parts, string id, int? on, Vec3d at, Quatd turn, int set) =>
             parts.Add(new CraftPart(parts.Count + 1, CareerGame.Parts.Part(id), on, new Pose(at, turn), turn, set));
     }
 }

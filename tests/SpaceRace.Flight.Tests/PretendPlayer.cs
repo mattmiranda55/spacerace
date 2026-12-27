@@ -51,7 +51,7 @@ internal sealed class PretendPlayer
             if (miss.Length < 2_500) _letGo = Math.Min(_letGo, t + LetGoLate);
             return (0, 0, t < _letGo ? 1 : 0);
         }
-        _landing |= f.Altitude < 10_000 && f.FootAltitude < BoosterHandPilot.BurnHeight(f) * BurnAt;
+        _landing |= f.Altitude < 10_000 && f.FootAltitude < pilot.BurnHeight(f) * BurnAt;
         Vec3d want = _landing
             ? f.Body.PointAbove(GroundSite.LandingPad, 0, t) - f.State.Position - f.SurfaceVelocity.Without(up) * 2 : miss;
         if (!Steers || f.Altitude > 25_000) return (0, 0, _landing ? 1 : 0);

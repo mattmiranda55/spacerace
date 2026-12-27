@@ -17,6 +17,7 @@ namespace SpaceRace.Flight
         public enum Step { TurnRound, BurnBack, Fall, Land, Done }
 
         private readonly GroundSite _pad;
+        private readonly LandingBurn _burn = new LandingBurn();
         private Vec3d _home;
 
         public BoosterPilot(GroundSite pad) { _pad = pad; }
@@ -92,8 +93,9 @@ namespace SpaceRace.Flight
             // Whatever it's going to miss by, made up evenly over the time that's left.
             double seconds = Math.Max(hit.Seconds, 5);
             Falling.Push(flight, hit.MissTo(_pad, flight) * (8 / (seconds * seconds)), MaxLean);
-            if (flight.Altitude > 20_000 || flight.FootAltitude > Falling.BurnHeight(flight) * BurnMargin) return;
+            if (flight.Altitude > 20_000 || flight.FootAltitude > _burn.Height(flight) * BurnMargin) return;
             flight.UnfoldLegs();
+            flight.State.LandingEngines = !_burn.AllFirst;
             flight.Ignite();
             Now = Step.Land;
         }

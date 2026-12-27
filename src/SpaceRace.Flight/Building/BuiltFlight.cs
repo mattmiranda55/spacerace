@@ -155,6 +155,37 @@ namespace SpaceRace.Flight
             }
         }
 
+        internal override double ThrustIn(double pressure, bool landing = false)
+        {
+            double thrust = 0;
+            foreach (BuiltPiece.Motor motor in _now.Motors)
+                if (CanBurn(motor)) thrust += landing ? motor.Spec.FullThrust(pressure) * motor.Spec.LandingEngines / motor.Spec.Engines : motor.Spec.FullThrust(pressure);
+            return thrust;
+        }
+
+        internal override double EnginePivot
+        {
+            get
+            {
+                double heights = 0, all = 0;
+                foreach (BuiltPiece.Motor motor in _now.Motors)
+                {
+                    if (!CanBurn(motor)) continue;
+                    heights += motor.Pivot.Y * motor.Spec.Thrust;
+                    all += motor.Spec.Thrust;
+                }
+                return all > 0 ? heights / all : _now.Low;
+            }
+        }
+
+        internal override Vec3d AirForce(Vec3d wind) =>
+            _now.Air(wind, Vec3d.Zero, Body.Air.Density(Altitude), Atmosphere.SpeedOfSound(Altitude), Mass.Balance, State.GridFinsOut).force;
+
+        internal override double FallingDragArea(bool gridFins) => _now.FallingDragArea(gridFins);
+
+        /// <summary>It can fly itself home and stand up there: something to steer with, propellant for its engine, and legs.</summary>
+        public bool CanLand => Guided && Legs != null && AnyCanBurn;
+
         private double Thrust(in BuiltPiece.Motor motor, double pressure) =>
             Burns(motor) ? motor.Spec.FullThrust(pressure) * Lit(motor.Spec) * RealThrottle(motor.Spec) : 0;
 
@@ -245,6 +276,80 @@ namespace SpaceRace.Flight
         {
             double away = arm.Without(Vec3d.UnitY).Length;
             return away > 0.2 ? away : 0;
+        }
+
+        /// <summary>Share of all it can steer with that the assist lets the air use up. The rest stops a swing and covers thicker air ahead.</summary>
+        private const double SteeringSpent = 0.5;
+        /// <summary>Radians off the airflow that a rocket has to be able to hold for its engine to stop.</summary>
+        private const double HeldLean = 0.5 * Constants.Degree;
+        private const double LinedUp = 1.5 * Constants.Degree;
+        /// <summary>Degrees off the airflow to try, up to all the way round.</summary>
+        private static readonly double[] Leans = { 0.5, 1, 2, 3, 4.5, 6, 8, 11, 15, 20, 27, 36, 48, 65, 90, 120, 150, 180 };
+
+        /// <summary>The nearest direction to one that the rocket can point its nose in without the air turning it over.</summary>
+        /// <param name="engines">False if they're about to stop.</param>
+        public Vec3d WithinReach(Vec3d way, bool engines = true)
+        {
+            Vec3d wind = SurfaceVelocity;
+            if (Body.Air.Density(Altitude) <= 0 || wind.Length < 1) return way;
+            // Gravity keeps bending the path, so this is where the airflow will be by the time the nose gets there.
+            Vec3d flow = Straight(AttitudeControl.Lag);
+            Vec3d axis = Vec3d.Cross(flow, way).Normalized;
+            if (axis.LengthSquared == 0) return way;
+            double lean = Vec3d.Angle(flow, way), most = MostLean(axis, lean, engines);
+            return lean <= most ? way : Quatd.FromAxisAngle(axis, most).Rotate(flow);
+        }
+
+        /// <summary>It would stay pointed into the airflow with nothing but thrusters, fins and its shape.</summary>
+        public bool HoldsWithoutEngines
+        {
+            get
+            {
+                Vec3d wind = SurfaceVelocity;
+                if (Body.Air.Density(Altitude) <= 0 || wind.Length < 1) return true;
+                Vec3d flow = Straight(0), side = Vec3d.Cross(flow, State.Attitude.Rotate(Vec3d.UnitX)).Normalized;
+                // Lined up now, and turning along with the path.
+                Vec3d noseSoon = Nose + Vec3d.Cross(State.Attitude.Rotate(State.TurnRate), Nose);
+                return Vec3d.Angle(Nose, flow) < LinedUp && Vec3d.Angle(noseSoon, Straight(1)) < LinedUp
+                    && MostLean(side, HeldLean, false) >= HeldLean && MostLean(Vec3d.Cross(flow, side), HeldLean, false) >= HeldLean;
+            }
+        }
+
+        /// <summary>The way the nose points when it's straight in the airflow, some seconds from now. Coming down engines first, the air comes from the other end.</summary>
+        private Vec3d Straight(double seconds)
+        {
+            Readings now = Read();
+            Vec3d wind = SurfaceVelocity + (now.Gravity + now.ThrustAcceleration + now.AirAcceleration) * seconds;
+            return Vec3d.Dot(Nose, SurfaceVelocity) < 0 ? -wind.Normalized : wind.Normalized;
+        }
+
+        /// <summary>How far the nose can lean from the airflow, up to a limit, before the air pushes it over harder than it can steer back.</summary>
+        /// <param name="round">What it turns round to lean that way, in world axes.</param>
+        private double MostLean(Vec3d round, double limit, bool engines)
+        {
+            Vec3d flow = Straight(0), axis = round.Without(flow).Normalized;
+            MassProperties mass = Mass;
+            double pressure = Body.Air.Pressure(Altitude), strength = _now.Thrusters(mass.Balance).pitch;
+            if (engines)
+                foreach (BuiltPiece.Motor motor in _now.Motors) strength += Thrust(motor, pressure) * motor.Swing * Math.Abs((motor.Pivot - mass.Balance).Y);
+            if (State.GridFinsOut)
+            {
+                var (push, arm) = _now.GridFins(Body.Air.Density(Altitude) * SurfaceVelocity.LengthSquared / 2, mass.Balance);
+                strength += push * Math.Abs(arm);
+            }
+            strength *= SteeringSpent;
+            double before = 0, turnedBefore = 0;
+            foreach (double degrees in Leans)
+            {
+                double lean = Math.Min(degrees * Constants.Degree, limit);
+                Vec3d nose = Quatd.FromAxisAngle(axis, lean).Rotate(flow);
+                Quatd attitude = Quatd.Between(Nose, nose) * State.Attitude;
+                double turned = Vec3d.Dot(attitude.Rotate(AirPush(State.Position, State.Velocity, attitude, Vec3d.Zero, mass).torque), axis);
+                if (turned > strength) return turnedBefore >= strength ? before : before + (lean - before) * (strength - turnedBefore) / (turned - turnedBefore);
+                if (lean >= limit) break;
+                (before, turnedBefore) = (lean, turned);
+            }
+            return limit;
         }
 
         private protected override Steering Steer(MassProperties mass)

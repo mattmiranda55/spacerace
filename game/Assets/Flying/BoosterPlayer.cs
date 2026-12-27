@@ -17,7 +17,7 @@ namespace SpaceRace.Flying
             if (!pilot.ComingDown) _burning = want.Length > 2_000;
             else
             {
-                if (!f.State.EngineOn) _burning = f.Altitude < 10_000 && f.FootAltitude < BoosterHandPilot.BurnHeight(f) * 1.1;
+                if (!f.State.EngineOn) _burning = f.Altitude < 10_000 && f.FootAltitude < pilot.BurnHeight(f) * 1.1;
                 if (_burning)
                 {
                     want = ToPad(f) - f.SurfaceVelocity.Without(up) * 2;

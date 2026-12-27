@@ -84,7 +84,7 @@ namespace SpaceRace.Building
         }
     }
 
-    /// <summary>A rocket from the VAB with everything it lets go of. The camera stays with the rocket.</summary>
+    /// <summary>A rocket from the VAB with everything it lets go of. The camera stays with the one the player flies.</summary>
     public sealed class BuiltView : FlightView
     {
         private readonly BuiltClock _clock;
@@ -101,7 +101,7 @@ namespace SpaceRace.Building
             }
         }
 
-        protected override int Followed => 0;
+        protected override int Followed => _clock.Launch.Flown;
 
         public override Flight.Flight? FlightOf(int rocket)
         {

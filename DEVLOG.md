@@ -282,3 +282,15 @@ Both now have light versions in Unity, with visors that open, helmet lights and 
 ![Both suits by the hopper, near and far](devlog/astronauts-in-game.jpg)
 ![The launch suit](devlog/astronaut-launch-suit.jpg)
 ![The spacewalk suit with the sun visor up](devlog/astronaut-spacewalk-suit.jpg)
+
+## 0.6.0-alpha.12: flying what you build (2026-12-26)
+
+Rockets from the VAB used to tumble as soon as someone pulled too hard. Now an assist holds the nose close enough to the airflow that the rocket can always come back, and H turns it off. In the VAB a blue dot shows where the air pushes. When it's below the yellow one, the rocket flies straight on its own.
+
+Let go of a booster and Tab takes you to it, to land it by hand. The rocket flies itself on to orbit in the meantime. Stay with the rocket, and the booster lands itself.
+
+Matt had the propellant bar moved to a ring round the engines. The throttle used to be that ring. Filling the engine circles by how far it's open was no good either, so Matt picked an upright lever beside them from four drawings.
+
+![The blue dot above the yellow one: it won't fly straight without help](devlog/0.6.0-alpha.12-air-dot.jpg)
+![Swapped to the booster, with the rocket flying itself on the right](devlog/0.6.0-alpha.12-swapped.jpg)
+![Landed by hand](devlog/0.6.0-alpha.12-landed.jpg)

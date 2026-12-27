@@ -1,0 +1,52 @@
+{
+  "Date": "2026-12-26 22:34",
+  "Version": "0.6.0-alpha.12",
+  "Machine": "Apple M5, Mac17,3, 16 GB",
+  "OperatingSystem": "Mac OS X 27.3.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Full",
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 296,
+    "TooSlow": 3,
+    "Fps": 59.276134399584564,
+    "AverageMs": 16.87019590816989,
+    "Slowest1PercentMs": 22.156378254294395,
+    "SlowestMs": 61.173625290393829,
+    "GpuMs": 13.131493806459066,
+    "SlowAt": [
+      0.03,
+      1.1,
+      1.13
+    ]
+  },
+  "Landing": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 1621,
+    "TooSlow": 0,
+    "Fps": 60.000369743108948,
+    "AverageMs": 16.666563960880428,
+    "Slowest1PercentMs": 16.666000708937645,
+    "SlowestMs": 16.79675467312336,
+    "GpuMs": 9.59899737816053,
+    "SlowAt": []
+  },
+  "WorstLean": 5.7086513647074018,
+  "FromPad": 3.5497041498754851,
+  "PeriapsisKm": 123.90761074669985,
+  "ApoapsisKm": 141.54910048742954,
+  "Landed": "Landed: 2.0 m/s down, 0.2 m/s sideways, 2.0 deg tilt",
+  "AssistOn": true,
+  "StayedUp": true,
+  "Waited": true,
+  "Parted": true,
+  "Swapped": true,
+  "OnThePad": true,
+  "RocketInOrbit": true,
+  "SwappedBack": true,
+  "LostFocus": false,
+  "Passed": true
+}

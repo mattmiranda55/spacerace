@@ -44,6 +44,7 @@
 .dot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 9px; border-width: 3px; border-color: rgb(8, 48, 58); opacity: 0; }
 .balance { background-color: rgb(245, 184, 46); }
 .push { background-color: rgb(205, 110, 235); }
+.air { background-color: rgb(70, 170, 245); }
 .end { left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 6px; border-width: 2px; background-color: rgb(90, 220, 110); }
 
 .stack { position: absolute; right: 0; bottom: 84px; align-items: flex-end; transform-origin: right bottom; }

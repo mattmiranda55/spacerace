@@ -112,7 +112,7 @@ namespace SpaceRace.JitterTest
         {
             var (booster, pilot) = FullSpeed(parts);
             var hand = (BoosterHandPilot)pilot!;
-            while (booster.Altitude > 10_000 || booster.FootAltitude > BoosterHandPilot.BurnHeight(booster) * 1.1) booster.Step(hand);
+            while (booster.Altitude > 10_000 || booster.FootAltitude > hand.BurnHeight(booster) * 1.1) booster.Step(hand);
             hand.Climb = 1;
             return (booster, hand);
         }

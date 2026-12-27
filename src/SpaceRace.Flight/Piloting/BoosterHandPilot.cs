@@ -15,6 +15,7 @@ namespace SpaceRace.Flight
         private const double DriftSpeed = 15;
 
         private readonly GroundSite _pad;
+        private readonly LandingBurn _burn = new LandingBurn();
         private Vec3d _home;
 
         public BoosterHandPilot(GroundSite pad) { _pad = pad; }
@@ -27,7 +28,7 @@ namespace SpaceRace.Flight
         public Vec3d Miss(Flight flight) => Touchdown.Predict(flight).MissTo(_pad, flight);
 
         /// <summary>Height at which the landing burn has to start.</summary>
-        public static double BurnHeight(Flight flight) => Falling.BurnHeight(flight);
+        public double BurnHeight(Flight flight) => _burn.Height(flight);
 
         public override void Fly(Flight flight)
         {
@@ -81,12 +82,12 @@ namespace SpaceRace.Flight
             Vec3d stick = Stick(flight);
             // Far more than it can do, so it leans as far as the stick is pushed.
             Falling.Push(flight, stick * 1000, FallLean * stick.Length);
-            if (flight.FootAltitude < Falling.BurnHeight(flight)) flight.UnfoldLegs();
+            if (flight.FootAltitude < BurnHeight(flight)) flight.UnfoldLegs();
         }
 
         private void Land(Flight flight)
         {
-            flight.State.LandingEngines = true;
+            if (!flight.State.EngineOn) flight.State.LandingEngines = !_burn.AllFirst;
             flight.Ignite();
             flight.UnfoldLegs();
             double foot = Math.Max(flight.FootAltitude, 0), turn = Falling.TurnTime(flight);

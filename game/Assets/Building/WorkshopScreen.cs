@@ -27,7 +27,7 @@ namespace SpaceRace.Building
         private readonly VisualElement _page, _groups = Widgets.Box("part-groups"), _tiles = Widgets.Box("part-tiles"), _bin = Widgets.Box("bin", new Icon(Icon.Bin)),
             _files = Widgets.Box("files"), _tools = Widgets.Box("tools"), _numbers = Widgets.Box("sums"), _dots = Widgets.Box("dots"), _rockets = Widgets.Box("rockets"),
             _said = Widgets.Box("said"), _corner = Widgets.Box("corner");
-        private readonly VisualElement _balance = Dot("balance"), _push = Dot("push");
+        private readonly VisualElement _balance = Dot("balance"), _push = Dot("push"), _air = Dot("air");
         private readonly List<VisualElement> _ends = new List<VisualElement>();
         private readonly TextField _name = new TextField { maxLength = 40 };
         private readonly Tag _tag;
@@ -50,6 +50,7 @@ namespace SpaceRace.Building
             _tag = new Tag(_page);
 
             Through(_dots).Add(_push);
+            _dots.Add(_air);
             _dots.Add(_balance);
             _page.Add(_dots);
 
@@ -219,6 +220,7 @@ namespace SpaceRace.Building
             CraftSums sums = _shop.Sums;
             Put(_balance, sums.Mass > 0 ? sums.Balance : (Vec3d?)null);
             Put(_push, sums.Thrust > 0 ? sums.PushedAt : (Vec3d?)null);
+            Put(_air, sums.Mass > 0 ? sums.AirAt : (Vec3d?)null);
             List<PartEnd> ends = _shop.Hand == null || _shop.Hand.First.OnSide ? new List<PartEnd>() : _shop.Craft.FreeEnds().ToList();
             while (_ends.Count < ends.Count)
             {

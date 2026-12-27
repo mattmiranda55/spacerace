@@ -11,6 +11,8 @@ namespace SpaceRace.Flight
         private const double MaxTurnRate = 10 * Constants.Degree;
         private const double AngleGain = 1.5;
         private const double RateGain = 3;
+        /// <summary>Seconds the nose stays behind a direction that keeps moving.</summary>
+        public const double Lag = 1 / AngleGain;
 
         /// <param name="others">Turning force from the air, and from engines that push off center, so it can be cancelled.</param>
         /// <param name="maxEngineRoll">What engines away from the center can do by swinging opposite ways.</param>

@@ -20,7 +20,7 @@ namespace SpaceRace.Flight
         {
             CelestialBody body = flight.Body;
             Vec3d r = flight.State.Position, v = flight.State.Velocity;
-            double drag = flight.Shape.FallingDragArea(true) / (2 * flight.Mass.Mass);
+            double drag = flight.FallingDragArea(true) / (2 * flight.Mass.Mass);
             double t = 0;
             while (t < LongestFall)
             {

@@ -99,7 +99,7 @@ namespace SpaceRace.Flying
         protected override void DrawInstruments()
         {
             BoosterHandPilot pilot = _pilot!;
-            _panel.Write(Flight, Overlay.Left, pilot.LandingAssist ? "ASSIST" : "", true);
+            _panel.Write(Flight, Overlay.Left, pilot.LandingAssist ? "ASSIST" : "", pilot);
             _timeline.Watch(null, Flight);
             Overlay.Timeline.Show(_timeline.Read(null, Flight, Flight.State.Time), Flight.State.Time, _fast ? FastText : "");
             Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, pilot.LandingAssist ? AssistKeys : HandKeys,

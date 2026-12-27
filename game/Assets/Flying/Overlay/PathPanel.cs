@@ -8,7 +8,7 @@ namespace SpaceRace.Flying
     /// <summary>The highest and lowest points of a rocket's path, in the right corner when there's only one craft.</summary>
     public sealed class PathPanel : VisualElement
     {
-        private readonly Dial _highest = Dial.Height("APOAPSIS", 140), _lowest = Dial.Height("PERIAPSIS", 304);
+        private readonly Dial _highest = Dial.Height("APOAPSIS", 162), _lowest = Dial.Height("PERIAPSIS", 326);
 
         public PathPanel()
         {

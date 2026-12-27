@@ -51,12 +51,14 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Parts are on the left edge and stages on the right. Pictures and numbers do the talking: names only show on hover, and there are no descriptions.
 - The rocket works out its own stages: lower engines first, then each split with the engine above it, then the fairing, then the satellite. Once the player moves something, their order is kept and saved, and new parts find a place in it.
 - Stages have two views with a button to switch: a stack of pictures, and the rocket pulled apart where it splits.
-- Two dots show where the rocket balances and where its engines push.
+- Three dots show where the rocket balances (yellow), where its engines push (purple) and where the air pushes when it leans (blue). Blue below yellow flies straight on its own.
 - The rules for sticking parts together are in the simulation's code, not Unity's, because flying a free-form rocket needs the same places.
 - Flight goes by where each part sits: weight and balance, drag, every engine's push, and which tanks feed which engines. Tanks joined end to end drain together, and nothing flows across a decoupler.
 - One key fires the next stage. Everything in it lets go at once and then lights. An engine still covered by a decoupler waits until it's clear.
 - The air pushes on each fixed fin by itself, where it sits and at the angle it's turned to. Fins low down keep a rocket pointed into the wind, and crooked ones make it spin.
 - A side coupler goes on the side of anything and holds a booster by its side. It stays behind when the booster goes. With snapping on, the booster lines up straight out from it.
+- The assist holds a built rocket's nose near enough to the airflow that it can always come back. How near depends on the rocket: fins and strong engines allow more.
+- The player can swap to any dropped piece that can be steered. A booster with legs lands itself when nobody flies it, and the rocket goes on to orbit when the player leaves it.
 - A rocket needs something aboard to steer it, like a guidance unit. Without one it goes where it points.
 - The parts come from Matt's list. Solar panels, batteries, heat shields, capsules and docking gear come in when power, heat, crew and docking do something.
 
@@ -110,9 +112,9 @@ What's decided. When a decision changes, replace it here instead of adding to it
 ## Flight screen
 
 - It's laid out like SpaceX's launch webcasts: engines, speed and height in the bottom corners, and a clock under a half-circle timeline between them. The colors and fonts are the game's own.
-- The booster is on the left and the second stage on the right. The one the player is flying has its name in mustard. A rocket from the VAB has its highest and lowest point on the right.
-- Engines are drawn where they are on the rocket, seen from below. Filled means burning, a bright ring means ready, and the ring around them all is the throttle.
-- Mustard is for what the pilot has to act on: vertical speed, how high the path goes, how far the booster would miss by, when to start the landing burn, and propellant to leave in.
+- The booster is on the left and the second stage on the right. The one the player is flying has its name in mustard. A rocket from the VAB has its highest and lowest point on the right, until a booster comes home on the left.
+- Engines are drawn where they are on the rocket, seen from below. Filled means burning, a bright ring means ready. The ring around them all is the propellant left, and the lever beside it is the throttle.
+- Mustard is for what the pilot has to act on: the throttle, vertical speed, how high the path goes, how far the booster would miss by, when to start the landing burn, and propellant to leave in.
 - The timeline comes from the autopilot flying the same rocket in the background. When the player is late, everything still to come moves back. Nobody knows when the player will fire a VAB rocket's stages, so those wait at even distances.
 - Names on the timeline never overlap. The less important one hides.
 - Speeds are in km/h, like the webcasts.
@@ -145,6 +147,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.9` | Smoke that's cheaper to draw |
 | `0.6.0-alpha.10` | Water deluge, flame trench, countdown and a landing pad |
 | `0.6.0-alpha.11` | A mid-size launcher, 4.6 m wide, with a nose that opens and stays on |
+| `0.6.0-alpha.12` | An assist, an air marker and swapping to dropped boosters, for rockets from the VAB |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

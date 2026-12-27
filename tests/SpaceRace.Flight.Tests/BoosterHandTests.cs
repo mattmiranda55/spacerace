@@ -59,7 +59,7 @@ public class BoosterHandTests
             var pilot = new BoosterHandPilot(Pad) { Climb = 0 };
             while (f.State.Phase == FlightPhase.Flying)
             {
-                if (f.FootAltitude < BoosterHandPilot.BurnHeight(f) * 1.1) pilot.Climb = 1;
+                if (f.FootAltitude < pilot.BurnHeight(f) * 1.1) pilot.Climb = 1;
                 if (f.State.Time >= next)
                 {
                     next = f.State.Time + every;
@@ -102,7 +102,7 @@ public class BoosterHandTests
         pilot.LandingAssist = true;
         while (f.State.Phase == FlightPhase.Flying)
         {
-            if (f.FootAltitude < BoosterHandPilot.BurnHeight(f) * 1.1) pilot.Climb = 1;
+            if (f.FootAltitude < pilot.BurnHeight(f) * 1.1) pilot.Climb = 1;
             f.Step(pilot);
         }
         Landed(f);
