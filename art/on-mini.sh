@@ -14,8 +14,8 @@ free=$(far 'memory_pressure -Q' | sed -n 's/.*percentage: \([0-9]*\)%.*/\1/p') |
 here=$(/Applications/Blender.app/Contents/MacOS/Blender --version | head -1); there=$(far "$BLENDER --version" | head -1)
 [ "$here" = "$there" ] || { echo "This Mac has $here and the mini has $there. Match them first."; exit 1; }
 
-far "mkdir -p $WORK/art $WORK/out $WORK/game/Assets/Art $WORK/game/Assets/Menus/Fonts"
-for part in art game/Assets/Art game/Assets/Menus/Fonts; do rsync -a --delete "$part/" "mini:$WORK/$part/"; done
+far "mkdir -p $WORK/art $WORK/data $WORK/out $WORK/game/Assets/Art $WORK/game/Assets/Menus/Fonts"
+for part in art data game/Assets/Art game/Assets/Menus/Fonts; do rsync -a --delete "$part/" "mini:$WORK/$part/"; done
 
 run="ROOT = '$WORK/'; ${SET:-}"
 for script in "$@"; do run="$run
