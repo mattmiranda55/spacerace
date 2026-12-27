@@ -8,6 +8,7 @@ namespace SpaceRace.Flight
         public readonly BuiltLaunch Launch;
         /// <summary>The rocket first, then its pieces.</summary>
         private readonly List<(Placement before, Placement after)> _steps = new List<(Placement, Placement)>();
+        private CatchTower.Pose _armsBefore, _armsAfter;
         private double _left;
 
         public BuiltClock(BuiltLaunch launch)
@@ -15,6 +16,7 @@ namespace SpaceRace.Flight
             Launch = launch;
             Placement now = Placement.Of(launch.Rocket);
             _steps.Add((now, now));
+            _armsBefore = _armsAfter = launch.Tower.Now;
         }
 
         public Placement Of(int rocket)
@@ -24,6 +26,9 @@ namespace SpaceRace.Flight
             return Placement.Blend(before, after, _left / Flight.StepLength);
         }
 
+        /// <summary>The tower's arms.</summary>
+        public CatchTower.Pose Arms => CatchTower.Pose.Blend(_armsBefore, _armsAfter, _left / Flight.StepLength);
+
         public void Advance(double seconds)
         {
             _left += seconds;
@@ -32,6 +37,7 @@ namespace SpaceRace.Flight
                 _left -= Flight.StepLength;
                 Placement whole = _steps[0].after;
                 Launch.Step();
+                (_armsBefore, _armsAfter) = (_armsAfter, Launch.Tower.Now);
                 _steps[0] = (whole, Placement.Carried(Launch.Rocket, Launch.Time));
                 for (int i = 0; i < Launch.Pieces.Count; i++)
                 {

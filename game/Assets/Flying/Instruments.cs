@@ -18,7 +18,7 @@ namespace SpaceRace.Flying
             if (flight.State.Phase == FlightPhase.Flying) return null;
             FlightEvent last = flight.Events.LastOrDefault(e => e.Kind == FlightEventKind.Landed || e.Kind == FlightEventKind.Crashed);
             var (down, drift, tilt) = flight.Touch;
-            if (last.Kind == FlightEventKind.Landed) return FormattableString.Invariant($"Landed at {Hour(down)} km/h.");
+            if (last.Kind == FlightEventKind.Landed) return FormattableString.Invariant($"{(flight.State.Caught ? "Caught" : "Landed")} at {Hour(down)} km/h.");
             if (last.Kind != FlightEventKind.Crashed) return null;
             LegSpec? legs = flight.Legs;
             if (legs == null) return FormattableString.Invariant($"Crashed at {Hour(Math.Sqrt(down * down + drift * drift))} km/h.");

@@ -17,6 +17,7 @@ namespace SpaceRace.Flight
         /// <summary>Where each piece comes down. Null if it can't land.</summary>
         private readonly List<GroundSite?> _spots = new List<GroundSite?>();
         private readonly GroundSite _landing;
+        private int _forTower;
         private int _landings;
 
         public double Time { get; private set; }
@@ -25,12 +26,16 @@ namespace SpaceRace.Flight
         /// <summary>Where the rocket stood.</summary>
         public readonly LaunchPad Pad;
 
+        /// <summary>Catches the first piece that has pins and no legs.</summary>
+        public readonly CatchTower Tower;
+
         /// <param name="landing">Where the first booster comes back to.</param>
         public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite landing, bool assist = true, bool landingAssist = true)
         {
             Pad = LaunchPad.For(rocket);
             Rocket = new BuiltFlight(rocket, body, Pad.Site);
             _landing = landing;
+            Tower = new CatchTower(body);
             RocketAssist = assist;
             LandingAssist = landingAssist;
             Hands = NewHands();
@@ -96,12 +101,14 @@ namespace SpaceRace.Flight
                 StepOne(craft);
                 Of(craft).FeelExhaust(Rocket);
             }
+            Tower.Step(_forTower > 0 ? Of(_forTower) : null);
             Time += Flight.StepLength;
         }
 
         private void StepOne(int craft)
         {
             BuiltFlight flight = Of(craft);
+            if (craft == _forTower && craft > 0) flight.State.SideTarget = CelestialBody.East(flight.State.Position);
             if (craft == Flown)
             {
                 flight.Step(Hands);
@@ -111,7 +118,12 @@ namespace SpaceRace.Flight
             if (_pilots[craft] == null && flight.Guided && !flight.Parting)
             {
                 if (craft == 0) _pilots[craft] = new Careful(OrbitPilot.ForBuilt(OrbitAltitude));
-                else if (SpotOf(craft) is GroundSite spot) _pilots[craft] = new Careful(new BoosterPilot(spot));
+                else if (SpotOf(craft) is GroundSite spot)
+                {
+                    var home = new BoosterPilot(spot);
+                    // Its open panels make the air turn it engines first, which is the way it has to go.
+                    _pilots[craft] = flight.ForTower ? home : (IPilot)new Careful(home);
+                }
             }
             flight.Step(_pilots[craft]);
         }
@@ -121,8 +133,15 @@ namespace SpaceRace.Flight
         {
             while (_spots.Count < Pieces.Count)
             {
-                bool lands = Pieces[_spots.Count].CanLand;
-                _spots.Add(lands ? new GroundSite(_landing.Latitude + SpotsApart * _landings++ / Rocket.Body.Radius, _landing.Longitude) : (GroundSite?)null);
+                BuiltFlight piece = Pieces[_spots.Count];
+                bool lands = piece.CanLand;
+                if (_forTower == 0 && piece.CanBeCaught)
+                {
+                    piece.ForTower = true;
+                    _spots.Add(LaunchPad.Raised.Site);
+                    _forTower = _spots.Count;
+                }
+                else _spots.Add(lands ? new GroundSite(_landing.Latitude + SpotsApart * _landings++ / Rocket.Body.Radius, _landing.Longitude) : (GroundSite?)null);
                 _pilots.Add(null);
             }
         }

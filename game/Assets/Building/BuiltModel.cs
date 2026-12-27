@@ -93,6 +93,8 @@ namespace SpaceRace.Building
         public BuiltView(BuiltClock clock, FlyingModel[] models, Scenery scenery) : base(scenery, models) { _clock = clock; }
 
         public override LaunchPad StartedFrom => _clock.Launch.Pad;
+        protected override CatchTower.Pose Arms => _clock.Arms;
+        protected override bool BackOnPad => _clock.Launch.Tower.SetDown;
 
         /// <summary>Fixed legs stand where the posts would be.</summary>
         protected override bool HeldByPad

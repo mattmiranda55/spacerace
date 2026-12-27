@@ -20,7 +20,7 @@ namespace SpaceRace.Flight
         public double Height(Flight flight)
         {
             double few = Falling.BurnHeight(flight);
-            AllFirst |= flight.Engine != null && flight.Altitude < Low && few > Long && flight.FootAltitude < few * 1.1;
+            AllFirst |= flight.Engine != null && flight.Altitude < Low && few > Long && flight.HeightLeft < few * 1.1;
             return AllFirst ? Falling.BurnHeight(flight, false) + ToSpare : few;
         }
     }

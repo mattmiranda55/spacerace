@@ -35,10 +35,16 @@ namespace SpaceRace.Flight
         public double Throttle = 1;
         /// <summary>Where the pilot wants the nose, in world axes. Zero leaves the rocket alone.</summary>
         public Vec3d NoseTarget;
+        /// <summary>Where the pilot wants the rocket's own x to point, or its other end, in world axes. Zero lets it face any way.</summary>
+        public Vec3d SideTarget;
         /// <summary>Where it stands while grounded, turning with the planet.</summary>
         public GroundSite Spot;
         /// <summary>How far it's turned round from facing east while it stands there, in radians.</summary>
         public double Heading;
+        /// <summary>How far it leans while it hangs from a tower's arms: a turn, with south along z and up along y.</summary>
+        internal Vec3d Lean;
+        /// <summary>A tower caught it.</summary>
+        public bool Caught;
 
         /// <summary>When a hot staging ring or a nose that opens like jaws lets go, once it's been set off. Infinite the rest of the time.</summary>
         public double LetsGoAt = double.PositiveInfinity;

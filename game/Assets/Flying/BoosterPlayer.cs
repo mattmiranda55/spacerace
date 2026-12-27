@@ -8,7 +8,10 @@ namespace SpaceRace.Flying
     /// <summary>Picks which keys a player bringing the booster home would hold, going by the readouts.</summary>
     public sealed class BoosterPlayer
     {
+        private readonly GroundSite _pad;
         private bool _burning;
+
+        public BoosterPlayer(GroundSite? pad = null) { _pad = pad ?? GroundSite.LandingPad; }
 
         public Key[] Keys(Flight.Flight f, BoosterHandPilot pilot, double yaw)
         {
@@ -17,10 +20,10 @@ namespace SpaceRace.Flying
             if (!pilot.ComingDown) _burning = want.Length > 2_000;
             else
             {
-                if (!f.State.EngineOn) _burning = f.Altitude < 10_000 && f.FootAltitude < pilot.BurnHeight(f) * 1.1;
+                if (!f.State.EngineOn) _burning = f.Altitude < 10_000 && f.HeightLeft < pilot.BurnHeight(f) * 1.1;
                 if (_burning)
                 {
-                    want = ToPad(f) - f.SurfaceVelocity.Without(up) * 2;
+                    want = ToPad(f, _pad) - f.SurfaceVelocity.Without(up) * 2;
                     close = 4;
                 }
             }
@@ -35,7 +38,7 @@ namespace SpaceRace.Flying
             return keys.ToArray();
         }
 
-        public static Vec3d ToPad(Flight.Flight f) => (f.Body.PointAbove(GroundSite.LandingPad, 0, f.State.Time) - f.State.Position)
+        public static Vec3d ToPad(Flight.Flight f, GroundSite? pad = null) => (f.Body.PointAbove(pad ?? GroundSite.LandingPad, 0, f.State.Time) - f.State.Position)
             .Without(CelestialBody.Up(f.State.Position));
     }
 }

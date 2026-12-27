@@ -45,6 +45,8 @@ namespace SpaceRace.Flight
         public GridFinSpec? GridFin { get; set; }
         public ShellSpec? Shell { get; set; }
         public SkirtSpec? Skirt { get; set; }
+        /// <summary>Two pins that a tower can catch it by, along the part's own x. This is how high their undersides are above its bottom.</summary>
+        public double? CatchPins { get; set; }
 
         /// <summary>The diameter at a height above the bottom.</summary>
         public double WidthAt(double height)

@@ -63,7 +63,7 @@ namespace SpaceRace.Flying
             _marks.Pad(flight.Body.PointAbove(_pad, 0, now), view);
             if (flight.State.Phase != FlightPhase.Flying) return;
             Predict(flight, now);
-            if (_lands) _marks.Landing(flight.Body.PointAbove(_mark, 0, now), view);
+            if (_lands) _marks.Landing(flight.Body.PointAbove(_mark, _pad.Height, now), view);
         }
 
         /// <summary>Puts it on its side of the overlay. The mark on the dial is the height to start the landing burn.</summary>
@@ -73,7 +73,8 @@ namespace SpaceRace.Flying
             bool flown = pilot != null, flying = flight.State.Phase == FlightPhase.Flying;
             _burnHeight = flown && flying && flight.Altitude < BurnHeightBelow ? pilot!.BurnHeight(flight) : 0;
             panel.Show(flight, "BOOSTER", tag, flown);
-            panel.Mark(flight, _burnHeight > 0 && !flight.State.EngineOn ? _burnHeight : (double?)null);
+            // The dial counts from the ground, but a tower's arms are higher up.
+            panel.Mark(flight, _burnHeight > 0 && !flight.State.EngineOn ? _burnHeight + flight.FootAltitude - flight.HeightLeft : (double?)null);
             panel.HeightFoot(null, null, flown && flying && _lands ? _miss : flying ? (double?)null : FromPad(flight));
             var (left, full) = flight is BuiltFlight built ? built.Supply : (flight.State.Propellant[0], flight.Rocket.Stages[0].Propellant);
             panel.Fuel(left / full, null);
@@ -83,6 +84,7 @@ namespace SpaceRace.Flying
         public string? Outcome(Flight.Flight flight)
         {
             string? outcome = Instruments.Outcome(flight);
+            if (outcome != null && flight.State.Caught) return outcome;
             string away = $"{Instruments.Distance(FromPad(flight))} from the middle of the pad.";
             return outcome == null ? null : flight.State.Phase == FlightPhase.Crashed ? $"{outcome} {away}" : $"{outcome.TrimEnd('.')}, {away}";
         }
@@ -101,11 +103,11 @@ namespace SpaceRace.Flying
             if (!pilot.ComingDown)
                 return _miss > 2_500 ? $"Hold {burn} to burn back until the yellow cross reaches the pad."
                     : flight.State.EngineOn ? $"Let go of {burn}." : $"Hold {faster} to go faster.";
-            if (flight.State.EngineOn) return $"Keep holding {burn}. Steer onto the pad.";
+            if (flight.State.EngineOn) return $"Keep holding {burn}. Steer {(flight is BuiltFlight { ForTower: true } ? "between the arms" : "onto the pad")}.";
             if (double.IsInfinity(_burnHeight)) return "Too heavy to stop.";
             if (flight.Altitude > LongFallAbove) return $"Hold {faster} to go faster.";
-            if (flight.Altitude > BurnHeightBelow || flight.FootAltitude > _burnHeight * 1.3) return "Steer the yellow cross onto the pad. Look down to see them both.";
-            return flight.FootAltitude > _burnHeight * 1.1 ? $"Get ready to hold {burn}." : $"Hold {burn} now.";
+            if (flight.Altitude > BurnHeightBelow || flight.HeightLeft > _burnHeight * 1.3) return "Steer the yellow cross onto the pad. Look down to see them both.";
+            return flight.HeightLeft > _burnHeight * 1.1 ? $"Get ready to hold {burn}." : $"Hold {burn} now.";
         }
     }
 }

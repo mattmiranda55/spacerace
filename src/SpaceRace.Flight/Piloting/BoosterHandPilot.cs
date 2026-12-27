@@ -13,6 +13,8 @@ namespace SpaceRace.Flight
         /// <summary>Close enough to the pad that the way home stops being a clear direction, in meters.</summary>
         private const double Close = 5_000;
         private const double DriftSpeed = 15;
+        /// <summary>Meters from a tower that it lines itself up from.</summary>
+        private const double HelpsWithin = 40;
 
         private readonly GroundSite _pad;
         private readonly LandingBurn _burn = new LandingBurn();
@@ -44,7 +46,9 @@ namespace SpaceRace.Flight
                 return;
             }
             LetGoOfNose();
-            flight.PutGridFinsOut();
+            // Brake panels are in the way while it burns.
+            if (Falling.ForTower(flight) && flight.State.EngineOn) flight.FoldGridFins();
+            else flight.PutGridFinsOut();
             if (startsDown) flight.CutOff();
             if (!ComingDown) TurnBack(flight);
             else if (Climb > 0) Land(flight);
@@ -62,7 +66,7 @@ namespace SpaceRace.Flight
             }
             Vec3d miss = Miss(flight);
             if (miss.Length > Close || _home.LengthSquared == 0) _home = miss.Without(CelestialBody.Up(s.Position)).Normalized;
-            s.NoseTarget = _home + Stick(flight) * Math.Tan(HomeLean);
+            Falling.BurnTo(flight, _home + Stick(flight) * Math.Tan(HomeLean));
             if (Climb <= 0)
             {
                 flight.CutOff();
@@ -70,7 +74,7 @@ namespace SpaceRace.Flight
             }
             // Gentler as the pad gets close, so there's time to let go.
             s.LandingEngines = miss.Length < Close;
-            s.Throttle = miss.Length / 20_000;
+            s.Throttle = miss.Length / Falling.EasesFrom(flight);
             // Lit only once it's pointing the right way.
             if (s.EngineOn || Vec3d.Angle(flight.Nose, s.NoseTarget) < 15 * Constants.Degree) flight.Ignite();
         }
@@ -81,8 +85,8 @@ namespace SpaceRace.Flight
             flight.State.LandingEngines = true;
             Vec3d stick = Stick(flight);
             // Far more than it can do, so it leans as far as the stick is pushed.
-            Falling.Push(flight, stick * 1000, FallLean * stick.Length);
-            if (flight.FootAltitude < BurnHeight(flight)) flight.UnfoldLegs();
+            Falling.Push(flight, stick * 1000, (Falling.ForTower(flight) ? Falling.TowerLean : FallLean) * stick.Length);
+            if (flight.HeightLeft < BurnHeight(flight)) flight.UnfoldLegs();
         }
 
         private void Land(Flight flight)
@@ -90,10 +94,13 @@ namespace SpaceRace.Flight
             if (!flight.State.EngineOn) flight.State.LandingEngines = !_burn.AllFirst;
             flight.Ignite();
             flight.UnfoldLegs();
-            double foot = Math.Max(flight.FootAltitude, 0), turn = Falling.TurnTime(flight);
+            double foot = Math.Max(flight.HeightLeft, 0), turn = Falling.TurnTime(flight);
             // Squared, because a stick that is all or nothing sets a long rocket swaying.
             Vec3d wanted = Stick(flight) * Math.Min(DriftSpeed / turn, foot * 0.2 / (turn * turn));
-            Falling.Accelerate(flight, (wanted - Falling.DriftSoon(flight)) * (0.7 / (turn * turn)), LandingLean);
+            Vec3d drift = Falling.DriftSoon(flight), toPad = Falling.ToPad(flight, _pad);
+            // A tower's arms only reach a little way, so close to them it lines itself up while the stick is let go.
+            bool helps = Falling.ForTower(flight) && wanted.LengthSquared == 0 && toPad.Length < HelpsWithin;
+            Falling.Accelerate(flight, helps ? Falling.Settle(toPad, drift, foot, turn) : (wanted - drift) * (0.7 / (turn * turn)), LandingLean);
             Falling.Brake(flight);
         }
     }

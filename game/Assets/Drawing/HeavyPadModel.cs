@@ -21,8 +21,8 @@ namespace SpaceRace.Drawing
         private const float FuelReaches = -10.1f, FuelSwings = 105;
         /// <summary>Seconds.</summary>
         private const double ClampTime = 0.45, FuelTime = 2.6;
-        /// <summary>Where the catch arms hinge, how far each stands from the middle, and how high they wait, swung out of the way.</summary>
-        private const float Pivot = 16, Apart = 6, Waiting = 72, SwungOut = 66;
+        /// <summary>Where the catch arms hinge, and how far each stands from the middle.</summary>
+        private const float Pivot = (float)CatchTower.Hinge, Apart = 6;
         /// <summary>The rams that swing them, from the carriage to the arm, and the cables that lift the carriage.</summary>
         private static readonly Vector3 RamSeat = new Vector3(16.9f, 1.3f, -3.2f), RamEye = new Vector3(-4.5f, -0.1f, -3.2f);
         private const float CablesAt = 17.7f, CablesFrom = 3.6f, CablesTo = 99;
@@ -34,7 +34,10 @@ namespace SpaceRace.Drawing
         private readonly Transform _model;
         private readonly Transform[] _clamps = new Transform[Clamps];
         private readonly Transform _fuelArm;
-        private double _since;
+        private Transform _carriage = null!;
+        private readonly Transform[] _arms = new Transform[2], _rams = new Transform[2], _rods = new Transform[2], _cables = new Transform[Cables.Length];
+        /// <summary>Seconds since the rocket left, and since a booster was put back.</summary>
+        private double _since, _back;
 
         public HeavyPadModel(CelestialBody body, Paints paints)
         {
@@ -48,6 +51,7 @@ namespace SpaceRace.Drawing
             _fuelArm = Child("Fuel arm");
             _fuelArm.localPosition = Place(FuelHinge);
             HangArms();
+            Swing(CatchTower.Waiting);
             Settle(false);
         }
 
@@ -60,37 +64,46 @@ namespace SpaceRace.Drawing
         private static Vector3 Place(Vector3 blender) => new Vector3(-blender.x, blender.z, -blender.y);
         private static Quaternion Turned(float degrees) => Quaternion.Euler(0, -degrees, 0);
 
-        /// <summary>Puts the carriage and the catch arms where they wait during a launch.</summary>
+        /// <summary>Finds what the carriage, the arms and the cables are made of. The first arm is the one to the east.</summary>
         private void HangArms()
         {
-            var up = new Vector3(0, 0, Waiting);
-            Child("Carriage").localPosition = Place(up);
+            _carriage = Child("Carriage");
             Transform arm = Child("Catch arm"), ram = Child("Swing ram"), rod = Child("Swing rod"), cable = Child("Lift cable");
-            foreach (int side in new[] { -1, 1 })
+            for (int i = 0; i < 2; i++) (_arms[i], _rams[i], _rods[i]) = (Copy(arm, i), Copy(ram, i), Copy(rod, i));
+            for (int i = 0; i < Cables.Length; i++) _cables[i] = Copy(cable, i);
+
+            Transform Copy(Transform of, int which) => which == 0 ? of : UnityEngine.Object.Instantiate(of, _model);
+        }
+
+        /// <summary>Puts the carriage and the catch arms somewhere.</summary>
+        public void Swing(CatchTower.Pose pose)
+        {
+            var up = new Vector3(0, 0, (float)pose.Rail + Ground);
+            _carriage.localPosition = Place(up);
+            for (int i = 0; i < 2; i++)
             {
-                float open = -side * SwungOut * Mathf.Deg2Rad;
+                int side = i == 0 ? -1 : 1;
+                float open = -side * (float)(i == 0 ? pose.East : pose.West) * Mathf.Deg2Rad;
                 Vector3 seat = up + new Vector3(RamSeat.x, side * RamSeat.y, RamSeat.z);
                 Vector3 hinge = up + new Vector3(Pivot, side * Apart, 0), reach = new Vector3(RamEye.x, side * RamEye.y, RamEye.z);
                 Vector3 eye = hinge + new Vector3(reach.x * Mathf.Cos(open) - reach.y * Mathf.Sin(open), reach.x * Mathf.Sin(open) + reach.y * Mathf.Cos(open), reach.z);
                 Quaternion along = Turned(Mathf.Atan2(eye.y - seat.y, eye.x - seat.x) * Mathf.Rad2Deg);
-                Copy(arm, side).SetLocalPositionAndRotation(Place(hinge), Turned(open * Mathf.Rad2Deg));
-                Copy(ram, side).SetLocalPositionAndRotation(Place(seat), along);
-                Copy(rod, side).SetLocalPositionAndRotation(Place(eye), along);
+                _arms[i].SetLocalPositionAndRotation(Place(hinge), Turned(open * Mathf.Rad2Deg));
+                _rams[i].SetLocalPositionAndRotation(Place(seat), along);
+                _rods[i].SetLocalPositionAndRotation(Place(eye), along);
             }
             for (int i = 0; i < Cables.Length; i++)
             {
-                Transform one = Copy(cable, i == 0 ? 1 : -1);
-                one.localPosition = Place(up + new Vector3(CablesAt, Cables[i], CablesFrom));
-                one.localScale = new Vector3(1, CablesTo - Waiting - CablesFrom, 1);
+                _cables[i].localPosition = Place(up + new Vector3(CablesAt, Cables[i], CablesFrom));
+                _cables[i].localScale = new Vector3(1, CablesTo - up.z - CablesFrom, 1);
             }
-
-            Transform Copy(Transform of, int which) => which > 0 ? of : UnityEngine.Object.Instantiate(of, _model);
         }
 
         /// <summary>Puts everything that moves straight where it belongs.</summary>
         public void Settle(bool held)
         {
             _since = held ? 0 : FuelTime;
+            _back = 0;
             Pose();
         }
 
@@ -102,9 +115,17 @@ namespace SpaceRace.Drawing
             Pose();
         }
 
+        /// <summary>Closes the clamps on a booster that has been put back, a little more each frame.</summary>
+        public void Hold(double seconds)
+        {
+            if (_back >= ClampTime) return;
+            _back += seconds;
+            Pose();
+        }
+
         private void Pose()
         {
-            float open = Mathf.SmoothStep(0, 1, (float)(_since / ClampTime)), away = Mathf.SmoothStep(0, 1, (float)(_since / FuelTime));
+            float open = Mathf.SmoothStep(0, 1, (float)(_since / ClampTime)) * (1 - Mathf.SmoothStep(0, 1, (float)(_back / ClampTime))), away = Mathf.SmoothStep(0, 1, (float)(_since / FuelTime));
             for (int i = 0; i < Clamps; i++)
             {
                 float turn = 360f / Clamps * (i + 0.5f), radians = turn * Mathf.Deg2Rad;

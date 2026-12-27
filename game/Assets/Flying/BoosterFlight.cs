@@ -91,7 +91,10 @@ namespace SpaceRace.Flying
         {
             if (keys.Pressed(Act.Engines)) booster.State.LandingEngines = !booster.State.LandingEngines;
             if (keys.Pressed(Act.Legs)) booster.UnfoldLegs();
-            if (keys.Pressed(Act.Fins)) booster.PutGridFinsOut();
+            if (!keys.Pressed(Act.Fins)) return;
+            // Brake panels are in the way of a burn, so they fold again.
+            if (booster is BuiltFlight { ForTower: true } && booster.State.GridFinsOut) booster.FoldGridFins();
+            else booster.PutGridFinsOut();
         }
 
         protected override void DrawMarks() => _panel.DrawMarks(View);

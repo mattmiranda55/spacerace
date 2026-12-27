@@ -31,6 +31,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Hot staging is for the heavy lifter, and for small rockets with the ring from the VAB. The upper engine lights inside an open ring while the booster still burns low, and a second later its exhaust pushes the booster away. A second press lets go sooner.
 - Landing steers by how long the rocket takes to turn. A long booster answers later, so both the autopilot and the assist correct it more slowly and get it slow higher up.
 - The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
+- A booster with pins and no legs goes to the red tower. The arms work by themselves: they close for one that's coming down slowly in their reach, and open again if it strays. They follow it up to 2.5 m to either side, so the last meters don't have to be perfect. The limits are in `CatchTower.cs`.
+- Brake panels fold for every burn, because the air on them is stronger than the engines can steer against.
 - Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs, 8 for folding ones, which have to be down), 3 m/s sideways, 10 degrees of tilt.
 
 ## The loop
@@ -97,7 +99,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - It's always late afternoon under the camera, all the way round the planet. The sky, its light and the haze are worked out from the camera's height, so the air turns bluer on the way up and black with stars in space.
 - The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
 - The first launch pad works like a Falcon 9's. Two stacks beside the rocket pour water onto the pad from the start of the countdown, and a trench carries the exhaust out of one side as a white cloud. The trench's and stacks' places are written down twice, in `LaunchPad.cs` and `art/outer-banks/scene.py`, so change both.
-- The heavy lifter has a pad of its own, 260 m south of the first, with a sloped base and a red tower. It rests in a hole with its skirt on eight clamps, a ring of nozzles sprays water in under the engines, and a tunnel lets the fire out toward the sea and inland. `art/outer-banks/heavy_pad.py` is a lighter copy of the approved look in `art/tower`, and `LaunchPad.cs` and `HeavyPadModel.cs` have the same sizes, so a change goes into all of them.
+- The heavy lifter has a pad of its own, 260 m south of the first, with a sloped base and a red tower. It rests in a hole with its skirt on eight clamps, a ring of nozzles sprays water in under the engines, and a tunnel lets the fire out toward the sea and inland. `art/outer-banks/heavy_pad.py` is a lighter copy of the approved look in `art/tower`, and `LaunchPad.cs` and `HeavyPadModel.cs` have the same sizes, so a change goes into all of them. `CatchTower.cs` has the arms' sizes too.
 - A rocket from the VAB uses the raised pad when its base is wider than 10 m and nothing beside it reaches lower than the pad's deck. Everything else uses the first pad.
 - The simulation's ground is flat except on the raised pad. A `GroundSite` can have a height, and `LaunchPad.GroundUnder` says how high the ground is under a point. The towers and buildings aren't solid.
 - Smoke, flames, water and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn. Big puffs in front of each other are the most expensive thing on screen, so use few thick ones.
@@ -159,6 +161,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.14` | Small stages move apart before the upper engine lights, and Practice parts rockets like the VAB does |
 | `0.6.0-alpha.15` | The heavy lifter, 101.6 m tall with sixteen engines, flying and hot staging |
 | `0.6.0-alpha.16` | The heavy lifter's raised pad and red tower |
+| `0.6.0-alpha.17` | The tower catches the heavy lifter's booster |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

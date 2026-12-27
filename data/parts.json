@@ -66,11 +66,11 @@
     { "id": "satellite_stack_46", "name": "Stack of 70 satellites", "kind": "satellite", "diameter": 4.6, "length": 7.9, "mass": 8000, "price": 350000, "thrusterTorque": 2000 },
 
     { "id": "cluster_sl_96", "name": "Heavy sixteen-engine cluster", "kind": "engine", "diameter": 14.34, "length": 6.8, "shape": [[0, 14.34], [3.4, 14.34], [6.8, 14.06]], "mass": 14000, "price": 900000,
-      "engine": { "thrust": 8800000, "ratedAt": "seaLevel", "ispSeaLevel": 285, "ispVacuum": 311, "minThrottle": 0.3, "gimbal": 6, "engines": 16, "landingEngines": 6, "mouth": 1.24,
+      "engine": { "thrust": 8800000, "ratedAt": "seaLevel", "ispSeaLevel": 285, "ispVacuum": 311, "minThrottle": 0.2, "gimbal": 6, "engines": 16, "landingEngines": 6, "mouth": 1.24,
         "rings": [ { "count": 1, "out": 0 }, { "count": 5, "out": 2.7 }, { "count": 10, "out": 5.4 } ] } },
     { "id": "tank_booster_96", "name": "Heavy booster tank", "kind": "tank", "diameter": 14.06, "length": 29.6, "shape": [[0, 14.06], [29.6, 11]], "mass": 30000, "price": 180000, "propellant": 337000 },
     { "id": "tank_shoulder_96", "name": "Heavy shoulder tank", "kind": "tank", "diameter": 11, "length": 9, "shape": [[0, 11], [9, 10.24]], "mass": 7000, "price": 50000, "propellant": 73000 },
-    { "id": "booster_head_96", "name": "Heavy booster head", "kind": "guidance", "diameter": 10.24, "length": 12.72, "shape": [[0, 10.24], [12, 9.6], [12.72, 9.6]], "mass": 9000, "price": 160000, "thrusterTorque": 500000,
+    { "id": "booster_head_96", "name": "Heavy booster head", "kind": "guidance", "diameter": 10.24, "length": 12.72, "shape": [[0, 10.24], [12, 9.6], [12.72, 9.6]], "mass": 9000, "catchPins": 11.04, "price": 160000, "thrusterTorque": 3000000,
       "gridFin": { "area": 180, "slope": 3, "maxAngle": 12, "dragArea": 170, "petals": { "count": 4, "turn": 45, "hinge": 2.6, "opens": 52 } } },
     { "id": "hot_ring_96", "name": "Heavy hot staging ring", "kind": "decoupler", "hotStaging": true, "diameter": 9.6, "length": 3.28, "mass": 6000, "price": 60000 },
     { "id": "engine_vac_96", "name": "Heavy ship engines", "kind": "engine", "diameter": 9.6, "length": 5.8, "mass": 8000, "price": 240000, "propellant": 15000,

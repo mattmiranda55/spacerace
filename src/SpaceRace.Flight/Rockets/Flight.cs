@@ -99,6 +99,9 @@ namespace SpaceRace.Flight
             }
         }
 
+        /// <summary>How far it still has to go down: to the ground, or to the arms that are going to catch it.</summary>
+        public virtual double HeightLeft => FootAltitude;
+
         /// <summary>The first point to touch the ground, in the world.</summary>
         private protected virtual Vec3d LowestPoint => PointAt(StandsAt);
         /// <summary>The height on the rocket that's level with the ground when it stands.</summary>
@@ -241,10 +244,21 @@ namespace SpaceRace.Flight
 
         public void PutGridFinsOut()
         {
-            if (_state.GridFinsOut || _state.Phase == FlightPhase.Crashed) return;
+            if (_state.GridFinsOut || _finsKeptIn || _state.Phase != FlightPhase.Flying && _state.Phase != FlightPhase.Grounded) return;
             _state.GridFinsOut = true;
             Record(FlightEventKind.GridFinsOut);
         }
+
+        private bool _finsKeptIn;
+
+        /// <summary>Folds them, and keeps them folded, while there's something they would hit.</summary>
+        internal void KeepFinsIn(bool keep)
+        {
+            _finsKeptIn = keep;
+            if (keep) FoldGridFins();
+        }
+
+        public void FoldGridFins() => _state.GridFinsOut = false;
 
         public void UnfoldLegs()
         {
@@ -524,14 +538,18 @@ namespace SpaceRace.Flight
         private protected void StandOnGround()
         {
             Vec3d ground = Body.PointAbove(_state.Spot, 0, _state.Time);
-            _state.Attitude = (CelestialBody.Upright(ground) * Quatd.FromAxisAngle(Vec3d.UnitY, _state.Heading)).Normalized;
+            Quatd lean = _state.Lean.LengthSquared == 0 ? Quatd.Identity : Quatd.FromAxisAngle(_state.Lean.Normalized, _state.Lean.Length);
+            _state.Attitude = (CelestialBody.Upright(ground) * lean * Quatd.FromAxisAngle(Vec3d.UnitY, _state.Heading)).Normalized;
             _state.Position = ground + _state.Attitude.Rotate(Mass.Balance - new Vec3d(0, StandsAt, 0));
             _state.Velocity = Body.GroundVelocity(_state.Position);
             _state.TurnRate = _state.Attitude.InverseRotate(Body.Spin);
         }
 
         /// <summary>How it last met the ground, in m/s and radians.</summary>
-        public (double down, double drift, double tilt) Touch { get; private set; }
+        public (double down, double drift, double tilt) Touch { get; private protected set; }
+
+        private protected string HowItTouched => FormattableString.Invariant(
+            $"{Touch.down:F1} m/s down, {Touch.drift:F1} m/s sideways, {Touch.tilt / Constants.Degree:F1} deg tilt");
 
         private void CheckGround()
         {
@@ -545,8 +563,7 @@ namespace SpaceRace.Flight
             double tilt = Vec3d.Angle(Nose, up);
             LegSpec? legs = Legs;
             Touch = (down, drift, tilt);
-            string how = (legs != null && !LegsDown ? "legs not down, " : "") + FormattableString.Invariant(
-                $"{down:F1} m/s down, {drift:F1} m/s sideways, {tilt / Constants.Degree:F1} deg tilt");
+            string how = (legs != null && !LegsDown ? "legs not down, " : "") + HowItTouched;
             _state.EngineOn = false;
             bool safe = legs != null && LegsDown && down <= legs.MaxDescentSpeed && drift <= MaxLandingDrift && tilt <= MaxLandingTilt;
             if (!safe)

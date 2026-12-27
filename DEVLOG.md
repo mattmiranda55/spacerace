@@ -341,3 +341,15 @@ The two catch arms wait on the tower and don't move yet. Catching the booster co
 ![On the raised pad](devlog/0.6.0-alpha.16-pad.jpg)
 ![Water in under the engines](devlog/0.6.0-alpha.16-water.jpg)
 ![Fire out of both ends of the tunnel](devlog/0.6.0-alpha.16-fire.jpg)
+
+## 0.6.0-alpha.17: the tower catches the booster (2026-12-27)
+
+The heavy lifter's booster comes home. It turns round after staging, burns back, falls engines first on its brake panels and slows to a walk between the open arms. They close under its two pins, it settles and swings a little, and the carriage lowers it into the clamps it left from.
+
+Getting it to within a meter or two took most of the work. The brake panels turned out to be so strong that the engines couldn't steer against them, so they fold for every burn. The forecast of where it will come down was always too hopeful, so the burn home now aims 1.5 km past the tower and the fall makes up the rest. In the first tries it steered so gently on the way down that it was still hundreds of meters off at the arms.
+
+By hand it's the same landing assist as before, with a little help over the last 40 m. It needs about a quarter of the booster's propellant left when the stages part, or it runs dry on the way back.
+
+![Coming down between the open arms](devlog/0.6.0-alpha.17-between.jpg)
+![Hanging on its pins](devlog/0.6.0-alpha.17-caught.jpg)
+![Back in its clamps](devlog/0.6.0-alpha.17-back.jpg)

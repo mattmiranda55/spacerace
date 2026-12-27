@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.16`, with the heavy lifter on its own raised pad and red tower, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt flies it and says what to change. Then the tower catches the booster. After those, parachutes, adapters and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.17`, with the red tower catching the heavy lifter's booster, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt flies it and says what to change, the landing assist near the arms most of all. After that, the ship's cargo door and its flight home, then parachutes, adapters and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -106,13 +106,16 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 
 The large rocket is in the game as a stock design, `OR-3`: 101.6 m tall, 581 t, in fourteen kinds of parts that the VAB offers too.
 
-- Fly it from Practice (Whole launch, then Heavy lifter), or open it in the VAB. It isn't under Booster landing, because nothing can catch it yet.
+- Fly it from Practice (Whole launch, then Heavy lifter), or open it in the VAB. It isn't under Booster landing yet, so a catch starts with a whole launch.
 - X lights the sixteen engines. The second X lights the ship inside its ring while the booster's middle six burn low, and a second later the ship lets go.
 - On autopilot, staged with a quarter of the booster's propellant left, it reaches a 100 km orbit.
-- **The booster can't come home yet.** It has no legs, so it's lost. With its four brake panels open (F) it turns engines first by itself and falls straight, at about 100 m/s near the ground. With them shut it comes down tilted.
+- **The tower catches the booster.** It burns back, falls engines first on its brake panels, folds them, and comes down between the open arms at 2 m/s. They close, it settles on its two pins and swings a little, and the carriage lowers it onto its clamps. That works on autopilot, and by hand with the landing assist after a swap (Tab).
+- The booster needs about a quarter of its propellant left when the stages part. In the tests the autopilot was caught with 25 to 45% left and simulated key presses with 27 to 45%. With 23% or less it ran dry on the way.
+- The arms take up to 4 m/s down, 1.5 m/s sideways, 5 degrees of lean and 10 of turn, within 2.5 m to the east or west and 4 m to the north or south. A booster outside that falls past them and crashes.
+- Closer than 40 m to the middle, the assist lines the booster up by itself while the steering keys are let go. Matt hasn't tried it yet. With the assist off, nobody has flown a catch.
 - **It has its own raised pad and red tower,** 260 m south of the first pad on a new road. Water sprays in under the engines from the start of the countdown, and the fire comes out of both ends of the tunnel. Eight clamps let go and the fuel arm swings away as the engines light.
 - The fuel arm only starts to move at ignition. A real one lets go before that.
-- **The catch arms don't work yet.** They wait on the tower, swung out of the way.
+- After a catch the booster just stands there. It can't be fueled or flown again, and the arms can't stack a ship on it.
 - Falling back onto the pad ends on its deck or its slopes. The tower isn't solid, so a rocket can fly through it, and the camera can go inside the pad.
 - The altitude starts at zero on the pad, 12.6 m above the ground, so it jumps by that much when the rocket leaves the space over the pad.
 - A 9.6 m rocket without the big engine cluster, or with something beside it that reaches down to the deck, still launches from the first pad and stands on its engines.
@@ -307,6 +310,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - `0.6.0-alpha.13` was timed on the MacBook Air at 60 Hz, on battery: both kinds of staging, the VAB, its flights, landing a VAB booster, and the medium launcher from the VAB. None had a slow frame. The hopper, the booster scene, the whole launch, the menus and the career loop weren't run again.
 - `0.6.0-alpha.14` was timed on the MacBook Air at 60 Hz, on battery and in front: VAB flights, landing a VAB booster, the medium launcher from the VAB, both special kinds of staging, and the whole launch from Practice. None had a slow frame, except one VAB flight that lost focus and stood still for a second, so that one was run again. The whole launch reached a 99.6 by 99.8 km orbit and landed its booster 2.3 and 3.9 m from the middle of the pad.
 - `0.6.0-alpha.16` was timed on the MacBook Air at 60 Hz, on battery: the heavy lifter, the medium launcher from the VAB, staging, the VAB, its flights, landing a VAB booster, and the whole launch from Practice. None had a slow frame. `-heavypad` is a new 15 s run that only takes pictures of the raised pad. The hopper and the booster scene weren't run again.
+- `0.6.0-alpha.17` was timed on the MacBook Air at 60 Hz, on battery: the catch (`-catch`, new, about 3 minutes), the heavy lifter, the medium launcher from the VAB, staging, the VAB, its flights, landing a VAB booster, the hopper, the booster scene and the whole launch from Practice. The slowest 1% was 16.7 ms everywhere. The hopper and the VAB had 2 slow frames each, up to 70 ms. A second try at those two ran far too slowly to finish, for a reason nobody has found, and was stopped. The menus run passed, and the career loop wasn't run again.
 - A test window that opens fully covered by other windows only gets 3 frames a second from macOS, and the run stops with "Waited 15 s and 45 frames". Run it again.
 - On a 60 Hz screen the launch test takes 5 minutes, so give it 480 s.
 - The career loop test now takes 106 s, because launches load longer.

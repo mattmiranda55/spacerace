@@ -10,6 +10,7 @@ namespace SpaceRace.Flight
     {
         private const double MaxTurnRate = 10 * Constants.Degree;
         private const double AngleGain = 1.5;
+        private const double MaxRollRate = 6 * Constants.Degree, RollGain = 0.5;
         private const double RateGain = 3;
         /// <summary>Seconds the nose stays behind a direction that keeps moving.</summary>
         public const double Lag = 1 / AngleGain;
@@ -31,7 +32,8 @@ namespace SpaceRace.Flight
             // Turn no faster than the parts can stop again.
             double strength = (maxSwing * Math.Abs(engineArm) + maxFins * Math.Abs(finArm) + maxThrusters.pitch) / Math.Max(mass.Inertia.XX, mass.Inertia.ZZ);
             double rate = Math.Min(MaxTurnRate, Math.Min(AngleGain * angle, Math.Sqrt(strength * angle)));
-            Vec3d wanted = mass.Inertia.Times(axis * rate - state.TurnRate) * RateGain - others;
+            double rollRate = RollRate(state, (maxEngineRoll + maxThrusters.roll) / mass.Inertia.YY);
+            Vec3d wanted = mass.Inertia.Times(axis * rate + Vec3d.UnitY * rollRate - state.TurnRate) * RateGain - others;
             var pitch = new Vec3d(wanted.X, 0, wanted.Z);
 
             // The fins are free, then the engine, and the thrusters do what's left.
@@ -41,6 +43,17 @@ namespace SpaceRace.Flight
             double engineRoll = Math.Clamp(wanted.Y, -maxEngineRoll, maxEngineRoll);
             double roll = Math.Clamp(wanted.Y - engineRoll, -maxThrusters.roll, maxThrusters.roll);
             return (swing, fins, new Vec3d(help.X, roll, help.Z), engineRoll);
+        }
+
+        /// <summary>How fast to roll so the rocket's own x lines up with where it's wanted, whichever end is nearer.</summary>
+        private static double RollRate(FlightState state, double strength)
+        {
+            Vec3d side = state.Attitude.InverseRotate(state.SideTarget.Normalized).Without(Vec3d.UnitY);
+            // Nearly along the rocket, it says nothing about which way to roll.
+            if (side.Length < 0.3) return 0;
+            if (side.X < 0) side = -side;
+            double angle = Math.Atan2(-side.Z, side.X), size = Math.Abs(angle);
+            return Math.Sign(angle) * Math.Min(MaxRollRate, Math.Min(RollGain * size, Math.Sqrt(strength * size)));
         }
 
         /// <summary>The sideways push at an arm that does as much of a turning force as it can, which is taken off what's left.</summary>

@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using SpaceRace.Building;
-using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
 using SpaceRace.Measuring;
@@ -68,23 +67,6 @@ namespace SpaceRace.Base
             results.Save(SavePath);
             Debug.Log($"Raised pad {(results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(results.Passed ? 0 : 1);
-        }
-
-        /// <summary>A picture from somewhere round the rocket. It looks at a height above the rocket's engines, in meters, and the turn is in degrees.</summary>
-        private IEnumerator From(string name, double distance, double pitch, double height, double turn)
-        {
-            ChaseCamera chase = Flight!.View.Chase;
-            // The flight moves the camera's middle back every frame, so it's set for as long as the picture takes.
-            void Hold()
-            {
-                chase.Distance = distance;
-                chase.Pitch = pitch;
-                chase.Yaw = turn * Constants.Degree;
-                chase.Focus = height;
-            }
-            for (int i = 0; i < 2; i++) { Hold(); yield return null; }
-            Hold();
-            yield return Picture(name);
         }
     }
 }

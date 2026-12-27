@@ -1,5 +1,6 @@
 using System.Collections;
 using SpaceRace.Building;
+using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
 using SpaceRace.Menus;
@@ -39,6 +40,23 @@ namespace SpaceRace.Base
         protected IEnumerator FlyTo(double time)
         {
             while (Built.Time < time) yield return null;
+        }
+
+        /// <summary>A picture from somewhere round the rocket. It looks at a height above the rocket's engines, in meters, and the turn is in degrees.</summary>
+        protected IEnumerator From(string name, double distance, double pitch, double height, double turn)
+        {
+            ChaseCamera chase = Flight!.View.Chase;
+            // The flight moves the camera's middle back every frame, so it's set for as long as the picture takes.
+            void Aim()
+            {
+                chase.Distance = distance;
+                chase.Pitch = pitch;
+                chase.Yaw = turn * Constants.Degree;
+                chase.Focus = height;
+            }
+            for (int i = 0; i < 2; i++) { Aim(); yield return null; }
+            Aim();
+            yield return Picture(name);
         }
 
         protected static IEnumerator Frames(int count)

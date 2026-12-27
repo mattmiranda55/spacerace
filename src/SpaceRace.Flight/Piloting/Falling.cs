@@ -6,7 +6,7 @@ namespace SpaceRace.Flight
     internal static class Falling
     {
         private const double TouchdownSpeed = 2, FastFall = 20;
-        private const double FallSpeed = 200, RiseSpeed = 50, TooLowToTurnBack = 20_000;
+        private const double FallSpeed = 200, RiseSpeed = 50, TooLowToTurnBack = 20_000, TooLowForTower = 10_000;
         /// <summary>The share of full thrust a landing burn plans on, leaving some to correct with.</summary>
         private const double PlannedThrust = 0.8;
         /// <summary>Meters above the ground by which it should be down to touchdown speed, for each second of turn time. That leaves time to stop drifting.</summary>
@@ -27,6 +27,21 @@ namespace SpaceRace.Flight
         /// </summary>
         public static void Accelerate(Flight flight, Vec3d total, double maxLean) => Lean(flight, total, maxLean, true);
 
+        /// <summary>Meters from home that the burn back starts to ease off. A big booster parts low, and would sink too far first.</summary>
+        public static double EasesFrom(Flight flight) => ForTower(flight) ? 6_000 : 20_000;
+
+        /// <summary>From over where it is to over a spot.</summary>
+        public static Vec3d ToPad(Flight flight, GroundSite pad) =>
+            (flight.Body.PointAbove(pad, 0, flight.State.Time) - flight.State.Position).Without(CelestialBody.Up(flight.State.Position));
+
+        /// <summary>Glides until it's right over a spot and falls straight down from there.</summary>
+        public static void LineUp(Flight flight, Vec3d across, double maxLean)
+        {
+            const double rate = 0.2;
+            Vec3d drift = flight.SurfaceVelocity.Without(CelestialBody.Up(flight.State.Position));
+            Push(flight, across * (rate * rate) - drift * (2 * rate), maxLean);
+        }
+
         /// <summary>Seconds a rocket takes to answer when it leans on its engine. The longer the rocket, the slower.</summary>
         public static double TurnTime(Flight flight)
         {
@@ -43,7 +58,43 @@ namespace SpaceRace.Flight
             return (flight.SurfaceVelocity + push * (TurnTime(flight) / 2)).Without(CelestialBody.Up(flight.State.Position));
         }
 
-        private static double SlowBy(Flight flight) => SlowByPerSecond * TurnTime(flight);
+        /// <summary>
+        /// Meters above a tower's arms by which it should be down to touchdown speed. They only reach a little way to each side, so it
+        /// takes its time to line up.
+        /// </summary>
+        private const double SlowForTower = 28;
+
+        /// <summary>
+        /// Points a booster toward home while it burns back. For a tower it points a little up as well, and never further than its
+        /// engines can hold it against the air.
+        /// </summary>
+        public static void BurnTo(Flight flight, Vec3d home)
+        {
+            FlightState s = flight.State;
+            s.NoseTarget = home;
+            if (!(flight is BuiltFlight { ForTower: true } built)) return;
+            s.NoseTarget = home.Normalized + CelestialBody.Up(s.Position) * Loft(flight);
+            // Once it's moving that way, the air can turn it over like any rocket.
+            if (Vec3d.Dot(flight.SurfaceVelocity.Normalized, home.Normalized) > 0.3) s.NoseTarget = built.WithinReach(s.NoseTarget);
+        }
+
+        /// <summary>Sideways acceleration that puts it over the middle and stops it there, for the last few meters.</summary>
+        public static Vec3d Settle(Vec3d toPad, Vec3d drift, double foot, double turn) =>
+            ((toPad * (0.24 / turn)).ClampedTo(foot * 0.2 / turn) - drift) * (0.64 / turn);
+
+        /// <summary>A tower is going to catch it.</summary>
+        public static bool ForTower(Flight flight) => flight is BuiltFlight { ForTower: true };
+
+        /// <summary>
+        /// How far up to point while burning back to a tower, for each meter toward home. A booster that parted low would
+        /// otherwise fall into thick air on the way, which its open brake panels make a lot of.
+        /// </summary>
+        private static double Loft(Flight flight) => ForTower(flight) ? Math.Clamp((LoftBelow - flight.Altitude) / LoftOver, 0, MostLoft) : 0;
+        private const double LoftBelow = 38_000, LoftOver = 25_000, MostLoft = 0.5;
+        /// <summary>How far it leans on its brake panels to reach a tower.</summary>
+        public const double TowerLean = 18 * Constants.Degree;
+
+        private static double SlowBy(Flight flight) => ForTower(flight) ? SlowForTower : SlowByPerSecond * TurnTime(flight);
 
         private static void Lean(Flight flight, Vec3d across, double maxLean, bool total)
         {
@@ -61,7 +112,7 @@ namespace SpaceRace.Flight
             double grip = thrust - air, weak = 0.2 * (thrust + air) + 1;
             Vec3d lean = across.Without(up) * (now.Mass * grip / (grip * grip + weak * weak));
             Vec3d tilt = rest + lean.ClampedTo(Math.Tan(maxLean));
-            if (total) tilt = tilt.ClampedTo(LandingTilt + TiltPerMeter * Math.Max(flight.FootAltitude, 0));
+            if (total) tilt = tilt.ClampedTo(LandingTilt + TiltPerMeter * Math.Max(flight.HeightLeft, 0));
             s.NoseTarget = up + tilt;
         }
 
@@ -69,7 +120,7 @@ namespace SpaceRace.Flight
         public static bool PastTurningBack(Flight flight)
         {
             double sinking = -Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(flight.State.Position));
-            return sinking > FallSpeed || sinking > -RiseSpeed && flight.Altitude < TooLowToTurnBack;
+            return sinking > FallSpeed || sinking > -RiseSpeed && flight.Altitude < (ForTower(flight) ? TooLowForTower : TooLowToTurnBack);
         }
 
         /// <summary>Height at which a landing burn has to start, for the feet to arrive at touchdown speed.</summary>
@@ -82,7 +133,7 @@ namespace SpaceRace.Flight
             double mass = flight.Mass.Mass, gravity = flight.Body.Gravity(flight.State.Position).Length;
             double thrust = flight.ThrustIn(flight.Body.Air.Pressure(0), few) * PlannedThrust;
             double drag = flight.FallingDragArea(flight.State.GridFinsOut) / 2;
-            double foot = flight.FootAltitude, fallen = 0;
+            double foot = flight.HeightLeft, fallen = 0;
             const double dt = 0.1;
             while (down > TouchdownSpeed)
             {
@@ -99,14 +150,14 @@ namespace SpaceRace.Flight
         private static void PickEngines(Flight flight, double down)
         {
             if (flight.State.LandingEngines) return;
-            flight.State.LandingEngines = BurnHeight(flight) < flight.FootAltitude
+            flight.State.LandingEngines = BurnHeight(flight) < flight.HeightLeft
                 || down < FastFall && flight.ThrustIn(flight.Body.Air.Pressure(0), true) > flight.Mass.Mass * Constants.StandardGravity * 1.1;
         }
 
         /// <summary>Seconds to the ground when braking evenly to that height and settling from there.</summary>
         public static double SecondsLeft(Flight flight)
         {
-            double slowBy = SlowBy(flight), foot = Math.Max(flight.FootAltitude, 0);
+            double slowBy = SlowBy(flight), foot = Math.Max(flight.HeightLeft, 0);
             double down = Math.Max(-Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(flight.State.Position)), TouchdownSpeed);
             return 2 * Math.Max(foot - slowBy, 0) / (down + TouchdownSpeed) + Math.Min(foot, slowBy) / TouchdownSpeed;
         }
@@ -119,7 +170,7 @@ namespace SpaceRace.Flight
             double down = -Vec3d.Dot(flight.SurfaceVelocity, up);
             PickEngines(flight, down);
             double mass = flight.Mass.Mass, gravity = flight.Body.Gravity(s.Position).Length;
-            double left = flight.FootAltitude - SlowBy(flight);
+            double left = flight.HeightLeft - SlowBy(flight);
             double braking = left > 0.5 && down > TouchdownSpeed
                 ? (down * down - TouchdownSpeed * TouchdownSpeed) / (2 * left)
                 : 1.5 * (down - TouchdownSpeed);

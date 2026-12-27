@@ -56,6 +56,46 @@ namespace SpaceRace.Flight
             + State.Attitude.Rotate(_now.Lowest(State.Attitude.InverseRotate(CelestialBody.Up(State.Position)), LegsDown) - Mass.Balance);
         private protected override int CurrentStage => Math.Max(State.NextStage, 1);
 
+        // --- Being caught ---
+
+        /// <summary>How high its catch pins are above its bottom, if it has any.</summary>
+        public double? Pins => _now.Pins - _now.Low;
+        /// <summary>The middle between them, in the world.</summary>
+        internal Vec3d PinsAt => PointAt(_now.Low + (Pins ?? 0));
+        /// <summary>A tower is going to catch it, so it flies its pins to the arms instead of its feet to the ground.</summary>
+        public bool ForTower { get; internal set; }
+        /// <summary>It could stand on the raised pad again, or there's something in the way and it has to stay on the arms.</summary>
+        internal bool FitsPad => ReferenceEquals(LaunchPad.For(Built), LaunchPad.Raised);
+
+        public override double HeightLeft => ForTower && Pins is double pins && State.Phase == FlightPhase.Flying
+            ? Body.Altitude(PinsAt) - CatchTower.RailFor(pins) : FootAltitude;
+
+        /// <summary>The speed of a point on its center line over the ground.</summary>
+        internal Vec3d SpeedAt(double height) => SurfaceVelocity + State.Attitude.Rotate(Vec3d.Cross(State.TurnRate, new Vec3d(0, _now.Low + height, 0) - Mass.Balance));
+
+        /// <summary>The arms have it.</summary>
+        internal void Catch(double down, double drift, double tilt)
+        {
+            CutOff();
+            Touch = (down, drift, tilt);
+            State.Phase = FlightPhase.Grounded;
+            State.Caught = true;
+            State.NoseTarget = State.SideTarget = Vec3d.Zero;
+            Record(FlightEventKind.Landed, $"caught, {HowItTouched}");
+        }
+
+        /// <summary>Hangs it by its pins from a point in the world.</summary>
+        internal void Hang(Vec3d pins, double heading, Vec3d lean)
+        {
+            State.Heading = heading;
+            State.Lean = lean;
+            Quatd turn = lean.LengthSquared == 0 ? Quatd.Identity : Quatd.FromAxisAngle(lean.Normalized, lean.Length);
+            Vec3d low = pins - (CelestialBody.Upright(pins) * turn).Rotate(new Vec3d(0, _now.Low + Pins!.Value - StandsAt, 0));
+            GroundSite under = Body.SiteUnder(low, State.Time);
+            State.Spot = new GroundSite(under.Latitude, under.Longitude, Body.Altitude(low));
+            StandOnGround();
+        }
+
         // --- Engines ---
 
         private bool CanBurn(in BuiltPiece.Motor motor) => (motor.Free || motor.InRing) && State.Asked[motor.Part] && State.Propellant[motor.Tank] > 0;
@@ -223,6 +263,8 @@ namespace SpaceRace.Flight
 
         /// <summary>It can fly itself home and stand up there: something to steer with, propellant for its engine, and legs.</summary>
         public bool CanLand => Guided && Legs != null && AnyCanBurn;
+        /// <summary>The same with catch pins instead of legs, for a tower.</summary>
+        public bool CanBeCaught => Guided && Legs == null && Pins != null && AnyCanBurn;
 
         /// <summary>What it adds to the rocket. One in a ring adds nothing, because its exhaust pushes the shield down as hard as it pushes the engine up.</summary>
         private double Thrust(in BuiltPiece.Motor motor, double pressure) =>

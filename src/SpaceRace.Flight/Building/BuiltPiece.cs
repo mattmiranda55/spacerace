@@ -120,6 +120,8 @@ namespace SpaceRace.Flight
         public readonly bool Guided;
         public readonly double Low, High;
         public readonly LegSpec? Legs;
+        /// <summary>How high on the rocket the undersides of its catch pins are.</summary>
+        public readonly double? Pins;
 
         public BuiltPiece(BuiltRocket rocket, FlightState state)
         {
@@ -153,6 +155,7 @@ namespace SpaceRace.Flight
             _fins = rocket.Parts.Where((part, i) => _on[i] && part.Spec.Fin != null)
                 .Select(part => new Fin(part, rocket.Parts.Where(holder => holder.Id == part.On && !holder.OnSide).Select(holder => holder.Spec.Diameter / 2).FirstOrDefault())).ToArray();
             Legs = rocket.Parts.Where((part, i) => _on[i] && part.Spec.Leg != null).GroupBy(part => part.Spec).Where(same => same.Count() >= 3).Select(same => same.Key.Leg).FirstOrDefault();
+            Pins = rocket.Parts.Where((part, i) => _on[i] && part.Spec.CatchPins != null && !part.OnSide && part.Up.Y > 0.99).Select(part => (double?)(part.Pose.At.Y + part.Spec.CatchPins!.Value)).LastOrDefault();
             _rims = rocket.Parts.SelectMany((part, i) => _on[i] ? Rim.Of(part, state.Shells[i]) : Enumerable.Empty<Rim>()).ToArray();
             (Low, High) = Reach(_rims);
         }

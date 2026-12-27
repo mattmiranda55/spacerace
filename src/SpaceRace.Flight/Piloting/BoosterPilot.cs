@@ -11,6 +11,12 @@ namespace SpaceRace.Flight
         private const double MaxLean = 12 * Constants.Degree, LandingLean = 10 * Constants.Degree;
         /// <summary>Below this many meters for each second of turn time, it only closes in on the pad as fast as it can still stop.</summary>
         private const double SettleHeight = 15;
+        /// <summary>The same for a tower, in meters.</summary>
+        private const double SettleForTower = 35;
+        /// <summary>Meters past a tower to aim. It loses more on the way than the forecast knows, and its panels make up the rest.</summary>
+        private const double PastTower = 1_500;
+        /// <summary>Lower than this it gets right over a tower first, so there's little left to do on its engines.</summary>
+        private const double LineUpBelow = 3_000;
         /// <summary>Burns this much early, so there's time to correct.</summary>
         private const double BurnMargin = 1.1;
 
@@ -46,10 +52,12 @@ namespace SpaceRace.Flight
                         break;
                     }
                     _home = Home(flight, _pad);
-                    s.NoseTarget = _home;
-                    if (Vec3d.Angle(flight.Nose, _home) > 10 * Constants.Degree) break;
+                    Falling.BurnTo(flight, _home);
+                    if (Vec3d.Angle(flight.Nose, s.NoseTarget) > 10 * Constants.Degree) break;
                     s.LandingEngines = false;
                     s.Throttle = 1;
+                    // Open, brake panels are so big that the air holds it engines first.
+                    if (Falling.ForTower(flight)) flight.FoldGridFins();
                     flight.Ignite();
                     Now = Step.BurnBack;
                     break;
@@ -73,8 +81,10 @@ namespace SpaceRace.Flight
             double left = Vec3d.Dot(miss, _home);
             // Follow the way home until it's close, where the direction starts to swing.
             if (left > 5_000) _home = miss.Without(CelestialBody.Up(s.Position)).Normalized;
-            s.NoseTarget = _home;
-            s.Throttle = Math.Clamp(left / 20_000, 0, 1);
+            Falling.BurnTo(flight, _home);
+            bool forTower = Falling.ForTower(flight);
+            if (forTower) left += PastTower;
+            s.Throttle = Math.Clamp(left / Falling.EasesFrom(flight), 0, 1);
             if (left < 3_000) s.LandingEngines = true;
             if (left > 0 && s.EngineOn) return;
             StartFalling(flight);
@@ -83,6 +93,7 @@ namespace SpaceRace.Flight
         private void StartFalling(Flight flight)
         {
             flight.CutOff();
+            flight.PutGridFinsOut();
             flight.State.LandingEngines = true;
             Now = Step.Fall;
         }
@@ -92,16 +103,18 @@ namespace SpaceRace.Flight
             Touchdown hit = Touchdown.Predict(flight);
             // Whatever it's going to miss by, made up evenly over the time that's left.
             double seconds = Math.Max(hit.Seconds, 5);
-            Falling.Push(flight, hit.MissTo(_pad, flight) * (8 / (seconds * seconds)), MaxLean);
-            if (flight.Altitude > 20_000 || flight.FootAltitude > _burn.Height(flight) * BurnMargin) return;
+            if (Falling.ForTower(flight) && flight.HeightLeft < LineUpBelow) Falling.LineUp(flight, ToPad(flight), Falling.TowerLean);
+            else Falling.Push(flight, hit.MissTo(_pad, flight) * (Falling.ForTower(flight) ? 0.6 / seconds : 8 / (seconds * seconds)), Falling.ForTower(flight) ? Falling.TowerLean : MaxLean);
+            if (flight.Altitude > 20_000 || flight.HeightLeft > _burn.Height(flight) * BurnMargin) return;
             flight.UnfoldLegs();
             flight.State.LandingEngines = !_burn.AllFirst;
+            // They'd hit the arms, and slower than this they push it about more than they brake.
+            if (Falling.ForTower(flight)) flight.FoldGridFins();
             flight.Ignite();
             Now = Step.Land;
         }
 
-        private Vec3d ToPad(Flight flight) =>
-            (flight.Body.PointAbove(_pad, 0, flight.State.Time) - flight.State.Position).Without(CelestialBody.Up(flight.State.Position));
+        private Vec3d ToPad(Flight flight) => Falling.ToPad(flight, _pad);
 
         private static void Land(Flight flight, Vec3d toPad)
         {
@@ -111,8 +124,8 @@ namespace SpaceRace.Flight
             double seconds = Math.Max(Falling.SecondsLeft(flight), 5.6 * turn);
             Vec3d across = toPad * (6 / (seconds * seconds)) - drift * (4 / seconds);
             // For the last few meters, standing still matters more than the middle of the pad.
-            double foot = Math.Max(flight.FootAltitude, 0);
-            if (foot < SettleHeight * turn) across = ((toPad * (0.24 / turn)).ClampedTo(foot * 0.2 / turn) - drift) * (0.64 / turn);
+            double foot = Math.Max(flight.HeightLeft, 0);
+            if (foot < (Falling.ForTower(flight) ? SettleForTower : SettleHeight * turn)) across = Falling.Settle(toPad, drift, foot, turn);
             Falling.Accelerate(flight, across, LandingLean);
             Falling.Brake(flight);
         }

@@ -14,6 +14,10 @@ namespace SpaceRace.Drawing
         public PadModel Pad => _scenery.Pad;
         /// <summary>Where the first rocket stood before it flew.</summary>
         public virtual LaunchPad StartedFrom => LaunchPad.Trench;
+        /// <summary>Where the catch tower's arms are.</summary>
+        protected virtual CatchTower.Pose Arms => CatchTower.Waiting;
+        /// <summary>A booster stands on the raised pad again.</summary>
+        protected virtual bool BackOnPad => false;
         public Camera Lens => _scenery.Lens;
         private readonly bool[] _drawn;
         private readonly int[] _eventsSeen;
@@ -83,6 +87,8 @@ namespace SpaceRace.Drawing
                 heavy.Release(seconds);
             }
             _padSettled = true;
+            heavy.Swing(Arms);
+            if (BackOnPad) heavy.Hold(seconds);
             Pad.Water.Show(raised ? null : Effects?.Deluge, seconds);
             heavy.Water.Show(raised ? Effects?.Deluge : null, seconds);
             Place(Pad.Root, Pad.At(Now.Time));
