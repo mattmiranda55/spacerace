@@ -5,6 +5,7 @@ TUNNEL, ROOF_Z = 6.7, GROUND + 10.3  # Half as wide as the tunnel, and how high 
 X_T, HALF_T, BAY, FOOT_Z = 23.5, 4.5, 8.0, GROUND + 20; TOP_Z = FOOT_Z + 12 * BAY
 ARM_LONG, PIVOT, APART, FUEL_REACH = 21.0, 16.0, 6.0, 18.6
 pale = mottle(mat('Pale concrete', '#B9B5AA', .85), '#ABA79B', '#C5C1B7', .3, 12, .10); mount_gray = mottle(mat('Mount gray', '#7A7F84', .5, .3), '#70757A', '#858A8F', 1.2, 8, .02); grating = mottle(mat('Deck grating', '#5A5F64', .6, .4), '#4F5458', '#666B70', 4, 6, .08)
+MADE['Pale concrete'].update(stone=(.3, 1, .5, 0))
 pipe_blue = mottle(mat('Water blue', '#4D7F96', .45), '#46768C', '#5588A0', 1.0, 8, .02); flood = mat('Flood lamp', '#FFF3DF', glow=3); beacon = mat('Red beacon', '#FF3322', glow=5); shaft_glass = mat('Shaft glass', '#10191F', .08)
 
 def bar(b, p, q, w, m, h=None):

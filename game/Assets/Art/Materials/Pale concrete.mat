@@ -44,7 +44,7 @@ Material:
     - _Mix: {r: 0.35, g: 0.65, b: 0, a: 0}
     - _ScrubA: {r: 1, g: 1, b: 1, a: 1}
     - _ScrubB: {r: 1, g: 1, b: 1, a: 1}
-    - _Stone: {r: 0, g: 0, b: 0, a: 0}
+    - _Stone: {r: 0.3, g: 1, b: 0.5, a: 0}
     - _WetA: {r: 1, g: 1, b: 1, a: 1}
     - _WetB: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
