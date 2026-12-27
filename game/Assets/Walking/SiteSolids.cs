@@ -16,8 +16,8 @@ namespace SpaceRace.Walking
     {
         /// <summary>These bend out of the way.</summary>
         private static readonly string[] Soft = { "Needles" };
-        private static readonly string[] Sandy = { "Dune", "Sand", "Grass" };
-        private static readonly string[] Stony = { "Concrete", "Pale concrete", "Scorched", "Tarmac", "Brick", "White paint", "Navy letters" };
+        private static readonly string[] Sandy = { "Dune", "Sand", "Grass", "Gravel" };
+        private static readonly string[] Stony = { "Concrete", "Pale concrete", "Scorched", "Tarmac", "Brick", "White paint", "Navy letters", "Pad concrete", "Pad navy", "Pad white", "Pad red" };
         /// <summary>Flames and water are drawn with other shaders.</summary>
         private const string Hard = "Space Race/Surface";
 

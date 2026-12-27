@@ -387,3 +387,13 @@ It still runs at 60 fps on the Air. On foot the graphics chip takes 13 ms a fram
 ![The beach after](devlog/0.6.0-alpha.20-beach.jpg)
 ![In the grass](devlog/0.6.0-alpha.20-grass.jpg)
 ![Running past it](devlog/0.6.0-alpha.20-running.jpg)
+
+## 0.6.0-alpha.21: landing zones (2026-12-27)
+
+Boosters used to land on a small round pad, and a second one had to come down on the sand. Now there are two proper zones: 52 m of concrete each, in a wide ring of packed gravel, with flood lamps and water cannons around them.
+
+Matt sent photos of real landing zones and picked the compass rose from three ideas. Its red point shows north. When two boosters come home together, each gets its own pad.
+
+![Three ideas](devlog/0.6.0-alpha.21-ideas.jpg)
+![A booster on the compass](devlog/0.6.0-alpha.21-landed.jpg)
+![On foot on the pad](devlog/0.6.0-alpha.21-on-foot.jpg)

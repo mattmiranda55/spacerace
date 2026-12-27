@@ -8,8 +8,6 @@ namespace SpaceRace.Flight
     /// </summary>
     public sealed class BuiltLaunch
     {
-        /// <summary>Boosters that come home together land this many meters apart.</summary>
-        private const double SpotsApart = 60;
         private const double OrbitAltitude = 100_000;
 
         public readonly BuiltFlight Rocket;
@@ -141,7 +139,7 @@ namespace SpaceRace.Flight
                     _spots.Add(LaunchPad.Raised.Site);
                     _forTower = _spots.Count;
                 }
-                else _spots.Add(lands ? new GroundSite(_landing.Latitude + SpotsApart * _landings++ / Rocket.Body.Radius, _landing.Longitude) : (GroundSite?)null);
+                else _spots.Add(lands ? new GroundSite(_landing.Latitude + GroundSite.LandingPadsApart * _landings++ / Rocket.Body.Radius, _landing.Longitude) : (GroundSite?)null);
                 _pilots.Add(null);
             }
         }

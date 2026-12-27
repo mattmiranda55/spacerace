@@ -147,7 +147,8 @@ public class BuiltSwapTests
         foreach (BuiltFlight piece in launch.Pieces)
             _out.WriteLine($"{piece.State.Phase} at T {piece.State.Time}: {string.Join("; ", piece.Events.Select(e => $"{e.Time:F0} {e.Kind} {e.Detail}"))}");
         Assert.True(Off(launch, 1) < 3 && Off(launch, 2) < 3, $"{Off(launch, 1)} and {Off(launch, 2)} m off");
-        Assert.True((launch.Pieces[0].State.Position - launch.Pieces[1].State.Position).Length > 50);
+        // Each has a pad of its own.
+        Assert.InRange((launch.Pieces[0].State.Position - launch.Pieces[1].State.Position).Length, GroundSite.LandingPadsApart - 6, GroundSite.LandingPadsApart + 6);
 
         int Add(string id, int on, Vec3d at, Quatd turn, int set)
         {

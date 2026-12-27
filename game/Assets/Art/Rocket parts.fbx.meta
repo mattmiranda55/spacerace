@@ -117,6 +117,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Gravel
+    second: {fileID: 2100000, guid: 9e6f32651ed0348b9932f980fbb165e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Hard hat
     second: {fileID: 2100000, guid: 31c8cc50392ac45e2a0aca7a9681122a, type: 2}
   - first:
@@ -219,6 +224,26 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Orange paint
     second: {fileID: 2100000, guid: 9e0a77970f73047368e057d149cfb8bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad concrete
+    second: {fileID: 2100000, guid: 220c7a955656740a0b70f8cc94b3c252, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad navy
+    second: {fileID: 2100000, guid: 710c7547a0fea4b158f86d6c6169739a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad red
+    second: {fileID: 2100000, guid: 094c0220fe494405da463e3b3e5bf0e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad white
+    second: {fileID: 2100000, guid: 9a30563505ee14658bbd38cf026d4cf0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

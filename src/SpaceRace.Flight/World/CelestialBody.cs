@@ -91,6 +91,8 @@ namespace SpaceRace.Flight
         public static readonly GroundSite Homebase = FromDegrees(35.25, -75.53);
         /// <summary>The raised pad for the heavy lifter, 260 m south of the first. The height is where the mouths of its engines go.</summary>
         public static readonly GroundSite HeavyPad = new GroundSite(Homebase.Latitude - 260 / CelestialBody.Earth.Radius, Homebase.Longitude, 12.6);
+        /// <summary>The second landing pad is this many meters north of the first.</summary>
+        public const double LandingPadsApart = 115;
         /// <summary>Where boosters come back to, 150 m north of the launch pad.</summary>
         public static readonly GroundSite LandingPad = new GroundSite(Homebase.Latitude + 150 / CelestialBody.Earth.Radius, Homebase.Longitude);
     }

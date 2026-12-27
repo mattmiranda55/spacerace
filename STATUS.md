@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.20`, with real grass, sharp ground and breaking waves at the launch site, to walk around in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the landing zones and the kei truck, which Matt has sent pictures for, and then the crew capsule in the game. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.21`, with two landing zones and a launch site to walk around in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the kei truck, which Matt has sent pictures for, and then the crew capsule in the game. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -30,7 +30,7 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - Built rockets can only be flown by hand, for practice. Contracts still use the stock ones.
 - Fairings vanish when they open, and pieces that come off fly through each other.
 - Tab swaps to any dropped piece with something to steer it. One with legs and propellant lands itself when the player isn't with it, and the rocket carries on to a 100 km orbit by itself. It won't fire stages or let the satellite go, so those wait for the player.
-- Several boosters land 60 m apart, going north from the landing pad. Only the first gets the pad. The others come down on the ground.
+- Boosters that come home together land 115 m apart, going north. The first two get a pad each, and any others come down on the sand.
 - Boosters let go with a lot of propellant are too heavy for the few engines they land on. They brake on all of them first and hand over close to the ground. In tests with 19 to 31% left, both launchers' boosters landed within 3 m by themselves and 15 m by a pretend player.
 - Matt picked the layout from drawings: parts on the left edge, stages on the right, almost no text, and both staging views with a button to switch.
 - Stages can be put in any order. In the split view a number can only swap with another one. Putting two parts in one stage needs the picture view.
@@ -49,7 +49,10 @@ Matt asked for a deluge and picked the Falcon 9 way of doing it from launch phot
 - Space, X in a rocket from the VAB, or the autopilot starts the countdown. Ctrl stops it.
 - Water runs until 2 s after the engines are 90 m up or gone.
 - The engines light at zero. A real Falcon 9 lights them a few seconds earlier and is held down, so its trench cloud is already big at lift-off.
-- Boosters and the hopper use the landing pad. The mark for it is still a white ring.
+- Boosters and the hopper use the landing zones, which are 150 and 265 m north. Each is 52 m across, in 88 m of gravel, with a compass rose that points north. Matt picked it from three, and the other two are in the commit "Sketch three paints for bigger landing zones".
+- `art/outer-banks/landing.py` can also make a zone with no paint. The idea is plain concrete first, then paint, then a second pad, once the game loop has upgrades. Matt hasn't said yes or no to those steps yet.
+- Landings leave no scorch marks on the pads, and the flood lamps and water cannons don't do anything yet.
+- The mark the player steers for is still a white ring.
 - The water doesn't make the pad look wet, and it goes straight through side boosters.
 - The water's sound is made in code, like the others. Matt hasn't said anything about it.
 
@@ -150,7 +153,6 @@ The mid-size rocket is in the game as a stock design, `OR-2`: 68.9 m tall, 86.4 
 - On autopilot it reaches a 99.6 km orbit and lands its booster 1.1 m from the middle of the pad. Forty landings from different starts all worked, with the worst miss at 1.3 m.
 - A pretend player with the assist on landed all of 100 tries, 2.5 m off on average and 5.8 m at worst. The small booster lands 2.1 m off on average.
 - **Matt hasn't flown it yet.** Weights, pushes and prices are our own guesses at what a rocket this size would have.
-- The landing pad is 34 m across and this booster's feet stand much wider, so there's less room for a miss than with the small one.
 - The tower is half as tall as this rocket, and its arms stand back instead of reaching it.
 - From the VAB, the nose opens in 0.8 s, a push throws the second stage out at 6 m/s, and it lights about 3.4 s after the press. Nothing the player presses lights it sooner. Those numbers are guesses, and the order comes from Neutron's payload guide.
 - Practice and VAB flights part it the same way since `0.6.0-alpha.14`.
