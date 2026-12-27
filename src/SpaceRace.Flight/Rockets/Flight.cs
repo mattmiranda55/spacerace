@@ -220,6 +220,7 @@ namespace SpaceRace.Flight
         public void Step(IPilot? pilot = null)
         {
             if (_state.Phase == FlightPhase.Crashed) return;
+            DoWhatsDue();
             pilot?.Fly(this);
             double airBefore = Altitude - Body.Air.Top;
 
@@ -279,6 +280,9 @@ namespace SpaceRace.Flight
         }
 
         // --- Inside ---
+
+        /// <summary>Anything that was set to happen by now.</summary>
+        private protected virtual void DoWhatsDue() { }
 
         private string StageName => $"stage {CurrentStage}";
         /// <summary>The first one is 1.</summary>

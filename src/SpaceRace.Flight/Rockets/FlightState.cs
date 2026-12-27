@@ -43,6 +43,13 @@ namespace SpaceRace.Flight
         // Only rockets from the VAB use the rest.
         /// <summary>The next of the player's stages to go.</summary>
         public int NextStage;
+        /// <summary>When a hot staging ring or a nose that opens like jaws lets go, once it's been set off. Infinite the rest of the time.</summary>
+        public double LetsGoAt = double.PositiveInfinity;
+        /// <summary>When the engine of a stage that was thrown out of the booster lights. Infinite the rest of the time.</summary>
+        public double LightsAt = double.PositiveInfinity;
+        /// <summary>A push that takes more than one step: newton seconds each step, where, and until when. In the rocket's own axes.</summary>
+        internal Vec3d Shove, ShoveAt;
+        internal double ShoveUntil = double.NegativeInfinity;
         /// <summary>Which sections are still on it.</summary>
         public bool[] Attached = System.Array.Empty<bool>();
         /// <summary>For each part: a fairing that's still closed, and an engine that's been told to light.</summary>

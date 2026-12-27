@@ -32,6 +32,8 @@ namespace SpaceRace.Flight
         public double? DragCoefficient { get; set; }
         /// <summary>A decoupler that goes on the side of something and holds a booster by its side.</summary>
         public bool Sideways { get; set; }
+        /// <summary>A decoupler that's an open ring, so the engine above can light before it lets go.</summary>
+        public bool HotStaging { get; set; }
         /// <summary>Drag of one part stuck on the side, or of a skirt, as coefficient times area.</summary>
         public double DragArea { get; set; }
         public EngineSpec? Engine { get; set; }
@@ -137,7 +139,7 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
         [JsonProperty(Required = Required.Always)] public double Length { get; set; }
         [JsonProperty(Required = Required.Always)] public double NoseLength { get; set; }
-        /// <summary>For one that opens like jaws when its part lets go, and shuts again once the stage inside has left.</summary>
+        /// <summary>For one that opens like jaws just before its part lets go, and shuts again once the stage inside has left.</summary>
         public JawsSpec? Jaws { get; set; }
     }
 
@@ -151,12 +153,18 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double FlareBottom { get; set; }
         [JsonProperty(Required = Required.Always)] public double FlareTop { get; set; }
 
-        private const double Opens = 0.8, StaysOpen = 5, Shuts = 2.5;
-        /// <summary>Seconds from letting go until the jaws are shut again.</summary>
+        /// <summary>Seconds they take to open. The stage inside is let go after that.</summary>
+        public const double Opens = 0.8;
+        private const double StaysOpen = 5, Shuts = 2.5;
+        /// <summary>The stage inside is thrown out this fast, in meters a second, by a push this many seconds long.</summary>
+        internal const double ThrowSpeed = 6, ThrowTime = 0.6;
+        /// <summary>Seconds from letting go until the bell of the stage inside is out past the hinges and can light.</summary>
+        public double ClearAfter => ThrowTime / 2 + Hinge / ThrowSpeed;
+        /// <summary>Seconds from when they start to open until they're shut again.</summary>
         public const double ShutAfter = Opens + StaysOpen + Shuts;
 
         /// <summary>How far open they are, from 0 to 1.</summary>
-        /// <param name="since">Seconds since the stage inside was let go. Negative before that.</param>
+        /// <param name="since">Seconds since they started to open. Negative before that.</param>
         public static double Openness(double since) =>
             Math.Clamp(Math.Min(since / Opens, (ShutAfter - since) / Shuts), 0, 1);
     }

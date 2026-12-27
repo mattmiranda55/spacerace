@@ -87,7 +87,11 @@ namespace SpaceRace.Flight
             StepOne(0);
             // Pieces it let go of just now are still where they were before this step, so they need it too.
             Planned();
-            for (int craft = 1; craft <= Pieces.Count; craft++) StepOne(craft);
+            for (int craft = 1; craft <= Pieces.Count; craft++)
+            {
+                StepOne(craft);
+                Of(craft).FeelExhaust(Rocket);
+            }
             Time += Flight.StepLength;
         }
 
@@ -99,8 +103,8 @@ namespace SpaceRace.Flight
                 flight.Step(Hands);
                 return;
             }
-            // Made when it takes over, so it starts by looking at where things are.
-            if (_pilots[craft] == null && flight.Guided)
+            // Made when it takes over, so it starts by looking at where things are. A stage on its way out of the booster lights first.
+            if (_pilots[craft] == null && flight.Guided && !flight.LeavingJaws)
             {
                 if (craft == 0) _pilots[craft] = new Careful(OrbitPilot.ForBuilt(OrbitAltitude));
                 else if (SpotOf(craft) is GroundSite spot) _pilots[craft] = new Careful(new BoosterPilot(spot));

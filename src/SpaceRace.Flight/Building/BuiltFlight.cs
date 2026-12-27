@@ -12,6 +12,12 @@ namespace SpaceRace.Flight
     {
         /// <summary>Two pieces part this fast, in m/s.</summary>
         private const double PartingSpeed = 1;
+        /// <summary>Seconds an engine burns inside a hot staging ring before the ring lets go.</summary>
+        public const double HotFor = 1;
+        /// <summary>How fast exhaust spreads: meters out for each meter back.</summary>
+        private const double ExhaustSpread = 0.35;
+        /// <summary>Exhaust that has spread this many times as wide as a ring doesn't push it anymore.</summary>
+        private const double TooWide = 20;
 
         public readonly BuiltRocket Built;
         private readonly List<BuiltFlight> _pieces = new List<BuiltFlight>();
@@ -52,8 +58,21 @@ namespace SpaceRace.Flight
 
         // --- Engines ---
 
-        private bool CanBurn(in BuiltPiece.Motor motor) => motor.Free && State.Asked[motor.Part] && State.Propellant[motor.Tank] > 0;
+        private bool CanBurn(in BuiltPiece.Motor motor) => (motor.Free || motor.InRing) && State.Asked[motor.Part] && State.Propellant[motor.Tank] > 0;
         private bool Burns(in BuiltPiece.Motor motor) => (State.EngineOn || motor.Spec.Solid && State.Phase != FlightPhase.Crashed) && CanBurn(motor);
+
+        /// <summary>An engine is burning in a hot staging ring that's about to let go. What's below the ring only pushes enough to keep its propellant settled.</summary>
+        public bool HotStaging => LettingGo && _now.Motors.Any(motor => motor.InRing && State.Asked[motor.Part]);
+        /// <summary>A stage has been set off, but it hasn't let go yet.</summary>
+        private bool LettingGo => !double.IsInfinity(State.LetsGoAt);
+        /// <summary>The nose is opening, or the stage that was in it isn't out yet, so nothing may light.</summary>
+        public bool LeavingJaws => LettingGo && !HotStaging || !double.IsInfinity(State.LightsAt);
+
+        private bool HoldsBack(in BuiltPiece.Motor motor) => HotStaging && !motor.InRing && !motor.Spec.Solid;
+
+        /// <summary>How much of an engine part's full thrust it's asked for.</summary>
+        private double Share(in BuiltPiece.Motor motor) =>
+            HoldsBack(motor) ? motor.Spec.MinThrottle * motor.Spec.LandingEngines / motor.Spec.Engines : Lit(motor.Spec) * RealThrottle(motor.Spec);
 
         public override bool Burning
         {
@@ -70,6 +89,25 @@ namespace SpaceRace.Flight
         {
             foreach (BuiltPiece.Motor motor in _now.Motors)
                 if (motor.Part == part) return Burns(motor);
+            return false;
+        }
+
+        /// <summary>How many of an engine part's own engines are lit, and at what throttle.</summary>
+        public (int lit, double throttle) Running(int part)
+        {
+            foreach (BuiltPiece.Motor motor in _now.Motors)
+            {
+                if (motor.Part != part || !Burns(motor)) continue;
+                return HoldsBack(motor) ? (motor.Spec.LandingEngines, motor.Spec.MinThrottle) : (State.LandingEngines ? motor.Spec.LandingEngines : motor.Spec.Engines, RealThrottle(motor.Spec));
+            }
+            return (0, 0);
+        }
+
+        /// <summary>Whether an engine burns inside a hot staging ring, so its exhaust leaves sideways.</summary>
+        public bool BurnsInRing(int part)
+        {
+            foreach (BuiltPiece.Motor motor in _now.Motors)
+                if (motor.Part == part) return motor.InRing && Burns(motor);
             return false;
         }
 
@@ -103,7 +141,7 @@ namespace SpaceRace.Flight
                 double all = 0;
                 foreach (BuiltPiece.Motor motor in _now.Motors)
                 {
-                    if (!Burns(motor)) continue;
+                    if (!Burns(motor) || motor.InRing) continue;
                     middle += motor.Bottom * motor.Spec.Thrust;
                     all += motor.Spec.Thrust;
                 }
@@ -117,7 +155,7 @@ namespace SpaceRace.Flight
             {
                 int lit = 0;
                 foreach (BuiltPiece.Motor motor in _now.Motors)
-                    if (Burns(motor)) lit += State.LandingEngines ? motor.Spec.LandingEngines : motor.Spec.Engines;
+                    if (Burns(motor)) lit += State.LandingEngines || HoldsBack(motor) ? motor.Spec.LandingEngines : motor.Spec.Engines;
                 return lit;
             }
         }
@@ -128,7 +166,7 @@ namespace SpaceRace.Flight
             {
                 var bells = new List<Bell>();
                 foreach (BuiltPiece.Motor motor in _now.Motors)
-                    if (motor.Free) Bell.Add(bells, motor.Spec, Built.Parts[motor.Part].Spec.Diameter, motor.Bottom.X, motor.Bottom.Z, Burns(motor), State.LandingEngines);
+                    if (motor.Free) Bell.Add(bells, motor.Spec, Built.Parts[motor.Part].Spec.Diameter, motor.Bottom.X, motor.Bottom.Z, Burns(motor), State.LandingEngines || HoldsBack(motor));
                 return bells;
             }
         }
@@ -139,7 +177,7 @@ namespace SpaceRace.Flight
             {
                 double push = 0;
                 foreach (BuiltPiece.Motor motor in _now.Motors)
-                    if (Burns(motor)) push += motor.Spec.Thrust * Lit(motor.Spec) * RealThrottle(motor.Spec);
+                    if (Burns(motor)) push += motor.Spec.Thrust * Share(motor);
                 return push;
             }
         }
@@ -150,7 +188,7 @@ namespace SpaceRace.Flight
             {
                 double pressure = Body.Air.Pressure(Altitude), thrust = 0;
                 foreach (BuiltPiece.Motor motor in _now.Motors)
-                    if (CanBurn(motor)) thrust += motor.Spec.FullThrust(pressure) * Lit(motor.Spec);
+                    if (CanBurn(motor) && !motor.InRing) thrust += motor.Spec.FullThrust(pressure) * Lit(motor.Spec);
                 return thrust;
             }
         }
@@ -159,7 +197,7 @@ namespace SpaceRace.Flight
         {
             double thrust = 0;
             foreach (BuiltPiece.Motor motor in _now.Motors)
-                if (CanBurn(motor)) thrust += landing ? motor.Spec.FullThrust(pressure) * motor.Spec.LandingEngines / motor.Spec.Engines : motor.Spec.FullThrust(pressure);
+                if (CanBurn(motor) && !motor.InRing) thrust += landing ? motor.Spec.FullThrust(pressure) * motor.Spec.LandingEngines / motor.Spec.Engines : motor.Spec.FullThrust(pressure);
             return thrust;
         }
 
@@ -170,7 +208,7 @@ namespace SpaceRace.Flight
                 double heights = 0, all = 0;
                 foreach (BuiltPiece.Motor motor in _now.Motors)
                 {
-                    if (!CanBurn(motor)) continue;
+                    if (!CanBurn(motor) || motor.InRing) continue;
                     heights += motor.Pivot.Y * motor.Spec.Thrust;
                     all += motor.Spec.Thrust;
                 }
@@ -186,8 +224,9 @@ namespace SpaceRace.Flight
         /// <summary>It can fly itself home and stand up there: something to steer with, propellant for its engine, and legs.</summary>
         public bool CanLand => Guided && Legs != null && AnyCanBurn;
 
+        /// <summary>What it adds to the rocket. One in a ring adds nothing, because its exhaust pushes the shield down as hard as it pushes the engine up.</summary>
         private double Thrust(in BuiltPiece.Motor motor, double pressure) =>
-            Burns(motor) ? motor.Spec.FullThrust(pressure) * Lit(motor.Spec) * RealThrottle(motor.Spec) : 0;
+            Burns(motor) && !motor.InRing ? motor.Spec.FullThrust(pressure) * Share(motor) : 0;
 
         private protected override double TotalThrust
         {
@@ -221,7 +260,7 @@ namespace SpaceRace.Flight
         private bool Feeds(int tank)
         {
             foreach (BuiltPiece.Motor motor in _now.Motors)
-                if (motor.Tank == tank && motor.Free && State.Asked[motor.Part]) return true;
+                if (motor.Tank == tank && (motor.Free || motor.InRing) && State.Asked[motor.Part]) return true;
             return false;
         }
 
@@ -230,7 +269,7 @@ namespace SpaceRace.Flight
         {
             double flow = 0;
             foreach (BuiltPiece.Motor motor in _now.Motors)
-                if (motor.Tank == tank && Burns(motor)) flow += motor.Spec.MassFlow * Lit(motor.Spec) * RealThrottle(motor.Spec);
+                if (motor.Tank == tank && Burns(motor)) flow += motor.Spec.MassFlow * Share(motor);
             return flow;
         }
 
@@ -416,7 +455,7 @@ namespace SpaceRace.Flight
         /// <summary>Lights the engines, or the first stage from the pad.</summary>
         public override void Ignite()
         {
-            if (State.EngineOn || State.Phase == FlightPhase.Crashed) return;
+            if (State.EngineOn || State.Phase == FlightPhase.Crashed || LeavingJaws) return;
             if (State.NextStage == 0)
             {
                 NextStage();
@@ -427,18 +466,110 @@ namespace SpaceRace.Flight
             Record(FlightEventKind.Ignition, $"stage {CurrentStage}");
         }
 
-        /// <summary>Does everything in the player's next stage: lets go, opens, then lights.</summary>
+        /// <summary>Does everything in the player's next stage: lets go, opens, then lights. A hot staging ring lets go a moment after the engine above it lights. A nose that opens like jaws does it the other way round: it opens, throws the stage out, and that lights once it's clear.</summary>
         public void NextStage()
         {
-            if (State.Phase == FlightPhase.Crashed || State.NextStage >= Built.StageCount) return;
+            if (State.Phase == FlightPhase.Crashed || LeavingJaws || State.NextStage >= Built.StageCount && !HotStaging) return;
+            if (HotStaging)
+            {
+                // Pressed again while the ring still holds, so it lets go now.
+                LetGoNow();
+                return;
+            }
             IReadOnlyList<int> stage = Built.Stages[State.NextStage++];
             _firedAt.Add(State.Time);
             HashSet<int> before = CanBurnNow();
             bool wasOn = State.EngineOn;
-            var parted = new List<(BuiltFlight piece, Vec3d joint, Vec3d way)>();
+            List<int> splits = stage.Where(part => Has(part) && Built.Parts[part].Spec.Kind == PartKind.Decoupler).ToList(), hot = splits.Where(part => LightsIn(part, stage)).ToList();
+            List<int> jaws = splits.Where(part => JawsOf(part) != null && Holds(part)).ToList();
+            Part(splits.Except(hot).Except(jaws));
             foreach (int part in stage)
-                if (Has(part) && Built.Parts[part].Spec.Kind == PartKind.Decoupler) LetGo(part, parted);
-            // All at once, so boosters on opposite sides don't push the rocket over.
+                if (Has(part) && State.Shells[part] && Built.Parts[part].Spec.Shell!.Jaws == null) Open(part);
+            // An engine with something still joined below it waits, and lights when that goes.
+            foreach (int part in stage)
+                if (Has(part) && Built.Parts[part].Spec.Engine != null) State.Asked[part] = true;
+
+            if (jaws.Count > 0)
+            {
+                CutOff();
+                State.JawsOpenedAt = State.Time;
+                State.LetsGoAt = State.Time + JawsSpec.Opens;
+            }
+            else if (CanBurnNow().Except(before).Any())
+            {
+                if (hot.Count > 0) State.LetsGoAt = State.Time + HotFor;
+                if (!wasOn || hot.Count > 0) State.Throttle = 1;
+                State.EngineOn = true;
+                Record(FlightEventKind.Ignition, $"stage {State.NextStage}");
+            }
+            else if (State.EngineOn && !AnyCanBurn) CutOff();
+        }
+
+        /// <summary>The engine joined on top of a hot staging ring, by its place in the list, or -1.</summary>
+        private int EngineIn(int ring)
+        {
+            if (!Built.Parts[ring].Spec.HotStaging) return -1;
+            Vec3d top = Built.Parts[ring].Split.At;
+            return Array.FindIndex(_now.Motors, motor => motor.InRing && (motor.Bottom - top).Length < 0.01);
+        }
+
+        /// <summary>Whether a stage lights an engine inside a ring, so the ring has to wait. One that burns already has done that.</summary>
+        private bool LightsIn(int ring, IReadOnlyList<int> stage)
+        {
+            int engine = EngineIn(ring);
+            return engine >= 0 && stage.Contains(_now.Motors[engine].Part) && State.Propellant[_now.Motors[engine].Tank] > 0 && !Burns(_now.Motors[engine]);
+        }
+
+        private protected override void DoWhatsDue()
+        {
+            // Half a step early or late, whichever is nearer, so rounding never adds a step.
+            double now = State.Time + StepLength / 2;
+            if (now >= State.LetsGoAt) LetGoNow();
+            if (now >= State.LightsAt)
+            {
+                State.LightsAt = double.PositiveInfinity;
+                State.Throttle = 1;
+                Ignite();
+            }
+            if (now < State.ShoveUntil) Knock(State.ShoveAt, State.Shove);
+        }
+
+        private void LetGoNow()
+        {
+            State.LetsGoAt = double.PositiveInfinity;
+            List<int> waited = Built.Stages[State.NextStage - 1].Where(part => Holds(part) && (Built.Parts[part].Spec.HotStaging || JawsOf(part) != null)).ToList();
+            Part(waited);
+            double clear = waited.Select(part => JawsOf(part)?.ClearAfter ?? 0).DefaultIfEmpty(0).Max();
+            if (clear > 0 && AnyCanBurn) State.LightsAt = State.Time + clear;
+        }
+
+        private JawsSpec? JawsOf(int part) => Built.Parts[part].Spec.Shell?.Jaws;
+
+        private IEnumerable<Sections.Cut> CutsAt(int decoupler) => Built.Sections.Cuts.Where(cut => cut.Decoupler.Id == Built.Parts[decoupler].Id && State.Attached[cut.Below] && State.Attached[cut.Above]);
+
+        /// <summary>Whether a decoupler still has something to let go of.</summary>
+        private bool Holds(int decoupler) => CutsAt(decoupler).Any();
+
+        /// <summary>Lets go at some decouplers, all at once, so boosters on opposite sides don't push the rocket over.</summary>
+        private void Part(IEnumerable<int> decouplers)
+        {
+            var parted = new List<(BuiltFlight piece, Vec3d joint, Vec3d way)>();
+            foreach (int part in decouplers)
+            {
+                // Exhaust pushes the two apart, so a ring with an engine burning in it has no need of springs.
+                int engine = EngineIn(part);
+                bool pushed = engine >= 0 && Burns(_now.Motors[engine]);
+                int before = parted.Count;
+                LetGo(part, parted);
+                if (JawsOf(part) != null)
+                    foreach (var (piece, joint, way) in parted.Skip(before))
+                    {
+                        Vec3d push = way * (JawsSpec.ThrowSpeed * piece.Mass.Mass * Mass.Mass / (piece.Mass.Mass + Mass.Mass));
+                        piece.Throw(joint, push);
+                        Throw(joint, -push);
+                    }
+                if (pushed || JawsOf(part) != null) parted.RemoveRange(before, parted.Count - before);
+            }
             double left = Mass.Mass;
             foreach (var (piece, joint, way) in parted)
             {
@@ -446,19 +577,28 @@ namespace SpaceRace.Flight
                 piece.Knock(joint, push);
                 Knock(joint, -push);
             }
-            foreach (int part in stage)
-                if (Has(part) && State.Shells[part] && Built.Parts[part].Spec.Shell!.Jaws == null) Open(part);
-            // An engine with something still joined below it waits, and lights when that goes.
-            foreach (int part in stage)
-                if (Has(part) && Built.Parts[part].Spec.Engine != null) State.Asked[part] = true;
+        }
 
-            if (CanBurnNow().Except(before).Any())
+        /// <summary>The push on this from the exhaust of an engine that has just left its hot staging ring, for one step. It fades as they move apart.</summary>
+        public void FeelExhaust(BuiltFlight from)
+        {
+            if (State.Phase != FlightPhase.Flying || !from.Burning) return;
+            double pressure = Body.Air.Pressure(Altitude);
+            foreach (int part in Built.Rings)
             {
-                if (!wasOn) State.Throttle = 1;
-                State.EngineOn = true;
-                Record(FlightEventKind.Ignition, $"stage {State.NextStage}");
+                if (!Has(part) || from.Has(part)) continue;
+                PartEnd top = Built.Parts[part].Split;
+                foreach (BuiltPiece.Motor motor in from._now.Motors)
+                {
+                    double thrust = from.Thrust(motor, pressure);
+                    if (thrust == 0 || (motor.Bottom - top.At).Length > 0.01) continue;
+                    Vec3d bell = from.State.Position + from.State.Attitude.Rotate(motor.Bottom - from.Mass.Balance), way = -from.State.Attitude.Rotate(motor.Up);
+                    Vec3d gap = State.Position + State.Attitude.Rotate(top.At - Mass.Balance) - bell;
+                    double back = Math.Max(Vec3d.Dot(gap, way), 0), radius = Built.Parts[part].Spec.Diameter / 2, wide = radius + back * ExhaustSpread;
+                    if (gap.Without(way).Length > wide || wide > radius * TooWide) continue;
+                    Knock(top.At, State.Attitude.InverseRotate(way) * (thrust * radius * radius / (wide * wide) * StepLength));
+                }
             }
-            else if (State.EngineOn && !AnyCanBurn) CutOff();
         }
 
         private HashSet<int> CanBurnNow() => new HashSet<int>(_now.Motors.Where(motor => CanBurn(motor)).Select(motor => motor.Part));
@@ -477,9 +617,8 @@ namespace SpaceRace.Flight
         private void LetGo(int decoupler, List<(BuiltFlight piece, Vec3d joint, Vec3d way)> parted)
         {
             CraftPart part = Built.Parts[decoupler];
-            List<Sections.Cut> cuts = Built.Sections.Cuts.Where(cut => cut.Decoupler.Id == part.Id && State.Attached[cut.Below] && State.Attached[cut.Above]).ToList();
+            List<Sections.Cut> cuts = CutsAt(decoupler).ToList();
             if (cuts.Count == 0) return;
-            if (part.Spec.Shell?.Jaws != null) State.JawsOpenedAt = State.Time;
             HashSet<int> kept = Joined(State.Attached[Built.Last] ? Built.Last : cuts[0].Above, cuts);
             FlightState whole = State.Copy();
             Vec3d balance = Mass.Balance;
@@ -493,6 +632,7 @@ namespace SpaceRace.Flight
                 FlightState its = whole.Copy();
                 for (int i = 0; i < its.Attached.Length; i++) its.Attached[i] = gone.Contains(i);
                 its.EngineOn = false;
+                its.LetsGoAt = its.LightsAt = double.PositiveInfinity;
                 its.NoseTarget = Vec3d.Zero;
                 var piece = new BuiltFlight(Built, Body, its);
                 piece.Leave(balance, ground);
@@ -528,6 +668,14 @@ namespace SpaceRace.Flight
             if (State.Phase != FlightPhase.Grounded) return;
             if (_now.Low < ground + 0.01) StandOnGround();
             else State.Phase = FlightPhase.Flying;
+        }
+
+        /// <summary>The same as a knock, spread over the time jaws take to throw a stage out.</summary>
+        private void Throw(Vec3d at, Vec3d push)
+        {
+            State.Shove = push * (StepLength / JawsSpec.ThrowTime);
+            State.ShoveAt = at;
+            State.ShoveUntil = State.Time + JawsSpec.ThrowTime;
         }
 
         /// <summary>A short push at a point of the rocket, in its own axes and newton seconds.</summary>

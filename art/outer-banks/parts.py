@@ -161,6 +161,19 @@ def decoupler(b, L):
         b.beam(f(a, L), f(c, L + up), .022, redlead, 6); b.beam(f(c, L), f(a, L + up), .022, redlead, 6)
     b.lathe([(q - .03, L + up - .03), (q + .03, L + up - .03), (q + .03, L + up), (q - .03, L + up), (q - .03, L + up - .03)], 64, redlead, cap=False)
 
+def crossed(b, r, z0, z1, count, skip, w, m, steps=4):
+    """Beams that cross all the way round, open enough for exhaust to leave between them. Each leans over skip of the count."""
+    for k in range(count):
+        for way in (-1, 1):
+            p = [((r * math.cos(a)), r * math.sin(a), z0 + (z1 - z0) * j / steps) for j in range(steps + 1) for a in [2 * math.pi / count * (k + way * skip * j / steps)]]
+            for a, c in zip(p, p[1:]): b.beam(a, c, w, m, 4)
+def hot_ring(b, L):
+    """An open ring that the next stage's engine lights in, over a shield that turns its fire outward."""
+    q, top = .74, L + .88; skin(b, [(GAP, .035, .014, metal), (.035, .06, 0, orange), (.06, .17, 0, black), (.17, .2, .01, metal)])
+    b.lathe([(R - .01, .2), (.6, .22), (.34, .36), (.12, .56), (.001, .62)], 48, heat, cap=False, smooth=True)
+    crossed(b, q, .19, top - .02, 12, 3, .022, metal, 6)
+    for z in (L - .03, top - .05): b.lathe([(q - .03, z), (q + .035, z), (q + .035, z + .05), (q - .03, z + .05), (q - .03, z)], 64, metal, cap=False)
+
 def shell_of(b, prof, tip, foot, m):
     """Two halves that part at a seam: prof is the outline from the bottom, tip the point on it where the color changes."""
     b.lathe(prof[:tip + 1], 96, m, cap=False, sure=True, grime=grimy(prof[0][1] + foot)); b.lathe(prof[tip:], 96, orange, cap=False, sure=True); b.lathe([(.001, prof[0][1]), prof[0]], 96, m, cap=False, smooth=False); end = next(k for k in range(tip, len(prof)) if prof[k][0] < .12)
@@ -299,7 +312,7 @@ def side_coupler(b, L):
         for a, c in ((.2, L - .2), (L - .2, .2)): b.beam((x * .15, y + .004, a), (x * .15, -y - .004, c), .018, redlead, 8)
 
 exec(open(ROOT + 'art/outer-banks/wide_parts.py').read())
-MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
+MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, hot_ring_16=hot_ring, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
     solid_short_16=solid, solid_long_16=solid, nose_blunt_16=nose_blunt, nose_ogive_16=nose_ogive, nose_cone_16=nose_cone, nose_two_cone_16=nose_two_cone, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
 MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')}); MAKERS.update(WIDE)
 missing = set(SIZES) - set(MAKERS)

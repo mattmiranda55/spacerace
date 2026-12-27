@@ -15,6 +15,8 @@ namespace SpaceRace.Flight
         public readonly Sections Sections;
         /// <summary>The first one goes first. Parts are numbers in <see cref="Parts"/>.</summary>
         internal readonly IReadOnlyList<IReadOnlyList<int>> Stages;
+        /// <summary>The hot staging rings, by their numbers in <see cref="Parts"/>.</summary>
+        internal readonly IReadOnlyList<int> Rings;
         /// <summary>The section that flies on when the rest let go.</summary>
         internal readonly int Last;
         /// <summary>The top of the rocket, in meters above the ground.</summary>
@@ -40,6 +42,7 @@ namespace SpaceRace.Flight
             var numbers = Enumerable.Range(0, Parts.Count).ToDictionary(i => Parts[i].Id);
             Stages = staging.Stages.Select(stage => (IReadOnlyList<int>)stage.SelectMany(item => item.Parts).Select(part => numbers[part.Id]).ToList()).ToList();
             Last = Sections.Last(Parts);
+            Rings = Enumerable.Range(0, Parts.Count).Where(i => Parts[i].Spec.HotStaging).ToList();
             _solids = Enumerable.Range(0, Parts.Count).Where(i => Parts[i].Spec.Engine?.Solid == true).ToList();
             _tanks = new double[Sections.Count + _solids.Count];
             for (int i = 0; i < Parts.Count; i++) _tanks[TankOf(i)] += Parts[i].Spec.Propellant;

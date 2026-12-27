@@ -17,10 +17,12 @@ namespace SpaceRace.Flight
             public readonly Vec3d Up;
             /// <summary>Nothing is joined below it.</summary>
             public readonly bool Free;
+            /// <summary>It's joined to a hot staging ring, so it can burn, but its exhaust hits the shield under the ring and leaves sideways.</summary>
+            public readonly bool InRing;
 
-            public Motor(int part, int tank, CraftPart own, bool free)
+            public Motor(int part, int tank, CraftPart own, bool free, bool inRing)
             {
-                Part = part; Tank = tank; Spec = own.Spec.Engine!; Free = free;
+                Part = part; Tank = tank; Spec = own.Spec.Engine!; Free = free; InRing = inRing;
                 Bottom = own.Pose.At;
                 Up = own.Up;
                 Pivot = own.Pose.Point(new Vec3d(0, own.Spec.Length, 0));
@@ -138,7 +140,8 @@ namespace SpaceRace.Flight
                 if (spec.Engine != null)
                 {
                     PartEnd bell = part.Ends.First();
-                    motors.Add(new Motor(i, rocket.TankOf(i), part, !ends.Any(end => end.Part != part.Id && end.Meets(bell))));
+                    List<PartEnd> below = ends.Where(end => end.Part != part.Id && end.Meets(bell)).ToList();
+                    motors.Add(new Motor(i, rocket.TankOf(i), part, below.Count == 0, below.Count > 0 && below.All(end => rocket.Parts.Any(other => other.Id == end.Part && other.Spec.HotStaging))));
                 }
                 _builtInTorque = Math.Max(_builtInTorque, spec.ThrusterTorque);
                 if (spec.ThrusterForce > 0) _jets.Add((part.Middle, spec.ThrusterForce));

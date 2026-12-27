@@ -26,7 +26,8 @@ public class BuiltSwapTests
         launch.Hands.Climb = 0;
         while (launch.Rocket.Read().DynamicPressure > 1_000) launch.Step();
         launch.Rocket.NextStage();
-        launch.Step();
+        // A nose that opens like jaws takes a moment before it lets go.
+        do launch.Step(); while (launch.Pieces.Count == 0 && launch.Rocket.LeavingJaws);
         return launch;
     }
 

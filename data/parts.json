@@ -18,6 +18,7 @@
     { "id": "tank_long_16", "name": "Long tank", "kind": "tank", "diameter": 1.6, "length": 6.4, "mass": 262, "price": 2800, "propellant": 2360 },
 
     { "id": "decoupler_16", "name": "Stack decoupler", "kind": "decoupler", "diameter": 1.6, "length": 0.5, "mass": 100, "price": 1500 },
+    { "id": "hot_ring_16", "name": "Hot staging ring", "kind": "decoupler", "hotStaging": true, "diameter": 1.6, "length": 1, "mass": 150, "price": 2500 },
     { "id": "release_ring_16", "name": "Satellite release ring", "kind": "decoupler", "diameter": 1.6, "length": 0.2, "mass": 15, "price": 500 },
     { "id": "side_coupler_16", "name": "Side coupler", "kind": "decoupler", "sideways": true, "diameter": 0.3, "length": 0.9, "mass": 45, "price": 1200, "dragArea": 0.1 },
     { "id": "guidance_16", "name": "Guidance unit", "kind": "guidance", "diameter": 1.6, "length": 0.6, "mass": 150, "price": 6000, "thrusterTorque": 400 },

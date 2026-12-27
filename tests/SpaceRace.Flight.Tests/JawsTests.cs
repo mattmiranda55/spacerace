@@ -90,6 +90,7 @@ public class JawsTests
         f.NextStage();
         for (int i = 0; i < 500; i++) f.Step();
         f.NextStage();
+        while (f.LeavingJaws) f.Step();
         BuiltFlight booster = f.Pieces.Single();
         Assert.True(booster.JawsOpen);
         Assert.Contains(true, booster.State.Shells);

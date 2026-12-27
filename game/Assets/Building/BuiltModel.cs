@@ -25,6 +25,7 @@ namespace SpaceRace.Building
                 Flames = new Flames?[parts.Count];
                 Engines = new Rocket.PlacedPart?[parts.Count];
                 var lights = new HashSet<int>();
+                bool rings = parts.Any(part => part.Spec.HotStaging);
                 for (int i = 0; i < parts.Count; i++)
                 {
                     CraftPart part = parts[i];
@@ -32,7 +33,7 @@ namespace SpaceRace.Building
                     if (part.Spec.Kind == PartKind.Tank) Parts[i].Cap(!tanks.Any(other => other.Part != part.Id && other.Meets(part.Ends.Last())));
                     if (part.Spec.Engine == null) continue;
                     Engines[i] = new Rocket.PlacedPart(part.Spec, 0, 0, 1, 0);
-                    Flames[i] = new Flames(Parts[i].Root, part.Spec.Engine.Engines, paints, part.Set == 0 || lights.Add(part.Set));
+                    Flames[i] = new Flames(Parts[i].Root, part.Spec.Engine.Engines, paints, part.Set == 0 || lights.Add(part.Set), rings && i > 0);
                 }
             }
         }
@@ -79,7 +80,7 @@ namespace SpaceRace.Building
                 part.Open(JawsSpec.Openness(now.Time - state.JawsOpenedAt));
                 if (part.Spec.Leg?.UnfoldTime > 0 || part.Spec.GridFin != null)
                     part.Swing(part.Spec.Leg == null ? 0 : 1 - Math.Clamp((state.LegsDownAt - now.Time) / part.Spec.Leg.UnfoldTime, 0, 1), _finsOut);
-                _shared.Flames[i]?.Show(_shared.Engines[i], burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds);
+                _shared.Flames[i]?.Show(_shared.Engines[i], burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds, built.BurnsInRing(i));
             }
         }
     }

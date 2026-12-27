@@ -1,4 +1,5 @@
 // An engine's flame. Thick air squeezes it narrow and bright; in thin air it spreads out and fades.
+// Out of a hot staging ring it leaves sideways instead, swells into a bell and trails down round the booster.
 Shader "Space Race/Flame"
 {
     SubShader
@@ -18,6 +19,7 @@ Shader "Space Race/Flame"
 
             float4 _Shape; // width, length, air, glow
             float4 _Look;  // burning, seconds, seed
+            float4 _Ring;  // radius of the ring, how far out it swells, streaks round it. All 0 for a plain flame
 
             struct Input { float3 at : POSITION; float2 kind : TEXCOORD0; };
             struct Output
@@ -32,6 +34,7 @@ Shader "Space Race/Flame"
             float Radius(float along)
             {
                 float air = _Shape.z;
+                if (_Ring.x > 0) return _Ring.x + _Ring.y * _Look.x * sqrt(saturate(along)) * (1 + 0.04 * sin(_Look.y * 53 - along * 9));
                 float narrow = (1 + 0.35 * sin(along * PI)) * sqrt(max(1 - along, 0));
                 float wide = 1 + 7 * pow(saturate(along), 0.7);
                 return _Shape.x * 0.5 * lerp(wide, narrow, smoothstep(0.1, 0.8, air));
@@ -51,7 +54,8 @@ Shader "Space Race/Flame"
                     output.glow = 1;
                     return output;
                 }
-                float along = input.at.y;
+                // It turns down sharply at the ring, so most of the points go there.
+                float along = _Ring.x > 0 ? input.at.y * input.at.y : input.at.y;
                 float length = _Shape.y * (1 + 0.06 * sin(_Look.y * 71 + _Look.z * 5)) * lerp(1.8, 1, _Shape.z) * (0.3 + 0.7 * _Look.x);
                 float radius = Radius(along), next = Radius(min(along + 0.02, 1));
                 float3 local = float3(input.at.x * radius, -along * length, input.at.z * radius);
@@ -74,6 +78,18 @@ Shader "Space Race/Flame"
                     return half4(half3(2.6, 1.2, 0.4) * strength, 0);
                 }
                 float along = input.place.x;
+                if (_Ring.x > 0)
+                {
+                    // Bright where it squirts out between the beams, then thin enough to see the booster through.
+                    float flat = abs(dot(normalize(input.normal), normalize(input.toEye))), edge = (1 - flat) * smoothstep(0, 0.45, flat);
+                    float beams = 0.5 + 0.5 * cos(input.place.y * _Ring.z + 0.5 * sin(_Look.y * 23 + input.place.y * 3));
+                    float wisps = 0.5 + 0.5 * sin(input.place.y * _Ring.z * 0.5 + along * 14 - _Look.y * 45);
+                    float hot = exp(-along * 14);
+                    float body = pow(saturate(1 - along), 1.6) * (0.2 + 0.5 * edge + 0.3 * wisps) * smoothstep(0, 0.3, flat) * lerp(1, 0.4 + 0.6 * beams, exp(-along * 3));
+                    half3 tint = lerp(lerp(half3(0.95, 0.5, 0.26), half3(0.8, 0.72, 0.8), saturate(along * 1.6) * (1 - 0.6 * air)), half3(1, 0.93, 0.78), hot);
+                    float much = body * burning * (0.3 + 0.7 * hot);
+                    return half4(tint * tint * much * (1.6 + 7 * hot), much * 0.45);
+                }
                 float facing = abs(dot(normalize(input.normal), normalize(input.toEye)));
                 float soft = facing * facing * (3 - 2 * facing);
                 float ripple = 1 + lerp(0.05, 0.15, air) * (-1 + sin(along * 34 - _Look.y * 60 + sin(input.place.y * 2 + _Look.z) * 1.6));

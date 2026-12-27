@@ -36,9 +36,8 @@ namespace SpaceRace.Flight
             EngineSpec engine = own.Spec.Engine!;
             Vec3d nozzle = now.PointAt(own.Pose.At), down = -now.Attitude.Rotate(own.Up);
             double height = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(height) / ThickAir;
-            if (!flight.Burns(part)) return new Exhaust(0, 0, nozzle, down, height, air, 0);
-            int lit = flight.State.LandingEngines ? engine.LandingEngines : engine.Engines;
-            double throttle = Math.Clamp(flight.State.Throttle, engine.MinThrottle, 1);
+            var (lit, throttle) = flight.Running(part);
+            if (lit == 0) return new Exhaust(0, 0, nozzle, down, height, air, 0);
             return new Exhaust(lit, throttle, nozzle, down, height, air, Math.Pow(engine.Thrust * lit / engine.Engines * throttle / FullPower, 1.0 / 3));
         }
 
