@@ -96,7 +96,10 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Parts for the 4.6 m rocket live in `art/outer-banks/wide_parts.py`. They're lighter copies of the approved models in `art/rockets/mid`, so a change to the look goes into both.
 - It's always late afternoon under the camera, all the way round the planet. The sky, its light and the haze are worked out from the camera's height, so the air turns bluer on the way up and black with stars in space.
 - The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
-- The first launch pad works like a Falcon 9's. Two stacks beside the rocket pour water onto the pad from the start of the countdown, and a trench carries the exhaust out of one side as a white cloud. Rockets the size of Starship will get a raised ring on legs, like Starbase's. The trench's and stacks' places are written down twice, in `LaunchPad.cs` and `art/outer-banks/scene.py`, so change both.
+- The first launch pad works like a Falcon 9's. Two stacks beside the rocket pour water onto the pad from the start of the countdown, and a trench carries the exhaust out of one side as a white cloud. The trench's and stacks' places are written down twice, in `LaunchPad.cs` and `art/outer-banks/scene.py`, so change both.
+- The heavy lifter has a pad of its own, 260 m south of the first, with a sloped base and a red tower. It rests in a hole with its skirt on eight clamps, a ring of nozzles sprays water in under the engines, and a tunnel lets the fire out toward the sea and inland. `art/outer-banks/heavy_pad.py` is a lighter copy of the approved look in `art/tower`, and `LaunchPad.cs` and `HeavyPadModel.cs` have the same sizes, so a change goes into all of them.
+- A rocket from the VAB uses the raised pad when its base is wider than 10 m and nothing beside it reaches lower than the pad's deck. Everything else uses the first pad.
+- The simulation's ground is flat except on the raised pad. A `GroundSite` can have a height, and `LaunchPad.GroundUnder` says how high the ground is under a point. The towers and buildings aren't solid.
 - Smoke, flames, water and shake are only for looks. They read the flight and never change it, and smoke is kept in 64-bit numbers like everything else that's drawn. Big puffs in front of each other are the most expensive thing on screen, so use few thick ones.
 - Engines, crashes and stages parting will use real recordings, because the ones made in code sound tinny near the ground. Wind stays in code. Code also sets how loud and how muffled everything is, from throttle, distance and air. Each recording needs a license that allows selling the game, and its source and license get written down here in the repo.
 - Menus look like a 1960s travel poster: crooked orange signs in script, teal panels with a mustard edge, and round buttons. Fonts are Jost, Yellowtail and Courier Prime, which are free to use in a game that's sold. Their licenses are in `game/Assets/Menus/Fonts` and go out with the app.
@@ -155,6 +158,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.13` | Hot staging, and a nose that opens before the second stage leaves |
 | `0.6.0-alpha.14` | Small stages move apart before the upper engine lights, and Practice parts rockets like the VAB does |
 | `0.6.0-alpha.15` | The heavy lifter, 101.6 m tall with sixteen engines, flying and hot staging |
+| `0.6.0-alpha.16` | The heavy lifter's raised pad and red tower |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |

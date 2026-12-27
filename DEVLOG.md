@@ -327,3 +327,17 @@ The booster can't come home yet, because the tower that catches it isn't in the 
 ![In the VAB](devlog/0.6.0-alpha.15-vab.jpg)
 ![Lit inside its ring](devlog/0.6.0-alpha.15-ring.jpg)
 ![Brake panels open](devlog/0.6.0-alpha.15-panels.jpg)
+
+## 0.6.0-alpha.16: a pad and tower for the heavy lifter (2026-12-27)
+
+The red tower and sloped pad Matt approved in Blender are in the game, 260 m south of the first pad on a new road. The tower is 116 m tall. It's a lighter model with the same shapes and colors.
+
+The rocket rests in a round hole with eight clamps on its skirt. Water sprays in under the engines during the countdown, then the fire goes down through the hole and out of both ends of a tunnel. The clamps open and the fuel arm swings away as the engines light.
+
+The first smoke came out as small balls that flew off too fast. Fewer, slower and bigger puffs that last longer made a proper cloud.
+
+The two catch arms wait on the tower and don't move yet. Catching the booster comes next.
+
+![On the raised pad](devlog/0.6.0-alpha.16-pad.jpg)
+![Water in under the engines](devlog/0.6.0-alpha.16-water.jpg)
+![Fire out of both ends of the tunnel](devlog/0.6.0-alpha.16-fire.jpg)
