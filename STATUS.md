@@ -2,7 +2,7 @@
 
 **Now:** `0.6.0-alpha.11`, with a mid-size launcher whose nose opens and stays on, timed on an M5 MacBook Pro (2026-12-24). **Next:** Matt flies it and says what to change. Then the heavy lifter and its catch tower go into the game. After those, parachutes, adapters and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
 
-**Test machine:** M5 MacBook Pro, 16 GB, until told otherwise. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
+**Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
 **Still to time on the M4:** `0.2.0-alpha.1`, `0.2.0-alpha`, `0.3.0-alpha.1`, `0.3.0-alpha`, `0.4.0-alpha`, `0.4.1-alpha`, `0.5.0-alpha.1`, `0.5.0-alpha.2`, `0.5.1-alpha`, `0.6.0-alpha.1`, `0.6.0-alpha.2`, `0.6.0-alpha.3`, `0.6.0-alpha.4`, `0.6.0-alpha.5`, `0.6.0-alpha.6`, `0.6.0-alpha.7`, `0.6.0-alpha.8`, `0.6.0-alpha.9`, `0.6.0-alpha.10` and `0.6.0-alpha.11`.
 

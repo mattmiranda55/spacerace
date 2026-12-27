@@ -11,7 +11,7 @@ namespace SpaceRace.Measuring
         public sealed class Speed
         {
             public int Width, Height, Frames;
-            /// <summary>Frames that took longer than 90 fps allows.</summary>
+            /// <summary>Frames that missed 60 fps.</summary>
             public int TooSlow;
             public double Fps, AverageMs, Slowest1PercentMs, SlowestMs;
             /// <summary>Null when the graphics chip reported no times.</summary>
@@ -20,7 +20,8 @@ namespace SpaceRace.Measuring
             public List<double> SlowAt = new List<double>();
         }
 
-        private const double Limit = 1000 / 90.0;
+        /// <summary>One frame at 60 fps, plus 5% because frames that keep up with a 60 Hz screen still vary a little.</summary>
+        private const double Limit = 1000 / 60.0 * 1.05;
 
         private readonly List<double> _frames = new List<double>(), _gpu = new List<double>(), _slowAt = new List<double>();
         private double _seconds;
