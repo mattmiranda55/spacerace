@@ -1,0 +1,46 @@
+{
+ "Idle": {
+  "speed": 0,
+  "seconds": 4.0
+ },
+ "Walk": {
+  "speed": 1.7,
+  "seconds": 0.9666666666666667
+ },
+ "Walk back": {
+  "speed": 1.4,
+  "seconds": 0.9333333333333333
+ },
+ "Walk left": {
+  "speed": 1.5,
+  "seconds": 0.9
+ },
+ "Walk right": {
+  "speed": 1.5,
+  "seconds": 0.9
+ },
+ "Run": {
+  "speed": 4.8,
+  "seconds": 0.7
+ },
+ "Run left": {
+  "speed": 4.4,
+  "seconds": 0.7
+ },
+ "Run right": {
+  "speed": 4.4,
+  "seconds": 0.7
+ },
+ "Jump": {
+  "speed": 0,
+  "seconds": 0.3
+ },
+ "Fall": {
+  "speed": 0,
+  "seconds": 1.6
+ },
+ "Land": {
+  "speed": 0,
+  "seconds": 0.43333333333333335
+ }
+}
