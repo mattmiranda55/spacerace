@@ -32,12 +32,12 @@ def merged(objects):
     return made[0]
 def show_as(m, what):
     """Makes a material glow with one of its own settings, so it can be baked flat. Gives back how to undo it."""
-    t = m.node_tree; b = shader(m, 'BSDF_PRINCIPLED'); out = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); old = out.inputs[0].links[0].from_socket; e = t.nodes.new('ShaderNodeEmission'); extra = [e]
+    t = m.node_tree; b = shader(m, 'BSDF_PRINCIPLED'); out = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); old = out.inputs[0].links[0].from_socket; glow = b.inputs['Emission Strength'].default_value > 0; e = t.nodes.new('ShaderNodeEmission'); extra = [e]
     if what == 'color':
-        k = b.inputs['Base Color']
+        k = b.inputs['Emission Color' if glow else 'Base Color']
         if k.links: t.links.new(k.links[0].from_socket, e.inputs[0])
         else: e.inputs[0].default_value = k.default_value
-    else: e.inputs[0].default_value = (b.inputs['Metallic'].default_value, b.inputs['Roughness'].default_value, 0, 1)
+    else: e.inputs[0].default_value = (b.inputs['Metallic'].default_value, b.inputs['Roughness'].default_value, float(glow), 1)
     t.links.new(e.outputs[0], out.inputs[0]); return lambda: (t.links.new(old, out.inputs[0]), [t.nodes.remove(n) for n in extra])
 def picture(name, data, size):
     i = bpy.data.images.get(name)
@@ -92,14 +92,14 @@ def lighten(title, rig, plan, clear, hidden={}, levels=((1, SIZE), (.36, SIZE //
         one = joined(list(lows.values())); one.name = tag
         for o in list(s.collection.all_objects): o.hide_render = o != one if o.type in ('MESH', 'CURVE', 'FONT') else o.hide_render
         pick([one]); s.cycles.samples = 32; bake.use_selected_to_active = False; bake.margin = 4; s.world.light_settings.distance = .12; nodes.active = tex['shade']; bpy.ops.object.bake(type='AO')
-        # Packed the way Unity reads them: metal in red, shade in green, smoothness in alpha.
+        # Packed the way Unity reads them: metal in red, shade in green, smoothness in alpha. Blue says what glows.
         a, b, c_, n = (pixels(sheets[k], size) for k in ('surface', 'shade', 'color', 'normal')); shade = .25 + .75 * b[..., 0]; c_[..., 3] = n[..., 3] = 1; d = n[..., :3] * 2 - 1; n[..., :3] = d / np.maximum(np.linalg.norm(d, axis=-1), 1e-6)[..., None] / 2 + .5
-        final = {'color': save(c_, GAME + tag + ' color.png', True), 'normal': save(n, GAME + tag + ' normal.png', False), 'surface': save(np.stack([a[..., 0], shade, np.zeros_like(shade), 1 - a[..., 1]], -1), GAME + tag + ' surface.png', False)}
+        final = {'color': save(c_, GAME + tag + ' color.png', True), 'normal': save(n, GAME + tag + ' normal.png', False), 'surface': save(np.stack([a[..., 0], shade, a[..., 2], 1 - a[..., 1]], -1), GAME + tag + ' surface.png', False)}
         for i in sheets.values(): bpy.data.images.remove(i)
         # The finished material, for pictures from Blender.
         nodes.remove(tex['shade']); bs, out, nm, sep, mul, inv = (nodes.new('ShaderNode' + x) for x in ('BsdfPrincipled', 'OutputMaterial', 'NormalMap', 'SeparateColor', 'Mix', 'Invert')); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = .6
         for k in final: tex[k].image = final[k]
-        for x, y in ((tex['color'].outputs[0], mul.inputs[6]), (sep.outputs[1], mul.inputs[7]), (mul.outputs[2], bs.inputs['Base Color']), (tex['normal'].outputs[0], nm.inputs['Color']), (nm.outputs[0], bs.inputs['Normal']), (tex['surface'].outputs[0], sep.inputs[0]), (sep.outputs[0], bs.inputs['Metallic']), (tex['surface'].outputs[1], inv.inputs['Color']), (inv.outputs[0], bs.inputs['Roughness']), (bs.outputs[0], out.inputs[0])): links.new(x, y)
+        for x, y in ((tex['color'].outputs[0], mul.inputs[6]), (sep.outputs[1], mul.inputs[7]), (mul.outputs[2], bs.inputs['Base Color']), (tex['normal'].outputs[0], nm.inputs['Color']), (nm.outputs[0], bs.inputs['Normal']), (tex['surface'].outputs[0], sep.inputs[0]), (sep.outputs[0], bs.inputs['Metallic']), (sep.outputs[2], bs.inputs['Emission Strength']), (tex['color'].outputs[0], bs.inputs['Emission Color']), (tex['surface'].outputs[1], inv.inputs['Color']), (inv.outputs[0], bs.inputs['Roughness']), (bs.outputs[0], out.inputs[0])): links.new(x, y)
         glass = []
         for n_name, k in clear.items():
             for o in by[n_name]: g = thin(o, k * share); g.data.materials.append(o.data.materials[0]); g.name = f'{title} {n_name.lower()}_LOD{level}'; glass.append(g)

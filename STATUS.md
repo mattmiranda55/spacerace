@@ -51,12 +51,20 @@ Matt asked for a deluge and picked the Falcon 9 way of doing it from launch phot
 
 Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only, in `art/crew-cabin/`. Run `build.py` from Blender to make it.
 
-- The crew is the astronaut from `art/astronaut/`, in the launch suit. Its look waits for Matt's approval. The spacewalk suit comes next.
+- The crew is the astronaut from `art/astronaut/`, in the launch suit. Its look waits for Matt's approval.
 - The seats were refitted around a 1.78 m astronaut. Run `fit.py` after `build.py` to check the fit: it lists every place where the crew, seats, screens or walls cross.
 - The outer seats can't reach the screens while strapped in. The middle two can reach their own screen, the middle one and the abort handle.
-- The astronaut has about 2 million triangles, so it needs a much lighter version for the game.
 - It's about 4.6 m across and 9.3 m tall with its trunk. The 4.6 m parts are in the game now, so it has something to ride on.
 - It hasn't been cut down for the game. No triangle count or frame time yet.
+
+## Astronaut
+
+One person, two suits, the same skeleton. Blender only, not in Unity yet.
+
+- `art/astronaut/build.py` makes the launch suit and `art/astronaut/spacewalk/build.py` the spacewalk suit. The spacewalk suit's look waits for Matt's approval.
+- Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX and textures in `out/astronaut/game/`.
+- The light versions have no frame time yet.
+- In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. The glow needs its own setup in Unity.
 
 ## Satellites
 
