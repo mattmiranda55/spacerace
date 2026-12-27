@@ -94,6 +94,12 @@ namespace SpaceRace.Base
             At(-45, 1, -15, 1.06);
             yield return Frames(10);
             yield return Look("26 own shadow", -20);
+            At(-20, 1, 60, 0.35);
+            yield return Frames(10);
+            yield return Look("27 in the grass", -10);
+            At(170, 6, 0, Math.PI / 2);
+            yield return Frames(10);
+            yield return Look("28 beach from the dunes", -8);
             At(190, 6, 0, Math.PI / 2);
             yield return Go(15, Key.W, Key.LeftShift);
             Hold();

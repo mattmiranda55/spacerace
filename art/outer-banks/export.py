@@ -25,6 +25,6 @@ stand = bpy.data.scenes.new('Heavy pad'); make_heavy_pad(stand); save_models(sta
 if not PARTS_ONLY: save_models(s, 'Outer Banks.fbx')
 used = {m.material.name for o in [*s.collection.all_objects, *shelf.collection.all_objects, *stand.collection.all_objects] for m in o.material_slots}; used |= {b for n in used if n in MADE for b in MADE[n].get('blend', ())}
 json.dump([m for n, m in MADE.items() if n in used], open(SITE + 'materials.json', 'w'), indent=1)
-if not PARTS_ONLY: exec(open(ROOT + 'art/outer-banks/textures.py').read()); exec(open(ROOT + 'art/outer-banks/coast.py').read())
+if not PARTS_ONLY: exec(open(ROOT + 'art/outer-banks/textures.py').read()); exec(open(ROOT + 'art/outer-banks/grass.py').read()); exec(open(ROOT + 'art/outer-banks/coast.py').read())
 if RENDER_SKY and not PARTS_ONLY: exec(open(ROOT + 'art/outer-banks/sky.py').read())
 print('exported', len(used), 'materials')

@@ -128,7 +128,7 @@ namespace SpaceRace.Walking
                 Vector3 eyes = hips * _body.Neck + Quaternion.Euler(0, (float)(Walker.Turn / Constants.Degree), 0) * AstronautMover.EyesFromNeck((float)Pitch);
                 camera = feet + new Vec3d(eyes.x, eyes.y, eyes.z);
             }
-            _site.Show(camera, look);
+            _site.Show(camera, look, feet);
             _body.Model.Root.SetPositionAndRotation(_site.Drawn(feet, camera), _site.Turned(hips));
         }
 

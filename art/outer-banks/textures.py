@@ -14,9 +14,9 @@ def tiled(size, cells, seed):
     return total
 
 def save(name, pixels):
-    """pixels is height x width, top row first."""
-    h, w = pixels.shape; im = bpy.data.images.new(name, w, h); im.colorspace_settings.name = 'Non-Color'
-    rgba = np.repeat(pixels[::-1, :, None], 4, 2); rgba[..., 3] = 1  # Blender multiplies the colors by it when it saves.
+    """pixels is height x width, top row first, in gray or with three colors."""
+    h, w = pixels.shape[:2]; im = bpy.data.images.new(name, w, h); im.colorspace_settings.name = 'Non-Color'
+    rgba = np.ones((h, w, 4)); rgba[..., :3] = pixels[::-1].reshape(h, w, -1)  # Blender multiplies the colors by it when it saves.
     im.pixels.foreach_set(rgba.astype(np.float32).ravel()); im.filepath_raw = SITE + name; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
 
 N3 = 128; v = sum(tiled(N3, 8 * 2 ** k, 40 + k) * .5 ** k for k in range(4)); v = np.clip(.5 + (v - v.mean()) / v.std() * .11, 0, 1)

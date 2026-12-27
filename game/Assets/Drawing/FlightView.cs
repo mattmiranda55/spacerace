@@ -92,6 +92,7 @@ namespace SpaceRace.Drawing
             Pad.Water.Show(raised ? null : Effects?.Deluge, seconds);
             heavy.Water.Show(raised ? Effects?.Deluge : null, seconds);
             Place(Pad.Root, Pad.At(Now.Time));
+            Pad.Grass.Draw(Lens);
             Place(heavy.Root, heavy.At(Now.Time));
         }
 

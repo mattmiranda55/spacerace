@@ -12,6 +12,8 @@ Shader "Space Race/Surface"
         _Mix ("Where A ends and B starts", Vector) = (0.35, 0.65, 0, 0)
         _Bump ("Bump height, meters", Float) = 0
         _Streak ("How dark streaks of dirt get. Over 0, vertex color is dirt too", Range(0, 1)) = 0
+        _Stone ("Stones, pits, cracks and blown sand", Vector) = (0, 0, 0, 0)
+        _Blown ("Blown sand", Color) = (0.6, 0.5, 0.4, 1)
         [NoScaleOffset] _Noise ("Noise", 3D) = "" {}
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
 
@@ -30,8 +32,8 @@ Shader "Space Race/Surface"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
-            half4 _ColorA, _ColorB, _Glow, _ScrubA, _ScrubB, _WetA, _WetB;
-            float4 _Lumps, _Mix;
+            half4 _ColorA, _ColorB, _Glow, _ScrubA, _ScrubB, _WetA, _WetB, _Blown;
+            float4 _Lumps, _Mix, _Stone;
             half _Rough, _Metal, _Streak;
             float _Bump, _Cull, _Dune;
         CBUFFER_END
@@ -83,6 +85,7 @@ Shader "Space Race/Surface"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Air.hlsl"
             #include "Lit.hlsl"
+            #include "Grain.hlsl"
 
             // The noise repeats every 8 lumps. The second, turned copy hides that and adds the fine grain.
             float Lumpy(float3 at)
@@ -92,20 +95,13 @@ Shader "Space Race/Surface"
                 return broad + (fine - 0.5) * 0.35;
             }
 
-            float3 Bumped(float3 normal, float3 world, float height)
-            {
-                float3 dx = ddx(world), dy = ddy(world);
-                float3 r1 = cross(dy, normal), r2 = cross(normal, dx);
-                float area = dot(dx, r1);
-                float3 slope = sign(area) * (ddx(height) * r1 + ddy(height) * r2);
-                return normalize(abs(area) * normal - slope);
-            }
-
             half4 Paint(Point p, bool front : SV_IsFrontFace) : SV_Target
             {
                 float lump = Lumpy(p.own * _Lumps.xyz);
                 half3 color = lerp(_ColorA.rgb, _ColorB.rgb, saturate((lump - _Mix.x) / (_Mix.y - _Mix.x)));
                 half rough = _Rough;
+                float height = lump * _Bump, away = length(p.world);
+                float3 tilt = 0;
                 #if _DUNE
                     float wide = Lumpy(p.own * 0.31);
                     float mottled = saturate((wide - 0.35) / 0.3);
@@ -113,7 +109,9 @@ Shader "Space Race/Surface"
                     color = lerp(color, lerp(_ScrubA.rgb, _ScrubB.rgb, mottled), grown);
                     color = lerp(color, lerp(_WetA.rgb, _WetB.rgb, mottled), p.color.g);
                     rough = lerp(rough, 0.35, p.color.g);
+                    GrainyGround(p.own.xz, away, grown, p.color.g, color, height, tilt.xz);
                 #endif
+                if (any(_Stone > 0)) GrainyStone(p.own, away, _Stone, _Blown.rgb, color, height, tilt);
                 if (_Streak > 0)
                 {
                     float run = SAMPLE_TEXTURE3D(_Noise, sampler_Noise, p.own * float3(1, 0.044, 1)).r;
@@ -122,7 +120,7 @@ Shader "Space Race/Surface"
                     rough = lerp(rough, 0.8, dirt);
                 }
                 float3 normal = Facing(p.normal, front);
-                if (_Bump > 0) normal = Bumped(normal, p.world, lump * _Bump);
+                if (_Bump > 0) normal = normalize(Bumped(normal, p.world, height) + TransformObjectToWorldDir(tilt, false));
 
                 return Lit(p.clip, p.world, normal, color, _Metal, rough, 1, _Glow.rgb);
             }

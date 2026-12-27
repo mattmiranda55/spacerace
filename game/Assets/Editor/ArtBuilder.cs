@@ -18,13 +18,15 @@ namespace SpaceRace.Editor
         private const string Materials = Folder + "Materials/", Renderer = "Assets/Settings/PC_Renderer.asset";
 
         // Single triangles, seen from both sides.
-        private static readonly string[] TwoSided = { "Blade", "Oat", "Needles" };
+        private static readonly string[] TwoSided = { "Needles" };
 
         private sealed class Paint
         {
             public string name = "", a = "", b = "";
             public float rough, metal, glow, scale, bump, lo, hi, streak;
             public float[] stretch = { };
+            /// <summary>Stones, pits, cracks and blown sand.</summary>
+            public float[]? stone;
             public string[]? blend;
         }
 
@@ -52,6 +54,9 @@ namespace SpaceRace.Editor
             paints.Planet = MakePlanet(list, noise, coast);
             paints.Sky = Make("Sky", "Space Race/Sky");
             paints.Water = Make("Water", "Space Race/Water");
+            paints.Grass = Make("Grass", "Space Race/Grass");
+            paints.Grass.SetTexture("_Noise", noise);
+            paints.GrassMap = (Texture2D)ImportFlat("Grass.png", 1024, TextureImporterFormat.RGBA32, repeats: false, readable: true);
             Material filmPaint = Make("Film", "Space Race/Film");
             filmPaint.SetTexture("_Film", film);
             AddToRenderer(filmPaint);
@@ -79,11 +84,12 @@ namespace SpaceRace.Editor
             return Load<Texture>(Folder + "Noise.png");
         }
 
-        private static Texture ImportFlat(string file, int size, TextureImporterFormat format, bool srgb = false, bool small = false, bool repeats = true)
+        private static Texture ImportFlat(string file, int size, TextureImporterFormat format, bool srgb = false, bool small = false, bool repeats = true, bool readable = false)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(Folder + file);
             importer.sRGBTexture = srgb;
             importer.mipmapEnabled = small;
+            importer.isReadable = readable;
             importer.filterMode = small ? FilterMode.Trilinear : FilterMode.Bilinear;
             importer.wrapModeU = repeats ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             importer.wrapModeV = TextureWrapMode.Clamp;
@@ -117,6 +123,8 @@ namespace SpaceRace.Editor
                 material.SetVector("_Mix", new Vector4(paint.lo, paint.hi, 0, 0));
                 material.SetFloat("_Bump", paint.bump * 0.12f / paint.scale);
                 material.SetFloat("_Streak", paint.streak);
+                material.SetVector("_Stone", paint.stone is { } stone ? new Vector4(stone[0], stone[1], stone[2], stone[3]) : Vector4.zero);
+                material.SetColor("_Blown", Hex(list.Single(p => p.name == "Sand").b));
                 material.SetTexture("_Noise", noise);
                 material.SetFloat("_Cull", (float)(TwoSided.Contains(paint.name) ? CullMode.Off : CullMode.Back));
                 made.Add(paint.name, material);

@@ -20,9 +20,11 @@ MonoBehaviour:
   Flame: {fileID: 2100000, guid: ed8e7f22a37064636bd7cb2dcf69a578, type: 2}
   Smoke: {fileID: 2100000, guid: 4384a666522b740b5a94cd4688b7d371, type: 2}
   Water: {fileID: 2100000, guid: d520ec222f2b74c9cab9ca865993fe6a, type: 2}
+  Grass: {fileID: 2100000, guid: a07651cc495be4d83ac5eca149886460, type: 2}
   SkyPicture: {fileID: 2800000, guid: d80d5d16390f84c7aa446933eb8fdc00, type: 3}
   ClearSky: {fileID: 2800000, guid: e83e76e6ae238409f893f2b237eed4ec, type: 3}
   SkyLight: {fileID: 2800000, guid: d811f566ca136443aa2ce0216bd38b4f, type: 3}
+  GrassMap: {fileID: 2800000, guid: f63820c8a245c47f28897e18455af9f0, type: 3}
   LaunchSuit:
     Model: {fileID: 7051942286495844761, guid: b9c73248cee904f039655f1e5d1e23ec, type: 3}
     Poses:

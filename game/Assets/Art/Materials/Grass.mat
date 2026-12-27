@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Blade
-  m_Shader: {fileID: 4800000, guid: f7d543de4c58b4fb59a14afc9d607309, type: 3}
+  m_Name: Grass
+  m_Shader: {fileID: 4800000, guid: 965946e7ff80c413b91a0e3b59b2b7da, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -28,21 +28,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats:
-    - _Bump: 0
-    - _Cull: 0
-    - _Dune: 0
-    - _Metal: 0
-    - _Rough: 1
+    m_Floats: []
     m_Colors:
-    - _ColorA: {r: 0.36862746, g: 0.4, b: 0.21176471, a: 1}
-    - _ColorB: {r: 0.627451, g: 0.5764706, b: 0.3529412, a: 1}
-    - _Glow: {r: 0, g: 0, b: 0, a: 1}
-    - _Lumps: {r: 0.2, g: 0.2, b: 0.2, a: 0}
-    - _Mix: {r: 0.35, g: 0.65, b: 0, a: 0}
-    - _ScrubA: {r: 1, g: 1, b: 1, a: 1}
-    - _ScrubB: {r: 1, g: 1, b: 1, a: 1}
-    - _WetA: {r: 1, g: 1, b: 1, a: 1}
-    - _WetB: {r: 1, g: 1, b: 1, a: 1}
+    - _Dry: {r: 0.76, g: 0.65999997, b: 0.39999998, a: 1}
+    - _Fresh: {r: 0.41999996, g: 0.4699999, b: 0.21999997, a: 1}
+    - _Low: {r: 0.16999996, g: 0.19999996, b: 0.089999996, a: 1}
+    - _Seed: {r: 0.83, g: 0.69, b: 0.42999998, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

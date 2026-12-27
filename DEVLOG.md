@@ -374,3 +374,16 @@ The first try saw only just past the horizon, and the sky covered the top of the
 
 ![Before](devlog/0.6.0-alpha.19-before.jpg)
 ![After](devlog/0.6.0-alpha.19-after.jpg)
+
+## 0.6.0-alpha.20: grass, ground and sea up close (2026-12-27)
+
+The site was made to be seen from a rocket, and on foot it showed. The grass was big single triangles, the ground was a blur, and the sea had pale patches with straight edges.
+
+Now there are clumps of sea oats with seed heads and short dry grass between them. They sway in the wind and bend away from your feet. The sand has ripples, grains and bits of shell, the road has stones, cracks and blown sand, and the concrete has pits. Waves roll in, break, run up the beach and leave wet sand.
+
+It still runs at 60 fps on the Air. On foot the graphics chip takes 13 ms a frame, the same as before.
+
+![The beach before](devlog/0.6.0-alpha.20-beach-before.jpg)
+![The beach after](devlog/0.6.0-alpha.20-beach.jpg)
+![In the grass](devlog/0.6.0-alpha.20-grass.jpg)
+![Running past it](devlog/0.6.0-alpha.20-running.jpg)

@@ -14,8 +14,8 @@ namespace SpaceRace.Walking
     /// </summary>
     public sealed class SiteSolids : ISolids
     {
-        /// <summary>Grass and needles bend out of the way.</summary>
-        private static readonly string[] Soft = { "Blade", "Oat", "Needles" };
+        /// <summary>These bend out of the way.</summary>
+        private static readonly string[] Soft = { "Needles" };
         private static readonly string[] Sandy = { "Dune", "Sand", "Grass" };
         private static readonly string[] Stony = { "Concrete", "Pale concrete", "Scorched", "Tarmac", "Brick", "White paint", "Navy letters" };
         /// <summary>Flames and water are drawn with other shaders.</summary>

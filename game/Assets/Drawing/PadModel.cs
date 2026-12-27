@@ -28,6 +28,7 @@ namespace SpaceRace.Drawing
 
         public readonly Transform Root;
         public readonly WaterModel Water;
+        public readonly Grass Grass;
         private readonly CelestialBody _body;
         private readonly GroundSite _site;
         private readonly Transform[] _arms;
@@ -44,6 +45,7 @@ namespace SpaceRace.Drawing
             Transform model = UnityEngine.Object.Instantiate(paints.Site, Root).transform;
             model.SetLocalPositionAndRotation(new Vector3(0, -Top, 0), Quaternion.Euler(0, Turn, 0));
             Water = new WaterModel(Root, LaunchPad.Trench, paints);
+            Grass = Grass.On(model, paints);
             _arms = new[] { Child("Arm low"), Child("Arm high") };
             _armsAt = Array.ConvertAll(_arms, arm => arm.localPosition);
             _smallPosts = Child("Posts");

@@ -74,9 +74,9 @@ Shader "Space Race/Planet"
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Air.hlsl"
-
-            // `repeats` has to be whole, because the meters start again every 20 km.
-            float Lumps(float2 meters, float repeats, float layer) { return SAMPLE_TEXTURE3D(_Noise, sampler_Noise, float3(meters * (repeats / 20000), layer)).r; }
+            #include "Grain.hlsl"
+            #include "Shore.hlsl"
+            #include "Lamps.hlsl"
 
             // How far inside any land, and inside land that isn't a sandy island.
             float2 Inland(float2 map, float2 meters)
@@ -88,22 +88,6 @@ Shader "Space Race/Planet"
                 float2 near = maps.rb + ragged * 0.35 * saturate((length(map) - 1) / 3);
                 float far = lerp(wide + ragged * 1.5, -60, smoothstep(360, 395, away));
                 return lerp(near, far, smoothstep(24, 31, away));
-            }
-
-            half3 Lamps(float3 world, float3 normal, float4 clip)
-            {
-                half3 sum = 0;
-                #if defined(_ADDITIONAL_LIGHTS)
-                    InputData inputData = (InputData)0;
-                    inputData.positionWS = world;
-                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(clip);
-                    uint count = GetAdditionalLightsCount();
-                    LIGHT_LOOP_BEGIN(count)
-                        Light lamp = GetAdditionalLight(lightIndex, world);
-                        sum += lamp.color * (lamp.distanceAttenuation * saturate(dot(lamp.direction, normal)));
-                    LIGHT_LOOP_END
-                #endif
-                return sum;
             }
 
             half4 Paint(Point p) : SV_Target
@@ -122,7 +106,12 @@ Shader "Space Race/Planet"
                 float grown = saturate((broad * 0.8 + mid * 0.2 - 0.47) * 9) * smoothstep(0.02, 0.12, inland);
                 half3 land = lerp(sand, scrub, grown);
                 land = lerp(land, forest, smoothstep(0.1, 0.5, inside.y + (wide - 0.5) * 0.6));
-                land *= lerp(0.62, 1, smoothstep(0, 0.03, inland));
+                Shore shore = ShoreAt(p.meters, inland, away);
+                land *= lerp(1, half3(0.6, 0.6, 0.6), shore.wet);
+                float height = 0;
+                float2 tilt = 0;
+                GrainyGround(p.meters, away, grown, shore.wet, land, height, tilt);
+                float3 east = normalize(cross(normal, float3(0.31, 0.95, 0.02))), north = cross(east, normal);
 
                 float shadow = GetMainLight(TransformWorldToShadowCoord(p.world)).shadowAttenuation;
                 half3 sky = LightFromSky(normal);
@@ -132,22 +121,27 @@ Shader "Space Race/Planet"
                 // The sky's light is left at its strength on the ground, however high the camera is.
                 half3 day = half3(0.225, 0.29, 0.41);
                 half3 sun = lerp(_GroundSun.rgb * 0.26, half3(0.62, 0.55, 0.48), FromAbove());
+                float3 rough = normalize(Bumped(normal, p.world, height) + east * tilt.x + north * tilt.y);
+                float high = max(dot(normal, _MainLightPosition.xyz), 0.12);
+                sun *= clamp(1 + (dot(rough, _MainLightPosition.xyz) - dot(normal, _MainLightPosition.xyz)) / high, 0.2, 2.5);
                 half3 light = sun * shadow + lerp(day, sky, exp(-away / 2000) * _Height.w) + Lamps(p.world, normal, p.clip);
                 half3 color = land * light;
 
                 float2 wave = float2(Lumps(p.meters, 700, 0.2) - 0.5, Lumps(p.meters, 700, 0.6) - 0.5) * 0.25 * exp(-away / 3000);
-                float3 east = normalize(cross(normal, float3(0.31, 0.95, 0.02))), north = cross(east, normal);
+                wave += shore.tilt;
                 float3 facing = normalize(normal + east * wave.x + north * wave.y);
                 float level = saturate(dot(facing, view)), mirror = 0.02 + 0.98 * pow(1 - level, 5) * 0.6;
                 float3 up = mul((float3x3)_SkyFromWorld, reflect(-view, facing));
-                half3 above = SAMPLE_TEXTURE2D_LOD(_ClearSky, sky_trilinear_repeatU_clampV_sampler, OnPicture(Around(float3(up.xy, abs(up.z) + 0.05))), 0).rgb;
+                half3 above = SAMPLE_TEXTURE2D_LOD(_ClearSky, sky_trilinear_repeatU_clampV_sampler, OnPicture(Around(float3(up.xy, abs(up.z) + 0.17))), 0).rgb;
                 float glint = saturate(dot(facing, normalize(_MainLightPosition.xyz + view)));
                 above = lerp(above, LowAir * 0.6, FromAbove());
                 half3 deep = lerp(_Shallow.rgb, _Deep.rgb, saturate(-inland / 0.9));
-                half3 sea = deep * light * 0.8 + above * mirror + _GroundSun.rgb * (pow(glint, 180) * 1.2 * saturate(dot(normal, _MainLightPosition.xyz) * 12));
-                float surf = smoothstep(0.55, 0.62, broad + 0.13 * sin(inland * 260 + mid * 7)) * smoothstep(-0.12, -0.02, inland);
-                sea = lerp(sea, half3(0.8, 0.78, 0.74) * light, surf * exp(-away / 6000));
-                color = lerp(sea, color, smoothstep(-sharp, sharp, inland));
+                deep = lerp(land, deep, shore.cloudy);
+                half3 sea = deep * light * 0.8 + above * mirror + _GroundSun.rgb * (pow(glint, 180) * 1.2 * shadow * saturate(dot(normal, _MainLightPosition.xyz) * 12));
+                sea = lerp(sea, half3(1, 0.98, 0.94) * light * (1.35 + 0.8 * (Lumps(p.meters, 31000, 0.35) - 0.5)), shore.foam);
+                // Wet sand shines a little.
+                color += above * mirror * shore.wet * 0.35;
+                color = lerp(sea, color, smoothstep(-sharp, sharp, inland - shore.reach));
                 return half4(Hazy(color, p.world), 1);
             }
             ENDHLSL

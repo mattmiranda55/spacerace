@@ -17,6 +17,8 @@ sun(s, (math.sin(ro) * math.cos(el), math.cos(ro) * math.cos(el), math.sin(el)),
 white = mottle(mat('White paint', '#E4E4E0', .38), '#D5D6D3', '#EDEDE9', 1.2, 8, .02, (1, 1, .25)); sooty = mottle(mat('Sooty paint', '#A8A6A1', .55), '#57544F', '#D2D0CB', 1.5, 9, .03, (2.2, 2.2, .16), .3, .75)
 black = mottle(mat('Carbon', '#1A1B1D', .5), '#141517', '#26282B', 3, 8, .03); metal = mottle(mat('Steel', '#8C8F92', .32, 1), '#73777B', '#A5A8AA', 4, 8, .02); bell = mat('Bell', '#4A4038', .35, 1); seam = mat('Seam', '#8C8D8B', .6)
 conc = mottle(mat('Concrete', '#8E8B84', .92), '#77746E', '#A09D95', .35, 12, .12); dark = mottle(mat('Scorched', '#45423E', .95), '#2C2A28', '#6B6862', .6, 12, .12); road = mottle(mat('Tarmac', '#4A4A48', .95), '#3C3C3B', '#565553', .5, 12, .1)
+# Only the game draws these: stones, pits, cracks and blown sand.
+for name, stone in (('Concrete', (.35, 1, .8, .55)), ('Scorched', (.45, 1, .8, 0)), ('Tarmac', (1, 0, 1, .7))): MADE[name].update(stone=stone)
 paint = mottle(mat('Tower paint', '#7E8487', .55, .3), '#666C70', '#8F9598', 1.5, 8); rust = mat('Pipe', '#B9B7AF', .4, .6); yellow = mat('Safety yellow', '#C99A1D', .55); glass = mat('Lamp', '#FFE2B0', glow=6)
 grass = mottle(mat('Grass', '#4F5A33', 1), '#3F4B2A', '#7B7848', .03, 14, .5, (1, 1, 1), .36, .66)
 sea = mat('Sea', '#16303C', .16); node(sea, 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .5
@@ -78,16 +80,6 @@ def edge(x, y):
 big = land(s, 'Dunes', S, N, ground, dune)
 import bmesh; bm = bmesh.new(); bm.from_mesh(big.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if max(abs(c) for c in f.calc_center_median().xy) < HOLE * STEP], context='FACES'); bm.to_mesh(big.data); bm.free(); painted(big, look_of)
 painted(land(s, 'Dunes near', 2 * HOLE * STEP, 2 * HOLE * FINE, edge, dune), look_of)
-g = Build(s, 'Sea oats'); random.seed(3); blade = mottle(mat('Blade', '#7B7A45', 1), '#5E6636', '#A0935A', .2); oat = mat('Oat', '#C3A468', 1); n = 0
-while n < 15000:
-    a, d = random.uniform(0, 2 * math.pi), 22 + 190 * random.random() ** 1.7; x, y = d * math.cos(a), d * math.sin(a)
-    if from_line(x, y, RX, RY) < 5 or from_fork(x, y) < 5 or random.random() > cover(x, y) ** 1.3: continue
-    n += 1; z = ground(x, y) - .08; tall = random.uniform(.5, 1.1)
-    for _ in range(4): t = random.uniform(0, math.pi); f = Vector((math.cos(t), math.sin(t), 0)) * .035; q = Vector((x + random.gauss(0, .14), y + random.gauss(0, .14), z)); g.hull([q - f, q + f, q + Vector((random.gauss(.18, .16), random.gauss(0, .16), tall * random.uniform(.7, 1.1)))], [(0, 1, 2)], blade)
-    if random.random() < .22:
-        q = Vector((x, y, z)); e = q + Vector((.22, 0, tall * 1.5)); f = Vector((.004, .009, 0)); g.hull([q - f, q + f, e], [(0, 1, 2)], oat)
-        for j in range(4): c = e.lerp(e + Vector((.2, 0, -.02)), j / 3) - Vector((0, 0, .02 * j * j)); k = Vector((0, .02 + .008 * (j % 2), .012)); g.hull([c - k, c + k, c + Vector((.1, .015, -.07))], [(0, 1, 2)], oat)
-g.done()
 w = Build(s, 'Sand fence'); slat = mottle(mat('Slat', '#8F7E68', .95), '#7A6A56', '#A89880', 1.5); random.seed(5)
 for x0, y0, x1, y1 in ((-40, 2, -72, 20), (34, -10, 66, 2), (30, 6, 74, 28)):
     L = math.hypot(x1 - x0, y1 - y0); m = int(L / .16); last = None

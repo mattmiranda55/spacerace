@@ -66,12 +66,15 @@ namespace SpaceRace.Walking
         }
 
         /// <summary>Draws all of it as seen from somewhere on it.</summary>
-        public void Show(Vec3d camera, Quaternion look)
+        /// <param name="feet">Where the grass is trodden down.</param>
+        public void Show(Vec3d camera, Quaternion look, Vec3d? feet = null)
         {
             Vec3d place = _pad.Base + _pad.Attitude.Rotate(new Vec3d(camera.X, camera.Y, -camera.Z));
             _scenery.Lens.transform.SetPositionAndRotation(Vector3.zero, _turn * look);
             _scenery.Follow(place);
             foreach (var (thing, at) in _still) Put(thing, at, place);
+            _scenery.Pad.Grass.Trodden = feet is Vec3d stand ? Drawn(stand, camera) : (Vector3?)null;
+            _scenery.Pad.Grass.Draw(_scenery.Lens);
             _scenery.Ground.Follow(place, 0);
             Put(_scenery.Ground.Root, _scenery.Ground.At(0), place);
         }

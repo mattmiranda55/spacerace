@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.19`, with sharper shadows and walking around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt picks what comes next, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.20`, with real grass, sharp ground and breaking waves at the launch site, to walk around in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the landing zones and the kei truck, which Matt has sent pictures for, and then the crew capsule in the game. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -62,7 +62,10 @@ Explore on the title puts the player on the road by the first pad, in the launch
 - The run's hands stay just out of sight, so in first person the arms swing higher as they come forward. From outside, the run is the one Matt approved.
 - The ground, buildings, pads, rockets and pine trunks are solid. Grass isn't. The stairs up the raised pad can be climbed, to the deck beside the heavy lifter.
 - The player stops at the edge of the sea and 800 m from the first pad.
-- **The site was made to be seen from a rocket.** Up close the grass is big single blades, the ground is blurry and the sea has odd pale patches from the beach.
+- The grass grows around the camera, up to 190 m away, from a map that `art/outer-banks/grass.py` makes: how much grows at each spot, and how high the ground is. Far away there are fewer tufts with fewer, wider blades. It sways in the wind and bends away from the player's feet.
+- Grass only grows on the modeled site, 425 m each way. Past that the ground is flat and bare to walk on.
+- Sand, dead grass, tarmac and concrete get their fine detail in `Grain.hlsl`, up to 70 m away. The sea's waves, foam and wet sand are in `Shore.hlsl`. The waves are painted on: the water itself is flat.
+- Unity can draw the game without a window, with `-batchmode` and a camera that draws into a picture. That's how the ground was checked while the screen was locked, because macOS gives a locked screen no frames. It can't time anything.
 - The red tower can't be climbed. Its stairs start 20 m up.
 - The camera sees twice as far as the horizon plus 20 km, here and in flights. When it always saw 2,000 km, Unity got the shadows wrong: on foot nearby things had none, and in flights they were spread out and smeared. Seeing only just past the horizon is too little, because the sky then covers the planet's edge.
 - Not checked by a person: how the mouse and the speeds feel, and the footstep sounds.
