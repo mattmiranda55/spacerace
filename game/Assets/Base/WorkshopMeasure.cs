@@ -281,8 +281,7 @@ namespace SpaceRace.Base
 
         private IEnumerator EnterVab()
         {
-            yield return ClickWithMouse("Practice");
-            yield return ClickWithMouse("Build in the VAB");
+            yield return ClickWithMouse("Sandbox");
             yield return Until("the VAB", () => FindAnyObjectByType<Workshop>() != null && !LoadingScreen.Showing);
             _shop = FindAnyObjectByType<Workshop>();
             yield return Wait(3);

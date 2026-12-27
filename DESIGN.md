@@ -4,7 +4,13 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 ## The game
 
-- It's about launching, flying and landing rockets. Aliens and colonies are the reason to go farther. Anything that serves neither is cut.
+- It's a spaceflight and space exploration simulator: the player joins the space race. Launching, flying and landing rockets come first. Other species and colonies are the reason to go farther.
+- It's played in first person, except in flight, while building and on screens like those.
+- The space coast is a place to get around in, with a small kei truck to drive. Mission control and the VAB are separate buildings. Ground crew work there, and astronauts come along on missions.
+- Boosters land on proper landing zones, which can be upgraded to get more of them, and on droneships at sea.
+- Farther out: space stations, satellites for exploration and communications, landings on the Moon and planets, rovers and space planes.
+- Around it: contracts with a loose story, a full skill tree, a tutorial, an intro and a sandbox.
+- Matt set this out on 2026-12-27 and picks what gets built next. The core mechanics have to be solid before the loop is built on them.
 - Solo comes first. Co-op is a bonus after 1.0 and never pays better or holds anything solo players can't get.
 - Basic autopilot is there from the start, so one player can land the booster while it flies the other half.
 - A failed flight costs money and a quick retry. It never ends a save.

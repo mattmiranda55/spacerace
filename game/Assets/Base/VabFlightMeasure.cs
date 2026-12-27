@@ -30,8 +30,7 @@ namespace SpaceRace.Base
             RunInfo.RunFlatOut();
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
             RealTime(false);
-            yield return ClickWithMouse("Practice");
-            yield return ClickWithMouse("Build in the VAB");
+            yield return ClickWithMouse("Sandbox");
             yield return AtVab();
             yield return ClickWithMouse("Launch");
             _results.EmptyStays = !LoadingScreen.Showing;

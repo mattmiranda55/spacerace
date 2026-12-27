@@ -39,8 +39,7 @@ namespace SpaceRace.Base
             yield return Press(Key.B);
             yield return Until("the title", () => FindAnyObjectByType<TitleScreen>() != null && !LoadingScreen.Covering);
             yield return Frames(30);
-            yield return ClickWithMouse("Practice");
-            yield return ClickWithMouse("Build in the VAB");
+            yield return ClickWithMouse("Sandbox");
             yield return AtVab();
             Shop.Open(CraftFile.FromDesign(CareerGame.Parts.Design(RocketPlan.Heavy), CareerGame.Parts, 3));
             yield return Frames(200);

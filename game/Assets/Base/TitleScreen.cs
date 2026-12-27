@@ -71,6 +71,7 @@ namespace SpaceRace.Base
             if (started) page.Choices.Add(Widgets.Pill("Continue", "", GoToBase, "pick"));
             else page.Choices.Add(Widgets.Pill("New career", "", StartOver, "pick"));
             if (started) page.Choices.Add(Widgets.Pill("New career", "", () => _pages!.Open(SureAboutStartingOver())));
+            page.Choices.Add(Widgets.Pill("Sandbox", "", () => LoadingScreen.Go(CareerGame.WorkshopScene)));
             page.Choices.Add(Widgets.Pill("Practice", "", () => _pages!.Open(Practice())));
             page.Choices.Add(Widgets.Pill("Settings", "", () => _pages!.Open(new SettingsPage(_pages))));
             page.Choices.Add(Widgets.Pill("Quit", "", Application.Quit));
@@ -80,8 +81,7 @@ namespace SpaceRace.Base
         private VisualElement Practice()
         {
             var page = new TitlePage(null);
-            page.Choices.Add(Widgets.Pill("Build in the VAB", "", () => LoadingScreen.Go(CareerGame.WorkshopScene), "pick"));
-            page.Choices.Add(Widgets.Pill("Hopper", "", () => LoadingScreen.Go(HopperFlight.Scene)));
+            page.Choices.Add(Widgets.Pill("Hopper", "", () => LoadingScreen.Go(HopperFlight.Scene), "pick"));
             page.Choices.Add(Widgets.Pill("Booster landing", "", () => _pages!.Open(WhichRocket(BoosterFlight.Scene))));
             page.Choices.Add(Widgets.Pill("Whole launch", "", () => _pages!.Open(WhichRocket(LaunchFlight.Scene))));
             page.Choices.Add(Widgets.Pill("Back", "", () => _pages!.Back()));

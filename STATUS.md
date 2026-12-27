@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.17`, with the red tower catching the heavy lifter's booster, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt flies it and says what to change, the landing assist near the arms most of all. After that, the ship's cargo door and its flight home, then parachutes, adapters and a finished hall, made in Blender. After that, an autopilot that says when it can't fly a rocket. Real recordings for the engines, crashes and stages parting come later.
+**Now:** `0.6.0-alpha.17`, with the red tower catching the heavy lifter's booster, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt picks what comes next, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -8,7 +8,7 @@
 
 ## The VAB
 
-Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, with no set places for parts. This is a first try to react to. Get there from Practice on the title, or from the base.
+Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, with no set places for parts. This is a first try to react to. Get there from Sandbox on the title, or from the base.
 
 - Building works: pick parts from a list, join them end to end or stick them anywhere, turn them, place copies by symmetry, slide and turn placed parts with handles, copy, undo, save and open. What's standing in the VAB is still there next time.
 - The rocket button takes what's standing there to the pad. X fires each stage, in the VAB's order. It says so if there's nothing to launch, no engine, or it's too heavy to lift off.
@@ -140,7 +140,7 @@ The mid-size rocket is in the game as a stock design, `OR-2`: 68.9 m tall, 86.4 
 - The nose only opens when the stage below it lets go. In the VAB there's no way to see it open.
 - Contracts still use the small launcher only.
 - There's no capsule version yet. The model exists in Blender.
-- The VAB hall grew from 80 to 160 m across and from 62 to 92 m high. It's still made of plain boxes. The heavy lifter won't fit in it.
+- The VAB hall grew from 80 to 160 m across and from 62 to 92 m high. It's still made of plain boxes.
 
 ## Flight screen
 

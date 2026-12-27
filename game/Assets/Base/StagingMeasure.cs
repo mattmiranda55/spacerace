@@ -29,8 +29,7 @@ namespace SpaceRace.Base
             RunInfo.RunFlatOut();
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
             RealTime(false);
-            yield return ClickWithMouse("Practice");
-            yield return ClickWithMouse("Build in the VAB");
+            yield return ClickWithMouse("Sandbox");
             yield return AtVab();
             Shop.Open(new Craft("Hot", VabFlightMeasure.Stacked("cluster_sl_16", "tank_long_16", "tank_long_16", "tank_medium_16", "hot_ring_16", "engine_vac_16", "tank_medium_16", "guidance_16", "nose_blunt_16")));
             yield return Frames(30);
