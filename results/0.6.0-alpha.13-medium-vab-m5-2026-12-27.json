@@ -1,0 +1,43 @@
+{
+  "Date": "2026-12-27 11:56",
+  "Version": "0.6.0-alpha.13",
+  "Machine": "Apple M5, Mac17,3, 16 GB",
+  "OperatingSystem": "Mac OS X 27.3.1",
+  "Graphics": "Apple M5, Metal",
+  "Unity": "6000.7.1f1",
+  "Power": "Discharging",
+  "InTheVab": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 241,
+    "TooSlow": 0,
+    "Fps": 60.000448425664629,
+    "AverageMs": 16.666542104912992,
+    "Slowest1PercentMs": 16.666000708937645,
+    "SlowestMs": 16.796626150608063,
+    "GpuMs": 7.9648229598979583,
+    "SlowAt": []
+  },
+  "LiftOff": {
+    "Width": 1920,
+    "Height": 1080,
+    "Frames": 569,
+    "TooSlow": 0,
+    "Fps": 59.999922626933291,
+    "AverageMs": 16.666688159212914,
+    "Slowest1PercentMs": 16.666000708937645,
+    "SlowestMs": 16.79670438170433,
+    "GpuMs": 11.766556824848918,
+    "SlowAt": []
+  },
+  "Height": 68.85,
+  "NoseOpen": 1.0,
+  "Triangles": 119414.0,
+  "OnThePad": true,
+  "LiftedOff": true,
+  "StageParted": true,
+  "NoseStayedOn": true,
+  "SatellitesOut": true,
+  "LostFocus": false,
+  "Passed": true
+}

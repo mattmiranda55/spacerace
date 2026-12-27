@@ -100,6 +100,12 @@ The same for the booster, which takes a bit over a minute, and the whole launch,
 "out/SpaceRace.app/Contents/MacOS/Space Race" -launch -measure out/launch/results.json
 ```
 
+Check how stages part. It flies a rocket that hot stages and one whose nose opens, and takes about a minute and a half:
+
+```bash
+"out/SpaceRace.app/Contents/MacOS/Space Race" -staging -measure out/staging/results.json
+```
+
 Time the astronauts. It stands them by the hopper, and takes about 40 seconds:
 
 ```bash

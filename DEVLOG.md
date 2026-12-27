@@ -294,3 +294,13 @@ Matt had the propellant bar moved to a ring round the engines. The throttle used
 ![The blue dot above the yellow one: it won't fly straight without help](devlog/0.6.0-alpha.12-air-dot.jpg)
 ![Swapped to the booster, with the rocket flying itself on the right](devlog/0.6.0-alpha.12-swapped.jpg)
 ![Landed by hand](devlog/0.6.0-alpha.12-landed.jpg)
+
+## 0.6.0-alpha.13: two ways to let go of a booster (2026-12-27)
+
+The heavy lifter will hot stage, so the game had to learn how. The upper engine lights while the booster is still attached, fire squirts out between the beams of an open ring, and the exhaust shoves the booster off. NASA's simulation of it gave the shape: the exhaust swells into a bell and trails down round the booster. A small ring is in the VAB to try it with.
+
+Matt didn't want that for the mid-size rocket and pointed to Neutron instead. Its nose used to open, let go and light the engine all in the same instant, with the engine still deep inside. Now it opens first, the second stage gets pushed out, and the engine lights once it's clear.
+
+![Lit inside the ring, with the booster still attached](devlog/0.6.0-alpha.13-hot-staging.jpg)
+![Just after the ring lets go](devlog/0.6.0-alpha.13-let-go.jpg)
+![Out through the nose, and only then lit](devlog/0.6.0-alpha.13-nose.jpg)

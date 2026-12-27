@@ -25,6 +25,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - On the way up, burns start with one press and stop with another. With the assist on, the first stage waits to stop until the air is thin enough, because in thicker air it always tumbles.
 - Two launchers come ready made: the satellite launcher, 1.6 m wide, and the medium launcher, 4.6 m wide. The medium one's nose is two halves that swing open, let the second stage out and shut again. It never comes off, so the booster lands with it, and there's no fairing to drop.
 - The booster holds still until its nose is shut, or it would hit the stage that's leaving.
+- The medium launcher parts the way Neutron does, because Matt didn't think this size needs hot staging: engines off, nose open, a push throws the second stage out, and that lights once its bell is past the hinges.
+- Hot staging is for the heavy lifter, and for small rockets with the ring from the VAB. The upper engine lights inside an open ring while the booster still burns low, and a second later its exhaust pushes the booster away. A second press lets go sooner.
 - Landing steers by how long the rocket takes to turn. A long booster answers later, so both the autopilot and the assist correct it more slowly and get it slow higher up.
 - The pilot chooses when to burn. The assist points the rocket and works the throttle, but a landing burn that starts too late is a crash.
 - Landing on legs: up to the legs' own limit downward (10 m/s for fixed lander legs, 8 for folding ones, which have to be down), 3 m/s sideways, 10 degrees of tilt.
@@ -54,7 +56,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Three dots show where the rocket balances (yellow), where its engines push (purple) and where the air pushes when it leans (blue). Blue below yellow flies straight on its own.
 - The rules for sticking parts together are in the simulation's code, not Unity's, because flying a free-form rocket needs the same places.
 - Flight goes by where each part sits: weight and balance, drag, every engine's push, and which tanks feed which engines. Tanks joined end to end drain together, and nothing flows across a decoupler.
-- One key fires the next stage. Everything in it lets go at once and then lights. An engine still covered by a decoupler waits until it's clear.
+- One key fires the next stage. Everything in it lets go at once and then lights, except at a hot staging ring or a nose that opens, which take a few seconds and run by themselves. An engine still covered by a decoupler waits until it's clear.
 - The air pushes on each fixed fin by itself, where it sits and at the angle it's turned to. Fins low down keep a rocket pointed into the wind, and crooked ones make it spin.
 - A side coupler goes on the side of anything and holds a booster by its side. It stays behind when the booster goes. With snapping on, the booster lines up straight out from it.
 - The assist holds a built rocket's nose near enough to the airflow that it can always come back. How near depends on the rocket: fins and strong engines allow more.
@@ -148,6 +150,7 @@ Each version is played or checked before the next one starts, and gets an entry 
 | `0.6.0-alpha.10` | Water deluge, flame trench, countdown and a landing pad |
 | `0.6.0-alpha.11` | A mid-size launcher, 4.6 m wide, with a nose that opens and stays on |
 | `0.6.0-alpha.12` | An assist, an air marker and swapping to dropped boosters, for rockets from the VAB |
+| `0.6.0-alpha.13` | Hot staging, and a nose that opens before the second stage leaves |
 | `1.0.0-beta.1` on | All features in; playtesting, pacing, art |
 | `1.0.0` | First satellite in orbit, booster landed and reused |
 | `1.1.0` | Co-op |
