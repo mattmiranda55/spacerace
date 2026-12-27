@@ -1,5 +1,5 @@
-"""Everything a person does on foot, as animations on the bare skeleton: no suit, so nothing has to be baked again.
-Set ROOT first. Writes game/Assets/Art/Astronaut/Moves.fbx, and a list of speeds and footfalls next to it."""
+"""Everything a person does on foot and in space, as animations on the bare skeleton: no suit, so nothing has to be baked again.
+Set ROOT first. Writes a file of moves for each suit to game/Assets/Art/Astronaut, and a list of speeds here. LOOK = True only sets them up."""
 import json
 SCENE, KIND, RATE = 'Moves', 'Moves ', 60
 CABIN, HERE = ROOT + 'art/crew-cabin/', ROOT + 'art/astronaut/'
@@ -24,13 +24,19 @@ def jump(t): return settle(**mix(dict(down=.02, lean=8, arms=-.3, toes=30), AIR,
 def fall(t): a = 2 * math.pi * t; return settle(**{**AIR, 'arms': .35 + .05 * math.sin(a), 'spread': .12 + .02 * math.cos(a), 'tuck': (.10 + .012 * math.sin(a), .17 - .012 * math.sin(a))})
 def land(t): return settle(**mix(dict(down=.02, lean=6, arms=.3, spread=.08), dict(down=.17, lean=17, arms=.45, spread=.10), ease(t / .28)) if t < .28 else mix(dict(down=.17, lean=17, arms=.45, spread=.10), dict(down=.004), ease((t - .28) / .72)))
 
-SIDE = dict(speed=1.5, seconds=54 / 60, reach=.33, twist=2, arms=(-3, 9), lean=2, track=.095, roll=[(0, -8), (.10, 0), (.35, 2), (.50, 16), (.585, 34), (.70, 22), (.85, 2), (.93, -6)], lift=.05)
-MOVES = {
-    'Idle': Still(4., idle), 'Walk': walking(), 'Walk back': Back(walking(1.4, 56 / 60, arms=(-3, 13), lean=-1.5)),
-    'Walk left': walking(heading=90, hips=38, **SIDE), 'Walk right': walking(heading=-90, hips=-38, **SIDE),
-    'Run': running(), 'Run left': running(heading=45, hips=38, speed=4.4), 'Run right': running(heading=-45, hips=-38, speed=4.4),
-    'Jump': Still(18 / 60, jump), 'Fall': Still(1.6, fall), 'Land': Still(26 / 60, land)}
+SIDE = dict(speed=1.5, seconds=54 / 60, reach=.33, twist=2, arms=(-3, 9), lean=2, roll=[(0, -8), (.10, 0), (.35, 2), (.50, 16), (.585, 34), (.70, 22), (.85, 2), (.93, -6)], lift=.05)
+def on_foot(w):
+    """w is how much wider the feet go, for a bulkier suit."""
+    beside = dict(SIDE, track=.120 + w, aside=.050 + w * .8); run = dict(track=.060 + w, aside=.02 + w * .4)
+    return {'Idle': Still(4., idle), 'Walk': walking(track=.075 + w * .5), 'Walk back': Back(walking(1.4, 56 / 60, arms=(-3, 13), lean=-1.5, track=.080 + w, aside=w)),
+        'Walk left': walking(heading=90, hips=38, **beside), 'Walk right': walking(heading=-90, hips=-38, **beside),
+        'Run': running(**run), 'Run left': running(heading=45, hips=38, speed=4.4, **run), 'Run right': running(heading=-45, hips=-38, speed=4.4, **run),
+        'Jump': Still(18 / 60, jump), 'Fall': Still(1.6, fall), 'Land': Still(26 / 60, land)}
 ONCE = ('Jump', 'Land')
+for step_ in ('clear', 'float'): exec(compile(open(HERE + step_ + '.py').read(), step_ + '.py', 'exec'), globals())
+def dress(suit):
+    """Every move, fitted to one suit."""
+    global MOVES; how = SUITS[suit]; MOVES = {n: Kept(m, how, n in ONCE) for n, m in {**on_foot(how['step']), **FLOATS}.items()}; return MOVES
 
 def film(name):
     """One move as an action of its own. The last frame of a cycle is the first one again."""
@@ -43,11 +49,15 @@ def film(name):
         RIG.pose.bones['Hips'].keyframe_insert('location', frame=f); last = {p.name: p.rotation_quaternion.copy() for p in RIG.pose.bones}
     a = RIG.animation_data.action; a.name = name; a.use_fake_user = True; s = scene(); s.render.fps = RATE; s.frame_start, s.frame_end = 0, n; return a
 
-def export(file=ROOT + 'game/Assets/Art/Astronaut/Moves.fbx'):
-    acts = [film(n) for n in MOVES]; RIG.animation_data.action = None; name, RIG.name = RIG.name, 'Astronaut'; settle().show(RIG)
+def export(suit, names, title, every):
+    """every is how many frames go between two saved ones. Unity fills in the rest."""
+    dress(suit); acts = [film(n) for n in names]; RIG.animation_data.action = None; name, RIG.name = RIG.name, {'Launch': 'Astronaut'}.get(suit, suit); settle().show(RIG)
     for a in list(bpy.data.actions):
         if a not in acts: raise RuntimeError('Only run this in a Blender of its own: ' + a.name)
     bpy.ops.object.select_all(action='DESELECT'); RIG.hide_set(False); RIG.select_set(True); bpy.context.view_layer.objects.active = RIG
-    bpy.ops.export_scene.fbx(filepath=file, use_selection=True, object_types={'ARMATURE'}, add_leaf_bones=False, apply_scale_options='FBX_SCALE_ALL', bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0, use_armature_deform_only=False); RIG.name = name
+    bpy.ops.export_scene.fbx(filepath=ROOT + 'game/Assets/Art/Astronaut/' + title + '.fbx', use_selection=True, object_types={'ARMATURE'}, add_leaf_bones=False, apply_scale_options='FBX_SCALE_ALL', bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_step=every, bake_anim_simplify_factor=0, use_armature_deform_only=False)
+    RIG.name = name; RIG.animation_data_clear(); [bpy.data.actions.remove(a) for a in acts]
+def export_all():
+    foot = list(on_foot(0)); export('Launch', foot, 'Launch moves', 2); export('Launch', ['Float'], 'Launch floats', 6); export('Spacewalk', foot, 'Spacewalk moves', 2); export('Spacewalk', list(FLOATS), 'Spacewalk floats', 6)
     json.dump({n: dict(speed=m.speed, seconds=m.seconds) for n, m in MOVES.items()}, open(ROOT + 'art/astronaut/moves.json', 'w'), indent=1)
-if bpy.app.background: export(); print('moves written', flush=True)
+if bpy.app.background and not globals().get('LOOK'): export_all(); print('moves written', flush=True)

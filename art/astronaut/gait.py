@@ -17,8 +17,9 @@ def wave_of(t, late=0.): return math.cos(2 * math.pi * (t - late))
 
 class Gait:
     """speed is in m/s and seconds is one cycle, two steps. down is the part of it that a foot is on the ground, reach how far ahead it lands.
-    heading is where it goes and hips where the hips turn, both away from where the face looks. roll is the foot's angle through the cycle, heel up."""
-    def __init__(self, speed, seconds, down, reach, roll, lift, lift_at, high, bob, bob_at, lean, twist, arms, elbows, heading=0, hips=0, sway=.02, drop=3., track=.075, out=6., trail=.3, fists=.35, abduct=9.):
+    heading is where it goes and hips where the hips turn, both away from where the face looks. roll is the foot's angle through the cycle, heel up.
+    early is how far the foot swings past where it lands. aside is how much wider a foot swings past the other. nod is how much the chest and head give with each landing."""
+    def __init__(self, speed, seconds, down, reach, roll, lift, lift_at, high, bob, bob_at, lean, twist, arms, elbows, heading=0, hips=0, sway=.02, drop=3., track=.075, out=6., trail=.3, early=1., aside=0., nod=0., fists=.35, abduct=9.):
         self.__dict__.update({k: v for k, v in locals().items() if k != 'self'}); self.stride = speed * seconds; self.roll = round_trip(roll); self.elbows = round_trip(elbows); self.heights = None; n = 96
         # The hips ride as high as the curve says, but never so high that a leg can't reach.
         want = arr([high - bob * wave_of(2 * (i / n - bob_at)) for i in range(n)]); room = arr([self.room(i / n) for i in range(n)]); z = want
@@ -27,13 +28,13 @@ class Gait:
     def foot(self, s, t):
         """The ankle's place, which way the foot points and how far its heel is up."""
         t = (t + (.5 if s == 'Right' else 0)) % 1; k = side(s); D = self.down; q = self.roll(t); front = self.reach; back = front - self.stride * D
-        if t <= D: along, up, u = front - self.stride * t, 0, 0
+        if t <= D: along, up, u, wide = front - self.stride * t, 0, 0, 0
         else:
-            u = (t - D) / (1 - D); v = -self.stride * (1 - D); along = (2 * u**3 - 3 * u**2 + 1) * back + (u**3 - 2 * u**2 + u) * v * self.trail + (3 * u**2 - 2 * u**3) * front + (u**3 - u**2) * v
-            a = math.log(.5) / math.log(self.lift_at); up = self.lift * math.sin(math.pi * u ** a) ** 2
+            u = (t - D) / (1 - D); v = -self.stride * (1 - D); along = (2 * u**3 - 3 * u**2 + 1) * back + (u**3 - 2 * u**2 + u) * v * self.trail + (3 * u**2 - 2 * u**3) * front + (u**3 - u**2) * v * self.early
+            a = math.log(.5) / math.log(self.lift_at); up = self.lift * math.sin(math.pi * u ** a) ** 2; wide = self.aside * math.sin(math.pi * u) ** 2
         turned = self.hips + (self.heading - self.hips) * .5 + k * self.out; a = math.radians(q); pivot = -BALL if q > 0 else HEEL  # Rolls over the ball going up, and over the heel coming down.
         y, z = -pivot, ANKLE; place = V((0, pivot + y * math.cos(a) - z * math.sin(a), z * math.cos(a) + y * math.sin(a)))
-        return about(self.hips) @ V((k * self.track, 0, 0)) + way(self.heading) * along + about(turned) @ place + V((0, 0, up)), turned, q, max(0, 1 - u / .3) if q > 0 else 0
+        return about(self.hips) @ V((k * (self.track + wide), 0, 0)) + way(self.heading) * along + about(turned) @ place + V((0, 0, up)), turned, q, max(0, 1 - u / .3) if q > 0 else 0
     def middle(self, t):
         """Where the hips are and how they turn, all but their height."""
         yaw = self.twist * wave_of(t, .02) * -1; roll = -self.drop * wave_of(t, .28); R = leaning(self.lean, self.heading) @ about(self.hips + yaw) @ about(roll, 'Y')
@@ -42,6 +43,9 @@ class Gait:
         at_, R, yaw = self.middle(t); h = float(np.interp(t % 1 * 96, np.arange(97), np.append(self.heights, self.heights[0]))) if self.heights is not None else 0
         p = Pose(V((at_.x, at_.y, h)) - V((0, 0, end('Hips', 0).z)), R); chest = self.hips * .22 - yaw * 1.15
         p.Q['Spine'] = leaning(self.lean * .95, self.heading) @ about((self.hips + yaw) * .5 + chest * .5); p.Q['Chest'] = leaning(self.lean * .9, self.heading) @ about(chest); p.Q['Neck'] = leaning(self.lean * .5, self.heading) @ about(chest * .35); p.Q['Head'] = leaning(self.lean * .12, self.heading)
+        if self.nod:
+            give = self.nod * wave_of(2 * (t - self.bob_at) - .12); tip = self.nod * .8 * wave_of(t - self.bob_at)  # A little after the foot lands, and over the leg that carries.
+            p.Q['Chest'] = p.Q['Chest'] @ about(give * .45, 'X') @ about(tip * .6, 'Y'); p.Q['Neck'] = leaning(self.lean * .75 + give * .7, self.heading) @ about(chest * .45) @ about(tip * .5, 'Y'); p.Q['Head'] = leaning(self.lean * .4 + give, self.heading) @ about(chest * .28) @ about(-tip * .5, 'Y')
         for s in ('Left', 'Right'):
             k = side(s); place, turned, q, flat = self.foot(s, t); knee = way(turned) + V((0, 0, .15)); self.short = p.limb(s + 'UpperLeg', s + 'LowerLeg', place, knee)
             f = about(turned) @ about(q, 'X'); p.foot(s, f @ V((0, -1, 0)), f @ V((0, 0, 1))); p.Q[s + 'Toes'] = p.Q[s + 'Foot'] @ about(-min(q, 58) * flat, 'X') if flat else p.Q[s + 'Foot']
@@ -58,11 +62,11 @@ class Gait:
         return out
 
 WALK_ROLL = [(0, -19), (.07, -3), (.12, 0), (.27, 1), (.40, 14), (.50, 36), (.585, 64), (.68, 50), (.81, 6), (.92, -16)]
-RUN_ROLL = [(0, -5), (.04, 0), (.13, 4), (.20, 26), (.28, 62), (.40, 88), (.58, 70), (.76, 14), (.90, -9)]
+RUN_ROLL = [(0, -4), (.04, 0), (.10, 4), (.16, 26), (.225, 60), (.32, 84), (.50, 78), (.72, 18), (.88, -8)]
 class Back:
     """Going backward is going forward with time turned round."""
     def __init__(self, gait): self.gait = gait; self.speed, self.seconds, self.stride = gait.speed, gait.seconds, gait.stride; self.down = gait.down
     def pose(self, t): p = self.gait.pose(self.down - t); self.short = self.gait.short; return p
     def foot(self, s, t): return self.gait.foot(s, self.down - t)
 def walking(speed=1.7, seconds=58 / 60, **more): return Gait(**{**dict(speed=speed, seconds=seconds, down=.58, reach=.41 * speed * seconds / 1.643, roll=WALK_ROLL, lift=.06, lift_at=.36, high=.965, bob=.018, bob_at=.03, lean=3.5, twist=6.5, arms=(-3, 21), elbows=[(0, 34), (.25, 24), (.5, 15), (.75, 21)]), **more})
-def running(speed=4.8, seconds=42 / 60, **more): return Gait(**{**dict(speed=speed, seconds=seconds, down=.28, reach=.30 * speed * seconds / 3.36, roll=RUN_ROLL, lift=.27, lift_at=.36, high=.925, bob=.036, bob_at=.13, lean=9, twist=9, arms=(-14, 34), elbows=[(0, 104), (.25, 92), (.5, 82), (.75, 94)], sway=.012, drop=4., track=.055, out=4, fists=.72, abduct=13), **more})
+def running(speed=4.8, seconds=42 / 60, **more): return Gait(**{**dict(speed=speed, seconds=seconds, down=.22, reach=.26 * speed * seconds / 3.36, roll=RUN_ROLL, lift=.33, lift_at=.44, high=.965, bob=.040, bob_at=.12, lean=8, twist=9, arms=(-14, 34), elbows=[(0, 104), (.25, 92), (.5, 82), (.75, 94)], sway=.012, drop=4., track=.055, out=4, trail=.5, early=.2, nod=3.5, aside=.02, fists=.72, abduct=13), **more})
