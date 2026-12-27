@@ -29,9 +29,10 @@ class Pose:
         self.Q[L] = Matrix.Rotation(twist * share, 3, axis) @ self.Q[L]; self.Q[s + 'Hand'] = q; return math.degrees(twist)
     def foot(self, s, along, up): self.Q[s + 'Foot'] = swing((0, -1, 0), (0, 0, 1), along, up)
     def curl(self, s, amount, thumb=.5, spread=0):
-        """Closes the fingers, from 0 open to 1 a fist."""
+        """Closes the fingers, from 0 open to 1 a fist, or by degrees at each joint, for each finger."""
         for n in FINGERS:
-            for j, a in enumerate((70, 85, 55)): b = s + n + PARTS[j]; ax = flip(ACROSS, side(s)) * side(s); r = Matrix.Rotation(math.radians(a * amount) * side(s), 3, flip(ARM.cross(DOWN_PALM), side(s))); self.Q[b] = self.q(BONES[INDEX[b]][1]) @ r
+            how = amount.get(n, amount['Rest']) if isinstance(amount, dict) else amount
+            for j, a in enumerate([x * how for x in (70, 85, 55)] if isinstance(how, (int, float)) else how): b = s + n + PARTS[j]; ax = flip(ACROSS, side(s)) * side(s); r = Matrix.Rotation(math.radians(a) * side(s), 3, flip(ARM.cross(DOWN_PALM), side(s))); self.Q[b] = self.q(BONES[INDEX[b]][1]) @ r
         for j, a in enumerate((18, 30, 35)): b = s + 'Thumb' + PARTS[j]; d = THUMB[j + 1] - THUMB[j]; self.Q[b] = self.q(BONES[INDEX[b]][1]) @ Matrix.Rotation(math.radians(a * thumb) * side(s), 3, flip(d.cross(DOWN_PALM * .6 - ACROSS * .8), side(s)))
         return self
     def show(self, rig=None):
@@ -54,7 +55,12 @@ def walk():
     p.set(RightToes=turn(x=-26)); return p
 def wave():
     p = stand(); s = 'Right'; h = p.head('RightUpperArm'); p.limb('RightUpperArm', 'RightLowerArm', h + V((-.27, -.12, .24)), (-.7, .1, -1)); p.hand(s, (-.12, -.05, 1), (.1, -1, 0)); p.curl(s, .05, .1); return p
-POSES = {'stand': stand, 'walk': walk, 'wave': wave}
+def crawl():
+    """On hands and knees, the way through a hatch."""
+    p = Pose(V((0, 0, .545)) - end('Hips', 0), turn(x=86)); p.set(Neck=turn(x=-14), Head=turn(x=-22))
+    for s in ('Left', 'Right'): k = side(s); p.limb(s + 'UpperLeg', s + 'LowerLeg', (k * .10, .43, .135), (0, -.4, -1)); p.foot(s, (0, .25, -1), (0, -1, -.25)); h = p.head(s + 'UpperArm'); p.limb(s + 'UpperArm', s + 'LowerArm', (h.x * 1.02, h.y - .02, .075), (0, 1, 0)); p.hand(s, (0, -1, -.1), (0, .1, -1)); p.curl(s, .05, .1)
+    return p
+POSES = {'crawl': crawl, 'stand': stand, 'walk': walk, 'wave': wave}
 def frozen():
     """Every piece as a still mesh in the pose it has now: (name, mesh), with the rig's own place left out."""
     bpy.context.view_layer.update(); g = bpy.context.evaluated_depsgraph_get(); return [(o.name.split('.')[0], bpy.data.meshes.new_from_object(o.evaluated_get(g), depsgraph=g)) for o in RIG.children]

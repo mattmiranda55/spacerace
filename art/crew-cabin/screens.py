@@ -16,7 +16,7 @@ def pane(name, w, h, m, place, y, u=(0, 1)):
     return o
 
 piece('screens')
-EYE = V((0, .80, 1.40)); MID = V((0, .27, 1.845)); OUT = (MID - EYE).normalized(); PANEL = frame(MID, OUT, (0, 0, 1))
+EYE = V((0, .80, 1.40)); MID = V((0, .3236, 1.800)); OUT = (MID - EYE).normalized(); PANEL = frame(MID, OUT, (0, 0, 1))
 FACE = -.030  # The front of the housing.
 WIDTH = 1.36
 side = rounded([(-.030, -.165), (-.030, .150), (.0, .165), (.035, .150), (.085, .06), (.085, -.09), (.03, -.165)], [.006, .008, .01, .03, .04, .05, .02], 5)

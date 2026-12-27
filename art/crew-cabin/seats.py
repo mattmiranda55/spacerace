@@ -22,7 +22,7 @@ def along(table, d):
     for (a, p), (b, q) in zip(table, table[1:]):
         if d <= b: t = max(0, (d - a) / (b - a)); t = t * t * (3 - 2 * t); return p + (q - p) * t
     return table[-1][1]
-WIDE_AT = [(0, .125), (.05, .155), (.17, .165), (.25, .245), (.42, .255), (.62, .225), (.85, .25), (1.15, .25), (LONG - .05, .245), (LONG, .225)]
+WIDE_AT = [(0, .125), (.05, .155), (.17, .165), (.25, .245), (.42, .255), (.62, .225), (.85, .238), (1.15, .238), (LONG - .05, .236), (LONG, .225)]
 HIGH_AT = [(0, .035), (.10, .075), (.19, .07), (.27, .10), (.36, .125), (.55, .07), (.75, .10), (.90, .17), (1.10, .16), (1.30, .09), (LONG, .06)]
 
 def seat(d, s, lift=0.):
@@ -49,18 +49,28 @@ def sheet(lift, quilt=False, short=0.):
 def ribbon(name, stops, w=.021, m=None, lift=.010, place=None, over=None):
     """A strap lying on the seat. stops are (d, sideways in meters). over is a body it goes round."""
     p, u = [], []
-    for d, x, *more in [tuple(q) for q in curve([(a, b, c[0] if c else 0) for a, b, *c in stops], 10)]:
+    for d, x, *more in [tuple(q) for q in curve([(a, b, c[0] if c else 0) for a, b, *c in stops], 24 if over else 10)]:
         w0 = along(WIDE_AT, d) * .84; s = x / w0 * .6 if abs(x) < w0 else math.copysign(min(1, .6 + (abs(x) - w0) * 2.2), x)
         a, b, c = seat(d, s), seat(d, s + .02), seat(d + .01, s); n = (b - a).cross(c - a).normalized(); n = n if n.dot(spine(d)[1]) > 0 else -n
         up = lift + (more[0] if more else 0)
-        if over: n = spine(d)[1]; hit = [over.ray_cast(a + V((e, 0, 0)) + n * .7, -n, .7)[0] for e in (-w * .7, 0, w * .7)]; up = max([up] + [(h - a).dot(n) + .004 for h in hit if h])
+        if over: n = spine(d)[1]; long = n.cross(V((1, 0, 0))); hit = [over.ray_cast(a + V((e, 0, 0)) * w + long * f * w + n * .7, -n, .7)[0] for e in (-1, -.5, 0, .5, 1) for f in (-1, -.5, 0, .5, 1)]; up = max([up] + [(h - a).dot(n) + .0065 for h in hit if h])
         p.append((a, n, up)); u.append(n)
     if over:
-        for _ in range(4): p = [(a, n, max(up, (p[max(i - 1, 0)][2] + p[min(i + 1, len(p) - 1)][2]) / 2)) for i, (a, n, up) in enumerate(p)]
+        for _ in range(12): p = [(a, n, max(up, (p[max(i - 1, 0)][2] + p[min(i + 1, len(p) - 1)][2]) / 2)) for i, (a, n, up) in enumerate(p)]
     p = [a + n * up for a, n, up in p]
     return sweep(name, p, round_rect(w * 2, .0035, .0015, 2), m or strap, up=u, place=place)
 
-def one_seat(place, stick, number, body=None):
+def sink(o, body):
+    """Lets the cushion give way where someone sits in it."""
+    o.data = o.data.copy(); W = COLS + 1; down = [0.] * len(o.data.vertices); thin = o.vertex_groups.new(name='Thin')
+    for i, v in enumerate(o.data.vertices):
+        n = spine(LONG * (i // W) / ROWS)[1]; h = body.ray_cast(v.co - n * .06, n, .066)
+        if h[0]: down[i] = max(0, .0648 - h[3])
+    for _ in range(2): down = [max(d, .5 * d + .125 * sum(down[j] if 0 <= j < len(down) else 0 for j in (i - 1, i + 1, i - W, i + W))) for i, d in enumerate(down)]
+    for i, v in enumerate(o.data.vertices): v.co -= spine(LONG * (i // W) / ROWS)[1] * down[i]; thin.add([i], max(.05, 1 - down[i] / .034), 'REPLACE')
+    o.modifiers['Thick'].vertex_group = 'Thin'; o['sunk'] = max(down); return o
+def one_seat(place, stick, number, body=None, lying=None):
+    """body is what the straps go round. lying is everything that presses into the cushion."""
     P = place
     def solid(name, lift, m, thick, quilt=False, short=0., round_by=.007):
         if name in SHARED: o = bpy.data.objects.new(name, SHARED[name]); INTO.objects.link(o)
@@ -70,7 +80,8 @@ def one_seat(place, stick, number, body=None):
             if o.data.polygons[0].normal.dot(spine(0)[1]) < 0: o.data.flip_normals()
         t = o.modifiers.new('Thick', 'SOLIDIFY'); t.thickness = thick; t.offset = -1
         b = o.modifiers.new('Edge', 'BEVEL'); b.width = round_by; b.segments = 3; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(60); o.matrix_world = P; return o
-    solid('Seat cushion', .0, cloth, .034, True)
+    o = solid('Seat cushion', .0, cloth, .034, True)
+    if lying: sink(o, lying)
     solid('Seat shell', -.036, shellwhite, .016, short=.012, round_by=.005)
     under = [p - n * .062 for p, n in (spine(LONG - .02 - (LONG - .55) * k / 16) for k in range(17))]
     belly = [(p.y, p.z) for p in under] + [tuple(p) for p in rounded([(under[-1].y - .01, under[-1].z - .03), (.17, -.03), (-.02, -.150), (-.30, -.125), (under[0].y - .01, under[0].z - .10)], [0, .10, .08, .08, .03], 6)]
@@ -78,35 +89,39 @@ def one_seat(place, stick, number, body=None):
     for k in (-1, 1): sweep('Piping', [seat(.27 + (LONG - .32) * i / 70, k * .58, .001) for i in range(71)], circle(.0032, 8), piping, up=[spine(.27 + (LONG - .32) * i / 70)[1] for i in range(71)], place=P)
     p, n = spine(.115); mark(str(number), P @ frame(p + n * .0165, -n, spine(.0)[0] - spine(.2)[0]), .055, slate)
     # Tall sides at the hips, where the arms rest.
-    side = rounded([(-.36, .07), (-.40, .215), (-.33, .275), (-.13, .235), (.03, .175), (.02, .06), (-.16, .0)], [.03, .03, .03, .04, .03, .04, .06], 6)
+    side = rounded([(-.34, .07), (-.36, .215), (-.30, .272), (-.13, .243), (.12, .182), (.11, .08), (-.16, .0)], [.03, .03, .03, .04, .03, .04, .06], 6)
     for k in (-1, 1):
-        q = P @ Matrix.Translation((k * .292, 0, 0)) @ Matrix.Rotation(math.radians(k * 9), 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'Z')
+        q = P @ Matrix.Translation((k * SIDE_AT, 0, 0)) @ Matrix.Rotation(math.radians(k * 9), 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'Z')
         prism('Hip side', [(a[0], a[1]) for a in side], -.004 - .018 * (k > 0), .004 + .018 * (k < 0), shellwhite, place=q); mid = V((-.185, .13)); prism('Hip lining', [(mid.x + (a[0] - mid.x) * .93, mid.y + (a[1] - mid.y) * .93) for a in side], -.011, .011, wing, place=q @ Matrix.Translation((0, k * .009, 0)))
-        top = [V((k * (.292 + .155 * z), y, z + .008)) for y, z in ((-.325, .275), (-.13, .235), (.02, .178))]
+        top = [V((k * (SIDE_AT + .155 * z), y, z + .008)) for y, z in ((-.305, .272), (-.13, .243), (0, .212), (.11, .184))]
         sweep('Arm pad', curve(top, 6), round_rect(.052, .022, .010), cloth, place=P)
         # The footrest is bolted to the seat here.
-        block('Footrest bracket', (.018, .15, .062), wing, place=P @ Matrix.Translation((k * .292, -.27, .012)) @ Matrix.Rotation(math.radians(-12), 4, 'X'), r=.006)
-        for y in (-.31, -.23): lathe('Bolt', [(.0005, .008), (.009, .007), (.011, .0)], steel, 16, place=P @ Matrix.Translation((k * .3015, y, .012 + (-.27 - y) * .2)) @ Matrix.Rotation(k * math.pi / 2, 4, 'Y'))
-    loop = rounded([(-.272, -.22, .02), (-.30, -1.0, -.17), (.30, -1.0, -.17), (.272, -.22, .02)], [0, .11, .11, 0], 14, False)
+        block('Footrest bracket', (.018, .15, .062), wing, place=P @ Matrix.Translation((k * SIDE_AT, -.27, .012)) @ Matrix.Rotation(math.radians(-12), 4, 'X'), r=.006)
+        for y in (-.31, -.23): lathe('Bolt', [(.0005, .008), (.009, .007), (.011, .0)], steel, 16, place=P @ Matrix.Translation((k * (SIDE_AT + .0095), y, .012 + (-.27 - y) * .2)) @ Matrix.Rotation(k * math.pi / 2, 4, 'Y'))
+    # The soles rest on a tilted plate, held by a loop.
+    sole = FEET - FOOT_OUT * .1105; bar = sole + FOOT_UP * .060 - FOOT_OUT * .031; wide = SIDE_AT - .004
+    loop = rounded([(-(SIDE_AT - .020), -.22, .02), (-wide, bar.y, bar.z), (wide, bar.y, bar.z), (SIDE_AT - .020, -.22, .02)], [0, .09, .09, 0], 14, False)
     sweep('Footrest', loop, round_rect(.062, .026, .010), weave, place=P)
-    pad = [(x, -1.0, -.17 + .0135) for x in (-.19, 0, .19)]; sweep('Foot grip', pad, round_rect(.05, .006, .002), rubber, place=P)
+    q = P @ frame(sole + FOOT_UP * .052 - FOOT_OUT * .009, FOOT_OUT, FOOT_UP); prism('Foot plate', round_rect(.43, .265, .030), -.007, .004, wing, place=q @ Matrix.Translation((0, 0, -.015)))
+    for i in range(9): prism('Foot grip', round_rect(.395, .013, .005), .002, .0085, rubber, place=q @ Matrix.Translation((0, 0, -.092 + .023 * i)))
+    sweep('Heel stop', [q @ V((x, .004, -.141)) for x in (-.19, 0, .19)], round_rect(.030, .012, .005), wing, up=(q.to_3x3() @ V((0, 0, 1))))
     # Straps, and the plate they come out of.
-    p, n = spine(.315); q = P @ frame(p + n * .008, n, spine(.2)[0] - spine(.4)[0])
-    prism('Strap plate', round_rect(.235, .034, .013), -.006, .008, steel, place=q)
-    for k in (-1, 1): prism('Strap slot', round_rect(.05, .011, .005), .0, .0092, darker, place=q @ Matrix.Translation((k * .066, 0, 0)))
+    p, n = spine(STRAPS_AT - .003); q = P @ frame(p + n * .008, n, spine(STRAPS_AT - .1)[0] - spine(STRAPS_AT + .1)[0])
+    prism('Strap plate', round_rect(STRAP_OUT * 2 + .085, .034, .013), -.012, -.005, steel, place=q)
+    for k in (-1, 1): prism('Strap slot', round_rect(.05, .011, .005), -.012, -.0042, darker, place=q @ Matrix.Translation((k * STRAP_OUT, 0, 0)))
     for k in (-1, 1):
-        ribbon('Shoulder strap', [(.318, k * .066, .003), (.42, k * .066), (.58, k * .062), (.72, k * .046), (.80, k * .022, .006)], place=P, over=body)
-        ribbon('Lap strap', [(.92, k * .268, .004), (.90, k * .21), (.86, k * .12), (.825, k * .03, .006)], place=P, over=body)
-        for d, x in ((.50, .065),) if not body else ():
+        ribbon('Shoulder strap', [(STRAPS_AT, k * STRAP_OUT, .003), (.50, k * (STRAP_OUT - .002)), (.62, k * .110), (.75, k * .062), (BUCKLE_AT - .02, k * .022, .006)], place=P, over=body)
+        ribbon('Lap strap', [(BUCKLE_AT + .13, k * .250, .004), (BUCKLE_AT + .11, k * .20), (BUCKLE_AT + .05, k * .11), (BUCKLE_AT + .005, k * .03, .006)], place=P, over=body)
+        for d, x in ((.55, .127),) if not body else ():
             a, m = spine(d); block('Strap slider', (.054, .010, .030), steel, place=P @ frame(a + V((k * x, 0, 0)) + m * .013, m, spine(d - .1)[0] - spine(d + .1)[0]), r=.003)
-    if not body: ribbon('Middle strap', [(.835, 0, .006), (.93, 0, .003), (1.03, 0), (1.12, 0)], place=P); ribbon('Pull tab', [(1.12, 0, .001), (1.17, 0, .001)], .012, orange, place=P)
-    p, n = spine(.82); q = P @ frame(p + n * (.02 if not body else (body.ray_cast(p + n * .7, -n, .7)[0] - p).dot(n) + .012), n) @ Matrix.Rotation(-math.pi / 2, 4, 'X')
+    if not body: ribbon('Middle strap', [(BUCKLE_AT + .015, 0, .006), (.94, 0, .003), (1.03, 0), (1.12, 0)], place=P); ribbon('Pull tab', [(1.12, 0, .001), (1.17, 0, .001)], .012, orange, place=P)
+    p, n = spine(BUCKLE_AT); q = P @ frame(p + n * (.02 if not body else max((body.ray_cast(p + V((.037 * math.cos(t), 0, 0)) + n.cross(V((1, 0, 0))) * .037 * math.sin(t) + n * .7, -n, .7)[0] - p).dot(n) for t in [2 * math.pi * j / 16 for j in range(16)]) + .009), n) @ Matrix.Rotation(-math.pi / 2, 4, 'X')
     lathe('Buckle', [(.0005, -.004), (.036, -.004), (.037, .006), (.033, .011), (.0005, .012)], steel, 40, place=q)
     lathe('Buckle button', [(.022, .011), (.021, .0155), (.0005, .0165)], orange, 32, place=q)
     if stick:
-        a = V((stick * .335, -.30, .285)); lathe('Stick boot', [(.030, 0), (.028, .008), (.018, .022), (.012, .03)], rubber, 24, place=P @ Matrix.Translation(a))
-        sweep('Stick', curve([a + V((0, 0, .02)), a + V((0, -.004, .06)), a + V((0, -.012, .115))], 6), circle(.014, 16), rubber, up=(1, 0, 0), place=P)
-        lathe('Stick button', [(.008, 0), (.008, .006), (.0005, .008)], orange, 16, place=P @ Matrix.Translation(a + V((0, -.013, .115))))
+        a = V((stick * STICK.x, STICK.y, STICK.z)); lathe('Stick boot', [(.024, 0), (.022, .006), (.015, .016), (.011, .022)], rubber, 24, place=P @ Matrix.Translation(a))
+        sweep('Stick', curve([a + V((0, 0, .02)), a + V((0, .0, .05)), a + V((0, .0, .090))], 6), circle(.0104, 16), rubber, up=(1, 0, 0), place=P)
+        lathe('Stick button', [(.008, 0), (.008, .006), (.0005, .008)], orange, 16, place=P @ Matrix.Translation(a + V((0, 0, .090))))
 
 def foot(at, out):
     """Where struts meet the wall."""
@@ -122,6 +137,10 @@ def struts(place, feet):
             lathe('Strut joint', [(.0005, -.022), (.013, -.018), (.022, 0), (.013, .018), (.0005, .022)], steel, 20, place=Matrix.Translation(b)); rod('Strut pin', b, at, .011, steel)
 
 SHARED = {}
-if 'CREW' not in globals(): CREW = ()
+SIDE_AT = .278  # How far out the seat's sides stand. The arm rests are 4 cm farther, because the sides lean out.
+ARM_AT = SIDE_AT + .040
+FEET = V((0, -.790, -.020)); FOOT_OUT = V((0, .62, .78)).normalized(); FOOT_UP = V((0, -.78, .62)).normalized()  # The ankles, and which way the instep and the toes point.
+STICK = V((ARM_AT - .004, -.236, .277))
+STRAPS_AT, STRAP_OUT, BUCKLE_AT = .405, .138, .865  # Where the straps come out of the back, how far from the middle, and where they meet.
 FLOOR = lambda x, y: Matrix.Translation((x, y, .013)) @ frame((0, 0, 0), (0, 0, -1), (0, 1, 0))
-SEATS = [(-1.0, .0, 5, 0), (-.335, .24, 0, -1), (.335, .24, 0, 1), (1.0, .0, -5, 0)]
+SEATS = [(-1.08, .0, 3, 0), (-.36, .24, 0, -1), (.36, .24, 0, 1), (1.08, .0, -3, 0)]

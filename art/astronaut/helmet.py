@@ -20,6 +20,7 @@ v, f, rest = solid(dome, low, high, .0050, (window, crown, nape, bottom), keep=l
 kind = np.where(nape(m) > 0, 2, np.where(crown(m) > 0, 1, 0)); o = skinned('Helmet', v, f, [shell, stripe, trimc, lining, lining, lining], kind); t = o.modifiers.new('Thick', 'SOLIDIFY'); t.thickness = .009; t.offset = -1; t.material_offset = 3; t.material_offset_rim = 3; on_head(o)
 _, rim = borders(f, kind); N = normals(v, f); rims = chains(rim); face_rim = max(rims, key=lambda c: v[c[0]][:, 2].max()); pairs_ = lambda c: [(a, b) for a, b in zip(c[0], c[0][1:] + c[0][:1])]
 cords('Face seal', v, N, pairs_(face_rim), round_rect(.009, .0052, .0024, 3), black, on_head, .0004)
+seam_, _ = borders(f, (kind == 2) * 1); cords('Nape edge', v, N, seam_, circle(.0016, 8), black, on_head)
 base = min(rims, key=lambda c: v[c[0]][:, 2].min()); cords('Helmet foot', v, N, pairs_(base), round_rect(.014, .010, .003, 3), trimc, on_head, .0008)
 # The visor lies on the outside of the shell.
 v, f, rest = solid(dome, low, high, .0050, (lambda p: window(p, .011),), keep=lambda p: window(p, .011) > 0, detail=lambda p: np.full(len(p), .0052)); o = skinned('Visor', v, f, smoke); VISOR = o; on_head(o); _, rim = borders(f, np.zeros(len(f))); cords('Visor frame', v, normals(v, f), rim, round_rect(.0085, .0062, .0022, 3), trimc, on_head)
