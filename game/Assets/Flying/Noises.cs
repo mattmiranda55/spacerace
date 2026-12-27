@@ -56,6 +56,47 @@ namespace SpaceRace.Flying
             };
         });
 
+        /// <summary>The turns per minute that <see cref="Motor"/> is recorded at.</summary>
+        public const double MotorRevs = 3_000;
+
+        /// <summary>A small three-cylinder engine. It fires three times every two turns, and no two cylinders are quite alike.</summary>
+        public static AudioClip Motor() => Loop("Motor", 4, random =>
+        {
+            var breath = new Band(250, 1_400);
+            var rattle = new Band(1_800, 4_500);
+            return () =>
+            {
+                double white = Next(random);
+                return breath.Pass(white) * 0.5 + rattle.Pass(white) * 0.12;
+            };
+        }, t =>
+        {
+            double fires = MotorRevs / 60 * 1.5, sum = 0;
+            for (int i = 1; i <= 9; i++) sum += Math.Sin(2 * Math.PI * fires * i * t + i * i * 0.7) / Math.Pow(i, 0.85);
+            return sum * 0.5 + 0.16 * Math.Sin(2 * Math.PI * fires / 3 * t) + 0.12 * Math.Sin(2 * Math.PI * fires * 2 / 3 * t + 1) + 0.1 * Math.Sin(2 * Math.PI * fires * 4 / 3 * t + 2);
+        });
+
+        /// <summary>Tyres rolling over the ground.</summary>
+        public static AudioClip Tyres() => Loop("Tyres", 5, random =>
+        {
+            var hum = new Band(70, 320);
+            var grit = new Band(600, 2_600);
+            var uneven = new Band(2, 9);
+            return () =>
+            {
+                double white = Next(random);
+                return (hum.Pass(white) * 3 + grit.Pass(white) * 0.6) * (1 + Math.Clamp(uneven.Pass(Next(random)) * 20, -0.4, 0.4));
+            };
+        });
+
+        /// <summary>A thin steel door falling shut.</summary>
+        public static AudioClip Door() => Once("Door", 0.5, random =>
+        {
+            var tin = new Band(300, 1_600);
+            return t => (Ring(t, 96, 0.05) * 1.2 + Ring(t, 241, 0.035) * 0.6 + tin.Pass(Next(random)) * 2 * Swell(t, 0.002, 0.03)) * Swell(t, 0.002, 1)
+                + tin.Pass(Next(random)) * 0.8 * Swell(t - 0.035, 0.002, 0.02);
+        });
+
         /// <summary>Engines catching.</summary>
         public static AudioClip Whoosh() => Once("Whoosh", 1.2, random =>
         {
@@ -115,7 +156,8 @@ namespace SpaceRace.Flying
         private static double Next(System.Random random) => random.NextDouble() * 2 - 1;
         private static double Ring(double t, double pitch, double lasts) => Math.Sin(2 * Math.PI * pitch * t) * Math.Exp(-t / lasts);
 
-        private static AudioClip Loop(string name, double seconds, Func<System.Random, Func<double>> start)
+        /// <param name="tone">Something steady on top, which has to come round again after that many seconds.</param>
+        private static AudioClip Loop(string name, double seconds, Func<System.Random, Func<double>> start, Func<double, double>? tone = null)
         {
             Func<double> next = start(new System.Random(1));
             int length = (int)(seconds * Rate), seam = (int)(Seam * Rate);
@@ -128,6 +170,7 @@ namespace SpaceRace.Flying
                 double part = i / (double)seam;
                 samples[i] = samples[i] * Math.Sqrt(part) + samples[length + i] * Math.Sqrt(1 - part);
             }
+            for (int i = 0; tone != null && i < length; i++) samples[i] += tone(i / (double)Rate);
             return Clip(name, samples, length);
         }
 

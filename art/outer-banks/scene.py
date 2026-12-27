@@ -239,13 +239,5 @@ for x, y in ((29, 24), (37, 28)):
     for k in range(6): a = 1.05 * k; h.beam((x + 3.6 * math.cos(a), y + 3.6 * math.sin(a), -.2), (x + 2.9 * math.cos(a), y + 2.9 * math.sin(a), 4.2), .12, paint, 10)
 for x, y in ((-19.5, -14), (-4, 22.5)): h.beam((x, y, 0), (x, y, 8), .11, cream, 12, .06); h.lathe([(.12, 8.0), (.75, 8.2), (.78, 8.28), (.2, 8.6)], 32, orange, (x, y, 0)); h.lathe([(.6, 8.1), (.6, 8.18)], 24, warm, (x, y, 0))
 h.done()
-v = Build(s, 'Truck'); vx, vy, an = -20, 30, .5; tyre, chrome = mat('Tyre', '#141414', .9), mat('Chrome', '#D5D5D5', .12, 1); at = lambda x, y, z: (vx + x * math.cos(an) - y * math.sin(an), vy + x * math.sin(an) + y * math.cos(an), z)
-side = [(-2.5, .55), (2.45, .55), (2.5, .95), (2.3, 1.2), (1.1, 1.28), (.75, 1.95), (-.45, 2.0), (-.6, 1.3), (-2.5, 1.25)]; v.slab(side, 1.75, teal, lambda q: at(q.x, q.y, q.z)); v.slab([(-2.45, 1.2), (-.68, 1.25), (-.68, 1.32), (-2.45, 1.27)], 1.5, black, lambda q: at(q.x, q.y, q.z))
-v.slab([(.98, 1.33), (.7, 1.88), (-.38, 1.9), (-.45, 1.35)], 1.78, mat('Truck glass', '#0F1719', .06), lambda q: at(q.x, q.y, q.z)); v.slab([(.8, 1.93), (-.5, 1.98), (-.5, 2.06), (.7, 2.04)], 1.72, cream, lambda q: at(q.x, q.y, q.z)); v.slab([(-2.5, .9), (2.5, .9), (2.5, .97), (-2.5, .97)], 1.79, chrome, lambda q: at(q.x, q.y, q.z))
-for x in (2.55, -2.55): v.beam(at(x, -.92, .62), at(x, .92, .62), .09, chrome, 12)
-for y in (-.62, .62): v.beam(at(2.38, y, 1.02), at(2.53, y, 1.02), .13, warm, 16)
-for x in (-1.6, 1.6):
-    for y in (-.8, .8): v.beam(at(x, y - .13, .56), at(x, y + .13, .56), .41, tyre, 28); v.beam(at(x, y - .15, .56), at(x, y + .15, .56), .2, chrome, 20)
-v.done(.05)
 f = Build(s, 'People'); suit, hat = mat('Coverall', '#E8E1D0', .8), mat('Hard hat', '#C8431C', .35); person(f, (-23.5, 27.6, 0), suit, hat); person(f, (-22.6, 28.0, 0), mat('Coverall teal', '#26595B', .85), hat); f.done()
 exec(open(ROOT + 'art/outer-banks/parts.py').read())

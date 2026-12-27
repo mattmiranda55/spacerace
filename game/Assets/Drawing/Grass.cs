@@ -22,6 +22,7 @@ namespace SpaceRace.Drawing
         private static readonly float[] Farther = { 13, 48 };
 
         private static readonly int Meadow = Shader.PropertyToID("_Meadow"), MeadowEye = Shader.PropertyToID("_MeadowEye"), Feet = Shader.PropertyToID("_Trodden"),
+            Truck = Shader.PropertyToID("_Truck"), TruckAlong = Shader.PropertyToID("_TruckAlong"),
             PixelWide = Shader.PropertyToID("_PixelWide"), Tufts = Shader.PropertyToID("_Tufts");
 
         /// <summary>The same as in the shader, 32 bytes.</summary>
@@ -50,6 +51,8 @@ namespace SpaceRace.Drawing
 
         /// <summary>Where someone stands in the grass, in the drawn world. Null for nobody.</summary>
         public Vector3? Trodden;
+        /// <summary>The truck that stands in the grass, or null.</summary>
+        public Transform? Under;
 
         public static Grass On(Transform model, Paints paints)
         {
@@ -84,6 +87,15 @@ namespace SpaceRace.Drawing
             Shader.SetGlobalFloat(PixelWide, 2 * Mathf.Tan(lens.fieldOfView * Mathf.Deg2Rad / 2) / lens.pixelHeight);
             Vector3 feet = Trodden is Vector3 stand ? _model.InverseTransformPoint(stand) : Vector3.zero;
             Shader.SetGlobalVector(Feet, new Vector4(feet.x, feet.y, feet.z, Trodden == null ? 0 : 0.55f));
+            Vector4 middle = Vector4.zero, along = Vector4.zero;
+            if (Under != null)
+            {
+                middle = _model.InverseTransformPoint(Under.TransformPoint(0, 0, TruckModel.Middle));
+                middle.w = TruckModel.HalfWide;
+                along = _model.InverseTransformDirection(Under.forward) * (TruckModel.HalfLong - TruckModel.HalfWide);
+            }
+            Shader.SetGlobalVector(Truck, middle);
+            Shader.SetGlobalVector(TruckAlong, along);
 
             int fills = _grown ? FillsPerFrame : int.MaxValue, reach = Mathf.CeilToInt(Last / Square), half = Mathf.CeilToInt(HalfSize / Square);
             int x = Mathf.FloorToInt(eye.x / Square), z = Mathf.FloorToInt(eye.z / Square);

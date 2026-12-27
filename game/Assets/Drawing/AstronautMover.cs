@@ -103,6 +103,15 @@ namespace SpaceRace.Drawing
             _own.shadowCastingMode = inside ? ShadowCastingMode.Off : ShadowCastingMode.On;
         }
 
+        /// <summary>At ease, for someone else to pose from there.</summary>
+        internal void StandStill()
+        {
+            for (int i = 0; i < _moves.Length; i++) _mixer.SetInputWeight(i, i == (int)FootMove.Idle ? 1 : 0);
+            _moves[(int)FootMove.Idle].SetTime(0);
+            _graph.Evaluate();
+            Model.Refresh();
+        }
+
         /// <param name="aside">How far to the right of the hips the astronaut looks, in radians.</param>
         /// <param name="up">How far up they look, in radians.</param>
         public void Show(Stride stride, float aside, float up)

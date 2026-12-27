@@ -29,6 +29,8 @@ Shader "Space Race/Grass"
         float4x4 _Meadow;  // From the site's model to the world
         float4 _MeadowEye; // The camera on the site's model, and how far away the last grass is
         float4 _Trodden;   // Feet on the site's model, and how far around them the grass bends
+        float4 _Truck;     // The middle of the truck on the site's model, and how far to its sides the grass bends
+        float4 _TruckAlong; // From there to its front, less that
         float _PixelWide;  // Of a pixel 1 m away, in meters
 
         struct Corner
@@ -44,6 +46,14 @@ Shader "Space Race/Grass"
         {
             float share = away < 22 ? 1 : pow(22 / away, 1.15);
             return share * saturate((last - away) / (last * 0.25));
+        }
+
+        // Pushes a blade down and away from something that stands on it.
+        void Bend(inout float3 place, float up, float3 root, float2 from, float bent, float height)
+        {
+            bent *= step(abs(root.y - height), 1.2);
+            place.xz += from / max(length(from), 0.01) * bent * up * 0.8;
+            place.y -= bent * up * 0.65;
         }
 
         float3 Blade(Corner corner, out float3 across, out float gone)
@@ -69,9 +79,10 @@ Shader "Space Race/Grass"
 
             float3 place = tuft.place + middle;
             float2 from = place.xz - _Trodden.xz;
-            float near = length(from), bent = saturate(1 - near / max(_Trodden.w, 0.001)) * step(abs(tuft.place.y - _Trodden.y), 1);
-            place.xz += from / max(near, 0.01) * bent * middle.y * 0.8;
-            place.y -= bent * middle.y * 0.65;
+            Bend(place, middle.y, tuft.place, from, saturate(1 - length(from) / max(_Trodden.w, 0.001)), _Trodden.y);
+            float2 by = place.xz - _Truck.xz;
+            by -= _TruckAlong.xz * clamp(dot(by, _TruckAlong.xz) / max(dot(_TruckAlong.xz, _TruckAlong.xz), 0.001), -1, 1);
+            Bend(place, middle.y * 1.3, tuft.place, by, saturate(2.5 * (1 - length(by) / max(_Truck.w, 0.001))), _Truck.y);
 
             // Never thinner than most of a pixel, so far blades don't flicker. The few that are left far away stand in for the rest.
             float wide = length(side), least = _PixelWide * away * 0.42;

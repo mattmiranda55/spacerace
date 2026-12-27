@@ -352,8 +352,108 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Truck amber
+    second: {fileID: 2100000, guid: e52b1f82ab7c84056b9f4ad68ff8c787, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck beacon lit
+    second: {fileID: 2100000, guid: 12a5a416ff79a489fa14da5ee50f1903, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck bed
+    second: {fileID: 2100000, guid: 14c716610dbb94b1eb5145068d06143b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck black
+    second: {fileID: 2100000, guid: c43c297b4db2b474983db87acae2c713, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck brake lamps lit
+    second: {fileID: 2100000, guid: f18b3dedb4a91473aae46ae35afe0185, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck card
+    second: {fileID: 2100000, guid: f79329ac0ea564b6d8431c8d9209bf19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck cloth
+    second: {fileID: 2100000, guid: c4294450bcdcd4f3281c5d5661b3070f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck dash
+    second: {fileID: 2100000, guid: 40602c7b775574a06852adc097939240, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck dial marks
+    second: {fileID: 2100000, guid: df9a98d7524294a61a68bcd9b9204773, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck frame
+    second: {fileID: 2100000, guid: 026ed771f1d344fb8b0a52fdfe0c67fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Truck glass
     second: {fileID: 2100000, guid: 4342836da997f45029426a763c571d6b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck lining
+    second: {fileID: 2100000, guid: 8f48f598023874f5ca6283b168919375, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck metal
+    second: {fileID: 2100000, guid: e286f6b700eca4dcbb101cbadbc6b695, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck mirror
+    second: {fileID: 2100000, guid: 5e628a96df3f84a269e1ba9a8955022b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck navy
+    second: {fileID: 2100000, guid: 969b5a64a667d4092a24c73938ec8ec0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck plastic
+    second: {fileID: 2100000, guid: 783eebf9fb8514ce2a06ccbde61de03f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck red
+    second: {fileID: 2100000, guid: 0e1a2fee3e494463191c327c301a5522, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck rubber
+    second: {fileID: 2100000, guid: 083c17911309544c39dffb1b0646510d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck tail red
+    second: {fileID: 2100000, guid: edae2008e0f2441f282bf65f7f464125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck vinyl
+    second: {fileID: 2100000, guid: dc73f55df959c4b75a52578ed9cc9a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck white
+    second: {fileID: 2100000, guid: be57021b8afe44f78ab6513f3512dc07, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

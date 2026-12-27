@@ -15,6 +15,7 @@ Shader "Space Race/Surface"
         _Stone ("Stones, pits, cracks and blown sand", Vector) = (0, 0, 0, 0)
         _Blown ("Blown sand", Color) = (0.6, 0.5, 0.4, 1)
         [NoScaleOffset] _Noise ("Noise", 3D) = "" {}
+        _Shaded ("How much the vertex color's green shuts out the sky", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
 
         [Toggle(_DUNE)] _Dune ("Sand, scrub and wet sand by vertex color", Float) = 0
@@ -34,7 +35,7 @@ Shader "Space Race/Surface"
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ColorB, _Glow, _ScrubA, _ScrubB, _WetA, _WetB, _Blown;
             float4 _Lumps, _Mix, _Stone;
-            half _Rough, _Metal, _Streak;
+            half _Rough, _Metal, _Streak, _Shaded;
             float _Bump, _Cull, _Dune;
         CBUFFER_END
         TEXTURE3D(_Noise);
@@ -122,7 +123,7 @@ Shader "Space Race/Surface"
                 float3 normal = Facing(p.normal, front);
                 if (_Bump > 0) normal = normalize(Bumped(normal, p.world, height) + TransformObjectToWorldDir(tilt, false));
 
-                return Lit(p.clip, p.world, normal, color, _Metal, rough, 1, _Glow.rgb);
+                return Lit(p.clip, p.world, normal, color, _Metal, rough, 1 - _Shaded * p.color.g, _Glow.rgb);
             }
             ENDHLSL
         }

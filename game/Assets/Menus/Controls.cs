@@ -28,7 +28,7 @@ namespace SpaceRace.Menus
             (Act.Autopilot, "Autopilot", Key.P),
             (Act.Assist, "Assist", Key.H),
             (Act.Faster, "Go faster", Key.T),
-            (Act.Engines, "Nine engines or one", Key.E),
+            (Act.Engines, "Nine engines or one, get in", Key.E),
             (Act.Legs, "Legs down", Key.G),
             (Act.Fins, "Fins out", Key.F),
             (Act.TryAgain, "Try again", Key.R),

@@ -397,3 +397,16 @@ Matt sent photos of real landing zones and picked the compass rose from three id
 ![Three ideas](devlog/0.6.0-alpha.21-ideas.jpg)
 ![A booster on the compass](devlog/0.6.0-alpha.21-landed.jpg)
 ![On foot on the pad](devlog/0.6.0-alpha.21-on-foot.jpg)
+
+## 0.6.0-alpha.22: kei truck (2026-12-27)
+
+A little white truck now waits beside the road. Walk up to a door, press E, and drive it through the driver's eyes, with your hands on the wheel. It leans in turns, slides on sand, and the grass bends under it.
+
+Matt sent photos of kei trucks and approved the look from pictures of the Blender model. The one in the game has less than half as many triangles.
+
+The first drive went straight through the pad at 50 km/h, and the truck climbed over things without its body touching them. Unity only says how deep two shapes are in each other if both are in the same scene, and the site has its own. People on foot had the same problem without anyone noticing.
+
+![Parked by the road](devlog/0.6.0-alpha.22-parked.jpg)
+![In the driver's seat](devlog/0.6.0-alpha.22-seat.jpg)
+![Over the sand](devlog/0.6.0-alpha.22-sand.jpg)
+![Into the rocket](devlog/0.6.0-alpha.22-bump.jpg)

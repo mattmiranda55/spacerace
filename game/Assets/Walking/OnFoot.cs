@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 
 namespace SpaceRace.Walking
 {
-    /// <summary>Walking around the launch site in the launch suit, seen through the astronaut's eyes.</summary>
+    /// <summary>Walking around the launch site in the launch suit, seen through the astronaut's eyes. The kei truck is there to drive.</summary>
     public sealed class OnFoot : MonoBehaviour
     {
         public const string Scene = "On foot";
@@ -28,10 +28,12 @@ namespace SpaceRace.Walking
         private AstronautMover _body = null!;
         private CloseShadows _shadows = null!;
         private Footsteps _sounds = null!;
+        private KeyHint _hint = null!;
         private MenuPages? _pause;
 
         public Walker Walker { get; private set; } = null!;
         public Stride Stride { get; private set; } = null!;
+        public Driving Driving { get; private set; } = null!;
         /// <summary>How far up they look, in radians.</summary>
         public double Pitch;
         /// <summary>For measuring runs: where to watch the astronaut from instead, seen from their feet.</summary>
@@ -46,6 +48,8 @@ namespace SpaceRace.Walking
             _body = new AstronautMover(new AstronautModel(_paints.LaunchSuit), _paints.LaunchSuit);
             _body.Model.Visor(1);
             _sounds = _lens.gameObject.AddComponent<Footsteps>();
+            Driving = new Driving(_site, _body, _lens.gameObject.AddComponent<TruckSounds>());
+            _hint = new KeyHint();
             Put(FirstSpot, Math.Atan2(-FirstSpot.X, -FirstSpot.Z));
             MouseLook.Hold();
         }
@@ -67,6 +71,9 @@ namespace SpaceRace.Walking
             for (int i = 0; i < 60; i++) Walker.Advance(1 / 60.0, 0, 0, false, false);
         }
 
+        /// <summary>How high the ground is, or whatever stands on it.</summary>
+        public double GroundAt(double east, double north) => 30 - (_site.Solids.Under(new Vec3d(east, 30, north), 60)?.Distance ?? 30);
+
         private void LateUpdate()
         {
             Keyboard keys = MeasureRun.Going == null ? Keyboard.current : MeasureRun.Going.PretendKeyboard;
@@ -87,15 +94,24 @@ namespace SpaceRace.Walking
                 return;
             }
             if (keys.Pressed(Act.Sound)) Settings.Sound.On = !Settings.Sound.On;
-            if (keys.Pressed(Act.TryAgain) || Walker.Feet.Y < Fell) Put(FirstSpot, Math.Atan2(-FirstSpot.X, -FirstSpot.Z));
-
             Vector2 looked = MouseLook.Read(Mouse.current);
+            bool walks = !Driving.Busy, near = walks && Driving.InReach(Walker);
+            _hint.Show(near ? Act.Engines : (Act?)null);
+            if (near && keys.Pressed(Act.Engines)) Driving.GetIn(Walker);
+            else if (Driving.Advance(Time.deltaTime, keys, looked) is var (feet, turn)) Put(feet, turn);
+            if (walks) Walk(keys, looked);
+            else _sounds.Blow(Driving.Truck.Place.Y);
+            Draw();
+        }
+
+        private void Walk(Keyboard keys, Vector2 looked)
+        {
+            if (keys.Pressed(Act.TryAgain) || Walker.Feet.Y < Fell) Put(FirstSpot, Math.Atan2(-FirstSpot.X, -FirstSpot.Z));
             Walker.Turn = Math.IEEERemainder(Walker.Turn + looked.x, 2 * Math.PI);
             Pitch = Math.Clamp(Pitch + looked.y, -MostDown, MostUp);
             Walker.Advance(Time.deltaTime, keys.Between(Act.Left, Act.Right), keys.Between(Act.Back, Act.Forward), keys.Held(Act.Run), keys.Pressed(Act.Up));
             Stride.Advance(Time.deltaTime, Walker);
             Sound();
-            Draw();
         }
 
         private void Sound()
@@ -111,6 +127,11 @@ namespace SpaceRace.Walking
         {
             double aside = Math.IEEERemainder(Walker.Turn - Stride.Facing, 2 * Math.PI);
             _body.SeenFromInside(Watch == null);
+            if (Driving.Busy)
+            {
+                Drive();
+                return;
+            }
             _body.Show(Stride, (float)aside, (float)Pitch);
 
             Vec3d feet = Walker.Feet + Vec3d.UnitY * Walker.Smoothing;
@@ -129,7 +150,26 @@ namespace SpaceRace.Walking
                 camera = feet + new Vec3d(eyes.x, eyes.y, eyes.z);
             }
             _site.Show(camera, look, feet);
+            Driving.Draw(_site, camera);
             _body.Model.Root.SetPositionAndRotation(_site.Drawn(feet, camera), _site.Turned(hips));
+        }
+
+        private void Drive()
+        {
+            Vector3 eyes = Quaternion.Euler(0, (float)(Walker.Turn / Constants.Degree), 0) * (_body.Neck + AstronautMover.EyesFromNeck((float)Pitch));
+            Vec3d standing = Walker.Feet + new Vec3d(eyes.x, eyes.y, eyes.z);
+            var (camera, look) = Driving.Eyes((standing, Quaternion.Euler((float)(-Pitch / Constants.Degree), (float)(Walker.Turn / Constants.Degree), 0)));
+            if (Watch is Vec3d from)
+            {
+                Vec3d middle = Driving.Truck.Place + Driving.Truck.Turn.Rotate(new Vec3d(0, 0.9, -0.7));
+                camera = middle + Driving.Truck.Turn.Rotate(from);
+                Vec3d to = middle - camera;
+                look = Quaternion.LookRotation(new Vector3((float)to.X, (float)to.Y, (float)to.Z));
+            }
+            _site.Show(camera, look);
+            Driving.Draw(_site, camera);
+            // Nobody sees a body on its way through the door.
+            if (!Driving.Sits()) _body.Model.Root.position = Vector3.down * 1_000;
         }
 
         private void Pause()

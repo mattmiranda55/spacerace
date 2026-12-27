@@ -20,6 +20,7 @@ namespace SpaceRace.Walking
         private readonly (Transform thing, Placement at)[] _still;
 
         public readonly SiteSolids Solids;
+        public readonly TruckModel Truck;
 
         public Site(Scenery scenery, Paints paints)
         {
@@ -36,6 +37,9 @@ namespace SpaceRace.Walking
             scenery.Pad.Settle(smallModel.Height, smallModel.Width);
             scenery.HeavyPad.Settle(true);
 
+            Truck = scenery.Truck;
+            Truck.Root.SetParent(null);
+            scenery.Pad.Grass.Under = Truck.Root;
             _still = new[] { (scenery.Pad.Root, _pad), (scenery.HeavyPad.Root, scenery.HeavyPad.At(0)), (smallModel.Root, smallAt), (largeModel.Root, largeAt) };
             Solids = new SiteSolids(GroundModel.HeightAt, PadModel.Covers);
             foreach (var (thing, at) in _still) Solids.Add(thing, OnSite(at));

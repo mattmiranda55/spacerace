@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.21`, with two landing zones and a launch site to walk around in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the kei truck, which Matt has sent pictures for, and then the crew capsule in the game. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.22`, with a kei truck to drive around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the crew capsule in the game, after pictures from Matt of the lift and walkway. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -97,11 +97,17 @@ One person, two suits, the same skeleton. The player wears the launch suit on fo
 
 ## Kei truck
 
-Modeled in Blender from Matt's three pictures, not in the game yet, and Matt hasn't seen the look. `art/kei-truck/build.py` makes it. It takes ideas from 1990s kei trucks, with our own nose, lamps, stripe and mark, and no real badge.
+Parked beside the road where Explore starts. Matt approved the look on 2026-12-27, from pictures. Matt hasn't driven it yet, so how it feels and sounds is a first guess.
 
-- 3.6 m long, 1.5 m wide and 1.96 m tall with its beacon, a little longer than a real one (3.4 m). The driver sits on the right.
-- The doors, the three bed sides, the four wheels and the steering wheel are pieces of their own, so they can move in the game. `open_up()` in `look.py` shows how the doors and sides swing.
-- It has about 220,000 triangles. The game needs a lighter version.
+- E at a door gets in, and E again stops the truck and gets out. W and S are the pedals, A and D steer, Space is the hand brake. The mouse looks around the cab. R puts it back on its wheels, or back where it was parked if it's already standing.
+- The driving is plain C# in `src/SpaceRace.Flight/Driving`: springs, tyres that slip, four gears and bumps, with 18 tests. It gets to 57 km/h on the road in 6 s and 52 on sand. It stops at the sea and 800 m out, like someone on foot.
+- The rocket, towers, tanks and pine trunks stop it. Bumping into things does no damage. The rocket doesn't mind either.
+- The driver sits in the launch suit with both hands on the wheel, and they follow it. Getting in is a glide of about a second: the door swings, but there's no climbing animation.
+- The wheel, speed and revs, beacon and brake lamps work. The mirrors only mirror the sky. The headlights, radio and bed sides do nothing yet, and nothing can be loaded on the bed.
+- In flights it stands at its parking spot. It isn't kept anywhere else: each Explore starts with it parked.
+- `art/kei-truck/build.py` makes it in Blender, from Matt's three pictures. It takes ideas from 1990s kei trucks, with our own nose, lamps, stripe and mark, and no real badge. It's 3.6 m long, 1.5 m wide and 1.96 m tall with its beacon, with the driver on the right.
+- `art/kei-truck/export.py` makes the lighter version for the game: 91,000 triangles up close and 24,000 from farther away, down from 220,000. It also saves how little sky each corner sees, so the cab is darker than outside.
+- `-drive -measure` gets in, drives on the road, sand and a landing pad, hits the rocket, stops at the sea and gets out, in about 70 s.
 
 ## Satellites
 

@@ -31,7 +31,7 @@ namespace SpaceRace.Editor
             paints.SpacewalkSuit = Import("Spacewalk suit", new Dictionary<string, Material> { ["Spacewalk sun visor"] = gold, ["Spacewalk bubble"] = bubble });
         }
 
-        private static Material Glass(string name, Color shine, float mirror, float through, float rough)
+        internal static Material Glass(string name, Color shine, float mirror, float through, float rough)
         {
             Material glass = ArtBuilder.Make(name, "Space Race/Visor");
             glass.SetColor("_Shine", shine);

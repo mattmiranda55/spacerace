@@ -23,7 +23,7 @@ namespace SpaceRace.Editor
         private sealed class Paint
         {
             public string name = "", a = "", b = "";
-            public float rough, metal, glow, scale, bump, lo, hi, streak;
+            public float rough, metal, glow, scale, bump, lo, hi, streak, shaded;
             public float[] stretch = { };
             /// <summary>Stones, pits, cracks and blown sand.</summary>
             public float[]? stone;
@@ -44,10 +44,12 @@ namespace SpaceRace.Editor
 
             Directory.CreateDirectory(Materials);
             List<Paint> list = JsonConvert.DeserializeObject<List<Paint>>(File.ReadAllText(Folder + "materials.json"))!;
+            list.AddRange(JsonConvert.DeserializeObject<List<Paint>>(File.ReadAllText(Folder + "truck materials.json"))!);
             Dictionary<string, Material> made = MakeSurfaces(list, noise);
             paints.Site = ImportModel("Outer Banks.fbx", made, readable: true);
             paints.HeavyPad = ImportModel("Heavy pad.fbx", made, readable: true);
             paints.Parts = ImportModel("Rocket parts.fbx", made, readable: true);
+            TruckBuilder.Fill(paints, made);
             Vector3 arm = paints.Site.transform.Find("Arm low").localPosition;
             if (Vector3.Distance(arm, new Vector3(10.9f, 0, -5.4f)) > 0.01f) throw new Exception($"The tower came out at {arm}, so the axes aren't what the game expects.");
 
@@ -123,6 +125,7 @@ namespace SpaceRace.Editor
                 material.SetVector("_Mix", new Vector4(paint.lo, paint.hi, 0, 0));
                 material.SetFloat("_Bump", paint.bump * 0.12f / paint.scale);
                 material.SetFloat("_Streak", paint.streak);
+                material.SetFloat("_Shaded", paint.shaded);
                 material.SetVector("_Stone", paint.stone is { } stone ? new Vector4(stone[0], stone[1], stone[2], stone[3]) : Vector4.zero);
                 material.SetColor("_Blown", Hex(list.Single(p => p.name == "Sand").b));
                 material.SetTexture("_Noise", noise);
@@ -163,7 +166,7 @@ namespace SpaceRace.Editor
             return planet;
         }
 
-        private static GameObject ImportModel(string file, Dictionary<string, Material> paints, bool readable = false)
+        internal static GameObject ImportModel(string file, Dictionary<string, Material> paints, bool readable = false)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(Folder + file);
             importer.importAnimation = importer.importCameras = importer.importLights = false;

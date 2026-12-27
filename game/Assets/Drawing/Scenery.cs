@@ -18,6 +18,8 @@ namespace SpaceRace.Drawing
 
         public readonly PadModel Pad;
         public readonly HeavyPadModel HeavyPad;
+        /// <summary>Parked near the pad, until someone takes it.</summary>
+        public readonly TruckModel Truck;
         public readonly GroundModel Ground;
         public readonly Daylight Daylight;
         public readonly Camera Lens;
@@ -29,6 +31,9 @@ namespace SpaceRace.Drawing
             _nearest = lens.nearClipPlane;
             Pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, paints);
             HeavyPad = new HeavyPadModel(CelestialBody.Earth, paints);
+            Truck = new TruckModel(paints);
+            Truck.Root.SetParent(Pad.Root, false);
+            Truck.Root.SetLocalPositionAndRotation(TruckModel.Parked, Quaternion.Euler(0, TruckModel.ParkedTurn, 0));
             Ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, paints);
             Daylight = new Daylight(CelestialBody.Earth, lens, sun, paints);
         }

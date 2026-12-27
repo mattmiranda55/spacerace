@@ -12,6 +12,9 @@ namespace SpaceRace.Drawing
         public Texture SkyPicture = null!, ClearSky = null!, SkyLight = null!;
         /// <summary>Where grass grows on the launch site, and how high the ground is there.</summary>
         public Texture2D GrassMap = null!;
+        /// <summary>The kei truck, and the paint its beacon and brake lamps get when they're lit.</summary>
+        public GameObject Truck = null!;
+        public Material BeaconLit = null!, BrakesLit = null!;
         public Suit LaunchSuit = null!, SpacewalkSuit = null!;
     }
 

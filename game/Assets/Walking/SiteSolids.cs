@@ -12,7 +12,7 @@ namespace SpaceRace.Walking
     /// A copy of the launch site that's only there to bump into. It never moves, and has its own place in Unity's physics, because
     /// what's on screen moves with the planet and around the camera. X is east, Y is up and Z is north of the pad's middle.
     /// </summary>
-    public sealed class SiteSolids : ISolids
+    public sealed partial class SiteSolids : ISolids
     {
         /// <summary>These bend out of the way.</summary>
         private static readonly string[] Soft = { "Needles" };
@@ -41,7 +41,7 @@ namespace SpaceRace.Walking
         {
             _scene = SceneManager.CreateScene("Solids", new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             _physics = _scene.GetPhysicsScene();
-            _person = new GameObject("Person").AddComponent<CapsuleCollider>();
+            _person = Shape<CapsuleCollider>("Person");
             _person.radius = (float)Walker.Radius;
             _person.height = (float)Walker.Tall;
             _person.center = Vector3.up * (_person.height / 2);
@@ -61,6 +61,15 @@ namespace SpaceRace.Walking
                 if (materials.Any(material => material.shader.name != Hard) || materials.All(IsSoft)) continue;
                 Add(Hardened(filter.sharedMesh, materials), filter.name, place * drawn.worldToLocalMatrix * filter.transform.localToWorldMatrix);
             }
+        }
+
+        /// <summary>Something to measure with. Unity only says how deep two shapes are in each other if both are in the same scene, so it's kept far below everything.</summary>
+        private T Shape<T>(string name) where T : Collider
+        {
+            var thing = new GameObject(name);
+            SceneManager.MoveGameObjectToScene(thing, _scene);
+            thing.transform.position = Vector3.down * 10_000;
+            return thing.AddComponent<T>();
         }
 
         private static bool IsSoft(Material material) => Soft.Contains(material.name);
@@ -123,10 +132,17 @@ namespace SpaceRace.Walking
         public Touch? Under(Vec3d point, double reach)
         {
             if (!_physics.Raycast(Of(point), Vector3.down, out RaycastHit hit, (float)reach)) return null;
-            Footing footing = Footing.Stone;
-            foreach (var (from, of) in _footings[((MeshCollider)hit.collider).sharedMesh])
+            return new Touch(hit.distance, Of(hit.normal), Under(hit));
+        }
+
+        private Footing Under(RaycastHit hit)
+        {
+            // Only the truck isn't a mesh.
+            Footing footing = Footing.Metal;
+            if (!(hit.collider is MeshCollider ground)) return footing;
+            foreach (var (from, of) in _footings[ground.sharedMesh])
                 if (hit.triangleIndex >= from) footing = of;
-            return new Touch(hit.distance, Of(hit.normal), footing);
+            return footing;
         }
 
         public Vec3d WayOut(Vec3d feet)
