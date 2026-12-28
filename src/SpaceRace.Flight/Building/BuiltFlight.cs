@@ -47,6 +47,10 @@ namespace SpaceRace.Flight
         public bool Guided => _now.Guided;
         /// <summary>Halfway up what's left of it.</summary>
         public double Middle => (_now.Low + _now.High) / 2;
+        internal double Low => _now.Low;
+        internal double High => _now.High;
+        /// <summary>Half as wide as its widest part, without fins and other things on its sides.</summary>
+        internal double HullRadius => Built.Parts.Where((part, i) => Has(i) && !part.OnSide && part.Spec.Fin == null).Max(part => part.Spec.Diameter) / 2;
         public bool Has(int part) => State.Attached[Built.Sections.Of(Built.Parts[part])];
 
         public override MassProperties Mass => _now.Mass(State.Propellant);

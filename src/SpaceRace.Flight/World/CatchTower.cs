@@ -18,6 +18,9 @@ namespace SpaceRace.Flight
                 new Pose(a.Rail + (b.Rail - a.Rail) * part, a.East + (b.East - a.East) * part, a.West + (b.West - a.West) * part);
         }
 
+        /// <summary>The tower itself: how high its top is above the flat ground, how far north of the pad its middle is, and from there to its walkways.</summary>
+        private const double Top = 118, North = 23.5, HalfWidth = 6.4;
+
         /// <summary>How they stand during a launch.</summary>
         public static readonly Pose Waiting = new Pose(WaitsAt, SwungOut, SwungOut);
 
@@ -63,6 +66,24 @@ namespace SpaceRace.Flight
         /// <summary>How high the rails have to be to catch a booster, above the flat ground.</summary>
         /// <param name="pins">How high its pins are above its bottom.</param>
         public static double RailFor(double pins) => Math.Min(LaunchPad.Raised.Site.Height + Hold + pins, Highest);
+
+        /// <summary>How high something has to be above where it's caught for its bottom to be over the tower's top.</summary>
+        internal static double ClearsTopAt(double pins) => Top + pins - RailFor(pins);
+
+        /// <summary>Meters between a rocket's hull and the tower. Below 0 it's inside it.</summary>
+        public static double Room(BuiltFlight rocket)
+        {
+            Vec3d middle = LaunchPad.Raised.Middle(rocket.Body, rocket.State.Time), up = CelestialBody.Up(middle), east = CelestialBody.East(middle), north = CelestialBody.North(middle);
+            double least = double.PositiveInfinity;
+            for (double at = rocket.Low; at <= rocket.High; at += 1)
+            {
+                Vec3d from = rocket.PointAt(at) - middle;
+                double x = Math.Abs(Vec3d.Dot(from, east)) - HalfWidth, y = Math.Abs(Vec3d.Dot(from, north) - North) - HalfWidth, z = Vec3d.Dot(from, up) - Top;
+                double beside = Math.Sqrt(Math.Pow(Math.Max(x, 0), 2) + Math.Pow(Math.Max(y, 0), 2)) - rocket.HullRadius;
+                least = Math.Min(least, z > 0 ? Math.Sqrt(z * z + Math.Pow(Math.Max(beside, 0), 2)) : x < 0 && y < 0 ? Math.Max(x, y) - rocket.HullRadius : beside);
+            }
+            return least;
+        }
 
         /// <summary>One step of time.</summary>
         /// <param name="booster">The one that's on its way here, if there is one.</param>

@@ -106,6 +106,7 @@ public class HomeTests
             var hands = launch.Hands as BoosterHandPilot;
             if (hands != null && booster.State.Phase == FlightPhase.Flying) hands.Climb = hands.ComingDown ? booster.HeightLeft < hands.BurnHeight(booster) || booster.State.EngineOn ? 1 : 0 : hands.Miss(booster).Length > 300 ? 1 : 0;
             launch.Step();
+            StaysClear(booster);
             Assert.True(launch.Time < 1_000, $"{booster.State.Phase}, {ship.Altitude:F0} m");
         }
         launch.SwitchTo(0);
@@ -116,6 +117,7 @@ public class HomeTests
             if (byHand && launch.Home != null && ship.State.BellyFirst && ship.Altitude < 20_000) launch.ComeHome(false);
             if (launch.Home == null) launch.Hands.Climb = launch.ComesDown?.FlipHeight(ship) is double flip && ship.HeightLeft > flip ? 0 : ship.HeightLeft < 3_000 ? 1 : 0;
             launch.Step();
+            StaysClear(ship);
             Assert.True(launch.Time < 30_000, "It never came home.");
         }
         Assert.True(ship.State.Caught, $"{ship.Events.Last().Kind}: {ship.Events.Last().Detail}, {From(ship, LaunchPad.Raised.Site):F1} m off");
@@ -125,6 +127,14 @@ public class HomeTests
         // It can't stand on the pad, so it stays on the arms.
         Assert.InRange(ship.FootAltitude, CatchTower.Hold - 1, CatchTower.Hold + 1);
         Assert.False(launch.Tower.SetDown);
+
+        // Close to the tower it has to be over its top or beside it, with room for the wings.
+        static void StaysClear(BuiltFlight rocket)
+        {
+            if (rocket.State.Phase != FlightPhase.Flying || rocket.Altitude > 1_500) return;
+            double room = CatchTower.Room(rocket);
+            Assert.True(room > 7, $"It's {room:F1} m from the tower, {rocket.HeightLeft:F0} m above the arms.");
+        }
     }
 
     [Fact]

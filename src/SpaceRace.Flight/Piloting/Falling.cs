@@ -62,7 +62,7 @@ namespace SpaceRace.Flight
         /// Meters above a tower's arms by which it should be down to touchdown speed. They only reach a little way to each side, so it
         /// takes its time to line up.
         /// </summary>
-        private const double SlowForTower = 28;
+        public const double SlowForTower = 28;
 
         /// <summary>
         /// Points a booster toward home while it burns back. For a tower it points a little up as well, and never further than its
@@ -161,6 +161,15 @@ namespace SpaceRace.Flight
             double slowBy = SlowBy(flight), foot = Math.Max(flight.HeightLeft, 0);
             double down = Math.Max(-Vec3d.Dot(flight.SurfaceVelocity, CelestialBody.Up(flight.State.Position)), TouchdownSpeed);
             return 2 * Math.Max(foot - slowBy, 0) / (down + TouchdownSpeed) + Math.Min(foot, slowBy) / TouchdownSpeed;
+        }
+
+        /// <summary>Sets the throttle so it gains this much speed upward every second.</summary>
+        /// <param name="least">The least it carries of its own weight, as a share. It can't steer without thrust.</param>
+        public static void Carry(Flight flight, double faster, double least)
+        {
+            Vec3d up = CelestialBody.Up(flight.State.Position);
+            double mass = flight.Mass.Mass, gravity = flight.Body.Gravity(flight.State.Position).Length, drag = Vec3d.Dot(flight.Read().AirAcceleration, up);
+            flight.State.Throttle = Math.Clamp(Math.Max(gravity + faster - drag, gravity * least) * mass / (flight.FullThrust * Math.Max(Vec3d.Dot(flight.Nose, up), 0.5)), 0, 1);
         }
 
         /// <summary>Sets the throttle so it reaches the ground at touchdown speed.</summary>

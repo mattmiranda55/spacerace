@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
@@ -20,7 +21,7 @@ namespace SpaceRace.Base
         {
             public FrameTimer.Speed OnTheEngines = new FrameTimer.Speed(), Hanging = new FrameTimer.Speed();
             public string Catch = "", Landing = "";
-            public double BoosterFromPad, FromMiddle, TonsLeft;
+            public double BoosterFromPad, RoomToTower = double.PositiveInfinity, FromMiddle, TonsLeft;
             public bool Caught, Landed, LostFocus, Passed;
         }
 
@@ -39,7 +40,11 @@ namespace SpaceRace.Base
             {
                 if (Down && double.IsInfinity(until)) until = Built.Time + 7;
                 return Built.Time < until;
-            }, () => Around(Rocket.HeightLeft, 75, -65));
+            }, () =>
+            {
+                if (!Down) _results.RoomToTower = Math.Min(_results.RoomToTower, CatchTower.Room(Rocket));
+                Around(Rocket.HeightLeft, 110, -92);
+            });
             _results.Caught = Rocket.State.Caught;
             _results.Catch = Rocket.Events[Rocket.Events.Count - 1].Detail;
             yield return From("1 pin on the rail", 24, 0.2, Rocket.Middle, -95);
@@ -47,6 +52,11 @@ namespace SpaceRace.Base
             BuiltFlight booster = Built.Pieces[0];
             _results.BoosterFromPad = (CelestialBody.Earth.PointAbove(GroundSite.LandingPad, 0, booster.State.Time) - booster.State.Position).Without(CelestialBody.Up(booster.State.Position)).Length;
             yield return From("2 booster on the landing pad", 560, 0.12, 20, 170);
+            if (Environment.GetCommandLineArgs().Contains("-onlycatch"))
+            {
+                Finish(_results.Caught && _results.BoosterFromPad < 1 && _results.RoomToTower > 7);
+                yield break;
+            }
 
             yield return Press(Key.B);
             yield return Until("the title", () => !LoadingScreen.Covering && Flight == null);
@@ -76,8 +86,13 @@ namespace SpaceRace.Base
             _results.FromMiddle = (CelestialBody.Earth.PointAbove(Built.SpotOf(0)!.Value, 0, Rocket.State.Time) - Rocket.State.Position).Without(CelestialBody.Up(Rocket.State.Position)).Length;
             _results.TonsLeft = Rocket.Supply.left / 1000;
             yield return From("3 on its legs", 60, 0.12, Rocket.Middle - 8, 35);
+            Finish(_results.Caught && _results.Landed && _results.BoosterFromPad < 1 && _results.RoomToTower > 7 && _results.FromMiddle < 8);
+        }
+
+        private void Finish(bool passed)
+        {
             _results.LostFocus = LostFocus;
-            _results.Passed = _results.Caught && _results.Landed && _results.BoosterFromPad < 1 && _results.FromMiddle < 8;
+            _results.Passed = passed;
             _results.Save(SavePath);
             Debug.Log($"Landing the ship {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(_results.Passed ? 0 : 1);

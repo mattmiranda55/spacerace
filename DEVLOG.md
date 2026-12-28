@@ -522,3 +522,12 @@ By hand, hold the throttle up when the hint says so and keep holding it.
 ![Swinging upright](devlog/0.6.0-alpha.32-flip.jpg)
 ![Hanging from the tower's arms](devlog/0.6.0-alpha.32-caught.jpg)
 ![Standing on its legs](devlog/0.6.0-alpha.32-legs.jpg)
+
+## 0.6.0-alpha.33: around the tower, not through it (2026-12-28)
+
+In the last version the ship slid straight through the tower on its way to the arms. Matt: "You gotta do the flip over the tower and then you come backwards a little bit and then sit in the arms."
+
+So it does that now. It flips higher up, gets carried over the top of the tower, backs up, and comes down on the open side into the arms. The hull stays about 12 m away from the tower.
+
+![Backing up above the tower](devlog/0.6.0-alpha.33-over.jpg)
+![Coming down beside it](devlog/0.6.0-alpha.33-beside.jpg)
