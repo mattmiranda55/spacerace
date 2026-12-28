@@ -34,6 +34,7 @@ namespace SpaceRace.Building
 
         private static readonly (Act act, string does)[] RocketKeys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
             PartKeys = { (Act.Engines, "Engines"), (Act.Legs, "Legs"), (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
+            HomeKeys = { (Act.Autopilot, "Fly home"), (Act.Fins, "Belly first") }, TakeOver = { (Act.Autopilot, "Take over") },
             OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again") }, ToVab = { (Act.Leave, "Back to the VAB") }, ToTitle = { (Act.Leave, "Back to title") };
 
         private BuiltRocket _rocket = null!;
@@ -48,7 +49,12 @@ namespace SpaceRace.Building
         public BuiltLaunch Built { get; private set; } = null!;
         protected override HandControls Pilot => Built.Hands;
         protected override int MostRockets => _models.Length;
-        protected override double Pace => _fast ? FastPace : 1;
+        protected override double Pace => !_fast ? 1 : Waiting ? WaitingPace : FastPace;
+        /// <summary>How much faster it goes with nothing to do but wait in orbit for the moment to come home.</summary>
+        private const double WaitingPace = 50;
+        /// <summary>Seconds before the burn that it slows down again.</summary>
+        private const double SlowBefore = 60;
+        private bool Waiting => Built.Home is { Now: HomePilot.Step.Wait, BurnsAt: double at } && Built.Rocket.State.Time < at - SlowBefore;
         protected override string Home => _from;
 
         private void Start()
@@ -91,7 +97,10 @@ namespace SpaceRace.Building
                 else rocket.NextStage();
             }
             if (keys.Pressed(Act.Assist)) Built.Assist = !Built.Assist;
-            if (!(Pilot is BoosterHandPilot { LandingAssist: true })) BoosterFlight.PressBoosterKeys(keys, Built.Current);
+            bool ship = Built.Flown == 0 && Built.CanComeHome;
+            if (ship && keys.Pressed(Act.Autopilot)) Built.ComeHome(Built.Home == null);
+            if (ship && keys.Pressed(Act.Fins)) Built.TurnBelly();
+            else if (!(Pilot is BoosterHandPilot { LandingAssist: true })) BoosterFlight.PressBoosterKeys(keys, Built.Current);
             _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo;
             View.Chase.Focus += (Built.Current.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
         }
@@ -102,7 +111,7 @@ namespace SpaceRace.Building
             get
             {
                 if (Built.Current.State.Phase != FlightPhase.Flying || Pilot is BoosterHandPilot && Built.Current.Altitude < BoosterPanel.LongFallAbove) return false;
-                if (Built.Rocket.Burning || Built.Rocket.Parting) return false;
+                if (Built.Rocket.Burning || Built.Rocket.Parting || Built.Rocket.State.BellyFirst && Built.Rocket.Altitude < BoosterPanel.LongFallAbove) return false;
                 foreach (BuiltFlight piece in Built.Pieces)
                     if (piece.Burning) return false;
                 return true;
@@ -153,10 +162,10 @@ namespace SpaceRace.Building
             else WritePiece(beside);
             Overlay.Path.style.display = beside == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (beside == 0) Overlay.Path.Show(rocket);
-            Overlay.Timeline.Show(_timeline.Read(rocket, now), now, _fast ? FastText : "");
+            Overlay.Timeline.Show(_timeline.Read(rocket, now), now, !_fast ? "" : Waiting ? "50x" : FastText);
             bool lands = Pilot is BoosterHandPilot;
             Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, lands ? Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys : RocketKeys,
-                lands ? Nothing : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : ToTitle));
+                lands ? Nothing : Built.Home != null && Built.Flown == 0 ? TakeOver : Built.Flown == 0 && Built.CanComeHome ? HomeKeys : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : ToTitle));
             Overlay.Message(Message(Built.Current));
         }
 
@@ -164,7 +173,7 @@ namespace SpaceRace.Building
         {
             bool flown = Built.Flown == 0, flying = rocket.State.Phase == FlightPhase.Flying;
             var (left, full) = rocket.Supply;
-            panel.Show(rocket, "ROCKET", !rocket.Guided ? "NO GUIDANCE" : !flown ? "AUTO" : Built.Assist ? "ASSIST" : "", flown);
+            panel.Show(rocket, "ROCKET", !rocket.Guided ? "NO GUIDANCE" : !flown || Built.Home != null ? "AUTO" : Built.Assist ? "ASSIST" : "", flown);
             panel.Mark(rocket, null);
             double bottom = flying ? Ascent.Periapsis(rocket) : 0;
             // The big dials show these when it's alone.
@@ -197,6 +206,11 @@ namespace SpaceRace.Building
                 return Built.Next == Built.Flown ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : $"{outcome} Press {Controls.Name(Act.Swap)} to swap.";
             if (landing != null) return _booster.Hint(flown, landing);
             if (Pilot is BuiltHandPilot { Stopping: true }) return "The engine stops when the air is thin enough.";
+            if (Built.Flown == 0 && Built.Home is { Now: HomePilot.Step.Wait, BurnsAt: double at })
+            {
+                int left = Math.Max((int)(at - flown.State.Time), 0);
+                return $"Heading home in {left / 60}:{left % 60:00}.";
+            }
             if (flown.State.Phase != FlightPhase.Grounded) return "";
             if (flown.Burning) return flown.State.Throttle == 1 ? "Too heavy to lift off." : "";
             return Settings.Hints.On && !Countdown.Running ? $"Press {Controls.Name(Act.LetGo)} to launch." : "";

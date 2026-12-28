@@ -265,7 +265,7 @@ namespace SpaceRace.Flight
         }
 
         internal override Vec3d AirForce(Vec3d wind) =>
-            _now.Air(wind, Vec3d.Zero, Body.Air.Density(Altitude), Atmosphere.SpeedOfSound(Altitude), Mass.Balance, State.GridFinsOut).force;
+            _now.Air(wind, Vec3d.Zero, Body.Air.Density(Altitude), Atmosphere.SpeedOfSound(Altitude), Mass.Balance, State.GridFinsOut, State.Folds).force;
 
         internal override double FallingDragArea(bool gridFins) => _now.FallingDragArea(gridFins);
 
@@ -468,14 +468,48 @@ namespace SpaceRace.Flight
             }
             Vec3d wind = SurfaceVelocity;
             var (fins, finArm) = State.GridFinsOut ? _now.GridFins(Body.Air.Density(Altitude) * Math.Abs(Vec3d.Dot(Nose, wind)) * wind.Length / 2, mass.Balance) : (0, 0);
-            return new Steering(AttitudeControl.Solve(State, mass, others, swing > 0 ? arms / swing : 0, swing, finArm, fins, _now.Thrusters(mass.Balance), roll));
+            return new Steering(AttitudeControl.Solve(State, mass, others, swing > 0 ? arms / swing : 0, swing, finArm, fins, _now.Thrusters(mass.Balance), roll, State.BellyFirst ? WingForce(mass) : default));
+        }
+
+        /// <summary>Which way a ship's belly faces, in its own axes.</summary>
+        public static Vec3d Belly => BuiltPiece.Belly;
+        /// <summary>It can fall belly first and steer with its wings.</summary>
+        public bool HasWings => Guided && _now.HasWings;
+
+        /// <summary>Drag when falling belly first with its wings halfway, as coefficient times area.</summary>
+        internal double BellyDragArea => Flat().all;
+        /// <summary>How much of that push is on the wings, which is what turns when it rolls.</summary>
+        internal double WingShare => Flat().wings / Flat().all;
+        private (double all, double wings) Flat() => _now.Flat(Mass.Balance);
+
+        /// <summary>How far a part is turned about its own long axis at its root, in radians, because it's a wing that's folded.</summary>
+        public double FoldOf(int part) => State.Folds[part] == 0 ? 0 : State.Folds[part] * _now.FoldWay(part);
+
+        private Vec3d Wind => State.Attitude.InverseRotate(SurfaceVelocity);
+        private (double pitch, double roll) WingForce(MassProperties mass) => _now.WingForce(Wind, Body.Air.Density(Altitude), mass.Balance);
+
+        private protected override void MoveWings()
+        {
+            if (!_now.HasWings) return;
+            double density = Body.Air.Density(Altitude);
+            MassProperties mass = Mass;
+            Vec3d wind = Wind;
+            if (!State.BellyFirst || !Guided || density <= 0 || State.Phase != FlightPhase.Flying)
+            {
+                _now.Fold(State.Folds, State.BellyFirst && State.Phase == FlightPhase.Flying ? (Vec3d?)Vec3d.Zero : null, Vec3d.Zero, wind, State.TurnRate, 0, mass.Balance, StepLength);
+                return;
+            }
+            Vec3d air = AirPush(State.Position, State.Velocity, State.Attitude, State.TurnRate, mass).torque;
+            var (pitch, roll) = _now.Thrusters(mass.Balance);
+            var wings = WingForce(mass);
+            _now.Fold(State.Folds, AttitudeControl.Wanted(State, mass, (pitch + wings.pitch, roll + wings.roll)), air, wind, State.TurnRate, density, mass.Balance, StepLength);
         }
 
         private (Vec3d force, Vec3d torque) AirPush(Vec3d r, Vec3d v, Quatd attitude, Vec3d turn, MassProperties mass)
         {
             double altitude = Body.Altitude(r), density = Body.Air.Density(altitude);
             return density <= 0 ? (Vec3d.Zero, Vec3d.Zero)
-                : _now.Air(attitude.InverseRotate(Body.SurfaceVelocity(r, v)), turn, density, Atmosphere.SpeedOfSound(altitude), mass.Balance, State.GridFinsOut);
+                : _now.Air(attitude.InverseRotate(Body.SurfaceVelocity(r, v)), turn, density, Atmosphere.SpeedOfSound(altitude), mass.Balance, State.GridFinsOut, State.Folds);
         }
 
         private protected override (Vec3d engines, Vec3d air, Vec3d torque) Push(Vec3d r, Vec3d v, Quatd attitude, Vec3d turn, MassProperties mass, Steering steering)

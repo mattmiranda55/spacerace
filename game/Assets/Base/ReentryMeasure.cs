@@ -13,27 +13,24 @@ using UnityEngine.InputSystem;
 namespace SpaceRace.Base
 {
     /// <summary>
-    /// Films the air glowing round the large ship on its way back from orbit. It skips the climb: once the booster is off, the ship is put
-    /// where it would come back into the air, and it's held belly first, because nothing flies it down yet. Everything else is a normal flight.
-    /// Every film is a folder of pictures, 30 for each second. Times frames at the hottest point and quits.
+    /// Flies the large ship home from orbit with the real keys, and films it. It skips the climb: once the booster is off, the ship is put in
+    /// orbit. Everything after that is a normal flight. Times frames near the hottest point and quits.
     /// </summary>
     public sealed class ReentryMeasure : VabRun
     {
         private const float Pace = 1 / 30f;
-        /// <summary>Where the way back starts, in meters, m/s, and how steeply down.</summary>
-        private const double High = 69_500, Fast = 2_235, Down = 0.032;
 
         private sealed class Results : RunInfo
         {
-            public FrameTimer.Speed OnTheHull = new FrameTimer.Speed(), Outside = new FrameTimer.Speed(), FirstGlow = new FrameTimer.Speed();
-            public double Brightest, BrightestAt, Coldest;
+            public FrameTimer.Speed OnTheHull = new FrameTimer.Speed(), Outside = new FrameTimer.Speed(), Falling = new FrameTimer.Speed();
+            public double Brightest, BrightestAt, MostLoad, MostOff, WaitedFor, FromSpot, DriftByHand;
             public bool LostFocus, Passed;
         }
 
         private double _from;
         private readonly Results _results = new Results();
-        private double Glow => Reentry.Of(Rocket, 9.6).Glow;
         private double Height => CelestialBody.Earth.Altitude(Rocket.State.Position);
+        private bool Down => Rocket.State.Phase != FlightPhase.Flying;
 
         protected override IEnumerator Run()
         {
@@ -45,49 +42,88 @@ namespace SpaceRace.Base
             yield return ClickWithMouse(CareerGame.Parts.Design(RocketPlan.Heavy).Name);
             yield return Until("the pad", () => Flight != null && Flight.Built != null && !LoadingScreen.Covering);
             yield return Frames(20);
-            Flight!.ShowOverlay(false);
-            Hold(Key.X);
-            yield return null;
-            Hold();
-            while (Flight.Countdown.Running) yield return null;
+            yield return Press(Key.X);
+            while (Flight!.Countdown.Running) yield return null;
             yield return FlyTo(12);
             Rocket.State.Propellant[0] = Rocket.Built.FullTank(0) * 0.3;
             yield return Press(Key.X);
             while (Built.Pieces.Count == 0) yield return null;
             yield return FlyTo(Built.Time + 6);
+            yield return Press(Key.LeftCtrl);
             Rocket.CutOff();
+            Orbit();
+            while (Built.Pieces[0].State.Phase == FlightPhase.Flying) yield return null;
+            yield return Picture("1 in orbit");
+            yield return Press(Key.P);
+            if (Built.Home == null) throw new InvalidOperationException("P didn't start the way home.");
+            _results.WaitedFor = Built.Home.BurnsAt!.Value - Built.Time;
+            yield return Picture("2 heading home");
+            Hold(Key.T);
+            while (Built.Home.BurnsAt > Built.Time + 60) yield return null;
+            Hold();
+            while (Built.Home.Now == HomePilot.Step.Wait) yield return null;
+            Flight.ShowOverlay(false);
+            yield return Film("film a burn", 1.5f, () => Built.Home.Now == HomePilot.Step.Burn, () => Look(new Vec3d(38, -26, 40), new Vec3d(0, -8, 0)));
+            Time.captureDeltaTime = 0.3f;
+            while (Height > 69_000) yield return null;
+            yield return Film("film b hull", 15, () => Height > 50_000, Hull);
+            yield return Timed(Hull, timed => _results.OnTheHull = timed);
+            yield return Timed(() => Look(new Vec3d(-34, 26, 40), Vec3d.Zero), timed => _results.Outside = timed);
+            _from = Built.Time;
+            yield return Film("film c round", 6, () => Height > 41_000, Round);
+            yield return Film("film d side", 15, () => Height > 12_000, () => Look(new Vec3d(-58, 14, 22), Vec3d.Zero));
 
-            // The first glow is where a frame could take too long, so it's timed as it comes on.
-            Put(High, Fast);
+            // The player has a go, and gives it back.
+            Flight.View.Chase.Eyes = null;
+            Flight.ShowOverlay(true);
+            yield return Press(Key.P);
+            if (Built.Home != null || !Rocket.State.BellyFirst) throw new InvalidOperationException("P didn't hand over the ship belly first.");
+            Flight.View.Chase.Yaw = 0;
+            Hold(Key.D);
+            _from = Built.Time;
+            yield return Film("film e by hand", 4, () => Built.Time < _from + 20, Feel);
+            _results.DriftByHand = Vec3d.Dot(Rocket.SurfaceVelocity, CelestialBody.East(Rocket.State.Position));
+            yield return Picture("3 by hand");
+            Hold();
+            yield return Press(Key.P);
+            Flight.View.Chase.Distance = 75;
             RealTime(true);
             yield return Frames(3);
             var timer = new FrameTimer();
-            while (timer.Seconds < 4)
-            {
-                Hull();
-                yield return null;
-                timer.Tick();
-            }
-            _results.FirstGlow = timer.Read();
-
-            Put(High, Fast);
-            yield return Film("1 whole way from the hull", 27, () => Height > 27_000, Hull);
-            Put(High, Fast);
-            yield return Film("2 whole way from the side", 27, () => Height > 27_000, () => Look(new Vec3d(-66, 17, 14), new Vec3d(0, 0, 0)));
-            Put(38_000, 2_080);
-            yield return Film("3 hottest from the hull", 1, After(4), Hull);
-            Put(38_000, 2_080);
-            _from = Built.Time;
-            yield return Film("4 hottest round the ship", 1, After(6), Round);
-
-            Put(38_000, 2_080);
-            yield return Timed(Hull, timed => _results.OnTheHull = timed);
-            yield return Timed(() => Look(new Vec3d(-34, 26, 40), new Vec3d(0, 0, 0)), timed => _results.Outside = timed);
+            while (timer.Seconds < 4) { yield return null; timer.Tick(); }
+            _results.Falling = timer.Read();
+            RealTime(false);
+            yield return Film("film f down", 8, () => Height > 150, Feel);
+            yield return Picture("4 low");
+            while (!Down) yield return null;
+            Vec3d spot = CelestialBody.Earth.PointAbove(GroundSite.LandingPad, 0, Rocket.State.Time);
+            _results.FromSpot = (spot - Rocket.State.Position).Length;
             _results.LostFocus = LostFocus;
-            _results.Passed = _results.Brightest > 0.6 && _results.Coldest < 0.1;
+            _results.Passed = _results.Brightest > 0.5 && _results.FromSpot < 600 && _results.MostLoad < 4 && _results.MostOff < 35 && _results.DriftByHand > 8;
             _results.Save(SavePath);
-            Debug.Log($"Coming back {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
+            Debug.Log($"Coming home {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(_results.Passed ? 0 : 1);
+        }
+
+        /// <summary>Round the planet at 100 km from over the pad, with what's left after a climb.</summary>
+        private void Orbit()
+        {
+            FlightState state = Rocket.State;
+            Vec3d up = state.Position.Normalized;
+            state.Position = up * (CelestialBody.Earth.Radius + 99_500);
+            state.Velocity = CelestialBody.East(state.Position) * CelestialBody.Earth.CircularSpeed(99_500);
+            state.TurnRate = Vec3d.Zero;
+            state.Propellant[^1] = 29_000;
+        }
+
+        /// <summary>Notes how hard and how far off the wind it's held.</summary>
+        private void Feel()
+        {
+            double glow = Reentry.Of(Rocket, 9.6).Glow;
+            if (glow > _results.Brightest) (_results.Brightest, _results.BrightestAt) = (glow, Height);
+            if (!Rocket.State.BellyFirst || Height > 60_000) return;
+            _results.MostLoad = Math.Max(_results.MostLoad, Rocket.Read().AirAcceleration.Length / Constants.StandardGravity);
+            _results.MostOff = Math.Max(_results.MostOff, Vec3d.Angle(Rocket.State.Attitude.Rotate(BuiltFlight.Belly), Rocket.SurfaceVelocity) / Constants.Degree);
         }
 
         private IEnumerator Timed(Action aim, Action<FrameTimer.Speed> done)
@@ -106,35 +142,6 @@ namespace SpaceRace.Base
             RealTime(false);
         }
 
-        private Func<bool> After(double seconds)
-        {
-            double from = Built.Time;
-            return () => Built.Time < from + seconds;
-        }
-
-        private void Put(double height, double speed)
-        {
-            FlightState state = Rocket.State;
-            Vec3d up = state.Position.Normalized, along = (CelestialBody.East(state.Position) - up * Down).Normalized;
-            state.Position = up * (CelestialBody.Earth.Radius + height);
-            state.Velocity = along * speed + CelestialBody.Earth.GroundVelocity(state.Position);
-            Steady();
-        }
-
-        /// <summary>Holds the ship belly first with its nose up.</summary>
-        private void Steady()
-        {
-            FlightState state = Rocket.State;
-            Vec3d along = Rocket.SurfaceVelocity.Normalized, up = state.Position.Normalized, out_ = (up - along * Vec3d.Dot(up, along)).Normalized;
-            // 70 degrees between the nose and the wind.
-            Vec3d nose = (out_ * Math.Sin(70 * Constants.Degree) + along * Math.Cos(70 * Constants.Degree)).Normalized;
-            Quatd turn = Quatd.Between(Vec3d.UnitY, nose);
-            Vec3d belly = (along - nose * Vec3d.Dot(along, nose)).Normalized, now = turn.Rotate(Vec3d.UnitZ);
-            double angle = Math.Atan2(Vec3d.Dot(Vec3d.Cross(now, belly), nose), Vec3d.Dot(now, belly));
-            state.Attitude = (Quatd.FromAxisAngle(nose, angle) * turn).Normalized;
-            state.TurnRate = Vec3d.Zero;
-        }
-
         private double Middle => Flight!.View.Rockets[0].Middle(Rocket);
 
         /// <summary>High on the hull, looking down past the wing, like the real ships' cameras.</summary>
@@ -149,10 +156,7 @@ namespace SpaceRace.Base
         /// <summary>Bolts the camera to the ship. Both places are from its middle.</summary>
         private void Look(Vec3d from, Vec3d at, Vec3d? above = null)
         {
-            Steady();
-            double glow = Glow;
-            if (glow > _results.Brightest) (_results.Brightest, _results.BrightestAt) = (glow, Height);
-            if (Height > 66_000) _results.Coldest = glow;
+            Feel();
             Vec3d back = (from - at).Normalized, up = above ?? Vec3d.UnitY, right = Vec3d.Cross(up, back).Normalized, top = Vec3d.Cross(back, right);
             Quatd first = Quatd.Between(Vec3d.UnitZ, back);
             Vec3d now = first.Rotate(Vec3d.UnitY);

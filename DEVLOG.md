@@ -477,3 +477,14 @@ For these pictures the ship was put on its way down and held belly first. Nothin
 
 ![The large ship at its hottest](devlog/0.6.0-alpha.28-reentry.jpg)
 ![Looking down past the fins](devlog/0.6.0-alpha.28-reentry-hull.jpg)
+
+## 0.6.0-alpha.29: the ship flies home (2026-12-28)
+
+The large ship can come back from orbit. Press P and it works out when to brake so it comes down at home, waits for that moment, burns, turns its belly to the wind and falls the whole way like that. The wings fold back against the hull to steer it, each pair by a different amount, and what's drawn is what the flight steers with. P again hands it over, and then the keys lean it whichever way you point. Holding T while it waits runs at 50 times speed.
+
+It can't land yet, so it comes down belly first near the landing pad and crashes. In the test flight it hit 221 m from the spot.
+
+Matt, after watching the crash: "I do want them to actually explode."
+
+![Belly first through the hottest part](devlog/0.6.0-alpha.29-glow.jpg)
+![Falling toward the coast](devlog/0.6.0-alpha.29-falling.jpg)

@@ -40,10 +40,14 @@ namespace SpaceRace.Building
 
         private readonly Shared _shared;
         private double _finsOut;
+        /// <summary>How far each wing is drawn folded, a moment behind the flight so its steps don't show.</summary>
+        private readonly double[] _folds;
+        private const double FoldLag = 0.06;
 
         private BuiltModel(string name, Shared? shared, Func<Transform, Shared> make, BuiltRocket rocket) : base(name)
         {
             _shared = shared ?? make(Root);
+            _folds = new double[_shared.Parts.Length];
             Height = rocket.Height;
             Width = rocket.Parts[0].Spec.Diameter;
         }
@@ -76,6 +80,7 @@ namespace SpaceRace.Building
                 if (!((BuiltFlight)flight).Has(i)) continue;
                 _shared.Flames[i]?.PutOut();
                 _shared.Parts[i].Engines?.Center();
+                _folds[i] = ((BuiltFlight)flight).FoldOf(i);
             }
         }
 
@@ -93,6 +98,11 @@ namespace SpaceRace.Building
                 part.Open(JawsSpec.Openness(now.Time - state.JawsOpenedAt));
                 if (part.Spec.Leg?.UnfoldTime > 0 || part.Spec.GridFin != null)
                     part.Swing(part.Spec.Leg == null ? 0 : 1 - Math.Clamp((state.LegsDownAt - now.Time) / part.Spec.Leg.UnfoldTime, 0, 1), _finsOut);
+                if (part.Spec.Fin?.Folds > 0)
+                {
+                    _folds[i] += (built.FoldOf(i) - _folds[i]) * (1 - Math.Exp(-seconds / FoldLag));
+                    part.Fold(built.Built.Parts[i].Pose, _folds[i]);
+                }
                 // The check is only for engines with nothing under them.
                 part.Engines?.Swing(built.Built.Parts[i].Pose.Turn.InverseRotate(built.SwingOf(i)), built.IsFree(i) ? ToGo : null, seconds);
                 _shared.Flames[i]?.Show(_shared.Engines[i], part.Engines, burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds, built.BurnsInRing(i));

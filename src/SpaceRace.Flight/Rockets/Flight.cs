@@ -289,6 +289,7 @@ namespace SpaceRace.Flight
             if (_state.Phase == FlightPhase.Crashed) return;
             DoWhatsDue();
             pilot?.Fly(this);
+            MoveWings();
             double airBefore = Altitude - Body.Air.Top;
 
             double left = StepLength;
@@ -364,6 +365,9 @@ namespace SpaceRace.Flight
         }
 
         private protected virtual void LetGoNow() => LetGo();
+
+        /// <summary>Folds the wings a little further, for one step. Only a rocket from the VAB has any that move.</summary>
+        private protected virtual void MoveWings() { }
 
         /// <summary>A short push at a point of the rocket, in its own axes and newton seconds.</summary>
         private protected void Knock(Vec3d at, Vec3d push)

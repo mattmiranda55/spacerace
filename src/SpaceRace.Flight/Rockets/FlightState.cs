@@ -27,6 +27,8 @@ namespace SpaceRace.Flight
         /// <summary>Burns only the engines meant for landing.</summary>
         public bool LandingEngines;
         public bool GridFinsOut;
+        /// <summary>It's falling with its belly to the wind. Then the nose and side targets both count exactly, and the wings fold to hold it there.</summary>
+        public bool BellyFirst;
         /// <summary>When folding legs are all the way down. Infinite until they're told to unfold.</summary>
         public double LegsDownAt = double.PositiveInfinity;
         /// <summary>When the nose that stays on the booster last opened. Infinite until then.</summary>
@@ -61,6 +63,8 @@ namespace SpaceRace.Flight
         public bool[] Attached = System.Array.Empty<bool>();
         /// <summary>For each part: a fairing that's still closed, and an engine that's been told to light.</summary>
         public bool[] Shells = System.Array.Empty<bool>(), Asked = System.Array.Empty<bool>();
+        /// <summary>For each part: how far a wing is folded back, in radians.</summary>
+        public double[] Folds = System.Array.Empty<double>();
 
         public FlightState Copy()
         {
@@ -69,6 +73,7 @@ namespace SpaceRace.Flight
             copy.Attached = (bool[])Attached.Clone();
             copy.Shells = (bool[])Shells.Clone();
             copy.Asked = (bool[])Asked.Clone();
+            copy.Folds = (double[])Folds.Clone();
             return copy;
         }
     }

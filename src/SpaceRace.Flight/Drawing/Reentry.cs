@@ -12,9 +12,9 @@ namespace SpaceRace.Flight
         /// <summary>From Sutton and Graves, for Earth's air.</summary>
         private const double SuttonGraves = 1.74e-4;
         /// <summary>Air only shines when it's hot enough, which takes speed: none at the first, all of it at the second, in real m/s. A launch or a falling booster stays below, though it heats up just as much.</summary>
-        private const double ShinesFrom = 4_600, ShinesFully = 5_800;
-        /// <summary>The heating that counts as a glow of 1, in W/m^2. Coming back from orbit gets about this far.</summary>
-        private const double Brightest = 1_000_000;
+        private const double ShinesFrom = 4_750, ShinesFully = 5_800;
+        /// <summary>The heating at about two thirds of the brightest glow, in W/m^2. A big light ship with its belly to the wind slows down high up and gets a bit past this, and a capsule three times that far.</summary>
+        private const double Bright = 300_000;
 
         /// <summary>The heating at the very front, in W/m^2.</summary>
         public readonly double Heat;
@@ -40,7 +40,7 @@ namespace SpaceRace.Flight
             double hot = Math.Clamp((real - ShinesFrom) / (ShinesFully - ShinesFrom), 0, 1);
             // Our air ends all at once, so the glow starts from nothing there.
             double top = body.Air.Density(body.Air.Top * 0.999999), thick = density > top ? 1 - Math.Sqrt(top / density) : 0;
-            return new Reentry(heat, Math.Min(heat / Brightest, 1) * hot * hot * (3 - 2 * hot) * thick, real);
+            return new Reentry(heat, (1 - Math.Exp(-heat / Bright)) * hot * hot * (3 - 2 * hot) * thick, real);
         }
     }
 }

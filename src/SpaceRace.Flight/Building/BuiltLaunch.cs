@@ -17,6 +17,7 @@ namespace SpaceRace.Flight
         private readonly GroundSite _landing;
         private int _forTower;
         private int _landings;
+        private readonly GroundSite _homeSpot;
 
         public double Time { get; private set; }
         public IReadOnlyList<BuiltFlight> Pieces => Rocket.Pieces;
@@ -33,6 +34,7 @@ namespace SpaceRace.Flight
             Pad = LaunchPad.For(rocket);
             Rocket = new BuiltFlight(rocket, body, Pad.Site);
             _landing = landing;
+            _homeSpot = landing;
             Tower = new CatchTower(body);
             RocketAssist = assist;
             LandingAssist = landingAssist;
@@ -89,6 +91,29 @@ namespace SpaceRace.Flight
             return true;
         }
 
+        /// <summary>The rocket is down to a ship with wings, so it can come back.</summary>
+        public bool CanComeHome => Rocket.HasWings && Rocket.State.Phase == FlightPhase.Flying && !Rocket.Parting;
+        /// <summary>Brings the ship home by itself. Null while the player flies it, or before that.</summary>
+        public HomePilot? Home { get; private set; }
+
+        /// <summary>Hands the ship to the autopilot to bring it home, or takes it back.</summary>
+        public void ComeHome(bool on)
+        {
+            if (on == (Home != null) || on && !CanComeHome) return;
+            Home = on ? new HomePilot(_homeSpot) : null;
+            if (Flown == 0) Hands = NewHands();
+        }
+
+        /// <summary>Turns the ship's belly to the wind, or back.</summary>
+        public void TurnBelly()
+        {
+            if (!CanComeHome || Home != null) return;
+            FlightState state = Rocket.State;
+            state.BellyFirst = !state.BellyFirst;
+            state.SideTarget = Vec3d.Zero;
+            Hands = NewHands();
+        }
+
         public void Step()
         {
             StepOne(0);
@@ -107,6 +132,11 @@ namespace SpaceRace.Flight
         {
             BuiltFlight flight = Of(craft);
             if (craft == _forTower && craft > 0) flight.State.SideTarget = CelestialBody.East(flight.State.Position);
+            if (craft == 0 && Home != null)
+            {
+                flight.Step(Home);
+                return;
+            }
             if (craft == Flown)
             {
                 flight.Step(Hands);
@@ -115,7 +145,17 @@ namespace SpaceRace.Flight
             // Made when it takes over, so it starts by looking at where things are. A stage on its way out of the booster lights first.
             if (_pilots[craft] == null && flight.Guided && !flight.Parting)
             {
-                if (craft == 0) _pilots[craft] = new Careful(OrbitPilot.ForBuilt(OrbitAltitude));
+                if (craft == 0)
+                {
+                    // Left falling belly first, it goes on home.
+                    if (flight.State.BellyFirst) ComeHome(true);
+                    if (Home != null)
+                    {
+                        flight.Step(Home);
+                        return;
+                    }
+                    _pilots[craft] = new Careful(OrbitPilot.ForBuilt(OrbitAltitude));
+                }
                 else if (SpotOf(craft) is GroundSite spot)
                 {
                     var home = new BoosterPilot(spot);
@@ -146,7 +186,7 @@ namespace SpaceRace.Flight
 
         private HandControls NewHands() => SpotOf(Flown) is GroundSite spot
             ? new BoosterHandPilot(spot) { LandingAssist = LandingAssist }
-            : (HandControls)new BuiltHandPilot { Assist = RocketAssist };
+            : (HandControls)new BuiltHandPilot { Assist = RocketAssist, Home = Flown == 0 ? new HomePilot(_homeSpot) : null };
 
         /// <summary>An autopilot made for the stock rockets, kept from pointing the nose further than this one can come back from.</summary>
         private sealed class Careful : IPilot

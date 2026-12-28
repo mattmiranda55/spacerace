@@ -72,6 +72,14 @@ namespace SpaceRace.Building
         /// <summary>Opens a nose that stays on. 0 is shut.</summary>
         public void Open(double jaws) => _jaws?.Swing(jaws);
 
+        /// <summary>Puts a wing where it is when it's folded round its root, in radians.</summary>
+        public void Fold(Pose pose, double angle)
+        {
+            Quatd fold = Quatd.FromAxisAngle(Vec3d.UnitY, angle);
+            var root = new Vec3d(0, 0, Spec.Diameter / 2);
+            Root.SetLocalPositionAndRotation(ToUnity.Vector(pose.Point(root - fold.Rotate(root))), ToUnity.Rotation(pose.Turn * fold));
+        }
+
         public void Place(Pose pose) => Root.SetLocalPositionAndRotation(ToUnity.Vector(pose.At), ToUnity.Rotation(pose.Turn));
 
         /// <summary>A tank shows its rounded top unless another tank stands on it.</summary>

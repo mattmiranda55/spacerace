@@ -8,6 +8,8 @@ namespace SpaceRace.Flight
     {
         public bool Assist = true;
         private int _stage;
+        /// <summary>Where a ship with wings heads for with its belly to the wind.</summary>
+        public HomePilot? Home;
 
         /// <summary>Told to stop the engine, but waiting because the rocket would tumble without it. More throttle calls it off, and without the assist it stops at once.</summary>
         public bool Stopping { get; private set; }
@@ -16,6 +18,14 @@ namespace SpaceRace.Flight
         {
             var built = (BuiltFlight)flight;
             if (built.State.Phase == FlightPhase.Crashed) return;
+            if (Home != null && built.State.BellyFirst && built.HasWings)
+            {
+                Stopping = false;
+                LetGoOfNose();
+                MoveThrottle(built);
+                Home.FlyByHand(built, Stick(built), Assist);
+                return;
+            }
             bool helps = Assist && built.Guided && built.State.Phase == FlightPhase.Flying;
             // The next stage's engine was never told to stop.
             Stopping &= helps && built.State.EngineOn && Climb <= 0 && built.State.NextStage == _stage;

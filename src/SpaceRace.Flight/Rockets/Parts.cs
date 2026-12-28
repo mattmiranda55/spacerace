@@ -27,6 +27,8 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
         [JsonProperty(Required = Required.Always)] public double Price { get; set; }
         public double Propellant { get; set; }
+        /// <summary>Kilograms of that which are burned last, together with what the others keep, so what's left for a landing is spread along the ship.</summary>
+        public double Kept { get; set; }
         /// <summary>How many people it carries.</summary>
         public int Seats { get; set; }
         /// <summary>Turning force of built-in cold-gas thrusters, about any axis. Their gas isn't counted yet.</summary>
@@ -141,6 +143,8 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double TipChord { get; set; }
         /// <summary>How far the tip's front edge sits behind the root's.</summary>
         [JsonProperty(Required = Required.Always)] public double Sweep { get; set; }
+        /// <summary>Degrees it can fold back along its root, away from the belly, to steer something that falls belly first. 0 for a fin that's fixed.</summary>
+        public double Folds { get; set; }
 
         /// <summary>One side of it, in square meters.</summary>
         public double Area => (RootChord + TipChord) / 2 * Span;
