@@ -12,7 +12,7 @@ public class CrewTests
         Rocket rocket = Stock.Build(RocketPlan.Crew);
         Rocket.PlacedPart capsule = rocket.Parts.Single(p => p.Spec.Seats > 0);
         // The cabin's floor is this far up the part in art/crew-cabin.
-        Near(CrewTower.Floor - CrewTower.StepDown, capsule.Bottom + 4.55, 0.001);
+        Near(CrewTower.Floor - CrewTower.StepDown, capsule.Bottom + 0.45, 0.001);
         Assert.True(rocket.Crewed);
         Assert.False(Stock.Build(RocketPlan.Medium).Crewed);
     }
@@ -166,5 +166,103 @@ public class CrewTests
         public Touch? Under(Vec3d point, double reach) => point.Y >= _height() && point.Y - _height() <= reach ? new Touch(point.Y - _height(), Vec3d.UnitY) : null;
         public Vec3d WayOut(Vec3d feet) => feet.Y < _height() ? Vec3d.UnitY * (_height() - feet.Y) : Vec3d.Zero;
         public bool Allows(Vec3d feet) => true;
+    }
+
+    private static Mission InOrbit()
+    {
+        var m = new Mission(Stock.Build(RocketPlan.Crew), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = true };
+        while (!m.SatelliteInOrbit && m.Time < 900) m.Step();
+        Assert.True(m.CanComeHome);
+        return m;
+    }
+
+    private static Mission Falling(double altitude)
+    {
+        Mission m = InOrbit();
+        m.ComeHome(true);
+        while (m.Upper.State.Phase == FlightPhase.Flying && m.Upper.Altitude > altitude) Skip(m);
+        return m;
+    }
+
+    private static void Skip(Mission m)
+    {
+        if (m.Home is { Now: WayHome.Step.Wait, BurnsAt: double at } && m.Time < at - 120 && m.Upper.CanCoast(10)) m.Upper.Coast(10);
+        m.Upper.Step(m.Home ?? (IPilot)m.Hands);
+    }
+
+    [Fact]
+    public void TheCapsuleDropsItsTrunkAndComesDownInTheSeaNearHome()
+    {
+        Mission m = InOrbit();
+        m.ComeHome(true);
+        Flight capsule = m.Upper;
+        double from = m.Time, load = 0;
+        while (capsule.State.Phase == FlightPhase.Flying)
+        {
+            Skip(m);
+            Assert.True(capsule.State.Time < from + 3_600, "It takes more than an hour.");
+            if (m.Home!.Now != WayHome.Step.Fall) continue;
+            load = Math.Max(load, capsule.Read().AirAcceleration.Length / Constants.StandardGravity);
+            if (capsule.Altitude < 60_000) Assert.InRange(Vec3d.Angle(-capsule.Nose, capsule.SurfaceVelocity) / Deg, 5, 30);
+        }
+        Assert.Equal(capsule.Rocket.Stages.Count - 1, capsule.State.Stage);
+        Assert.InRange((CelestialBody.Earth.PointAbove(GroundSite.Splashdown, 0, capsule.State.Time) - capsule.State.Position).Length, 0, 2_000);
+        Assert.InRange(load, 1, 5);
+        // No parachutes yet.
+        Assert.InRange(capsule.Touch.down, 60, 95);
+    }
+
+    /// <summary>Nothing steers it, and it starts well off the way it hangs.</summary>
+    [Fact]
+    public void TheAirAloneHoldsTheCapsuleShieldFirst()
+    {
+        Flight capsule = Falling(40_000).Upper;
+        FlightState s = capsule.State;
+        s.NoseTarget = Vec3d.Zero;
+        s.TurnRate = Vec3d.Zero;
+        double hangs = capsule.Shape.Hangs(capsule.Mass.Center).lean / Deg, total = 0;
+        int count = 0;
+        while (capsule.Altitude > 25_000)
+        {
+            capsule.Step();
+            double lean = Vec3d.Angle(-capsule.Nose, capsule.SurfaceVelocity) / Deg;
+            Assert.InRange(lean, 0, 45);
+            total += lean;
+            count++;
+        }
+        Assert.InRange(hangs, 14, 22);
+        Assert.InRange(total / count, hangs - 6, hangs + 6);
+    }
+
+    [Fact]
+    public void TheStickPullsTheCapsuleToASide()
+    {
+        double left = Aside(-1), right = Aside(1);
+        Assert.True(right > left + 3_000, $"{left:F0} and {right:F0} m to the right.");
+
+        static double Aside(double stick)
+        {
+            Mission m = Falling(50_000);
+            m.ComeHome(false);
+            var hands = Assert.IsType<CapsuleHandPilot>(m.Hands);
+            Flight capsule = m.Upper;
+            Vec3d up = CelestialBody.Up(capsule.State.Position), ahead = capsule.SurfaceVelocity.Without(up).Normalized, right = Vec3d.Cross(ahead, up), from = capsule.State.Position;
+            hands.Yaw = Math.Atan2(-Vec3d.Dot(ahead, CelestialBody.East(from)), Vec3d.Dot(ahead, CelestialBody.North(from)));
+            hands.Right = stick;
+            while (capsule.Altitude > 15_000) capsule.Step(hands);
+            return Vec3d.Dot(capsule.State.Position - from, right);
+        }
+    }
+
+    [Fact]
+    public void TheTrunkDriftsOffAndTheEnginesWait()
+    {
+        Mission m = InOrbit();
+        Assert.True(m.Separate());
+        Assert.NotNull(m.Trunk);
+        for (int i = 0; i < 500; i++) m.Step();
+        Assert.False(m.Upper.State.EngineOn);
+        Assert.InRange((m.Upper.State.Position - m.Trunk!.State.Position).Length, 10, 40);
+        Assert.True(m.SatelliteInOrbit);
     }
 }

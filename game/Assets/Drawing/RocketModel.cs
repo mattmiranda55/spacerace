@@ -59,7 +59,7 @@ namespace SpaceRace.Drawing
                 else _shell = shell;
                 Height = Math.Max(Height, part.Top + spec.Shell.Length);
             }
-            int most = rocket.Stages.Max(stage => stage.Engine?.Engines ?? 0);
+            int most = Math.Max(rocket.Stages.Max(stage => stage.Engine?.Engines ?? 0), 1);
             _engines = rocket.Stages.Select(stage => rocket.Parts.SingleOrDefault(part => part.Stage == stage.Index && part.Spec.Engine != null)).ToArray();
             _flames = new Flames(Root, most, paints);
         }
@@ -111,6 +111,7 @@ namespace SpaceRace.Drawing
             if (model == null) throw new MissingReferenceException($"There's no model for {name}. Add it to art/outer-banks/parts.py.");
             Transform copy = UnityEngine.Object.Instantiate(model, parent);
             copy.name = name;
+            CapsuleModel.Cut(copy);
             return copy;
         }
 

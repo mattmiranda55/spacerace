@@ -39,7 +39,7 @@ namespace SpaceRace.Base
         {
             RunInfo.RunFlatOut();
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
-            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Board();
+            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Environment.GetCommandLineArgs().Contains("-crewhome") ? ComeHome() : Board();
         }
 
         private IEnumerator Board()
@@ -252,6 +252,98 @@ namespace SpaceRace.Base
             }
             results.Passed = results.Seated && results.Brightest > 0.6;
             Finish(results, results.Passed);
+        }
+
+        private sealed class Homeward : RunInfo
+        {
+            public FrameTimer.Speed Hottest = new FrameTimer.Speed(), Low = new FrameTimer.Speed();
+            public double WaitsFor, Brightest, MostLoad, FromSpot;
+            public bool Passed;
+        }
+
+        /// <summary>Home from orbit with the real keys, filmed. It skips the climb: the capsule is put in orbit once the booster is off.</summary>
+        private IEnumerator ComeHome()
+        {
+            var results = new Homeward();
+            LaunchFlight.Design = RocketPlan.Crew;
+            LaunchFlight.Aboard = false;
+            LoadingScreen.Go(LaunchFlight.Scene);
+            yield return Until("the flight", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
+            yield return Frames(20);
+            RealTime(false);
+            yield return Press(Key.P);
+            yield return Until("liftoff", () => _flight.Mission!.Upper.Altitude > 300, 120);
+            Mission mission = _flight.Mission!;
+            Flight.Flight capsule = mission.Upper;
+            FlightState state = capsule.State;
+            mission.Separate();
+            yield return Until("the engine", () => state.EngineOn, 30);
+            capsule.CutOff();
+            Vec3d up = state.Position.Normalized;
+            state.Position = up * (CelestialBody.Earth.Radius + 99_500);
+            state.Velocity = CelestialBody.East(state.Position) * CelestialBody.Earth.CircularSpeed(99_500);
+            state.TurnRate = Vec3d.Zero;
+            mission.Separate();
+            yield return Until("the booster", () => mission.Booster!.State.Phase != FlightPhase.Flying, 120);
+            yield return Frames(3);
+            yield return Picture("1 in orbit");
+            yield return Press(Key.P);
+            if (mission.Home == null) throw new InvalidOperationException("P didn't start the way home.");
+            CapsulePilot home = mission.Home;
+            results.WaitsFor = home.BurnsAt!.Value - mission.Time;
+            yield return Picture("2 heading home");
+            Hold(Key.T);
+            while (mission.Time < home.BurnsAt - 80) yield return null;
+            Hold();
+            ChaseCamera chase = _flight.View.Chase;
+            void Note()
+            {
+                results.Brightest = Math.Max(results.Brightest, Reentry.Of(capsule, 4.6).Glow);
+                if (state.Phase == FlightPhase.Flying) results.MostLoad = Math.Max(results.MostLoad, capsule.Read().AirAcceleration.Length / Constants.StandardGravity);
+            }
+            void Outside(double turn, double pitch, double far) { Note(); (chase.Yaw, chase.Pitch, chase.Distance) = (turn, pitch, far); }
+            yield return Film("a trunk", 2, () => mission.Time < home.BurnsAt - 55, () => Outside(0.6, 0.25, 22));
+            Time.captureDeltaTime = 0.3f;
+            while (home.Now == WayHome.Step.Wait) yield return null;
+            yield return Film("b burn", 4, () => home.Now == WayHome.Step.Burn, () => Outside(0.9, 0.1, 16));
+            Time.captureDeltaTime = 0.3f;
+            while (capsule.Altitude > 60_000) yield return null;
+            yield return Film("c hot", 8, () => capsule.Altitude > 44_000, () => Outside(2.4, 0.15, 24));
+            yield return Press(Key.V);
+            Seat.Looks = (5 * Constants.Degree, -60 * Constants.Degree);
+            RealTime(true);
+            yield return Timed(3, timer => results.Hottest = timer);
+            RealTime(false);
+            yield return Film("d seat", 5, () => capsule.Altitude > 33_000, Note);
+            yield return Press(Key.V);
+            yield return Film("e after", 8, () => capsule.Altitude > 2_000, () => Outside(2.4, 0.2, 24));
+            RealTime(true);
+            yield return Timed(3, timer => results.Low = timer);
+            RealTime(false);
+            yield return Picture("3 low");
+            while (state.Phase == FlightPhase.Flying) yield return null;
+            results.FromSpot = (CelestialBody.Earth.PointAbove(GroundSite.Splashdown, 0, state.Time) - state.Position).Length;
+            results.Passed = results.Brightest > 0.5 && results.MostLoad < 5 && results.FromSpot < 2_500 && mission.Trunk != null;
+            Finish(results, results.Passed);
+        }
+
+        /// <param name="times">How many times faster than real it goes.</param>
+        private IEnumerator Film(string name, float times, Func<bool> on, Action aim)
+        {
+            string folder = $"{System.IO.Path.ChangeExtension(SavePath, null)} film {name}";
+            if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
+            System.IO.Directory.CreateDirectory(folder);
+            Time.captureDeltaTime = times / 30;
+            for (int i = 0; on() && i < 500; i++)
+            {
+                aim();
+                yield return new WaitForEndOfFrame();
+                Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+                System.IO.File.WriteAllBytes($"{folder}/{i:0000}.jpg", picture.EncodeToJPG(92));
+                Destroy(picture);
+                yield return null;
+            }
+            RealTime(false);
         }
 
         private void Finish(RunInfo results, bool passed)

@@ -158,6 +158,16 @@ namespace SpaceRace.Flight
             return lowest;
         }
 
+        /// <summary>The first stage of what it brings to orbit. A capsule's trunk and the capsule itself are two of them.</summary>
+        public int PayloadStage
+        {
+            get
+            {
+                for (int i = 0; i < Stages.Count; i++) if (Stages[i].Engine == null) return i;
+                return Stages.Count - 1;
+            }
+        }
+
         /// <summary>Whether people ride on it.</summary>
         public bool Crewed => Parts.Any(p => p.Spec.Seats > 0);
 

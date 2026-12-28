@@ -95,6 +95,8 @@ namespace SpaceRace.Flight
         public const double LandingPadsApart = 115;
         /// <summary>Where boosters come back to, 150 m north of the launch pad.</summary>
         public static readonly GroundSite LandingPad = new GroundSite(Homebase.Latitude + 150 / CelestialBody.Earth.Radius, Homebase.Longitude);
+        /// <summary>Where capsules come down: in the sea, 8 km east of the launch pad.</summary>
+        public static readonly GroundSite Splashdown = new GroundSite(Homebase.Latitude, Homebase.Longitude + 8_000 / (CelestialBody.Earth.Radius * Math.Cos(Homebase.Latitude)));
     }
 
     public static class Constants

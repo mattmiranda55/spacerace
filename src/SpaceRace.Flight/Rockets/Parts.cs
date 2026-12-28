@@ -49,6 +49,8 @@ namespace SpaceRace.Flight
         public GridFinSpec? GridFin { get; set; }
         public ShellSpec? Shell { get; set; }
         public SkirtSpec? Skirt { get; set; }
+        /// <summary>The bottom is a heat shield, to fall on.</summary>
+        public ShieldSpec? Shield { get; set; }
         /// <summary>Two pins that a tower can catch it by, along the part's own x. This is how high their undersides are above its bottom.</summary>
         public double? CatchPins { get; set; }
 
@@ -223,6 +225,34 @@ namespace SpaceRace.Flight
         /// <param name="since">Seconds since they started to open. Negative before that.</param>
         public static double Openness(double since) =>
             Math.Clamp(Math.Min(since / Opens, (ShutAfter - since) / Shuts), 0, 1);
+    }
+
+    /// <summary>
+    /// A rounded heat shield. The air pushes square to it everywhere, so all of that push goes through the center of the ball it's
+    /// a piece of. That's high above the balance, which holds a capsule shield first. With its weight a little to one side it hangs
+    /// at an angle, and that gives it some lift.
+    /// </summary>
+    public sealed class ShieldSpec
+    {
+        /// <summary>Radius of that ball.</summary>
+        [JsonProperty(Required = Required.Always)] public double Curve { get; set; }
+        /// <summary>How far the weight is to one side, in meters.</summary>
+        [JsonProperty(Required = Required.Always)] public double OffCenter { get; set; }
+        /// <summary>Which side that is, in degrees from the part's front toward its x. The nose leans that way, and the lift pulls that way.</summary>
+        [JsonProperty(Required = Required.Always)] public double LiftsToward { get; set; }
+
+        /// <summary>That side, in the part's own axes.</summary>
+        [JsonIgnore] public Vec3d Lifts => Fit.Front * Math.Cos(LiftsToward * Constants.Degree) + Vec3d.UnitX * Math.Sin(LiftsToward * Constants.Degree);
+
+        /// <summary>The push along the part and across it, as coefficients on its cross-section, by Newton's method.</summary>
+        /// <param name="lean">The sine of the angle to the wind.</param>
+        public (double along, double across) Push(double lean, double diameter, double mach)
+        {
+            double edge = diameter / 2 / Curve, wide = edge * edge, square = lean * lean, steep = 1 - square;
+            // Slower than sound, the air has time to get out of the way.
+            double t = Math.Clamp((mach - 0.7) / 0.6, 0, 1), strength = 0.55 + 0.3 * t * t * (3 - 2 * t);
+            return ((steep * (2 - wide) + square * wide / 2) * strength, wide * lean * Math.Sqrt(steep) * strength);
+        }
     }
 
     /// <summary>The flared bottom of a booster. Heights are from the bottom of the part.</summary>

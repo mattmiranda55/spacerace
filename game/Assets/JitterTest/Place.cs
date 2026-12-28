@@ -73,7 +73,7 @@ namespace SpaceRace.JitterTest
                 var clock = new MissionClock(mission);
                 while (!there(mission)) clock.Advance(Flight.Flight.StepLength);
                 mission.SwitchTo(seen);
-                return new MissionView(clock, upper, booster, stage.Scenery);
+                return new MissionView(clock, upper, booster, null, stage.Scenery);
             };
         }
 

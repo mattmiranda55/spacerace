@@ -37,9 +37,9 @@ PAINTS = Paints('Capsule', {
 GLASS = {C + 'window glass': 'Capsule window'}
 leaf_names = {o.name for o in leaf}; get = lambda *names: [q for n in names for q in things(C + n) if q[0].name not in leaf_names]
 def is_screen(o): return bool(o.data.materials) and o.data.materials[0].name.startswith(C + 'display ')
-outside_ = get('outside', 'docking', 'nose cap', 'trunk'); inside_ = [q for q in get('shell', 'windows', 'seams', 'ceiling', 'floor', 'wall details', 'wall padding', 'niche', 'seat 1', 'seat 2', 'seat 3', 'seat 4', 'cargo', 'screens', 'hatch') if not is_screen(q[0])]
+outside_ = get('outside', 'docking', 'nose cap'); trunk_ = get('trunk'); inside_ = [q for q in get('shell', 'windows', 'seams', 'ceiling', 'floor', 'wall details', 'wall padding', 'niche', 'seat 1', 'seat 2', 'seat 3', 'seat 4', 'cargo', 'screens', 'hatch') if not is_screen(q[0])]
 PANES = [q for q in outside_ if q[0].data.materials and q[0].data.materials[0].name in GLASS]; outside_ = [q for q in outside_ if q not in PANES]; ZERO = V((0, 0, 0)); HINGE = V((-.50, -math.sqrt(radius(1.03) ** 2 - .25), 0))
-PIECES = {'Outside_LOD0': (outside_, ZERO, 0), 'Outside_LOD1': (outside_ + [(o, o.matrix_world) for o in leaf], ZERO, 1), 'Panes': (PANES, ZERO, 0), 'Hatch': ([(o, o.matrix_world) for o in leaf], HINGE, 0), 'Cabin': (inside_, ZERO, 0)}
+PIECES = {'Outside_LOD0': (outside_, ZERO, 0), 'Outside_LOD1': (outside_ + [(o, o.matrix_world) for o in leaf], ZERO, 1), 'Trunk_LOD0': (trunk_, ZERO, 0), 'Trunk_LOD1': (trunk_, ZERO, 1), 'Panes': (PANES, ZERO, 0), 'Hatch': ([(o, o.matrix_world) for o in leaf], HINGE, 0), 'Cabin': (inside_, ZERO, 0)}
 RATIOS = {'Wall pad': .18, 'Seat cushion': .32, 'Seat shell': .28, 'Nose cap': .12, 'Skin': .22, 'Pod': .22, 'Shell': .30, 'Hatch leaf': .5, 'Heat shield': .3, 'Bolts': .35, 'Window rim': .3, 'Escape engine': .4, 'Pod band': .3, 'Shoulder strap': .5, 'Lap strap': .5, 'Piping': .3, 'Arm pad': .3, 'Footrest': .4, 'Radiator': .3, 'Cell line': 1, 'Solar panel': .3, 'Trunk hoop': .4, 'Fastener': .2, 'Locker seal': .3, 'Locker pull': .25, 'Latch cup': .3,
     'Hatch seal': .2, 'Bag strap': .3, 'Hatch ring': .5, 'Hatch handle': .4, 'Hatch bolt': .4, 'Window ring': .4, 'Window seal': .4, 'Grab handle': .4, 'Seam': .5, 'Docking seal': .5, 'Soft ring': .5, 'Docking base': .5, 'Barrel': 1, 'Umbilical': .5, 'Foot': .5}
 SMALL = ('Rivet', 'Bolts', 'Fastener', 'Thruster mouth', 'Seam', 'Handle', 'Handle cup', 'Hatch gap', 'Cap spoke', 'Cap inside', 'Notch', 'Cell line', 'Sensor')
@@ -55,10 +55,10 @@ def screens():
             f = b.faces.new([b.verts.new(TURN @ (place @ o.data.vertices[i].co)) for i in p.vertices]); f.material_index = mats.index(n)
             for loop, i in zip(f.loops, p.loop_indices): loop[uv].uv = layer[i].uv
     me = bpy.data.meshes.new('Screens'); b.to_mesh(me); b.free(); [me.materials.append(bpy.data.materials.new(n)) for n in mats]; o = bpy.data.objects.new('Screens', me); shelf.collection.objects.link(o); print('PIECE Screens', mats); return o
-closed = [made[n] for n in ('Cabin', 'Hatch')]; shade(closed, closed, GLASS, 48, 60., 0.); shade([made['Outside_LOD0']], [made['Outside_LOD0'], made['Hatch']], GLASS, 24); shade([made['Outside_LOD1'], made['Panes']], [], GLASS, 0)
+closed = [made[n] for n in ('Cabin', 'Hatch')]; shade(closed, closed, GLASS, 48, 60., 0.); shade([made['Outside_LOD0']], [made['Outside_LOD0'], made['Hatch']], GLASS, 24); shade([made['Trunk_LOD0']], [made['Trunk_LOD0']], GLASS, 24); shade([made['Outside_LOD1'], made['Trunk_LOD1'], made['Panes']], [], GLASS, 0)
 bake(closed, shelf, 'Crew capsule lamps', SIZE, BAKES); made['Screens'] = screens()
 write(shelf, list(made.values()), 'Crew capsule', PAINTS, 'Crew capsule lamps')
 import shutil
 os.makedirs(ART + 'Displays', exist_ok=True)
 for n in {n.name[len('Screen '):] for n in made['Screens'].data.materials}: shutil.copyfile(HERE + 'displays/' + n + '.png', ART + 'Displays/' + n + '.png')
-print('TOP', max((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'BOTTOM', min((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'HINGE', tuple(HINGE)); print('SHAPE', [(round(z, 2), round(2 * radius(z), 2)) for z in (-.3, 0, .6, 1.2, 1.8, 2.4, 3.0, 3.4)])
+print('TRUNK TOP', max(v.co.z for v in made['Trunk_LOD0'].data.vertices), 'SHIELD', min(v.co.z for v in made['Outside_LOD0'].data.vertices)); print('TOP', max((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'BOTTOM', min((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'HINGE', tuple(HINGE)); print('SHAPE', [(round(z, 2), round(2 * radius(z), 2)) for z in (-.3, 0, .6, 1.2, 1.8, 2.4, 3.0, 3.4)])

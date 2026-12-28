@@ -168,6 +168,8 @@ namespace SpaceRace.Flight
 
         /// <summary>How the air sees it now.</summary>
         public AeroShape Shape => Rocket.Shape(_state.Stage, _state.Fairing);
+        /// <summary>Falling on a heat shield is a way down for it.</summary>
+        public virtual bool HasShield => Shape.Shield != null;
 
         // --- What a pilot can do ---
 
@@ -226,7 +228,8 @@ namespace SpaceRace.Flight
                     if (jaws == null) flight.Knock(flight.Mass.Balance, way * push);
                     else flight.Throw(flight.Mass.Balance, way * push);
                 }
-                if (_state.Propellant[_state.Stage] > 0) _state.LightsAt = _state.Time + (jaws?.ClearAfter ?? (thick ? 0 : LightsAfter));
+                // A capsule only wants to be rid of its trunk.
+                if (_state.Propellant[_state.Stage] > 0 && dropped.Engine != null) _state.LightsAt = _state.Time + (jaws?.ClearAfter ?? (thick ? 0 : LightsAfter));
             }
             Dropped = dropped;
             return dropped;

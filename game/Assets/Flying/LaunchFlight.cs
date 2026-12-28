@@ -32,6 +32,8 @@ namespace SpaceRace.Flying
         private Contract? _contract;
         private Rocket _rocket = null!;
         private RocketModel _upper = null!, _booster = null!;
+        private RocketModel? _trunk;
+        protected override int MostRockets => 3;
         /// <summary>Only for a rocket with a crew.</summary>
         public Cockpit? Cockpit { get; private set; }
         private LaunchPanel _panel = null!;
@@ -47,7 +49,10 @@ namespace SpaceRace.Flying
 
         public Mission? Mission { get; private set; }
         protected override HandControls Pilot => Mission!.Hands;
-        protected override double Pace => _fast ? FastPace : 1;
+        protected override double Pace => !_fast ? 1 : Waiting ? WaitingPace : FastPace;
+        /// <summary>How much faster it goes with nothing to do but wait in orbit for the moment to come home, and when it slows down again, in seconds before the burn.</summary>
+        private const double WaitingPace = 50, SlowBeforeHome = 95;
+        private bool Waiting => Mission!.Home is { Now: WayHome.Step.Wait, BurnsAt: double at } && Mission.Upper.State.Time < at - SlowBeforeHome && Mission.Booster?.State.Phase != FlightPhase.Flying;
 
         private void Start()
         {
@@ -57,6 +62,7 @@ namespace SpaceRace.Flying
             _booster = new RocketModel(_rocket.Alone(0), Paints);
             if (_rocket.Crewed)
             {
+                _trunk = new RocketModel(_rocket.Alone(_rocket.PayloadStage), Paints);
                 Cockpit = new Cockpit(_upper, Paints) { Inside = Aboard };
                 Countdown = new Countdown(Math.Max(CrewTower.CountFrom, SteeringCheck.Starts));
             }
@@ -80,7 +86,7 @@ namespace SpaceRace.Flying
             _timeline = new Timeline(_plan);
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
             Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
-            return new MissionView(new MissionClock(Mission), _upper, _booster, Scenery);
+            return new MissionView(new MissionClock(Mission), _upper, _booster, _trunk, Scenery);
         }
 
         /// <summary>On a contract that's another rocket to pay for, unless this one is still on the pad.</summary>
@@ -168,7 +174,15 @@ namespace SpaceRace.Flying
         {
             Mission mission = Mission!;
             if (keys.Pressed(Act.Swap)) Swap();
-            if (keys.Pressed(Act.Autopilot)) mission.Autopilot = !mission.Autopilot;
+            bool capsule = mission.Flown == MissionHalf.Upper && mission.CanComeHome;
+            if (keys.Pressed(Act.Autopilot))
+            {
+                if (capsule) mission.ComeHome(mission.Home == null);
+                else mission.Autopilot = !mission.Autopilot;
+            }
+            if (capsule && keys.Pressed(Act.Fins)) mission.TurnShield();
+            // From the seat there's no camera to steer by, so forward is the way it's going.
+            if (Seated && Flight.State.BellyFirst) Face(Flight.SurfaceVelocity);
             if (OnThePad) Count(keys);
             else Countdown.Stop();
             if (keys.Pressed(Act.Assist)) mission.Assist = !mission.Assist;
@@ -215,6 +229,8 @@ namespace SpaceRace.Flying
         {
             if (mission.Booster == null || mission.Upper.State.EngineOn || mission.Upper.Parting || mission.Booster.State.EngineOn) return false;
             bool boosterWaits = mission.Booster.State.Phase != FlightPhase.Flying || mission.Booster.Altitude > BoosterPanel.LongFallAbove;
+            // On the way down there's something to steer from the last few km on.
+            if (mission.CanComeHome && !Ascent.InOrbit(mission.Upper)) return boosterWaits && (mission.Home != null || mission.Upper.Altitude > BoosterPanel.LongFallAbove);
             bool upperWaits = mission.Upper.State.Phase == FlightPhase.Crashed || Ascent.InOrbit(mission.Upper)
                 || Ascent.SecondsToRounding(mission.Upper) > SlowBeforeBurn;
             return boosterWaits && upperWaits;
@@ -231,7 +247,7 @@ namespace SpaceRace.Flying
                 _timeline = new Timeline(_plan);
             }
             _timeline.Watch(Mission!.Upper, Mission.Booster);
-            _panel.Write(Mission, _timeline, Countdown.Left, Countdown.Running, Overlay, _fast ? FastText : "", Question);
+            _panel.Write(Mission, _timeline, Countdown.Left, Countdown.Running, Overlay, !_fast ? "" : Waiting ? "50x" : FastText, Question);
         }
     }
 }

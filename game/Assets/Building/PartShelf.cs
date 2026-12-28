@@ -172,7 +172,11 @@ namespace SpaceRace.Building
             return Flight.Outline.Round(tight.ToArray());
         }
 
-        private IEnumerable<(double height, double radius)> Points(string id) => Find(id).GetComponentsInChildren<MeshFilter>(true)
+        private IEnumerable<(double height, double radius)> Points(string id) => id == CapsuleModel.Part || id == CapsuleModel.Trunk
+            ? Find(id).GetComponentsInChildren<MeshFilter>(true).Where(filter => CapsuleModel.Has(id, filter.name))
+                .SelectMany(filter => filter.sharedMesh.vertices.Select(filter.transform.localToWorldMatrix.MultiplyPoint3x4))
+                .Select(point => ((double)point.y - CapsuleModel.Down(id), (double)new Vector2(point.x, point.z).magnitude))
+            : Find(id).GetComponentsInChildren<MeshFilter>(true)
             .SelectMany(filter => filter.sharedMesh.vertices).Select(point => ((double)point.y, (double)new Vector2(point.x, point.z).magnitude));
 
         private static bool Inside((double height, double radius) a, (double height, double radius) b, (double height, double radius) c) =>
@@ -188,6 +192,7 @@ namespace SpaceRace.Building
         {
             Transform copy = UnityEngine.Object.Instantiate(Find(id), parent);
             copy.name = id;
+            CapsuleModel.Cut(copy);
             return copy;
         }
     }

@@ -43,6 +43,7 @@
         { "part": "tank_short_46" },
         { "part": "guidance_46" },
         { "part": "release_ring_46" },
+        { "part": "crew_trunk_46" },
         { "part": "crew_capsule_46" }
       ] },
     { "id": "OR-3", "name": "Heavy lifter",

@@ -53,9 +53,10 @@ namespace SpaceRace.Flight
         public double Time => Math.Max(Upper.State.Time, Booster?.State.Time ?? 0);
 
         /// <summary>The satellite is on its own and staying up.</summary>
-        public bool SatelliteInOrbit => Upper.State.Stage == Upper.Rocket.Stages.Count - 1 && Ascent.InOrbit(Upper);
+        public bool SatelliteInOrbit => PayloadFree && Ascent.InOrbit(Upper);
+        private bool PayloadFree => Upper.State.Stage >= Upper.Rocket.PayloadStage;
         /// <summary>Neither half has anything left to do.</summary>
-        public bool Over => (Upper.State.Phase == FlightPhase.Crashed || Upper.State.Stage == Upper.Rocket.Stages.Count - 1)
+        public bool Over => (Upper.State.Phase == FlightPhase.Crashed || PayloadFree)
             && Booster?.State.Phase != FlightPhase.Flying;
         public bool BoosterLanded => Booster?.State.Phase == FlightPhase.Grounded;
 
@@ -71,6 +72,30 @@ namespace SpaceRace.Flight
             }
         }
 
+        /// <summary>The capsule's trunk, once it's been let go.</summary>
+        public Flight? Trunk { get; private set; }
+        /// <summary>There's only a capsule left, so it can go home.</summary>
+        public bool CanComeHome => Upper.Rocket.Crewed && PayloadFree && Upper.State.Phase == FlightPhase.Flying;
+        /// <summary>Brings the capsule home by itself. Null while the player flies it, or before that.</summary>
+        public CapsulePilot? Home { get; private set; }
+
+        public void ComeHome(bool on)
+        {
+            if (on == (Home != null) || on && !CanComeHome) return;
+            Home = on ? new CapsulePilot(GroundSite.Splashdown) : null;
+            Autopilot = false;
+            TakeControls();
+        }
+
+        /// <summary>Turns the capsule's heat shield to the wind, or back.</summary>
+        public void TurnShield()
+        {
+            if (!CanComeHome || Home != null || !Upper.HasShield) return;
+            Upper.State.BellyFirst = !Upper.State.BellyFirst;
+            Upper.State.SideTarget = Vec3d.Zero;
+            TakeControls();
+        }
+
         public bool AscentAssist { get; private set; }
         public bool LandingAssist { get; private set; }
 
@@ -83,6 +108,7 @@ namespace SpaceRace.Flight
                 if (Flown == MissionHalf.Upper) AscentAssist = value;
                 else LandingAssist = value;
                 if (Hands is LaunchHandPilot launch) launch.AscentAssist = AscentAssist;
+                if (Hands is CapsuleHandPilot capsule) capsule.Assist = AscentAssist;
                 if (Hands is BoosterHandPilot landing) landing.LandingAssist = LandingAssist;
             }
         }
@@ -101,7 +127,15 @@ namespace SpaceRace.Flight
         {
             Flight? dropped = Upper.Separate();
             Booster ??= dropped;
+            NoteTrunk();
             return dropped != null || Upper.Parting;
+        }
+
+        private void NoteTrunk()
+        {
+            if (Trunk != null || !Upper.Rocket.Crewed || Upper.State.Stage <= Upper.Rocket.PayloadStage) return;
+            Trunk = Upper.Dropped;
+            if (Flown == MissionHalf.Upper) TakeControls();
         }
 
         /// <summary>One flight step for both halves, so they stay at the same moment.</summary>
@@ -109,11 +143,22 @@ namespace SpaceRace.Flight
         {
             Upper.Step(PilotOf(MissionHalf.Upper));
             Booster ??= Upper.Dropped;
+            NoteTrunk();
+            Trunk?.Step();
+            // Free of the rocket, a capsule has controls of its own.
+            if (CanComeHome && Flown == MissionHalf.Upper && !(Hands is CapsuleHandPilot)) TakeControls();
             Booster?.Step(PilotOf(MissionHalf.Booster));
         }
 
         private IPilot PilotOf(MissionHalf half)
         {
+            if (half == MissionHalf.Upper && CanComeHome)
+            {
+                // Left falling on its shield, it goes on home.
+                if (half != Flown && Upper.State.BellyFirst) Home ??= new CapsulePilot(GroundSite.Splashdown);
+                if (Home != null) return Home;
+                if (half == Flown) return Hands;
+            }
             if (half == Flown && !Autopilot) return Hands;
             // Made when it takes over, so it starts by looking at where things are.
             if (half == MissionHalf.Upper) return _orbitPilot ??= new OrbitPilot(OrbitAltitude, BoosterReserve);
@@ -122,9 +167,10 @@ namespace SpaceRace.Flight
 
         private void TakeControls()
         {
-            Hands = Flown == MissionHalf.Upper
-                ? new LaunchHandPilot(OrbitAltitude, BoosterReserve) { AscentAssist = AscentAssist }
-                : (HandControls)new BoosterHandPilot(_landing) { LandingAssist = LandingAssist };
+            Hands = Flown == MissionHalf.Upper && CanComeHome ? new CapsuleHandPilot(new CapsulePilot(GroundSite.Splashdown)) { Assist = AscentAssist }
+                : Flown == MissionHalf.Upper
+                ? (HandControls)new LaunchHandPilot(OrbitAltitude, BoosterReserve) { AscentAssist = AscentAssist }
+                : new BoosterHandPilot(_landing) { LandingAssist = LandingAssist };
             if (Autopilot) return;
             if (Flown == MissionHalf.Upper) _orbitPilot = null;
             else _boosterPilot = null;

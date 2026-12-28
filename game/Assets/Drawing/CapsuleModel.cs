@@ -6,7 +6,9 @@ namespace SpaceRace.Drawing
     /// <summary>The crew capsule on top of a rocket, from art/crew-cabin. The cabin is only drawn for someone who can see into it.</summary>
     public sealed class CapsuleModel
     {
-        public const string Part = "crew_capsule_46";
+        public const string Part = "crew_capsule_46", Trunk = "crew_trunk_46";
+        /// <summary>Where the capsule's own part starts, above the foot of its trunk. They're one model.</summary>
+        private const float OnTrunk = 4.1f;
         /// <summary>The hatch swings out this far, in degrees.</summary>
         private const float HatchOpens = 93;
 
@@ -32,6 +34,22 @@ namespace SpaceRace.Drawing
             _panes = Child("Panes").GetComponent<Renderer>();
             Inside(false);
             Open(0);
+        }
+
+        /// <summary>Whether a piece of the model belongs to a part.</summary>
+        public static bool Has(string part, string piece) => piece.StartsWith("Trunk") == (part == Trunk);
+
+        /// <summary>How far a part's model is moved down, so its bottom is where the part's is.</summary>
+        public static float Down(string part) => part == Part ? OnTrunk : 0;
+
+        /// <summary>Leaves only what belongs to a part, the capsule or its trunk, of a copy of the whole model.</summary>
+        public static void Cut(Transform copy)
+        {
+            if (copy.name != Part && copy.name != Trunk) return;
+            Transform model = copy.GetChild(0);
+            model.localPosition += Vector3.down * Down(copy.name);
+            foreach (Transform piece in model)
+                if (!Has(copy.name, piece.name)) piece.gameObject.SetActive(false);
         }
 
         private Transform Child(string name)

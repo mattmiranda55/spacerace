@@ -13,7 +13,7 @@ namespace SpaceRace.Drawing
         /// <summary>Where grass grows on the launch site, and how high the ground is there.</summary>
         public Texture2D GrassMap = null!;
         /// <summary>The model of a rocket's part, or null if there's none.</summary>
-        public Transform? Part(string name) => name == CapsuleModel.Part ? Capsule.transform : Parts.transform.Find(name);
+        public Transform? Part(string name) => name == CapsuleModel.Part || name == CapsuleModel.Trunk ? Capsule.transform : Parts.transform.Find(name);
 
         /// <summary>The kei truck, and the paint its beacon and brake lamps get when they're lit.</summary>
         public GameObject Truck = null!;

@@ -473,6 +473,7 @@ namespace SpaceRace.Flight
 
         /// <summary>Which way a ship's belly faces, in its own axes.</summary>
         public static Vec3d Belly => BuiltPiece.Belly;
+        public override bool HasShield => false;
         /// <summary>It can fall belly first and steer with its wings.</summary>
         public bool HasWings => Guided && _now.HasWings;
 

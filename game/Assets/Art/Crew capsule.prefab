@@ -116,9 +116,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: Crew capsule
       objectReference: {fileID: 0}
+    - target: {fileID: 1084355138836415978, guid: 23902da00855f48399cd2280ca00e961, type: 3}
+      propertyPath: m_LightProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1084355138836415978, guid: 23902da00855f48399cd2280ca00e961, type: 3}
+      propertyPath: m_ReflectionProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: 23902da00855f48399cd2280ca00e961, type: 3}
       propertyPath: m_LODs.Array.data[0].renderers.Array.size
-      value: 5
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: 23902da00855f48399cd2280ca00e961, type: 3}
       propertyPath: m_LODs.Array.data[0].screenRelativeHeight
@@ -148,6 +156,10 @@ PrefabInstance:
       propertyPath: m_LODs.Array.data[0].renderers.Array.data[4].renderer
       value: 
       objectReference: {fileID: 4003340061815963481}
+    - target: {fileID: 4742473837712756890, guid: 23902da00855f48399cd2280ca00e961, type: 3}
+      propertyPath: m_LODs.Array.data[0].renderers.Array.data[5].renderer
+      value: 
+      objectReference: {fileID: 77354271298351022}
     - target: {fileID: 5845375464428368027, guid: 23902da00855f48399cd2280ca00e961, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -176,11 +188,24 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7824068156165052348, guid: 23902da00855f48399cd2280ca00e961, type: 3}
+      propertyPath: m_LightProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7824068156165052348, guid: 23902da00855f48399cd2280ca00e961, type: 3}
+      propertyPath: m_ReflectionProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 23902da00855f48399cd2280ca00e961, type: 3}
+--- !u!23 &77354271298351022 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1084355138836415978, guid: 23902da00855f48399cd2280ca00e961, type: 3}
+  m_PrefabInstance: {fileID: 1017450729195842116}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &690193622319189423 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 23902da00855f48399cd2280ca00e961, type: 3}

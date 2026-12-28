@@ -164,15 +164,18 @@ namespace SpaceRace.Drawing
     {
         private readonly MissionClock _clock;
 
-        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, Scenery scenery)
-            : base(scenery, upper, booster) { _clock = clock; }
+        /// <param name="trunk">Only a capsule has one.</param>
+        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, RocketModel? trunk, Scenery scenery)
+            : base(scenery, trunk == null ? new[] { upper, booster } : new[] { upper, booster, trunk }) { _clock = clock; }
+
+        private const int Trunk = 2;
 
         protected override bool Crewed => _clock.Mission.Upper.Rocket.Crewed;
 
         protected override bool HeldByPad => _clock.Mission.Upper.State.Phase == FlightPhase.Grounded && !_clock.Mission.Upper.State.EngineOn;
         protected override int Followed => (int)_clock.Mission.Flown;
-        public override Flight.Flight? FlightOf(int rocket) => _clock.Mission.Of((MissionHalf)rocket);
-        public override Placement NowOf(int rocket) => (MissionHalf)rocket == MissionHalf.Upper ? _clock.Upper : _clock.Booster;
+        public override Flight.Flight? FlightOf(int rocket) => rocket == Trunk ? _clock.Mission.Trunk : _clock.Mission.Of((MissionHalf)rocket);
+        public override Placement NowOf(int rocket) => rocket == Trunk ? _clock.Trunk : (MissionHalf)rocket == MissionHalf.Upper ? _clock.Upper : _clock.Booster;
         protected override void Advance(double seconds) => _clock.Advance(seconds);
     }
 }

@@ -29,6 +29,10 @@ namespace SpaceRace.Flight
         private readonly double _bottom;
         // Grid fins, which only count when they're out. Area here is slope times area, one way.
         private double _gridArea, _gridDrag;
+        /// <summary>The heat shield it falls on, when that's the lowest thing on it.</summary>
+        public ShieldSpec? Shield { get; private set; }
+        /// <summary>Leaning less than this, the shield keeps the wind off its sides.</summary>
+        private const double Sheltered = 0.42;
         private readonly List<Lifter> _lifters = new List<Lifter>();
 
         private AeroShape(double area, double noseDrag, double sideArea, double sideCenter, double extraDragArea, double bottom)
@@ -68,6 +72,7 @@ namespace SpaceRace.Flight
             if (tapered.Count > 0) sideArea *= stack.Sum(p => p.Spec.MeanWidth * p.Spec.Length) / (diameter * stack.Sum(p => p.Spec.Length));
             var shape = new AeroShape(area, noseDrag, sideArea, (bottom + top - noseLength / 3) / 2,
                 parts.Sum(p => p.Spec.DragArea * p.Count), bottom);
+            shape.Shield = stack.OrderBy(p => p.Bottom).First().Spec.Shield;
             foreach (Rocket.PlacedPart p in parts.Where(p => p.Spec.GridFin != null))
             {
                 GridFinSpec g = p.Spec.GridFin!;
@@ -132,6 +137,7 @@ namespace SpaceRace.Flight
             if (density <= 0 || speed < 1e-6) return (Vec3d.Zero, Vec3d.Zero);
             double q = density * speed * speed / 2;
             double along = wind.Y / speed;
+            if (Shield != null && along < 0) return OnShield(Shield, wind, turn, q, speed / speedOfSound, center);
 
             double drag = (along >= 0 ? NoseDrag * WaveDrag(speed / speedOfSound) : BluntDrag) * Area + _extraDragArea + (gridFins ? _gridDrag : 0);
             var force = new Vec3d(0, -q * drag * along, 0);
@@ -158,6 +164,43 @@ namespace SpaceRace.Flight
                 force += f;
                 torque += new Vec3d(arm * f.Z, 0, -arm * f.X);
             }
+        }
+
+        private (Vec3d force, Vec3d torque) OnShield(ShieldSpec shield, Vec3d wind, Vec3d turn, double q, double mach, double center)
+        {
+            double speed = wind.Length, arm = _bottom + shield.Curve - center;
+            Vec3d side = SidewaysAt(wind, turn, arm) / speed;
+            double lean = Math.Min(side.Length, 1);
+            var (along, across) = shield.Push(lean, Math.Sqrt(Area * 4 / Math.PI), mach);
+            var force = new Vec3d(0, q * Area * along, 0);
+            if (lean > 1e-9) force -= side * (q * Area * across / lean);
+            Vec3d torque = Vec3d.Cross(new Vec3d(0, arm, 0) - shield.Lifts * shield.OffCenter, force);
+            Vec3d body = SidewaysAt(wind, turn, _sideCenter - center) / speed;
+            double bare = Math.Max(body.Length - Sheltered, 0);
+            if (bare > 0)
+            {
+                Vec3d push = body.Normalized * (-q * _sideArea * SideDrag * bare * bare);
+                force += push;
+                torque += Vec3d.Cross(new Vec3d(0, _sideCenter - center, 0), push);
+            }
+            return (force, torque);
+        }
+
+        /// <summary>How it hangs on its shield with nothing else turning it: its lean in radians, its lift as a share of its drag, and its drag as coefficient times area.</summary>
+        public (double lean, double lift, double drag) Hangs(double center)
+        {
+            ShieldSpec shield = Shield ?? throw new System.InvalidOperationException("It has no heat shield.");
+            double low = 0, high = 0.7, width = Math.Sqrt(Area * 4 / Math.PI), arm = _bottom + shield.Curve - center;
+            for (int i = 0; i < 40; i++)
+            {
+                double lean = (low + high) / 2;
+                var (a, b) = shield.Push(Math.Sin(lean), width, 5);
+                if (b * arm < a * shield.OffCenter) low = lean;
+                else high = lean;
+            }
+            var (along, across) = shield.Push(Math.Sin(low), width, 5);
+            double drag = along * Math.Cos(low) + across * Math.Sin(low), lift = along * Math.Sin(low) - across * Math.Cos(low);
+            return (low, lift / drag, drag * Area);
         }
 
         /// <summary>Sideways motion through the air at a height, including what the turn adds there.</summary>

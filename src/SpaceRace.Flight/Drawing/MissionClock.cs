@@ -8,7 +8,8 @@ namespace SpaceRace.Flight
     {
         public readonly Mission Mission;
         private Placement _upperBefore, _upperAfter, _boosterBefore, _boosterAfter;
-        private bool _hasBooster;
+        private Placement _trunkBefore, _trunkAfter;
+        private bool _hasBooster, _hasTrunk;
         private double _left;
 
         public MissionClock(Mission mission)
@@ -21,6 +22,8 @@ namespace SpaceRace.Flight
         public Placement Upper { get; private set; }
         /// <summary>Means nothing until there is a booster.</summary>
         public Placement Booster { get; private set; }
+        /// <summary>The same for the capsule's trunk.</summary>
+        public Placement Trunk { get; private set; }
         /// <summary>The half the player is with.</summary>
         public Placement Now => Mission.Flown == MissionHalf.Upper ? Upper : Booster;
 
@@ -33,6 +36,12 @@ namespace SpaceRace.Flight
                 Mission.Step();
                 _upperBefore = _upperAfter;
                 _upperAfter = PlacementOf(Mission.Upper);
+                if (Mission.Trunk != null)
+                {
+                    _trunkBefore = _hasTrunk ? _trunkAfter : _upperBefore;
+                    _trunkAfter = PlacementOf(Mission.Trunk);
+                    _hasTrunk = true;
+                }
                 if (Mission.Booster == null) continue;
                 // Both are measured from the same spot on the rocket, so before they parted they were in the same place.
                 _boosterBefore = _hasBooster ? _boosterAfter : _upperBefore;
@@ -50,9 +59,15 @@ namespace SpaceRace.Flight
                 (_boosterBefore, _boosterAfter) = (_upperBefore, _upperAfter);
                 _hasBooster = true;
             }
+            if (Mission.Trunk != null && !_hasTrunk)
+            {
+                (_trunkBefore, _trunkAfter) = (_upperBefore, _upperAfter);
+                _hasTrunk = true;
+            }
             double part = _left / Flight.StepLength;
             Upper = Placement.Blend(_upperBefore, _upperAfter, part);
             Booster = Placement.Blend(_boosterBefore, _boosterAfter, part);
+            Trunk = Placement.Blend(_trunkBefore, _trunkAfter, part);
         }
 
         private Placement PlacementOf(Flight flight) => Placement.Carried(flight, Mission.Time);

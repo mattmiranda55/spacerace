@@ -27,7 +27,8 @@ namespace SpaceRace.Flight
     public sealed class Timeline
     {
         public const string Liftoff = "LIFTOFF", MaxQ = "MAX-Q", Meco = "MECO", Parted = "STAGE SEP", Fairing = "FAIRING", Deploy = "DEPLOY",
-            BoostBack = "BOOSTBACK", LandingBurn = "LANDING BURN", Landing = "LANDING", Crash = "CRASHED", BurnedOut = "BURNOUT", SecondBurn = "SES-2";
+            BoostBack = "BOOSTBACK", LandingBurn = "LANDING BURN", Landing = "LANDING", Crash = "CRASHED", BurnedOut = "BURNOUT", SecondBurn = "SES-2",
+            TrunkGone = "TRUNK", HomeBurn = "DEORBIT";
 
         /// <summary>Something that's due but hasn't happened stays this far ahead, in seconds.</summary>
         private const double Soon = 3;
@@ -115,7 +116,9 @@ namespace SpaceRace.Flight
                     string? name = what.Kind switch
                     {
                         FlightEventKind.Liftoff => Liftoff,
-                        FlightEventKind.StageSeparation => ++parted == 1 ? Parted : Deploy,
+                        FlightEventKind.StageSeparation => ++parted == 1 ? Parted : parted == 2 ? Deploy : TrunkGone,
+                        FlightEventKind.Ignition when parted > 2 => HomeBurn,
+                        FlightEventKind.EngineCutoff or FlightEventKind.OutOfPropellant when parted > 2 => null,
                         FlightEventKind.Ignition when second => $"SES-{++lit}",
                         FlightEventKind.EngineCutoff or FlightEventKind.OutOfPropellant => second ? $"SECO-{++stopped}" : Meco,
                         FlightEventKind.FairingDropped => Fairing,

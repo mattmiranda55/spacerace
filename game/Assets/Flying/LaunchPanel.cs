@@ -11,6 +11,7 @@ namespace SpaceRace.Flying
     {
         private static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Engine on"), (Act.Down, "Engine off") }, HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
             LetGo = { (Act.LetGo, "Next stage") }, Swap = { (Act.Swap, "Swap") }, Nothing = { }, See = { (Act.View, "Inside or outside") },
+            TrunkKey = { (Act.LetGo, "Drop trunk") }, HomeKey = { (Act.Autopilot, "Fly home") }, TakeOver = { (Act.Autopilot, "Take over") }, ShieldKey = { (Act.Fins, "Shield first") }, CapsuleKeys = { (Act.Faster, "Faster"), (Act.View, "Inside or outside"), (Act.Leave, "Leave") },
             OtherKeys = { (Act.Faster, "Faster"), (Act.Autopilot, "Autopilot"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Leave") };
 
         private readonly BoosterPanel _booster;
@@ -39,7 +40,7 @@ namespace SpaceRace.Flying
         {
             bool goingUp = mission.Flown == MissionHalf.Upper;
             Flight.Flight upper = mission.Upper;
-            string flying = mission.Autopilot ? "AUTO" : mission.Assist ? "ASSIST" : "";
+            string flying = mission.Autopilot || goingUp && mission.Home != null ? "AUTO" : mission.Assist ? "ASSIST" : "";
             if (mission.Booster == null) WriteWhole(mission, overlay, flying);
             else
             {
@@ -53,7 +54,13 @@ namespace SpaceRace.Flying
                 && HighEnough(mission, Ascent.Apoapsis(upper)) && !Ascent.InOrbit(upper);
             overlay.Timeline.Show(timeline.Read(upper, mission.Booster, now, coasting ? Ascent.SecondsToRounding(upper) : (double?)null), now, fast);
 
-            overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") },
+            if (goingUp && mission.CanComeHome)
+            {
+                bool hasTrunk = !upper.HasShield, falls = upper.State.BellyFirst, alone = mission.Home != null;
+                overlay.Keys(Controls.Caps(alone ? new (string, string)[] { } : new[] { (Controls.Lean, "Steer") }, alone ? TakeOver : HomeKey,
+                    alone || falls ? Nothing : hasTrunk ? TrunkKey : HandKeys, alone || hasTrunk ? Nothing : ShieldKey, CapsuleKeys));
+            }
+            else overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") },
                 goingUp ? mission.Assist ? AssistKeys : HandKeys : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys,
                 goingUp ? LetGo : Nothing, mission.Booster == null ? Nothing : Swap, upper.Rocket.Crewed && goingUp ? See : Nothing, OtherKeys));
             overlay.Message(question != "" ? question : Message(mission, counting));
@@ -96,6 +103,12 @@ namespace SpaceRace.Flying
 
         private string Message(Mission mission, bool counting)
         {
+            if (mission.CanComeHome && mission.Flown == MissionHalf.Upper && (mission.Home != null || mission.Upper.HasShield))
+            {
+                if (!(mission.Home is { Now: WayHome.Step.Wait, BurnsAt: double at })) return "";
+                int wait = Math.Max((int)(at - mission.Upper.State.Time), 0);
+                return wait >= 3600 ? $"Heading home in {wait / 3600}:{wait / 60 % 60:00}:{wait % 60:00}." : $"Heading home in {wait / 60}:{wait % 60:00}.";
+            }
             string? up = UpperOutcome(mission), down = mission.Booster == null ? null : _booster.Outcome(mission.Booster);
             if (up != null && (down != null || mission.Booster == null))
                 return $"{up}{(down == null ? "" : "\nBooster " + char.ToLowerInvariant(down[0]) + down.Substring(1))}\n{Earned(mission)}";

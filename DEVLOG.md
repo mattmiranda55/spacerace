@@ -488,3 +488,14 @@ Matt, after watching the crash: "I do want them to actually explode."
 
 ![Belly first through the hottest part](devlog/0.6.0-alpha.29-glow.jpg)
 ![Falling toward the coast](devlog/0.6.0-alpha.29-falling.jpg)
+
+## 0.6.0-alpha.30: the capsule flies home (2026-12-28)
+
+The crew capsule comes back too. Press P in orbit. It drops its trunk, burns with the eight engines in its side pods, turns its heat shield to the wind and falls toward a spot in the sea, 8 km east of the launch pad. P again hands it over, and it works from the seat too.
+
+It steers the way real capsules do. Its weight is a little to one side, so it hangs at an angle, and that gives it a bit of lift. Rolling points the lift, so it swings from side to side on the way down.
+
+There are no parachutes yet, so it hits the water at nearly 300 km/h. In the test flight that was 1.1 km from the spot.
+
+![The trunk drifting off](devlog/0.6.0-alpha.30-trunk.jpg)
+![Shield first through the hottest part](devlog/0.6.0-alpha.30-shield.jpg)
