@@ -45,6 +45,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 - Take a contract, change a stock rocket to suit it, launch, bring the booster back, get paid. The game saves itself.
 - Rockets are built in the VAB, in 3D, the way Kerbal Space Program does it. Nothing has a set place: a part joins another end to end, or sticks anywhere on its surface, at any height and angle. See "Building" below.
+- The rockets we've built are only a starting point. The sandbox gets many more parts than theirs, with several engines and shapes in each size to choose from, like Kerbal Space Program. Players may build things that don't fly, and those crash. Parts for space planes come later, once rockets fly and look right.
 - Rockets from the VAB fly as practice, from the pad. Career launches still use the base screen's few choices on a stock rocket: tanks for each stage, and whether the booster has legs and fins.
 - The build screen shows what the autopilot would manage with that rocket, by flying it. Nobody has to know rocket equations to find out it's too small.
 - The satellite belongs to the customer. The player pays for the rocket and its propellant.
