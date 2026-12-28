@@ -92,7 +92,13 @@ namespace SpaceRace.Drawing
             }
             int engines = engine.Spec.Engine!.Engines;
             double across = engine.Spec.Diameter, width = engine.Spec.Engine.Rings != null ? engine.Spec.Engine.Mouth * 2 : across * (engines == 1 ? 0.6 : 0.24);
-            if (_placed != engine.Spec.Engine) FindPlaces(engine.Spec.Engine);
+            if (_placed != engine.Spec.Engine)
+            {
+                // The old engines' last flames go with the stage they're on.
+                Array.Clear(_burning, 0, _burning.Length);
+                Array.Clear(_pressure, 0, _pressure.Length);
+                FindPlaces(engine.Spec.Engine);
+            }
             // Gas goes straight on the way its bell pointed when it left, so far from a bell that's turning the exhaust is a little
             // behind: sideways by the turning speed times the distance squared over the speed of the gas.
             Quaternion turned = bells?.Turned ?? Quaternion.identity;

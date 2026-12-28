@@ -14,7 +14,7 @@ using Debug = UnityEngine.Debug;
 
 namespace SpaceRace.Base
 {
-    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. Saves pictures and quits.</summary>
+    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. With -crewdown it skips the climb and falls back from orbit, engine first. Saves pictures and quits.</summary>
     public sealed class CrewMeasure : ScreenMeasure
     {
         private sealed class Boarded : RunInfo
@@ -39,7 +39,7 @@ namespace SpaceRace.Base
         {
             RunInfo.RunFlatOut();
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
-            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Board();
+            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Board();
         }
 
         private IEnumerator Board()
@@ -188,6 +188,69 @@ namespace SpaceRace.Base
             yield return Picture("17 orbit, outside");
 
             results.Passed = results.ArmAway && results.InOrbit;
+            Finish(results, results.Passed);
+        }
+
+        private sealed class Down : RunInfo
+        {
+            public FrameTimer.Speed Ahead = new FrameTimer.Speed(), Window = new FrameTimer.Speed();
+            public double Brightest;
+            public bool Seated, Passed;
+        }
+
+        /// <summary>The air glowing outside the windows. Nothing flies a capsule home yet, so it's put on its way down and held there.</summary>
+        private IEnumerator ComeDown()
+        {
+            var results = new Down();
+            LaunchFlight.Design = RocketPlan.Crew;
+            LaunchFlight.Aboard = true;
+            LoadingScreen.Go(LaunchFlight.Scene);
+            yield return Until("the flight", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
+            yield return Frames(20);
+            yield return Press(Key.P);
+            yield return Until("liftoff", () => _flight.Mission!.Upper.Altitude > 300, 120);
+            Mission mission = _flight.Mission!;
+            mission.Separate();
+            yield return Wait(1);
+            Flight.Flight upper = mission.Upper;
+            FlightState state = upper.State;
+            double height = 0, speed = 0;
+            void Steady()
+            {
+                Vec3d up = state.Position.Normalized, along = (CelestialBody.East(state.Position) - up * 0.03).Normalized;
+                state.Position = up * (CelestialBody.Earth.Radius + height);
+                state.Velocity = along * speed + CelestialBody.Earth.GroundVelocity(state.Position);
+                state.Attitude = Quatd.Between(Vec3d.UnitY, -along).Normalized;
+                state.TurnRate = Vec3d.Zero;
+                results.Brightest = Math.Max(results.Brightest, Reentry.Of(upper, 4.6).Glow);
+            }
+            IEnumerator Hold(double seconds, Action<FrameTimer.Speed>? done = null)
+            {
+                RealTime(true);
+                var timer = new FrameTimer();
+                for (int i = 0; i < 5; i++) { Steady(); yield return null; }
+                while (timer.Seconds < seconds) { Steady(); yield return null; timer.Tick(); }
+                done?.Invoke(timer.Read());
+            }
+            foreach (var (name, high, fast) in new[] { ("1 pink", 54_000.0, 2_220.0), ("2 hottest", 38_000, 2_080), ("3 late", 31_000, 1_760) })
+            {
+                (height, speed) = (high, fast);
+                foreach (var (way, up, aside) in new[] { ("ahead", 0, 0), ("left", 5, -75), ("right", 5, 75) })
+                {
+                    Seat.Looks = (up * Constants.Degree, aside * Constants.Degree);
+                    bool timed = name[0] == '2';
+                    yield return Hold(timed ? 3 : 0.3, timed && way == "ahead" ? speeds => results.Ahead = speeds : timed && way == "left" ? speeds => results.Window = speeds : (Action<FrameTimer.Speed>?)null);
+                    results.Seated = Seat.Inside;
+                    Steady();
+                    yield return Picture($"{name}, {way}");
+                }
+                yield return Press(Key.V);
+                yield return Hold(0.3);
+                Steady();
+                yield return Picture($"{name}, outside");
+                yield return Press(Key.V);
+            }
+            results.Passed = results.Seated && results.Brightest > 0.6;
             Finish(results, results.Passed);
         }
 
