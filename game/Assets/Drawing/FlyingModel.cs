@@ -35,6 +35,9 @@ namespace SpaceRace.Drawing
         /// <summary>Halfway up what's left of the rocket.</summary>
         public abstract double Middle(Flight.Flight flight);
 
+        /// <summary>How wide what's left of it is, without fins and legs.</summary>
+        public abstract double Widest(Flight.Flight flight);
+
         /// <summary>Puts moving parts where they'd be by now, without swinging there.</summary>
         public abstract void Settle(Flight.Flight flight);
 

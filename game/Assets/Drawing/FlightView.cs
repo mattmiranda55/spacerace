@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SpaceRace.Flight;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace SpaceRace.Drawing
 {
@@ -20,6 +21,7 @@ namespace SpaceRace.Drawing
         protected virtual bool BackOnPad => false;
         public Camera Lens => _scenery.Lens;
         private readonly bool[] _drawn;
+        private readonly Plasma?[] _plasma;
         private readonly int[] _eventsSeen;
         private bool _padSettled, _counting;
 
@@ -35,6 +37,7 @@ namespace SpaceRace.Drawing
         {
             _scenery = scenery; Rockets = rockets;
             _drawn = new bool[rockets.Length];
+            _plasma = new Plasma?[rockets.Length];
             _eventsSeen = new int[rockets.Length];
         }
 
@@ -69,7 +72,10 @@ namespace SpaceRace.Drawing
             Quatd look = Effects == null ? Chase.Attitude : Chase.Attitude * Effects.Shake;
             Lens.transform.SetPositionAndRotation(Vector3.zero, ToUnity.Rotation(look));
 
-            for (int i = 0; i < Rockets.Count; i++) DrawRocket(i, seconds);
+            bool glows = false;
+            for (int i = 0; i < Rockets.Count; i++) glows |= DrawRocket(i, seconds);
+            // The glow stops at whatever is in front of it, so it has to know how far away everything is.
+            Lens.GetUniversalAdditionalCameraData().requiresDepthTexture = glows;
             Effects?.Draw(Chase.Position, Now.Time);
             _scenery.Close = Inside;
             _scenery.Follow(Chase.Position);
@@ -116,15 +122,21 @@ namespace SpaceRace.Drawing
             }
         }
 
-        private void DrawRocket(int i, double seconds)
+        /// <returns>Whether the air in front of it glows.</returns>
+        private bool DrawRocket(int i, double seconds)
         {
             Flight.Flight? flight = FlightOf(i);
             Rockets[i].Root.gameObject.SetActive(flight != null);
-            if (flight == null) return;
+            if (flight == null) return false;
             if (!_drawn[i]) Rockets[i].Settle(flight);
             _drawn[i] = true;
             Place(Rockets[i].Root, NowOf(i));
             Rockets[i].Show(flight, NowOf(i), seconds, Effects != null);
+            if (Effects == null) return false;
+            Reentry air = Reentry.Of(flight, Rockets[i].Widest(flight));
+            // The first is made right away, so the graphics chip has everything ready long before it's needed.
+            if (_plasma[i] == null && (i == 0 || air.Glow > 0)) _plasma[i] = new Plasma(Rockets[i].Root, _scenery.Paints);
+            return _plasma[i]?.Show(air, ToUnity.Vector(flight.SurfaceVelocity), Rockets[i].Widest(flight), NowOf(i).Time, Inside && Crewed) ?? false;
         }
 
         private void Place(Transform thing, Placement pose) =>

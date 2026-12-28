@@ -23,6 +23,7 @@ namespace SpaceRace.Drawing
         public readonly GroundModel Ground;
         public readonly Daylight Daylight;
         public readonly Camera Lens;
+        public readonly Paints Paints;
         private readonly double _nearest;
         /// <summary>For someone inside a rocket, who sees things right in front of them, in meters.</summary>
         private const float Closest = 0.05f;
@@ -50,6 +51,7 @@ namespace SpaceRace.Drawing
         public Scenery(Camera lens, Light sun, Paints paints)
         {
             Lens = lens;
+            Paints = paints;
             _nearest = lens.nearClipPlane;
             Pad = new PadModel(CelestialBody.Earth, GroundSite.Homebase, paints);
             HeavyPad = new HeavyPadModel(CelestialBody.Earth, paints);

@@ -468,3 +468,12 @@ Seeing it also showed a mistake. Over the catch tower the booster's engines went
 The large ship was the last rocket with the old engines. It has four of the smooth ones made for space now, a little bigger than on the other rockets, and they swing too. Their bay got 35 cm deeper to fit them.
 
 ![The ship's four engines, just after leaving the booster](devlog/0.6.0-alpha.27-ship.jpg)
+
+## 0.6.0-alpha.28: coming back glows (2026-12-28)
+
+Air can't get out of the way of something that comes back from orbit, so it piles up in a shock and shines. It starts as a thin pink veil, turns white along the edges with violet sheets trailing off behind, and ends orange as the ship slows down. The heating formula sets how bright it is, and the shape comes from whatever faces the wind, so every rocket gets its own.
+
+For these pictures the ship was put on its way down and held belly first. Nothing flies it home yet, and the heat doesn't break anything yet.
+
+![The large ship at its hottest](devlog/0.6.0-alpha.28-reentry.jpg)
+![Looking down past the fins](devlog/0.6.0-alpha.28-reentry-hull.jpg)

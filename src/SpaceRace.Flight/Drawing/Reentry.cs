@@ -21,7 +21,10 @@ namespace SpaceRace.Flight
         /// <summary>How brightly the air shines, from 0 to 1.</summary>
         public readonly double Glow;
 
-        private Reentry(double heat, double glow) { Heat = heat; Glow = glow; }
+        /// <summary>How fast it would go on an Earth of the real size, in m/s.</summary>
+        public readonly double Speed;
+
+        private Reentry(double heat, double glow, double speed) { Heat = heat; Glow = glow; Speed = speed; }
 
         /// <param name="width">How wide the thing is. A blunt front pushes the hot air farther ahead, and heats up less.</param>
         public static Reentry Of(Flight flight, double width) =>
@@ -35,7 +38,9 @@ namespace SpaceRace.Flight
             double real = speed * Math.Sqrt(RealEarth / body.Radius);
             double heat = SuttonGraves * Math.Sqrt(density / (width / 2)) * real * real * real;
             double hot = Math.Clamp((real - ShinesFrom) / (ShinesFully - ShinesFrom), 0, 1);
-            return new Reentry(heat, Math.Min(heat / Brightest, 1) * hot * hot * (3 - 2 * hot));
+            // Our air ends all at once, so the glow starts from nothing there.
+            double top = body.Air.Density(body.Air.Top * 0.999999), thick = density > top ? 1 - Math.Sqrt(top / density) : 0;
+            return new Reentry(heat, Math.Min(heat / Brightest, 1) * hot * hot * (3 - 2 * hot) * thick, real);
         }
     }
 }

@@ -59,6 +59,15 @@ namespace SpaceRace.Building
 
         public override double Middle(Flight.Flight flight) => ((BuiltFlight)flight).Middle;
 
+        public override double Widest(Flight.Flight flight)
+        {
+            var built = (BuiltFlight)flight;
+            double widest = 0;
+            for (int i = 0; i < _shared.Parts.Length; i++)
+                if (built.Has(i) && built.Built.Parts[i].Spec.Kind != PartKind.Fin) widest = Math.Max(widest, built.Built.Parts[i].Spec.Diameter);
+            return widest;
+        }
+
         public override void Settle(Flight.Flight flight)
         {
             _finsOut = flight.State.GridFinsOut ? 1 : 0;

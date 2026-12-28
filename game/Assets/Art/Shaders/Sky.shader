@@ -21,6 +21,8 @@ Shader "Space Race/Sky"
             {
                 Point p;
                 p.clip = TransformObjectToHClip(place);
+                // As far as anything can be, or it covers the sea near the horizon for a camera that also sees things right in front of it.
+                p.clip.z = UNITY_RAW_FAR_CLIP_VALUE * p.clip.w;
                 p.way = place;
                 return p;
             }

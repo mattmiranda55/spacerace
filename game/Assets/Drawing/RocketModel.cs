@@ -71,6 +71,14 @@ namespace SpaceRace.Drawing
             return (_rocket.Stages[state.Stage].Bottom + top) / 2;
         }
 
+        public override double Widest(Flight.Flight flight)
+        {
+            double widest = 0;
+            foreach (Rocket.PlacedPart part in _rocket.Parts)
+                if (part.Stage >= flight.State.Stage && part.Offset == 0) widest = Math.Max(widest, part.Spec.Diameter);
+            return widest;
+        }
+
         public override void Settle(Flight.Flight flight)
         {
             _finsOut = flight.State.GridFinsOut ? 1 : 0;
