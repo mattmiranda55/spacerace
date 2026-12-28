@@ -440,3 +440,14 @@ Now they start at the bell when an engine lights, and push out as the pressure b
 ![Full thrust](devlog/0.6.0-alpha.24-full.jpg)
 ![From below](devlog/0.6.0-alpha.24-below.jpg)
 ![At 10 km](devlog/0.6.0-alpha.24-high.jpg)
+
+## 0.6.0-alpha.25: new engines (2026-12-28)
+
+Matt sent pictures of the engines the rockets should have. The heavy lifter now has big, smooth black ones with a few thick pipes. The other boosters and the hopper have ribbed steel bells with hoops round them and busy pumps on top. Engines made for space have a long smooth bell.
+
+The first try at the space engine was bigger than the black one. Matt: "the one all the way on the left should be the biggest because that's the strongest." So it shrank by almost half.
+
+Every engine is now a model of its own, hanging from the joint it swings on. Next, they swing.
+
+![The heavy lifter's sixteen](devlog/0.6.0-alpha.25-sixteen.jpg)
+![All three](devlog/0.6.0-alpha.25-engines.jpg)

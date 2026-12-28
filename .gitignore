@@ -13,3 +13,4 @@ obj/
 /game/*.csproj
 /game/*.sln
 /game/*.slnx
+/local/

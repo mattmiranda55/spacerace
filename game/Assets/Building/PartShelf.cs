@@ -40,6 +40,7 @@ namespace SpaceRace.Building
             }
             Transform main = copy(spec.Id, Root);
             main.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Engines.Hang(spec, copy, main);
             if (spec.Kind == PartKind.Tank)
             {
                 _open = main;
@@ -125,7 +126,7 @@ namespace SpaceRace.Building
             if (CraftPart.IsOnSide(spec)) return Boxed(spec);
             if (spec.Shape != null) return Flight.Outline.Round(spec.Shape.Select(ring => (ring[0], ring[1] / 2)).ToArray());
             // The others have pipes, rims and skirts that would make parts stick out unevenly.
-            if (spec.Kind == PartKind.Engine && !spec.Engine!.Solid || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite) return Wrapped(spec.Id);
+            if (spec.Kind == PartKind.Engine && !spec.Engine!.Solid || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite) return Wrapped(spec.Id, spec.Engine);
             return Flight.Outline.Round((0, spec.Diameter / 2), (spec.Length, spec.Diameter / 2));
         }
 
@@ -144,17 +145,25 @@ namespace SpaceRace.Building
         }
 
         /// <summary>The model's points spun round its axis, with string pulled tight over the outside.</summary>
-        private Outline Wrapped(string id)
+        private Outline Wrapped(string id, EngineSpec? engine = null)
         {
             var tight = new List<(double height, double radius)>();
-            foreach (var next in Find(id).GetComponentsInChildren<MeshFilter>(true).SelectMany(filter => filter.sharedMesh.vertices)
-                .GroupBy(point => Math.Round(point.y, 2)).Select(ring => (height: ring.Key, radius: ring.Max(point => (double)new Vector2(point.x, point.z).magnitude))).OrderBy(ring => ring.height))
+            IEnumerable<(double height, double radius)> points = Points(id);
+            if (engine != null && engine.Joint > 0)
+            {
+                double farthest = Bell.Places(engine).Max(place => Math.Sqrt(place.x * place.x + place.z * place.z));
+                points = points.Concat(Points(id + " bell").Select(point => (point.height + engine.Joint, point.radius + farthest)));
+            }
+            foreach (var next in points.GroupBy(point => Math.Round(point.height, 2)).Select(ring => (height: ring.Key, radius: ring.Max(point => point.radius))).OrderBy(ring => ring.height))
             {
                 while (tight.Count > 1 && Inside(tight[tight.Count - 2], tight[tight.Count - 1], next)) tight.RemoveAt(tight.Count - 1);
                 tight.Add(next);
             }
             return Flight.Outline.Round(tight.ToArray());
         }
+
+        private IEnumerable<(double height, double radius)> Points(string id) => Find(id).GetComponentsInChildren<MeshFilter>(true)
+            .SelectMany(filter => filter.sharedMesh.vertices).Select(point => ((double)point.y, (double)new Vector2(point.x, point.z).magnitude));
 
         private static bool Inside((double height, double radius) a, (double height, double radius) b, (double height, double radius) c) =>
             (b.radius - a.radius) * (c.height - a.height) <= (c.radius - a.radius) * (b.height - a.height);

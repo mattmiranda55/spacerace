@@ -107,7 +107,7 @@ namespace SpaceRace.Drawing
                 // The first is in the middle, with the rest in a ring round it.
                 double turn = 2 * Math.PI * i / Math.Max(engines - 1, 1), away = i == 0 ? 0 : across * 0.33;
                 var (x, z) = _places != null ? _places[i] : (Math.Cos(turn) * away, Math.Sin(turn) * away);
-                _flames[i].transform.localPosition = ToUnity.Vector(new Vec3d(x, engine.Bottom, z));
+                _flames[i].transform.localPosition = ToUnity.Vector(new Vec3d(x, engine.Bottom + engine.Spec.Engine.MouthUp, z));
                 double length = Lengths * width * Math.Sqrt(Math.Max(_pressure[i], 0.1)) * (1 + Stretches * (1 - air));
                 Plume plume = Plume.Of(engine.Spec.Engine, _pressure[i], exhaust.Air);
                 double glow = i > 0 ? 0 : across * (exhaust.Lit > 1 ? 3 : 1.8);

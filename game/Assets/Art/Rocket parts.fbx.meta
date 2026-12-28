@@ -27,6 +27,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Bell hoops
+    second: {fileID: 2100000, guid: c8dfa0c5ea8a94ea0bfc9f242ebfd53e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bell tubes
+    second: {fileID: 2100000, guid: 33dc995778f9e43f2a6017b3ec8f73af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Blade
     second: {fileID: 2100000, guid: ead226b90c2654297bb1904b405af785, type: 2}
   - first:
@@ -39,6 +49,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Brick
     second: {fileID: 2100000, guid: ae320059e9a98400db54b0265793daf4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Burnt steel
+    second: {fileID: 2100000, guid: b2ca712be36e14cee815a8c86645c1d3, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -214,6 +229,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Concrete
     second: {fileID: 2100000, guid: e0f27af96cffc4fa382b731690ace98b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Control box
+    second: {fileID: 2100000, guid: e5b86dba60fc7494cb730dc9c2a5e3b9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -417,6 +437,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Engine black
+    second: {fileID: 2100000, guid: b646065dd3f6e43c38d0eb9acc4db9ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Engine red
+    second: {fileID: 2100000, guid: 30d86f7efd8734b31897dd8927386283, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Flag blue
     second: {fileID: 2100000, guid: 690b34d5aaffc4f2ca6311b31e4def9b, type: 2}
   - first:
@@ -522,6 +552,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Machined steel
+    second: {fileID: 2100000, guid: e3a76dc7600304ae79379b39e476c9d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mount gray
     second: {fileID: 2100000, guid: 60163f3c18f24497bb47742eca0a5748, type: 2}
   - first:
@@ -582,6 +617,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Red cover
+    second: {fileID: 2100000, guid: f1ae8e6f8cf6d45f8850699127e39ee4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Red lead
     second: {fileID: 2100000, guid: 97ed507ccce28468c83a46d22048ecd0, type: 2}
   - first:
@@ -637,6 +677,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Silver pipe
+    second: {fileID: 2100000, guid: 3aa134508cd1f4888bf82a3314b767e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Slat
     second: {fileID: 2100000, guid: 730d174eee30747ca85f20b5640511f4, type: 2}
   - first:
@@ -659,6 +704,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Teal paint
     second: {fileID: 2100000, guid: 47dedfcb6c5b44213b0b64be4c5eb0c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Thin bell
+    second: {fileID: 2100000, guid: ae490433b65014f749ee80765886cf94, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

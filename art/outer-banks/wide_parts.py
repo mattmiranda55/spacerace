@@ -39,16 +39,12 @@ def bolts(b, z, n, lift, r=W, m=metal):
     for k in range(n): stud(b, on(2 * math.pi * k / n, z, r), 0, 0, .022, lift, m, 5)
 
 def cluster_46(b, L):
-    base = 1.78; b.lathe([(.001, base), (2.06, base), (2.16, base + .05), (2.28, base + .24), (W, base + .34), (W, base + .41)], 96, heat, cap=False, sure=True)
-    skin(b, [(base + .40, base + .54, .03, titanium), (base + .54, L - .20, 0, composite), (L - .20, L - GAP, .02, composite)], (L - .20,), W); bolts(b, L - .1, 48, .034)
+    base = 1.78; foot = .95; skin(b, [(foot, foot + .14, .03, titanium), (foot + .14, L - .20, 0, composite), (L - .20, L - GAP, .02, composite)], (L - .20,), W, floor=False); bolts(b, L - .1, 48, .034); bay(b, 'cluster_sl_46', foot, W, heat, wall=.08)
     for k in range(8):
-        a = turned(45 * k + 22.5); plate(b, on(a, base + 1.52, W), .92, 1.62, .008, inside, .1); plate(b, on(a, base + 1.52, W), .87, 1.57, .020, composite, .08); b.beam((.62 * math.cos(a), .62 * math.sin(a), base - .03), (2.02 * math.cos(a), 2.02 * math.sin(a), base - .03), .055, titanium, 4)
+        a = turned(45 * k + 22.5); plate(b, on(a, base + 1.52, W), .92, 1.62, .008, inside, .1); plate(b, on(a, base + 1.52, W), .87, 1.57, .020, composite, .08)
         for x in (-1, 1):
             for j in range(5): stud(b, on(a, base + 1.52, W), x * .39, -.7 + .35 * j, .018, .03, metal, 5)
     for k in range(4): a = turned(45 + 90 * k); q = W + .05; b.box((q * math.cos(a), q * math.sin(a), base + .43), (.22, .5, .4), titanium, a); stud(b, on(a, base + .63, W + .16), 0, 0, .12, .02, inside, 14)
-    for i in range(9):
-        a = 2 * math.pi * (i - 1) / 8; d = 0 if i == 0 else 2 * W * .33; x, y = d * math.cos(a), d * math.sin(a); nozzle(b, x, y, .55, 1.42, 22, 3, .33); b.lathe([(.19, 1.36), (.26, 1.44), (.20, 1.52), (.42, 1.64), (.46, base + .01)], 24, metal, (x, y, 0), cap=False)
-        for t in (.6, 2.8): b.beam((x + .19 * math.cos(t), y + .19 * math.sin(t), 1.30), (x + .36 * math.cos(t), y + .36 * math.sin(t), base), .04, metal, 6)
 def tank_46(b, L):
     skin(b, [(GAP, .36, .012, band_white), (.36, L - .42, 0, rocket_white), (L - .42, L - GAP, .016, band_white)], (.36, L - .42), W)
     for z in (.10, L - .10): bolts(b, z, 48, .028)
@@ -120,12 +116,8 @@ def jaw(b, L):
         for k in range(24): a, c = (math.pi * ((k + e) / 24 - .5) * .98 for e in (0, 1)); r = NR - wall - .04; b.beam((r * math.cos(a) - back, r * math.sin(a), z), (r * math.cos(c) - back, r * math.sin(c), z), .045, metal, 4)
 
 def engine_vac_46(b, L):
-    """A wide bell under a short section that starts high enough to clear the collar round it."""
-    neck, foot = 4.1, 5.2; nozzle(b, 0, 0, 1.62, neck, 64, 5, .15); b.lathe([(.26, neck - .05), (.34, neck + .05), (.34, neck + .5), (.22, neck + .7), (.22, foot)], 32, metal, cap=False)
-    b.lathe([(.001, foot - .22), (1.2, foot - .2), (1.8, foot - .1), (W - .02, foot)], 96, metal, cap=False, sure=True); skin(b, [(foot, foot + .14, .012, titanium), (foot + .14, foot + .66, 0, composite), (foot + .66, L - .3, 0, rocket_white), (L - .3, L - GAP, .012, band_white)], (foot + .66, L - .3), W); bolts(b, L - .12, 48, .026)
-    b.box((.62, .06, neck + .05), (.34, .4, .8), metal); b.lathe([(.18, neck - .15), (.24, neck - .05), (.24, neck + .45), (.18, neck + .55)], 20, metal, (-.6, -.24, 0))
-    for p, q, w in (((.62, .1, neck + .8), (.62, .1, foot), .09), ((-.6, -.24, neck + .5), (-.6, -.24, foot), .08), ((-.6, -.24, neck - .1), (-.24, -.1, neck - .28), .06), ((.66, .2, neck + .1), (.86, .26, neck - .9), .08)): b.beam(p, q, w, metal, 12)
-    for a in (100, 190, 280): a = turned(a); head, end = (1.3 * math.cos(a), 1.3 * math.sin(a), foot - .1), (.52 * math.cos(a), .52 * math.sin(a), neck - .5); mid = Vector(head).lerp(Vector(end), .6); b.beam(head, mid, .055, titanium, 10); b.beam(mid, end, .035, metal, 8)
+    """A short section that starts high enough to clear the collar round it. Its engine hangs below."""
+    foot = 5.2; b.lathe([(.001, foot - .22), (1.2, foot - .2), (1.8, foot - .1), (W - .02, foot)], 96, metal, cap=False, sure=True); skin(b, [(foot, foot + .14, .012, titanium), (foot + .14, foot + .66, 0, composite), (foot + .66, L - .3, 0, rocket_white), (L - .3, L - GAP, .012, band_white)], (foot + .66, L - .3), W); bolts(b, L - .12, 48, .026)
     for k in range(4): a = turned(90 * k + 32); b.ball((1.62 * math.cos(a), 1.62 * math.sin(a), foot - .38), .3, black, 20, 10)
     for a in (-20, 160): stud(b, on(turned(a), foot + 1.0, W), 0, 0, .1, .05, metal, 16)
 def guidance_46(b, L):

@@ -18,12 +18,15 @@ public class HeavyTests
         Assert.InRange(sums.ThrustToWeight, 1.4, 1.7);
     }
 
-    [Fact]
-    public void Has_sixteen_engines_that_fit_inside_the_skirt_without_touching()
+    [Theory]
+    [InlineData("cluster_sl_96", 16)]
+    [InlineData("cluster_sl_46", 9)]
+    [InlineData("cluster_sl_16", 9)]
+    public void Engines_fit_inside_the_skirt_without_touching(string id, int count)
     {
-        PartSpec cluster = Stock.Part("cluster_sl_96");
+        PartSpec cluster = Stock.Part(id);
         var places = Bell.Places(cluster.Engine!).ToList();
-        Assert.Equal(16, places.Count);
+        Assert.Equal(count, places.Count);
         Assert.Equal(cluster.Engine!.Engines, places.Count);
         double mouth = cluster.Engine.Mouth;
         foreach (var (x, z) in places) Assert.True(Math.Sqrt(x * x + z * z) + mouth < cluster.WidthAt(0) / 2);

@@ -875,6 +875,176 @@
   "streak": 0.2
  },
  {
+  "name": "Engine black",
+  "a": "#141517",
+  "b": "#1D1E21",
+  "rough": 0.36,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 2.2,
+  "bump": 0.008,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Burnt steel",
+  "a": "#2B2826",
+  "b": "#4C433B",
+  "rough": 0.38,
+  "metal": 0.75,
+  "glow": 0.0,
+  "scale": 5,
+  "bump": 0.015,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Machined steel",
+  "a": "#A9ABAD",
+  "b": "#CBCBCA",
+  "rough": 0.24,
+  "metal": 0.95,
+  "glow": 0.0,
+  "scale": 5,
+  "bump": 0.008,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Engine red",
+  "a": "#A32A1A",
+  "b": "#A32A1A",
+  "rough": 0.4,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Bell tubes",
+  "a": "#85817A",
+  "b": "#ACA79D",
+  "rough": 0.4,
+  "metal": 0.82,
+  "glow": 0.0,
+  "scale": 1.6,
+  "bump": 0.015,
+  "stretch": [
+   1,
+   1,
+   0.4
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Bell hoops",
+  "a": "#4C4944",
+  "b": "#6B675F",
+  "rough": 0.42,
+  "metal": 0.8,
+  "glow": 0.0,
+  "scale": 3,
+  "bump": 0.01,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Silver pipe",
+  "a": "#9C9B97",
+  "b": "#C0BEB8",
+  "rough": 0.3,
+  "metal": 0.92,
+  "glow": 0.0,
+  "scale": 3,
+  "bump": 0.012,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
+  "name": "Control box",
+  "a": "#202124",
+  "b": "#202124",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Red cover",
+  "a": "#A92C1C",
+  "b": "#A92C1C",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0.0,
+  "scale": 1,
+  "bump": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0,
+  "hi": 1
+ },
+ {
+  "name": "Thin bell",
+  "a": "#554F4B",
+  "b": "#6C6661",
+  "rough": 0.33,
+  "metal": 0.85,
+  "glow": 0.0,
+  "scale": 1.4,
+  "bump": 0.004,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65
+ },
+ {
   "name": "Rocket white",
   "a": "#DDDCD6",
   "b": "#ECEBE6",

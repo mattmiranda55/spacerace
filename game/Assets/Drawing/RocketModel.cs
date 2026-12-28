@@ -43,7 +43,7 @@ namespace SpaceRace.Drawing
                     else if (spec.Leg?.UnfoldTime > 0) _legs.Add(new FoldingLeg(spec, name => Copy(name, stage), ToUnity.Vector(at), Outward(at)));
                     // The model of a fixed leg starts at its foot, lower than its part by the leg's reach.
                     else if (spec.Leg != null) Add(stage, spec.Id, at - new Vec3d(0, spec.Leg.Reach, 0), spec.Diameter, spec.Length + spec.Leg.Reach);
-                    else Add(stage, spec.Kind == PartKind.Tank && !UnderATank(part) ? spec.Id + " top" : spec.Id, at, spec.Diameter, spec.Length);
+                    else Engines.Hang(spec, Copy, Add(stage, spec.Kind == PartKind.Tank && !UnderATank(part) ? spec.Id + " top" : spec.Id, at, spec.Diameter, spec.Length));
                 }
                 Height = Math.Max(Height, part.Top);
                 if (spec.Shell == null) continue;

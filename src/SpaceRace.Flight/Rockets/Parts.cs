@@ -84,6 +84,10 @@ namespace SpaceRace.Flight
         public List<RingSpec>? Rings { get; set; }
         /// <summary>Radius of one bell's mouth. Only goes with <see cref="Rings"/>.</summary>
         public double Mouth { get; set; }
+        /// <summary>How far the mouths are above the bottom of the part.</summary>
+        public double MouthUp { get; set; }
+        /// <summary>Height of the joints the engines hang from and swing on, above the bottom of the part. 0 when the engines are part of its model.</summary>
+        public double Joint { get; set; }
 
         /// <summary>Propellant per second at full throttle. It stays the same at every altitude; thrust follows Isp.</summary>
         public double MassFlow =>

@@ -67,9 +67,9 @@ def bells_96(b, id, mouth_z, tall, roof, throat, segs):
 
 UNDER = 3.4  # The booster's skirt starts this high above its engines' mouths.
 def cluster_96(b, L):
-    f = shape_of('cluster_sl_96'); plate_z = UNDER + .9; shell_96(b, f, L, [(L, plain_steel)], (), UNDER, floor=False); b.lathe([(f(UNDER) - .22, plate_z), (f(UNDER) - .22, UNDER), (f(UNDER), UNDER)], HS, dark_steel, cap=False, sure=True, smooth=False); b.lathe([(f(UNDER) - .22, plate_z), (.001, plate_z)], HS, heat, cap=False, smooth=False)
+    f = shape_of('cluster_sl_96'); plate_z = SIZES['cluster_sl_96']['engine']['joint']; shell_96(b, f, L, [(L, plain_steel)], (), UNDER, floor=False); b.lathe([(f(UNDER) - .22, plate_z), (f(UNDER) - .22, UNDER), (f(UNDER), UNDER)], HS, dark_steel, cap=False, sure=True, smooth=False); b.lathe([(.001, plate_z), (f(UNDER) - .22, plate_z)], HS, heat, cap=False, sure=True, smooth=False)
     for k in range(90): p = at_96(4 * k, UNDER + 1.75, f); b.hull([p(x, y, up) for up in (-.02, .10) for x, y in ((-.08, -1.35), (.08, -1.35), (.08, 1.35), (-.08, 1.35))], [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], plain_steel)
-    bells_96(b, 'cluster_sl_96', 0, 3.1, plate_z, .27, 32); hoop_96(b, f, L - .12, .10, .014, plain_steel)
+    hoop_96(b, f, L - .12, .10, .014, plain_steel)
 SEAMS = [.8 + 5.2 * k for k in range(1, 6)]  # Between the letters.
 def tank_booster_96(b, L):
     f = shape_of('tank_booster_96'); shell_96(b, f, L, [(L, lift_cream)], SEAMS)

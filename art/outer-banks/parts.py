@@ -13,8 +13,8 @@ def tube(b, z0, z1, m, g=0, segs=96): b.lathe([(R + g, z0), (R + g, z1)], segs, 
 def grimy(*seams):
     """Dirt around each seam: a little above it, and a long way down below it."""
     return lambda z: max([0] + [1 - (z - s) / .05 if z >= s else 1 - (s - z) / .3 for s in seams])
-def skin(b, courses, seams=(), r=R):
-    """The outside of a part from the bottom up, as (bottom, top, how far it stands out, material). Bands are painted on, so nothing lies on top of anything."""
+def skin(b, courses, seams=(), r=R, floor=True):
+    """The outside of a part from the bottom up, as (bottom, top, how far it stands out, material). Bands are painted on, so nothing lies on top of anything. floor=False leaves the bottom open."""
     dirt = grimy(*seams); last = None
     for z0, z1, g, m in courses:
         cuts = sorted({z0, z1, *[z for s in seams for z in (s - .3, s, s + .05) if z0 < z < z1]})
@@ -23,7 +23,7 @@ def skin(b, courses, seams=(), r=R):
         last = g, m
     for z, g, way in ((courses[0][0], courses[0][2], -1), (courses[-1][1], last[0], 1)):
         i = len(b.v); b.v += [(q * math.cos(2 * math.pi * k / 96), q * math.sin(2 * math.pi * k / 96), z) for q in (r - .04, r + g) for k in range(96)]
-        b.face(tuple(i + k for k in range(96))[::way], inside); b.sure.add(len(b.f) - 1)
+        if floor or way > 0: b.face(tuple(i + k for k in range(96))[::way], inside); b.sure.add(len(b.f) - 1)
         for k in range(96): q = (k + 1) % 96; b.face((i + k, i + 96 + k, i + 96 + q, i + q)[::way], metal); b.sure.add(len(b.f) - 1)
 def ribs(b, z0, z1, m, n=40, g=.014):
     """Stiffeners up the skin."""
@@ -85,20 +85,16 @@ def plumbing(b, top, neck, mouth, h):
     for a in (1.75, 3.32): d = Vector((math.cos(a), math.sin(a), 0)); head, foot = d * .56 + Vector((0, 0, top)), d * mouth * .72 + Vector((0, 0, h * .55)); mid = head.lerp(foot, .6); b.beam(head, mid, .032, cream, 10); b.beam(mid, foot, .016, metal, 8)
 def thrust_section(b, z0, L, doors):
     """Black panels between a steel foot and an orange top, with doors to get at the engines."""
-    top = L - .22; skin(b, [(z0, z0 + .09, .016, metal), (z0 + .09, top, 0, black), (top, top + .05, 0, brass), (top + .05, L - .06, 0, orange), (L - .06, L - GAP, .014, metal)], (top, L - .06))
+    top = L - .22; skin(b, [(z0, z0 + .09, .016, metal), (z0 + .09, top, 0, black), (top, top + .05, 0, brass), (top + .05, L - .06, 0, orange), (L - .06, L - GAP, .014, metal)], (top, L - .06), floor=False)
     for k in range(8): plate(b, on(k * math.pi / 4 + .2, (z0 + .09 + top) / 2), .014, top - z0 - .09, .003, inside, .002)
     for a in doors: door(b, a, (z0 + .09 + top) / 2, .3, (top - z0 - .09) * .6, cream)
 
-def cluster(b, L):
-    b.lathe([(.76, .47), (R, .5)], 96, black); thrust_section(b, .5, L, [math.pi / 4 + k * math.pi / 2 for k in range(4)])
-    for i in range(9):
-        a = 2 * math.pi * (i - 1) / 8; d = 0 if i == 0 else 1.6 * .33; x, y = d * math.cos(a), d * math.sin(a); nozzle(b, x, y, .19, .43, 20, 2, .42); b.lathe([(.12, .41), (.165, .43), (.175, .475)], 24, metal, (x, y, 0), cap=False)
-def engine_sl(b, L): b.lathe([(.3, .8), (.72, .8), (R - .02, .84)], 96, black); thrust_section(b, .84, L, (math.pi / 4, -math.pi * .75)); nozzle(b, 0, 0, .46, .6); plumbing(b, .8, .6, .46, .6)
+def cluster(b, L): thrust_section(b, .42, L, [math.pi / 4 + k * math.pi / 2 for k in range(4)]); bay(b, 'cluster_sl_16', .42, R, black)
+def engine_sl(b, L): thrust_section(b, .80, L, (math.pi / 4, -math.pi * .75)); bay(b, 'engine_sl_16', .80, R, black)
 def engine_vac(b, L):
-    b.lathe([(.3, .9), (.7, .9), (R - .02, .93)], 96, black); skin(b, [(.93, 1.0, .016, metal), (1.0, 1.34, 0, black), (1.34, 1.39, 0, brass), (1.39, L - .06, 0, steel), (L - .06, L - GAP, .014, metal)], (1.34,)); ribs(b, 1.4, L - .07, steel, 56)
+    skin(b, [(.93, 1.0, .016, metal), (1.0, 1.34, 0, black), (1.34, 1.39, 0, brass), (1.39, L - .06, 0, steel), (L - .06, L - GAP, .014, metal)], (1.34,), floor=False); ribs(b, 1.4, L - .07, steel, 56); bay(b, 'engine_vac_16', .93, R, black)
     for k in range(8): plate(b, on(k * math.pi / 4 + .2, 1.17), .014, .34, .003, inside, .002)
     for a in (math.pi / 4, -math.pi * .75): door(b, a, 1.17, .3, .22, cream)
-    nozzle(b, 0, 0, .6, .72, 48, 5, .3); plumbing(b, .9, .72, .6, .72)
 
 def solid(b, L):
     """Segments pinned together over a flared skirt, with small rockets on the skirt that pull it clear once it's let go."""
@@ -311,12 +307,13 @@ def side_coupler(b, L):
     for x in (-1, 1):
         for a, c in ((.2, L - .2), (L - .2, .2)): b.beam((x * .15, y + .004, a), (x * .15, -y - .004, c), .018, redlead, 8)
 
+exec(open(ROOT + 'art/outer-banks/engine_parts.py').read())
 exec(open(ROOT + 'art/outer-banks/wide_parts.py').read())
 exec(open(ROOT + 'art/outer-banks/heavy_parts.py').read())
 MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, hot_ring_16=hot_ring, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
     solid_short_16=solid, solid_long_16=solid, nose_blunt_16=nose_blunt, nose_ogive_16=nose_ogive, nose_cone_16=nose_cone, nose_two_cone_16=nose_two_cone, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
 MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')}); MAKERS.update(WIDE); MAKERS.update(HEAVY)
-missing = set(SIZES) - set(MAKERS)
+missing = set(SIZES) - set(MAKERS) - {'crew_capsule_46'}  # The capsule has its own scene, art/crew-cabin.
 if missing: raise ValueError(f'No model for {missing}')
 
 def make_parts(scene):
@@ -324,4 +321,4 @@ def make_parts(scene):
     def one(name, make, L): b = Build(scene, name); make(b, L); return b.done()
     made = [one(k, make, SIZES[k]['length']) for k, make in MAKERS.items()]
     made += [one(k + ' top', {**WIDE, **HEAVY}.get(k, cream_tank), SIZES[k]['length']) for k in SIZES if SIZES[k]['kind'] == 'tank']
-    return made + [one('fairing_16 shell', shell, SIZES['fairing_16']['shell']['length']), one('folding_leg_16 foot', foot, 0)] + [one(*extra) for extra in WIDE_EXTRAS + HEAVY_EXTRAS]
+    return made + [one('fairing_16 shell', shell, SIZES['fairing_16']['shell']['length']), one('folding_leg_16 foot', foot, 0)] + [one(*extra) for extra in WIDE_EXTRAS + HEAVY_EXTRAS + BELLS]

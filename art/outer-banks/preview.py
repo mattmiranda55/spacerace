@@ -17,6 +17,9 @@ def wide(spec, h):
 for entry in design['stack']:
     for _ in range(entry.get('count', 1)):
         spec = SIZES[entry['part']]; put(entry['part'], Matrix.Translation((0, 0, z)))
+        engine = spec.get('engine', {})
+        for ring in engine.get('rings', []) if 'joint' in engine else []:
+            for k in range(ring['count']): a = math.radians(ring.get('turn', 0) + 360 * k / ring['count']); put(entry['part'] + ' bell', Matrix.Translation((ring['out'] * math.cos(a), ring['out'] * math.sin(a), z + engine['joint'])) @ Matrix.Rotation(a + math.radians(200), 4, 'Z'))
         petals = spec.get('gridFin', {}).get('petals')
         for k in range(petals['count'] if petals else 0): a = math.radians(petals['turn'] + 360 * k / petals['count']); r = wide(spec, petals['hinge']); put(entry['part'] + ' petal', Matrix.Translation((r * math.cos(a), r * math.sin(a), z + petals['hinge'])) @ Matrix.Rotation(a + math.pi / 2, 4, 'Z'))
         for ring in entry.get('around', []):
@@ -34,6 +37,6 @@ if STAND:  # The way HeavyPadModel.cs puts it together.
     for e in (-1, 1): stand('Catch arm', T3((16, 6 * e, 72)) @ turn(-66 * e))
     big = land(s, 'Field', 3000, 20, lambda x, y: -12.7, mat('Field', '#6B6B3E', 1))
 for name, o in sorted(made.items()):
-    if '_96' in name: print(name, sum(len(f.vertices) - 2 for f in o.data.polygons))
+    if '_96' in name or 'bell' in name or 'engine' in name or 'cluster' in name: print(name, sum(len(f.vertices) - 2 for f in o.data.polygons))
 for name, eye, look, lens in VIEWS:
     c = s.camera; c.data.lens = lens; c.location = eye; c.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = (1000, 1500) if name in ('whole', 'ship') else (1600, 1000); shoot(s, DESIGN + ' ' + name)
