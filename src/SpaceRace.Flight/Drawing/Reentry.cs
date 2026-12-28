@@ -1,0 +1,41 @@
+using System;
+
+namespace SpaceRace.Flight
+{
+    /// <summary>
+    /// How hot the air in front gets when something falls into it from orbit. Our small Earth makes an orbit much slower than
+    /// the real one, so speeds count as they would on an Earth of the real size. Then coming home heats as much as it really does.
+    /// </summary>
+    public readonly struct Reentry
+    {
+        private const double RealEarth = 6_371_000;
+        /// <summary>From Sutton and Graves, for Earth's air.</summary>
+        private const double SuttonGraves = 1.74e-4;
+        /// <summary>Air only shines when it's hot enough, which takes speed: none at the first, all of it at the second, in real m/s. A launch or a falling booster stays below, though it heats up just as much.</summary>
+        private const double ShinesFrom = 4_600, ShinesFully = 5_800;
+        /// <summary>The heating that counts as a glow of 1, in W/m^2. Coming back from orbit gets about this far.</summary>
+        private const double Brightest = 1_000_000;
+
+        /// <summary>The heating at the very front, in W/m^2.</summary>
+        public readonly double Heat;
+        /// <summary>How brightly the air shines, from 0 to 1.</summary>
+        public readonly double Glow;
+
+        private Reentry(double heat, double glow) { Heat = heat; Glow = glow; }
+
+        /// <param name="width">How wide the thing is. A blunt front pushes the hot air farther ahead, and heats up less.</param>
+        public static Reentry Of(Flight flight, double width) =>
+            Of(flight.Body, flight.Body.Air.Density(flight.Altitude), flight.SurfaceVelocity.Length, width);
+
+        /// <param name="density">The air's, in kg/m^3.</param>
+        /// <param name="speed">Through the air, in m/s.</param>
+        public static Reentry Of(CelestialBody body, double density, double speed, double width)
+        {
+            // With the same gravity, orbits are faster by the square root of the size.
+            double real = speed * Math.Sqrt(RealEarth / body.Radius);
+            double heat = SuttonGraves * Math.Sqrt(density / (width / 2)) * real * real * real;
+            double hot = Math.Clamp((real - ShinesFrom) / (ShinesFully - ShinesFrom), 0, 1);
+            return new Reentry(heat, Math.Min(heat / Brightest, 1) * hot * hot * (3 - 2 * hot));
+        }
+    }
+}
