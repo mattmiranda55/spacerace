@@ -13,6 +13,8 @@ namespace SpaceRace.Flying
         private const double HardWind = 22_000, ThroughTheHull = 0.2;
         /// <summary>Low-pass cutoffs in hertz, in space and in thick air.</summary>
         private const float Dull = 250, Clear = 9_000;
+        /// <summary>How much of it gets into the capsule, and the cutoff there.</summary>
+        private const float InsideLoud = 0.75f, InsideClear = 750;
         /// <summary>How much of the way to a new loudness it goes in a second.</summary>
         private const float Follows = 12;
 
@@ -34,11 +36,13 @@ namespace SpaceRace.Flying
                 Source.Play();
             }
 
-            public void Turn(double loudness, double air, double pitch)
+            public void Turn(double loudness, double air, double pitch, bool inside)
             {
+                if (inside) loudness *= InsideLoud;
                 Source.volume = Mathf.Lerp(Source.volume, (float)loudness, 1 - Mathf.Exp(-Follows * Time.unscaledDeltaTime));
                 Source.pitch = (float)pitch;
                 Filter.cutoffFrequency = Mathf.Lerp(Dull, Clear, (float)Math.Sqrt(Math.Min(air, 1)));
+                if (inside) Filter.cutoffFrequency = Mathf.Min(Filter.cutoffFrequency, InsideClear);
             }
         }
 
@@ -78,13 +82,14 @@ namespace SpaceRace.Flying
 
         public void Follow(FlightView view)
         {
+            bool inside = view.Inside;
             while (_engines.Count < view.Rockets.Count) _engines.Add(null);
             double wind = 0, air = 0;
             for (int i = 0; i < view.Rockets.Count; i++)
             {
                 if (!(view.FlightOf(i) is Flight.Flight flight))
                 {
-                    _engines[i]?.Turn(0, 0, 1);
+                    _engines[i]?.Turn(0, 0, 1, inside);
                     continue;
                 }
                 Exhaust exhaust = Exhaust.Of(flight, view.NowOf(i));
@@ -92,13 +97,13 @@ namespace SpaceRace.Flying
                 // One engine is higher than nine.
                 // Most pieces of a rocket never light an engine, so they don't need a voice.
                 if (exhaust.Lit > 0) _engines[i] ??= new Voice(transform, _engine);
-                _engines[i]?.Turn(exhaust.Power * near * heard * 0.9 * Settings.Engines.Part, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15);
+                _engines[i]?.Turn(exhaust.Power * near * heard * 0.9 * Settings.Engines.Part, exhaust.Air, exhaust.Lit > 1 ? 0.8 : 1.15, inside);
                 if (flight.State.Phase != FlightPhase.Flying) continue;
                 wind = Math.Max(wind, near * Math.Sqrt(Math.Min(flight.Read().DynamicPressure / HardWind, 1)));
                 air = Math.Max(air, exhaust.Air);
             }
-            _wind.Turn(wind * 0.4 * Settings.Wind.Strength, Math.Max(air, 0.1), 0.7 + 0.6 * wind);
-            _water.Turn((view.Effects!.Deluge.Front - view.Effects.Deluge.Tail) / Deluge.Fall * Effects.Near(view, view.StartedFrom.Middle(CelestialBody.Earth, view.Now.Time)) * 0.3 * Settings.Engines.Part, 1, 1);
+            _wind.Turn(wind * 0.4 * Settings.Wind.Strength, Math.Max(air, 0.1), 0.7 + 0.6 * wind, inside);
+            _water.Turn((view.Effects!.Deluge.Front - view.Effects.Deluge.Tail) / Deluge.Fall * Effects.Near(view, view.StartedFrom.Middle(CelestialBody.Earth, view.Now.Time)) * 0.3 * Settings.Engines.Part, 1, 1, inside);
             foreach (var (rocket, what) in view.News) Bang(what.Kind, (float)Effects.Near(view, rocket) * Settings.Engines.Part);
         }
 

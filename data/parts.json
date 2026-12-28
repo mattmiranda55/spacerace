@@ -64,6 +64,8 @@
       "leg": { "maxDescentSpeed": 8, "reach": 2.2, "unfoldTime": 3,
         "hinge": { "up": 2.58, "in": 0.8, "footOut": 0.6, "footHeight": 0.28, "strutUp": 8.68, "strutAlong": 9.18 } } },
     { "id": "satellite_stack_46", "name": "Stack of 70 satellites", "kind": "satellite", "diameter": 4.6, "length": 7.9, "mass": 8000, "price": 350000, "thrusterTorque": 2000 },
+    { "id": "crew_capsule_46", "name": "Crew capsule", "kind": "satellite", "diameter": 4.6, "length": 9.33, "seats": 4, "mass": 8000, "price": 420000, "thrusterTorque": 6000, "dragCoefficient": 0.36,
+      "shape": [[0, 4.6], [4.2, 4.6], [4.55, 4.47], [5.15, 4.14], [5.75, 3.82], [6.35, 3.51], [6.95, 3.16], [7.55, 2.71], [7.95, 2.33], [8.6, 1.7], [9.1, 0.9], [9.33, 0.2]] },
 
     { "id": "cluster_sl_96", "name": "Heavy sixteen-engine cluster", "kind": "engine", "diameter": 14.34, "length": 6.8, "shape": [[0, 14.34], [3.4, 14.34], [6.8, 14.06]], "mass": 14000, "price": 900000,
       "engine": { "thrust": 8800000, "ratedAt": "seaLevel", "ispSeaLevel": 285, "ispVacuum": 311, "minThrottle": 0.2, "gimbal": 6, "engines": 16, "landingEngines": 6, "mouth": 1.24,

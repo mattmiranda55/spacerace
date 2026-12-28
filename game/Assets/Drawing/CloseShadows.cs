@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace SpaceRace.Walking
+namespace SpaceRace.Drawing
 {
     /// <summary>
     /// Sharpens the shadows near the camera. A flight's are spread out for a rocket that's far away, and a person's shadow gets lost in them.

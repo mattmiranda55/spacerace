@@ -45,6 +45,9 @@ namespace SpaceRace.Flight
         /// <summary>How fast they go to their right and ahead.</summary>
         public (double right, double forward) Going => (Vec3d.Dot(Velocity, Right), Vec3d.Dot(Velocity, Forward));
 
+        /// <summary>Takes them along with the floor they stand on.</summary>
+        public void Carry(Vec3d by) => Feet += by;
+
         /// <param name="right">From -1 to 1.</param>
         /// <param name="forward">From -1 to 1.</param>
         public void Advance(double seconds, double right, double forward, bool run, bool jump)

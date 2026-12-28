@@ -1,0 +1,53 @@
+using SpaceRace.Flight;
+using UnityEngine;
+
+namespace SpaceRace.Drawing
+{
+    /// <summary>The crew capsule on top of a rocket, from art/crew-cabin. The cabin is only drawn for someone who can see into it.</summary>
+    public sealed class CapsuleModel
+    {
+        public const string Part = "crew_capsule_46";
+        /// <summary>The hatch swings out this far, in degrees.</summary>
+        private const float HatchOpens = 93;
+
+        /// <summary>X to the left of someone in a seat, Y up from the cabin's floor and Z toward their heads. The hatch is at -Z.</summary>
+        public readonly Transform Cabin;
+        /// <summary>The player's seat: the left one in the middle, seen from the hatch.</summary>
+        public static readonly Vector3 Seat = new Vector3(-0.36f, 0.74f, 0.24f);
+        /// <summary>Where someone on foot has to stop to see the hatch in front of them.</summary>
+        public static readonly Vector3 Doorstep = new Vector3(0, 1.3f, -2.7f);
+
+        private readonly Transform _hatch;
+        private readonly GameObject[] _inside;
+        private readonly Renderer _panes;
+        private readonly Paints _paints;
+
+        /// <param name="part">The capsule's own part of a rocket's model.</param>
+        public CapsuleModel(Transform part, Paints paints)
+        {
+            _paints = paints;
+            Cabin = part.GetChild(0);
+            _hatch = Child("Hatch");
+            _inside = new[] { Child("Cabin").gameObject, Child("Screens").gameObject };
+            _panes = Child("Panes").GetComponent<Renderer>();
+            Inside(false);
+            Open(0);
+        }
+
+        private Transform Child(string name)
+        {
+            Transform child = Cabin.Find(name);
+            return child != null ? child : throw new MissingReferenceException($"The crew capsule has no {name}.");
+        }
+
+        /// <summary>Whether the cabin shows. From farther away its windows are dark.</summary>
+        public void Inside(bool shows)
+        {
+            foreach (GameObject thing in _inside) thing.SetActive(shows);
+            _panes.sharedMaterial = shows ? _paints.CapsuleWindowClear : _paints.CapsuleWindowDark;
+        }
+
+        /// <param name="open">From 0 for shut to 1.</param>
+        public void Open(float open) => _hatch.localRotation = Quaternion.Euler(0, HatchOpens * open, 0);
+    }
+}

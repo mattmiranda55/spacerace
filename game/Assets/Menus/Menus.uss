@@ -135,6 +135,7 @@
 .overlay-top { position: absolute; left: 0; right: 0; top: 34px; align-items: center; }
 .overlay .overlay-message { padding: 7px 24px 9px 24px; border-radius: 22px; background-color: rgba(8, 48, 58, 0.92); font-size: 21px; }
 .overlay-keys { position: absolute; right: 24px; top: 28px; align-items: flex-end; }
+.overlay-keys-backed { padding: 8px 14px 8px 18px; border-radius: 18px; background-color: rgba(8, 48, 58, 0.8); }
 .overlay-key { flex-direction: row; align-items: center; height: 29px; }
 .overlay .key-act { font-size: 17px; text-shadow: 0 1px 4px rgb(0, 0, 0); }
 .overlay .key-cap { min-width: 26px; height: 23px; margin-left: 9px; padding: 0 7px; border-radius: 5px; background-color: rgba(4, 12, 18, 0.7); font-size: 14px; }

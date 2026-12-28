@@ -21,7 +21,7 @@ namespace SpaceRace.Drawing
         public Camera Lens => _scenery.Lens;
         private readonly bool[] _drawn;
         private readonly int[] _eventsSeen;
-        private bool _padSettled;
+        private bool _padSettled, _counting;
 
         /// <summary>Flame, smoke and camera shake. Null leaves them out, for measuring how steady the rest is.</summary>
         public Effects? Effects;
@@ -51,19 +51,27 @@ namespace SpaceRace.Drawing
         public Placement Now => NowOf(Followed);
         public FlyingModel Rocket => Rockets[Followed];
 
+        /// <summary>A crew is on board, and its arm swings away during the countdown.</summary>
+        protected virtual bool Crewed => false;
+        /// <summary>Whether the camera is inside a rocket.</summary>
+        public bool Inside => Chase.Eyes != null;
+
         /// <param name="counting">The flight waits for a countdown, but water and smoke go on.</param>
-        public void Frame(double seconds, bool counting = false)
+        /// <param name="water">Whether the pad's water is on during it.</param>
+        public void Frame(double seconds, bool counting = false, bool water = true)
         {
+            _counting = counting;
             Advance(counting ? 0 : seconds);
             ReadNews();
 
             Chase.Follow(Now);
-            Effects?.Advance(this, seconds, counting);
+            Effects?.Advance(this, seconds, counting && water);
             Quatd look = Effects == null ? Chase.Attitude : Chase.Attitude * Effects.Shake;
             Lens.transform.SetPositionAndRotation(Vector3.zero, ToUnity.Rotation(look));
 
             for (int i = 0; i < Rockets.Count; i++) DrawRocket(i, seconds);
             Effects?.Draw(Chase.Position, Now.Time);
+            _scenery.Close = Inside;
             _scenery.Follow(Chase.Position);
             if (Pad.Root.gameObject.activeSelf) DrawPad(seconds);
             GroundModel ground = _scenery.Ground;
@@ -78,14 +86,16 @@ namespace SpaceRace.Drawing
             bool raised = StartedFrom == LaunchPad.Raised;
             if (!_padSettled)
             {
-                Pad.Settle(HeldByPad && !raised ? Rockets[0].Height : 0, Rockets[0].Width);
+                Pad.Settle(HeldByPad && !raised ? Rockets[0].Height : 0, Rockets[0].Width, HeldByPad && Crewed);
                 heavy.Settle(HeldByPad && raised);
             }
             else if (!HeldByPad)
             {
                 Pad.Release(seconds);
                 heavy.Release(seconds);
+                if (Crewed) Pad.SwingCrewArm(seconds, true);
             }
+            else if (Crewed) Pad.SwingCrewArm(seconds, _counting);
             _padSettled = true;
             heavy.Swing(Arms);
             if (BackOnPad) heavy.Hold(seconds);
@@ -144,6 +154,8 @@ namespace SpaceRace.Drawing
 
         public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, Scenery scenery)
             : base(scenery, upper, booster) { _clock = clock; }
+
+        protected override bool Crewed => _clock.Mission.Upper.Rocket.Crewed;
 
         protected override bool HeldByPad => _clock.Mission.Upper.State.Phase == FlightPhase.Grounded && !_clock.Mission.Upper.State.EngineOn;
         protected override int Followed => (int)_clock.Mission.Flown;

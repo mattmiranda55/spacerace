@@ -41,7 +41,7 @@ namespace SpaceRace.Flying
         public Flight.Flight Flight => View.Flight;
         public FlightSounds Sounds => _sounds;
         /// <summary>Only launches start it.</summary>
-        public readonly Countdown Countdown = new Countdown();
+        public Countdown Countdown { get; protected set; } = new Countdown();
         /// <summary>Flies from this keyboard instead of whichever was used last. For measuring runs.</summary>
         public Keyboard? OnlyKeyboard;
 
@@ -108,7 +108,7 @@ namespace SpaceRace.Flying
             string when = SecondsIn is double seconds ? FormattableString.Invariant($"{(int)seconds / 60}:{(int)seconds % 60:00} into the flight") : "On the pad";
             var leaving = new List<(string, string, Action)>
             {
-                (Home switch { CareerGame.BaseScene => "Back to base", CareerGame.WorkshopScene => "Back to the VAB", _ => "Back to title" }, LeaveNote, GoHome),
+                (Home switch { CareerGame.BaseScene => "Back to base", CareerGame.WorkshopScene => "Back to the VAB", CareerGame.SiteScene => "Back to the pad", _ => "Back to title" }, LeaveNote, GoHome),
                 ("Quit", LeaveNote, () => { PackUp(); Application.Quit(); }),
             };
             Overlay.Visible = false;
@@ -183,7 +183,7 @@ namespace SpaceRace.Flying
             _effects.ShakeStrength = Settings.Shake.Strength;
             Look(Mouse.current);
             Steer(keys);
-            View.Frame(Time.deltaTime * Pace, Countdown.Running);
+            View.Frame(Time.deltaTime * Pace, Countdown.Running, Countdown.Left <= Countdown.Final);
             _sounds.Follow(View);
             DrawOverlay();
         }
@@ -196,7 +196,7 @@ namespace SpaceRace.Flying
             if (keys.Pressed(Act.Leave)) GoHome();
         }
 
-        private void Look(Mouse mouse)
+        protected virtual void Look(Mouse mouse)
         {
             ChaseCamera chase = View.Chase;
             Vector2 looked = MouseLook.Read(mouse);

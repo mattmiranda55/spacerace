@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
@@ -8,7 +9,7 @@ using UnityEngine;
 namespace SpaceRace.Walking
 {
     /// <summary>
-    /// The launch site to walk around on, with a rocket on each pad. Time stands still for the planet, so nothing on the site moves.
+    /// The launch site to walk around on, with a rocket on each pad, and a crew capsule on the first one. Time stands still for the planet, so only the truck and the crew's lift move.
     /// Places on it are X east, Y up and Z north of the first pad's middle.
     /// </summary>
     public sealed class Site
@@ -21,6 +22,13 @@ namespace SpaceRace.Walking
 
         public readonly SiteSolids Solids;
         public readonly TruckModel Truck;
+        /// <summary>The way up to the capsule on the first pad's rocket.</summary>
+        public CrewTower Tower => _scenery.Pad.Crew;
+        public readonly CapsuleModel Capsule;
+        /// <summary>Where the capsule's cabin is on the site.</summary>
+        public readonly Matrix4x4 Cabin;
+        /// <summary>The lift and its doors, and what's solid about each.</summary>
+        private readonly (Transform drawn, Transform solid)[] _moving;
 
         public Site(Scenery scenery, Paints paints)
         {
@@ -28,13 +36,15 @@ namespace SpaceRace.Walking
             _pad = scenery.Pad.At(0);
             _turn = ToUnity.Rotation(_pad.Attitude);
 
-            Rocket small = CareerGame.Parts.Build(RocketPlan.Stock);
+            Rocket small = CareerGame.Parts.Build(RocketPlan.Crew);
             var smallModel = new RocketModel(small, paints);
             Placement smallAt = Stand(smallModel, new Flight.Flight(small, CelestialBody.Earth, LaunchPad.Trench.Site));
             var large = new BuiltRocket(SavedRockets.OpenStock(RocketPlan.Heavy));
             FlyingModel largeModel = BuiltModel.Of(large, new PartShelf(paints), paints)[0];
             Placement largeAt = Stand(largeModel, new BuiltFlight(large, CelestialBody.Earth, LaunchPad.Raised.Site));
-            scenery.Pad.Settle(smallModel.Height, smallModel.Width);
+            scenery.Pad.Settle(smallModel.Height, smallModel.Width, crewed: true);
+            Capsule = smallModel.Capsule!;
+            Capsule.Open(1);
             scenery.HeavyPad.Settle(true);
 
             Truck = scenery.Truck;
@@ -42,7 +52,29 @@ namespace SpaceRace.Walking
             scenery.Pad.Grass.Under = Truck.Root;
             _still = new[] { (scenery.Pad.Root, _pad), (scenery.HeavyPad.Root, scenery.HeavyPad.At(0)), (smallModel.Root, smallAt), (largeModel.Root, largeAt) };
             Solids = new SiteSolids(GroundModel.HeightAt, PadModel.Covers);
-            foreach (var (thing, at) in _still) Solids.Add(thing, OnSite(at));
+            CrewTowerModel tower = scenery.Pad.CrewTower;
+            foreach (var (thing, at) in _still) Solids.Add(thing, OnSite(at), tower.Root);
+            foreach (Transform piece in tower.Still) Solids.AddOne(piece, OnPad(piece));
+            _moving = tower.Moving.Select(piece => (piece, Solids.AddOne(piece, OnPad(piece)))).ToArray();
+            Cabin = OnSite(smallAt) * smallModel.Root.worldToLocalMatrix * Capsule.Cabin.localToWorldMatrix;
+            // The way in is through the hatch, but not on foot.
+            Solids.Block(Cabin * Matrix4x4.Translate(CapsuleModel.Doorstep), new Vector3(1.6f, 2.6f, 0.1f));
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Where a piece of the first pad is on the site.</summary>
+        private Matrix4x4 OnPad(Transform piece) => _scenery.Pad.Root.worldToLocalMatrix * piece.localToWorldMatrix;
+
+        /// <summary>Shows the crew tower as it is now, and makes it solid there.</summary>
+        public void MoveTower()
+        {
+            _scenery.Pad.CrewTower.Show(Tower);
+            foreach (var (drawn, solid) in _moving)
+            {
+                Matrix4x4 at = OnPad(drawn);
+                solid.SetPositionAndRotation(at.GetPosition(), at.rotation);
+            }
+            Physics.SyncTransforms();
         }
 
         private static Placement Stand(FlyingModel model, Flight.Flight flight)

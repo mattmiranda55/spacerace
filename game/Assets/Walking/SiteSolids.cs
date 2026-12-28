@@ -17,9 +17,9 @@ namespace SpaceRace.Walking
         /// <summary>These bend out of the way.</summary>
         private static readonly string[] Soft = { "Needles" };
         private static readonly string[] Sandy = { "Dune", "Sand", "Grass", "Gravel" };
-        private static readonly string[] Stony = { "Concrete", "Pale concrete", "Scorched", "Tarmac", "Brick", "White paint", "Navy letters", "Pad concrete", "Pad navy", "Pad white", "Pad red" };
-        /// <summary>Flames and water are drawn with other shaders.</summary>
-        private const string Hard = "Space Race/Surface";
+        private static readonly string[] Stony = { "Concrete", "Pale concrete", "Scorched", "Tarmac", "Brick", "White paint", "Navy letters", "Pad concrete", "Pad navy", "Pad white", "Pad red", "Crew concrete", "Crew floor", "Crew floor lit" };
+        /// <summary>Flames and water are drawn with other shaders. The second one is glass.</summary>
+        private static readonly string[] Hard = { "Space Race/Surface", "Space Race/Visor" };
 
         /// <summary>The sea starts here, in meters east.</summary>
         private const double Shore = 219;
@@ -52,15 +52,31 @@ namespace SpaceRace.Walking
 
         /// <summary>Makes everything that's showing under a drawn thing solid.</summary>
         /// <param name="place">Where the thing stands on the site.</param>
-        public void Add(Transform drawn, Matrix4x4 place)
+        /// <param name="but">What to leave out, with everything under it.</param>
+        public void Add(Transform drawn, Matrix4x4 place, Transform? but = null)
         {
             foreach (MeshFilter filter in drawn.GetComponentsInChildren<MeshFilter>())
             {
+                // The lighter model of something that's here already.
+                if (filter.name.EndsWith("_LOD1") || but != null && filter.transform.IsChildOf(but)) continue;
                 if (!filter.TryGetComponent(out MeshRenderer renderer) || !renderer.enabled || filter.sharedMesh == null) continue;
                 Material[] materials = renderer.sharedMaterials;
-                if (materials.Any(material => material.shader.name != Hard) || materials.All(IsSoft)) continue;
+                if (materials.Any(material => !Hard.Contains(material.shader.name)) || materials.All(IsSoft)) continue;
                 Add(Hardened(filter.sharedMesh, materials), filter.name, place * drawn.worldToLocalMatrix * filter.transform.localToWorldMatrix);
             }
+        }
+
+        /// <summary>Makes one drawn mesh solid that will move.</summary>
+        /// <returns>What to move.</returns>
+        public Transform AddOne(Transform drawn, Matrix4x4 at) => Add(Hardened(drawn.GetComponent<MeshFilter>().sharedMesh, drawn.GetComponent<MeshRenderer>().sharedMaterials), drawn.name, at);
+
+        /// <summary>A wall nobody sees.</summary>
+        public void Block(Matrix4x4 at, Vector3 size)
+        {
+            var wall = new GameObject("Wall");
+            SceneManager.MoveGameObjectToScene(wall, _scene);
+            wall.transform.SetPositionAndRotation(at.GetPosition(), at.rotation);
+            wall.AddComponent<BoxCollider>().size = size;
         }
 
         /// <summary>Something to measure with. Unity only says how deep two shapes are in each other if both are in the same scene, so it's kept far below everything.</summary>
@@ -74,13 +90,14 @@ namespace SpaceRace.Walking
 
         private static bool IsSoft(Material material) => Soft.Contains(material.name);
 
-        private void Add(Mesh mesh, string name, Matrix4x4 at)
+        private Transform Add(Mesh mesh, string name, Matrix4x4 at)
         {
             var solid = new GameObject(name);
             SceneManager.MoveGameObjectToScene(solid, _scene);
             solid.transform.SetPositionAndRotation(at.GetPosition(), at.rotation);
             solid.transform.localScale = at.lossyScale;
             solid.AddComponent<MeshCollider>().sharedMesh = mesh;
+            return solid.transform;
         }
 
         /// <summary>The parts of a mesh that don't bend out of the way.</summary>
@@ -137,7 +154,7 @@ namespace SpaceRace.Walking
 
         private Footing Under(RaycastHit hit)
         {
-            // Only the truck isn't a mesh.
+            // Only the truck and walls nobody sees aren't meshes.
             Footing footing = Footing.Metal;
             if (!(hit.collider is MeshCollider ground)) return footing;
             foreach (var (from, of) in _footings[ground.sharedMesh])

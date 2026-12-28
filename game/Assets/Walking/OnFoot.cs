@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 
 namespace SpaceRace.Walking
 {
-    /// <summary>Walking around the launch site in the launch suit, seen through the astronaut's eyes. The kei truck is there to drive.</summary>
+    /// <summary>Walking around the launch site in the launch suit, seen through the astronaut's eyes. The kei truck is there to drive, and the crew tower goes up to a capsule to fly.</summary>
     public sealed class OnFoot : MonoBehaviour
     {
         public const string Scene = "On foot";
@@ -34,6 +34,7 @@ namespace SpaceRace.Walking
         public Walker Walker { get; private set; } = null!;
         public Stride Stride { get; private set; } = null!;
         public Driving Driving { get; private set; } = null!;
+        public Boarding Boarding { get; private set; } = null!;
         /// <summary>How far up they look, in radians.</summary>
         public double Pitch;
         /// <summary>For measuring runs: where to watch the astronaut from instead, seen from their feet.</summary>
@@ -49,6 +50,7 @@ namespace SpaceRace.Walking
             _body.Model.Visor(1);
             _sounds = _lens.gameObject.AddComponent<Footsteps>();
             Driving = new Driving(_site, _body, _lens.gameObject.AddComponent<TruckSounds>());
+            Boarding = new Boarding(_site, _body, _lens.gameObject.AddComponent<TowerSounds>());
             _hint = new KeyHint();
             Put(FirstSpot, Math.Atan2(-FirstSpot.X, -FirstSpot.Z));
             MouseLook.Hold();
@@ -95,13 +97,34 @@ namespace SpaceRace.Walking
             }
             if (keys.Pressed(Act.Sound)) Settings.Sound.On = !Settings.Sound.On;
             Vector2 looked = MouseLook.Read(Mouse.current);
-            bool walks = !Driving.Busy, near = walks && Driving.InReach(Walker);
-            _hint.Show(near ? Act.Engines : (Act?)null);
+            Boarding.Advance(Time.deltaTime, Walker);
+            if (Boarding.Busy)
+            {
+                Climb(looked);
+                return;
+            }
+            bool walks = !Driving.Busy, near = walks && Driving.InReach(Walker), rides = walks && !near && Boarding.InReach(Walker);
+            _hint.Show(near || rides ? Act.Engines : (Act?)null);
+            if (rides && keys.Pressed(Act.Engines)) Boarding.Use(Walker);
             if (near && keys.Pressed(Act.Engines)) Driving.GetIn(Walker);
             else if (Driving.Advance(Time.deltaTime, keys, looked) is var (feet, turn)) Put(feet, turn);
             if (walks) Walk(keys, looked);
             else _sounds.Blow(Driving.Truck.Place.Y);
             Draw();
+        }
+
+        /// <summary>Into the capsule, and off to the launch.</summary>
+        private void Climb(Vector2 looked)
+        {
+            _hint.Show(null);
+            Boarding.Climb(Time.deltaTime, looked);
+            _sounds.Blow(0);
+            Draw();
+            if (!Boarding.Ready) return;
+            LaunchFlight.Design = RocketPlan.Crew;
+            LaunchFlight.Aboard = true;
+            CareerGame.Home = Scene;
+            LoadingScreen.Go(LaunchFlight.Scene);
         }
 
         private void Walk(Keyboard keys, Vector2 looked)
@@ -132,7 +155,7 @@ namespace SpaceRace.Walking
                 Drive();
                 return;
             }
-            _body.Show(Stride, (float)aside, (float)Pitch);
+            if (!Boarding.Busy) _body.Show(Stride, (float)aside, (float)Pitch);
 
             Vec3d feet = Walker.Feet + Vec3d.UnitY * Walker.Smoothing;
             Quaternion hips = Quaternion.Euler(0, (float)(Stride.Facing / Constants.Degree), 0);
@@ -149,9 +172,10 @@ namespace SpaceRace.Walking
                 Vector3 eyes = hips * _body.Neck + Quaternion.Euler(0, (float)(Walker.Turn / Constants.Degree), 0) * AstronautMover.EyesFromNeck((float)Pitch);
                 camera = feet + new Vec3d(eyes.x, eyes.y, eyes.z);
             }
+            if (Boarding.Busy) (camera, look) = Boarding.Eyes((camera, look));
             _site.Show(camera, look, feet);
             Driving.Draw(_site, camera);
-            _body.Model.Root.SetPositionAndRotation(_site.Drawn(feet, camera), _site.Turned(hips));
+            if (!Boarding.Busy) _body.Model.Root.SetPositionAndRotation(_site.Drawn(feet, camera), _site.Turned(hips));
         }
 
         private void Drive()

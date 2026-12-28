@@ -134,6 +134,7 @@ namespace SpaceRace.Base
 
         private void Update()
         {
+            _stand.Aim();
             if (_forecast.JustFinished()) ShowForecast();
         }
 

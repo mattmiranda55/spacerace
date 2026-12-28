@@ -5,11 +5,16 @@ namespace SpaceRace.Flight
     /// <summary>The last seconds before the engines light. The flight waits for it, so a launch goes the same with or without one.</summary>
     public sealed class Countdown
     {
-        public const double Length = 3;
+        /// <summary>The last of it, when the water comes on.</summary>
+        public const double Final = 3;
 
+        /// <summary>How long the whole of it is.</summary>
+        public readonly double Length;
         /// <summary>Seconds to go.</summary>
-        public double Left { get; private set; } = Length;
+        public double Left { get; private set; }
         public bool Running { get; private set; }
+
+        public Countdown(double length = Final) { Left = Length = length; }
 
         public void Start()
         {

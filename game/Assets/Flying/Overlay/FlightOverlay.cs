@@ -12,7 +12,7 @@ namespace SpaceRace.Flying
         public static readonly Color Cream = new Color32(247, 246, 239, 255), Faint = new Color32(247, 246, 239, 72), Dark = new Color32(17, 30, 38, 255);
 
         private readonly VisualElement _root;
-        private readonly VisualElement _keys = Widgets.Box("overlay-keys");
+        private readonly VisualElement _keys = Widgets.Box("overlay-keys"), _darker = Widgets.Box("overlay-shade");
         private readonly Label _message = Widgets.Text("", "overlay-message");
         private string _keysShown = "";
 
@@ -27,9 +27,10 @@ namespace SpaceRace.Flying
             _root = MenuLook.NewScreen("Flight overlay", -10).rootVisualElement;
             _root.pickingMode = PickingMode.Ignore;
             VisualElement shade = Widgets.Box("overlay-shade"), top = Widgets.Box("overlay-top", _message);
-            shade.style.backgroundImage = Shade();
-            VisualElement page = Widgets.Box("overlay", shade, Left, Right, Path, Timeline, _keys, top);
-            foreach (VisualElement box in new[] { page, shade, top, _keys }) box.pickingMode = PickingMode.Ignore;
+            shade.style.backgroundImage = _darker.style.backgroundImage = Shade();
+            Busy = false;
+            VisualElement page = Widgets.Box("overlay", _darker, shade, Left, Right, Path, Timeline, _keys, top);
+            foreach (VisualElement box in new[] { page, shade, _darker, top, _keys }) box.pickingMode = PickingMode.Ignore;
             _root.Add(page);
             Right.Hide();
             Path.style.display = DisplayStyle.None;
@@ -38,6 +39,16 @@ namespace SpaceRace.Flying
         }
 
         public bool Visible { set => _root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
+
+        /// <summary>For a view that this is hard to read over, like the capsule's buttons and white walls.</summary>
+        public bool Busy
+        {
+            set
+            {
+                _darker.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+                _keys.EnableInClassList("overlay-keys-backed", value);
+            }
+        }
 
         /// <summary>One or more lines at the top, or "" for none.</summary>
         public void Message(string message)
@@ -53,6 +64,7 @@ namespace SpaceRace.Flying
             if (all == _keysShown) return;
             _keysShown = all;
             _keys.Clear();
+            _keys.style.display = all == "" ? DisplayStyle.None : DisplayStyle.Flex;
             if (all == "") return;
             foreach (var (key, act) in keys)
             {

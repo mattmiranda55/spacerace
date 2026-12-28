@@ -12,6 +12,8 @@ namespace SpaceRace.Drawing
         public double Focus;
         /// <summary>Bolted to the rocket and turning with it. Otherwise it stays upright over the ground.</summary>
         public bool Bolted;
+        /// <summary>Someone's eyes inside the rocket: where they are on it, and how they're turned. They take the place of all of the above.</summary>
+        public (Vec3d at, Quatd turn)? Eyes;
 
         public Vec3d Position { get; private set; }
         /// <summary>X is right, Y is up, and it looks along -Z.</summary>
@@ -19,6 +21,12 @@ namespace SpaceRace.Drawing
 
         public void Follow(Placement rocket)
         {
+            if (Eyes is var (at, turn))
+            {
+                Attitude = (rocket.Attitude * turn).Normalized;
+                Position = rocket.PointAt(at);
+                return;
+            }
             Vec3d focus = rocket.PointAt(new Vec3d(0, Focus, 0));
             Quatd frame = Bolted ? rocket.Attitude : CelestialBody.Upright(focus);
             Attitude = (frame * Quatd.FromAxisAngle(Vec3d.UnitY, Yaw) * Quatd.FromAxisAngle(Vec3d.UnitX, -Pitch)).Normalized;

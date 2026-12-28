@@ -97,6 +97,31 @@ namespace SpaceRace.Flying
                 + tin.Pass(Next(random)) * 0.8 * Swell(t - 0.035, 0.002, 0.02);
         });
 
+        /// <summary>A lift's motor and the cables it pulls.</summary>
+        public static AudioClip Hum() => Loop("Hum", 4, random =>
+        {
+            var rush = new Band(120, 700);
+            return () => rush.Pass(Next(random)) * 0.8;
+        }, t => 0.3 * Math.Sin(2 * Math.PI * 100 * t) + 0.2 * Math.Sin(2 * Math.PI * 150 * t + 1) + 0.09 * Math.Sin(2 * Math.PI * 300 * t + 2) + 0.05 * Math.Sin(2 * Math.PI * 450 * t));
+
+        /// <summary>A lift's doors rolling on their rails until they meet.</summary>
+        public static AudioClip Slide() => Once("Slide", 1.6, random =>
+        {
+            var roll = new Band(180, 900);
+            var hiss = new Band(1_500, 4_000);
+            return t =>
+            {
+                double white = Next(random), moves = Math.Min(t / 0.15, 1) * Math.Clamp((1.42 - t) / 0.2, 0, 1);
+                return (roll.Pass(white) * 1.2 + hiss.Pass(white) * 0.25) * moves + (t > 1.36 ? 0.5 * Ring(t - 1.36, 140, 0.05) : 0);
+            };
+        });
+
+        /// <summary>Two soft notes when the lift is there.</summary>
+        public static AudioClip Chime() => Once("Chime", 1.8, random => t => Bell(t, 880) + (t > 0.32 ? Bell(t - 0.32, 698.5) : 0));
+
+        private static double Bell(double t, double pitch) =>
+            Math.Min(t / 0.004, 1) * (Ring(t, pitch, 0.4) + 0.3 * Ring(t, pitch * 2.76, 0.12) + 0.12 * Ring(t, pitch * 5.4, 0.05));
+
         /// <summary>Engines catching.</summary>
         public static AudioClip Whoosh() => Once("Whoosh", 1.2, random =>
         {

@@ -17,6 +17,10 @@ Shader "Space Race/Surface"
         [NoScaleOffset] _Noise ("Noise", 3D) = "" {}
         _Shaded ("How much the vertex color's green shuts out the sky", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+        _Holes ("Rows of holes: meters between two, and how wide half of one is", Vector) = (0, 0, 0, 0)
+        // Indoors: the light of the lamps, worked out in Blender. On a screen: its picture.
+        [NoScaleOffset] _Lamps ("Lamplight, or a screen's picture", 2D) = "black" {}
+        _LampPower ("How bright that is", Float) = 1
 
         [Toggle(_DUNE)] _Dune ("Sand, scrub and wet sand by vertex color", Float) = 0
         _ScrubA ("Scrub A", Color) = (1, 1, 1, 1)
@@ -34,14 +38,16 @@ Shader "Space Race/Surface"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ColorB, _Glow, _ScrubA, _ScrubB, _WetA, _WetB, _Blown;
-            float4 _Lumps, _Mix, _Stone;
+            float4 _Lumps, _Mix, _Stone, _Holes;
             half _Rough, _Metal, _Streak, _Shaded;
-            float _Bump, _Cull, _Dune;
+            float _Bump, _Cull, _Dune, _LampPower;
         CBUFFER_END
         TEXTURE3D(_Noise);
         SAMPLER(sampler_Noise);
+        TEXTURE2D(_Lamps);
+        SAMPLER(sampler_Lamps);
 
-        struct Corner { float3 place : POSITION; float3 normal : NORMAL; half4 color : COLOR; };
+        struct Corner { float3 place : POSITION; float3 normal : NORMAL; half4 color : COLOR; float2 lit : TEXCOORD0; };
         struct Point
         {
             float4 clip : SV_POSITION;
@@ -49,6 +55,7 @@ Shader "Space Race/Surface"
             float3 normal : TEXCOORD1;
             half4 color : TEXCOORD2;
             float3 own : TEXCOORD3; // Where it is on the model, in meters
+            float2 lit : TEXCOORD4;
         };
 
         Point Place(Corner corner)
@@ -59,6 +66,7 @@ Shader "Space Race/Surface"
             p.normal = TransformObjectToWorldNormal(corner.normal);
             p.color = corner.color;
             p.own = corner.place;
+            p.lit = corner.lit;
             return p;
         }
 
@@ -78,6 +86,7 @@ Shader "Space Race/Surface"
             #pragma vertex Place
             #pragma fragment Paint
             #pragma shader_feature_local_fragment _DUNE
+            #pragma shader_feature_local_fragment _ _LAMPS _SCREEN
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
@@ -94,6 +103,16 @@ Shader "Space Race/Surface"
                 float broad = SAMPLE_TEXTURE3D(_Noise, sampler_Noise, at / 8).r;
                 float fine = SAMPLE_TEXTURE3D(_Noise, sampler_Noise, float3(at.x * 0.8 - at.z * 0.6, at.y, at.x * 0.6 + at.z * 0.8) * 0.7).r;
                 return broad + (fine - 0.5) * 0.35;
+            }
+
+            // Fades to an even gray where the holes get smaller than a pixel.
+            half Holed(float3 at, float3 normal)
+            {
+                float3 side = abs(normal);
+                float2 flat_ = (side.y > side.x && side.y > side.z ? at.xz : side.x > side.z ? at.zy : at.xy) / _Holes.x;
+                float far = length(fwidth(flat_)), radius = _Holes.y / _Holes.x;
+                float hole = 1 - smoothstep(radius - far * 0.5, radius + far * 0.5, length(frac(flat_) - 0.5));
+                return lerp(hole, 3.1416 * radius * radius, saturate(far * 1.6 - 0.4));
             }
 
             half4 Paint(Point p, bool front : SV_IsFrontFace) : SV_Target
@@ -120,10 +139,20 @@ Shader "Space Race/Surface"
                     color *= lerp(1, half3(0.3, 0.26, 0.22), dirt);
                     rough = lerp(rough, 0.8, dirt);
                 }
+                if (_Holes.x > 0) color *= 1 - 0.93 * Holed(p.own, p.normal);
                 float3 normal = Facing(p.normal, front);
                 if (_Bump > 0) normal = normalize(Bumped(normal, p.world, height) + TransformObjectToWorldDir(tilt, false));
 
-                return Lit(p.clip, p.world, normal, color, _Metal, rough, 1 - _Shaded * p.color.g, _Glow.rgb);
+                half3 glow = _Glow.rgb;
+                #if _LAMPS
+                    // The lamps are all around, so metal and the shine at a grazing angle just get their color back.
+                    half3 lamps = SAMPLE_TEXTURE2D(_Lamps, sampler_Lamps, p.lit).rgb * _LampPower;
+                    half graze = pow(1 - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(p.world))), 5) * (1 - rough) * 0.6;
+                    glow += lamps * (color + graze);
+                #elif _SCREEN
+                    glow += SAMPLE_TEXTURE2D(_Lamps, sampler_Lamps, p.lit).rgb * _LampPower;
+                #endif
+                return Lit(p.clip, p.world, normal, color, _Metal, rough, 1 - _Shaded * p.color.g, glow);
             }
             ENDHLSL
         }

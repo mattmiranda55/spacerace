@@ -28,6 +28,10 @@ MonoBehaviour:
   Truck: {fileID: 8407549422142016948, guid: fc34e2bbcfb3d488590eba0703560598, type: 3}
   BeaconLit: {fileID: 2100000, guid: 12a5a416ff79a489fa14da5ee50f1903, type: 2}
   BrakesLit: {fileID: 2100000, guid: f18b3dedb4a91473aae46ae35afe0185, type: 2}
+  CrewTower: {fileID: 7599064334747129551, guid: 6081772fd29cc4df0a20517a8b88191e, type: 3}
+  Capsule: {fileID: 8969181011292120999, guid: 3e20346e444524e1fb4287ebe082a96b, type: 3}
+  CapsuleWindowDark: {fileID: 2100000, guid: bcef73e51652e457ea2e5e27ebd0ae59, type: 2}
+  CapsuleWindowClear: {fileID: 2100000, guid: c21256c5c503244afbcc8ab6be4f88cd, type: 2}
   LaunchSuit:
     Model: {fileID: 7051942286495844761, guid: b9c73248cee904f039655f1e5d1e23ec, type: 3}
     Poses:
@@ -47,6 +51,7 @@ MonoBehaviour:
     - {fileID: -7820832964463187624, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: -429861982492901938, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: -8254761505284740914, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: 6344518283310058806, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
   SpacewalkSuit:
     Model: {fileID: 753447348701645627, guid: a1c4c025d2dae4ba8b6cb91f6cb89d8d, type: 3}
     Poses:

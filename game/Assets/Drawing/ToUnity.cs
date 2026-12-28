@@ -19,6 +19,8 @@ namespace SpaceRace.Drawing
 
         public static Vec3d Back(Vector3 v) => new Vec3d(v.x, v.y, -v.z);
 
+        public static Quatd Back(Quaternion q) => new Quatd(q.w, -q.x, -q.y, q.z);
+
         public static Quaternion Rotation(Quatd q) => new Quaternion((float)-q.X, (float)-q.Y, (float)q.Z, (float)q.W);
     }
 }

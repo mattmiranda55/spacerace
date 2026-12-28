@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.22`, with a kei truck to drive around the launch site in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** the crew capsule in the game, once Matt likes the crew tower's look in Blender of the lift and walkway. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.23`, with a crew tower to go up and a crew capsule to fly in first person, timed on an M5 MacBook Air (2026-12-27). **Next:** Matt tries the way up and the flight. Then an exhaust stream for each engine, with mach diamonds, which Matt asked for. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door and flight home, parachutes, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -70,28 +70,28 @@ Explore on the title puts the player on the road by the first pad, in the launch
 - Sand, dead grass, tarmac and concrete get their fine detail in `Grain.hlsl`, up to 70 m away. The sea's waves, foam and wet sand are in `Shore.hlsl`. The waves are painted on: the water itself is flat.
 - Unity can draw the game without a window, with `-batchmode` and a camera that draws into a picture. That's how the ground was checked while the screen was locked, because macOS gives a locked screen no frames. It can't time anything.
 - The red tower can't be climbed. Its stairs start 20 m up.
-- The camera sees twice as far as the horizon plus 20 km, here and in flights. When it always saw 2,000 km, Unity got the shadows wrong: on foot nearby things had none, and in flights they were spread out and smeared. Seeing only just past the horizon is too little, because the sky then covers the planet's edge.
+- The camera sees twice as far as the horizon plus 20 km, here and in flights. When it always saw 2,000 km, Unity got the shadows wrong: on foot nearby things had none, and in flights they were spread out and smeared. Seeing only just past the horizon is too little, because the sky then covers the planet's edge. Unity looks for things to draw and for shadows only 20 to 100 km away, though, because at some heights rounding made it leave out every shadow. The planet is always drawn.
 - Not checked by a person: how the mouse and the speeds feel, and the footstep sounds.
 - `-walk -measure` walks, runs, jumps, climbs the stairs and tries the walls, in about 70 s.
 
-## Crew capsule
+## Crew launch
 
-Matt approved the look, inside and out, on 2026-12-24. It exists in Blender only, in `art/crew-cabin/`. Run `build.py` from Blender to make it.
+Explore starts beside a rocket with a crew capsule on the first pad. Matt approved the look of the capsule on 2026-12-24 and the tower on 2026-12-27, both from pictures. Matt hasn't tried any of it in the game yet.
 
-- The crew is the astronaut from `art/astronaut/`, in the launch suit.
-- The seats were refitted around a 1.78 m astronaut. Run `fit.py` after `build.py` to check the fit: it lists every place where the crew, seats, screens or walls cross.
-- The outer seats can't reach the screens while strapped in. The middle two can reach their own screen, the middle one and the abort handle.
-- It's about 4.6 m across and 9.3 m tall with its trunk. The 4.6 m parts are in the game now, so it has something to ride on.
-- It hasn't been cut down for the game. No triangle count or frame time yet.
+- **The way up:** walk into the lift at the foot of the red tower and press E. It takes 17 s to go 60 m. Cross the walkway to the hatch and press E again to climb into a seat. The hatch shuts and the launch loads. E beside the shaft calls the lift.
+- **The flight** is a normal launch, seen from the seat. The mouse looks around, and V switches between inside and outside. Leaving goes back to the pad. It's also in Practice, under Whole launch, and starts outside there.
+- **The arm swings away during the countdown,** which takes 14.5 s for a crew instead of 3. The hood folds back first. Stopping the countdown brings the arm back. With any other rocket on the pad the arm is already out of the way.
+- **The rocket** is the medium launcher with the capsule in place of the satellite. It has grid fins, because there are no jaws. Its booster lands within 7 m in the tests. The capsule's weight and price are guesses.
+- **Missing:** the capsule can't come home, so the flight ends in orbit. The other three seats are empty. The screens show painted pictures, not the real flight, and the stick and buttons do nothing. Climbing in is a glide, without an animation. The masks, telephone and board in the round room are only there to look at.
+- `src/SpaceRace.Flight/World/CrewTower.cs` and `Walking/Lift.cs` hold the arm's and lift's movements, with tests.
+- `art/crew-tower/build.py` and `art/crew-cabin/build.py` make them in Blender. `export.py` beside each makes the version for the game and bakes the lamps' light, on the Mac mini: `art/on-mini.sh art/crew-tower/export.py`. Then pick Space Race > Build art in Unity.
+- `-crew -measure` rides up and takes a seat. `-crewflight -measure` launches in the seat, up to 30 km in about a minute, or to orbit with `-orbit`.
 
-## Crew tower
+The models:
 
-- **Blender only, look not approved yet.** `art/crew-tower/build.py` makes the way up to the capsule, from Matt's pictures of a crew walkway: a lift, a landing, a hall with four windows on each side, and a round room at the capsule's hatch.
-- **Our own shape:** a cream car with an orange and navy stripe on a red girder, a round room with an orange saucer roof, and a tower that's a taller version of today's, saucer and brass mast included. No real marks.
-- **Sizes:** the walkway's floor is 59 m above the pad and 22 cm below the hatch's sill. The hall is 8.4 m long, 1.96 m wide and 2.3 m high. The lift is 1.9 m square inside. The tower is 71 m of steel, about 86 m with its mast.
-- **The room** has benches, a board with masks, extinguishers and a telephone, and a blank board with our planet where crews sign.
-- **Made to move later:** the arm hangs on a hinge at the tower's corner to swing away before launch, and the lift has sliding doors and a dial with a hand. Nothing moves yet.
-- The rocket in its pictures is a plain stand-in. `art/crew-tower/people.py` saves the two astronauts that show the scale.
+- **The tower:** a cream car with an orange and navy stripe on a red girder, a round room with an orange saucer roof, and a taller version of the pad's older tower. The walkway's floor is 59.6 m above the pad. The hall is 8.4 m long, 1.96 m wide and 2.3 m high, and the lift 1.9 m square inside. No real marks.
+- **The capsule:** 4.6 m across and 9.3 m tall with its trunk. The seats fit a 1.78 m astronaut, and `fit.py` lists every place where the crew, seats, screens or walls cross. Strapped in, only the middle two reach the screens and the abort handle.
+- `art/crew-tower/people.py` saves the two astronauts that show the scale in the Blender pictures.
 
 ## Astronaut
 
@@ -142,6 +142,7 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 - **Mid-size:** look approved. 4.6 m wide, about 69 m tall with the satellite nose and 64 m with the capsule. The nose is 5.9 m wide and stays on the booster, so the booster lands heavier and taller than one that drops its fairing. It's in the game, see below.
 - **Small:** look approved. 1.6 m wide like the parts in the game now, about 26 m tall. Landing legs stay a part you add in the VAB.
 - **Large:** look approved. The heavy lifter is about 98 m tall, with sixteen engines and a 9.6 m wide ship. On 2026-12-27 Matt picked wings and nose fins for the ship, to fall belly first, and asked for sixteen engines, two catch pins, two windows and steering jets sunk into the skin. Matt wants to keep the sixteen, and wants the ship's wings, the catch pins and two of the booster's fins in line from above, so they all sit at 0 and 180 degrees. A hot staging ring, an open lattice over a blast shield, joins the two, because Matt wants the ship to light its engines before it lets go. The game can hot stage since `0.6.0-alpha.13`, but its ring came in the small size until `0.6.0-alpha.15` put this rocket in the game. The tower's fuel arm moved to its other side, where it swings clear of the wings. `large/pictures.py` renders the rocket by itself, and `large/open.py` saves it as a Blender file. It has no legs: the tower catches the booster by two pins near its top, and four brake panels open on the way down. The game has no catching yet.
+- **Large crew capsule: still needed.** The large rocket has no crew capsule yet, neither the model nor the way in at the raised pad. Matt asked on 2026-12-27 to keep it on the list, after the mach diamonds.
 - **Catch tower:** look approved. `art/tower/build.py` makes the red gantry and the raised pad, and needs the large rocket built first. A catch goes in this order: arms open, brake panels fold, arms close, the booster settles on its pins, the carriage lowers it. The arms can't stack the ship yet, because it has no pins to lift by. `art/tower/ideas/build.py` holds the three rough versions.
 - **Mockups:** `ideas/build.py` holds the four rough shapes Matt chose from.
 - The mid-size rocket and the heavy lifter have been cut down for the game.
@@ -356,6 +357,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - `0.6.0-alpha.17` was timed on the MacBook Air at 60 Hz, on battery: the catch (`-catch`, new, about 3 minutes), the heavy lifter, the medium launcher from the VAB, staging, the VAB, its flights, landing a VAB booster, the hopper, the booster scene and the whole launch from Practice. The slowest 1% was 16.7 ms everywhere. The hopper and the VAB had 2 slow frames each, up to 70 ms. A second try at those two ran far too slowly to finish, for a reason nobody has found, and was stopped. The menus run passed, and the career loop wasn't run again.
 - `0.6.0-alpha.18` was timed on the MacBook Air at 60 Hz, on battery, with `-walk`: no slow frames while running or looking round, and the graphics chip took 12.9 and 11.4 ms. That run was still numbered `0.6.0-alpha.17`, and only the number changed after it. The hopper had no slow frames either. The launches, the VAB, the menus and the career loop weren't run again.
 - `0.6.0-alpha.19` was timed on the MacBook Air at 60 Hz, on battery: walking, the hopper, the booster scene, the whole launch from Practice and the heavy lifter. The only slow frame was one of 34 ms as the heavy lifter lifted off. The graphics chip takes about as long as before. The menus run and the pictures of the raised pad passed too. The VAB ran on a build that differed only in how far the camera sees, with no slow frames. VAB flights, staging, the catch, the medium launcher and the career loop weren't run again.
+- `0.6.0-alpha.23` was timed on the MacBook Air at 60 Hz: the way up the crew tower, the crew launch to orbit, walking, driving, the whole launch from Practice, the heavy lifter, the booster scene, the hopper and the VAB. All ran at 60 fps, and the graphics chip took at most 13.6 ms. Four runs had 1 to 4 slow frames, up to 66 ms: the launch while landing, the hopper, the heavy lifter and the crew launch. Two crew launches up to 30 km had none. One crew launch fell to about 6 frames a second near orbit and gave up. The next one, with its window left uncovered, passed. The menus run and the pictures of the raised pad passed too.
 - A test window that opens fully covered by other windows only gets 3 frames a second from macOS, and the run stops with "Waited 15 s and 45 frames". Run it again.
 - On a 60 Hz screen the launch test takes 5 minutes, so give it 480 s.
 - The career loop test now takes 106 s, because launches load longer.

@@ -33,10 +33,12 @@ def on_foot(w):
         'Run': running(**run), 'Run left': running(heading=45, hips=38, speed=4.4, **run), 'Run right': running(heading=-45, hips=-38, speed=4.4, **run),
         'Jump': Still(18 / 60, jump), 'Fall': Still(1.6, fall), 'Land': Still(26 / 60, land)}
 ONCE = ('Jump', 'Land')
+exec(compile(open(ROOT + 'art/crew-cabin/sitting.py').read(), 'sitting.py', 'exec'), globals())
+SEATED = {'Seat': Still(4 / 60, lambda t: sit(-1))}  # In the crew capsule, with the right hand on the stick. The arms belong right there, so nothing moves them out of the way.
 for step_ in ('clear', 'float'): exec(compile(open(HERE + step_ + '.py').read(), step_ + '.py', 'exec'), globals())
 def dress(suit):
     """Every move, fitted to one suit."""
-    global MOVES; how = SUITS[suit]; MOVES = {n: Kept(m, how, n in ONCE) for n, m in {**on_foot(how['step']), **FLOATS}.items()}; return MOVES
+    global MOVES; how = SUITS[suit]; MOVES = {n: Kept(m, how, n in ONCE) for n, m in {**on_foot(how['step']), **FLOATS}.items()}; MOVES.update(SEATED); return MOVES
 
 def film(name):
     """One move as an action of its own. The last frame of a cycle is the first one again."""
@@ -58,6 +60,6 @@ def export(suit, names, title, every):
     bpy.ops.export_scene.fbx(filepath=ROOT + 'game/Assets/Art/Astronaut/' + title + '.fbx', use_selection=True, object_types={'ARMATURE'}, add_leaf_bones=False, apply_scale_options='FBX_SCALE_ALL', bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_step=every, bake_anim_simplify_factor=0, use_armature_deform_only=False)
     RIG.name = name; RIG.animation_data_clear(); [bpy.data.actions.remove(a) for a in acts]
 def export_all():
-    foot = list(on_foot(0)); export('Launch', foot, 'Launch moves', 2); export('Launch', ['Float'], 'Launch floats', 6); export('Spacewalk', foot, 'Spacewalk moves', 2); export('Spacewalk', list(FLOATS), 'Spacewalk floats', 6)
+    foot = list(on_foot(0)); export('Launch', foot + ['Seat'], 'Launch moves', 2); export('Launch', ['Float'], 'Launch floats', 6); export('Spacewalk', foot, 'Spacewalk moves', 2); export('Spacewalk', list(FLOATS), 'Spacewalk floats', 6)
     json.dump({n: dict(speed=m.speed, seconds=m.seconds) for n, m in MOVES.items()}, open(ROOT + 'art/astronaut/moves.json', 'w'), indent=1)
 if bpy.app.background and not globals().get('LOOK'): export_all(); print('moves written', flush=True)

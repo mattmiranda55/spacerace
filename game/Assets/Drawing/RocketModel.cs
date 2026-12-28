@@ -10,7 +10,7 @@ namespace SpaceRace.Drawing
     public sealed class RocketModel : FlyingModel
     {
         private readonly Rocket _rocket;
-        private readonly Transform _shelf;
+        private readonly Paints _paints;
         /// <summary>One for each stage, so a stage can go when it's let go.</summary>
         private readonly Transform[] _stages;
         private Transform? _shell;
@@ -21,12 +21,14 @@ namespace SpaceRace.Drawing
         /// <summary>The engine of each stage. A satellite has none.</summary>
         private readonly Rocket.PlacedPart?[] _engines;
         private double _finsOut;
+        /// <summary>Where the crew sits, if there is one.</summary>
+        public CapsuleModel? Capsule { get; private set; }
 
         public RocketModel(Rocket rocket, Paints paints) : base(rocket.Id)
         {
             _rocket = rocket;
             Width = rocket.Parts[0].Spec.Diameter;
-            _shelf = paints.Parts.transform;
+            _paints = paints;
             _stages = rocket.Stages.Select(stage => new GameObject($"Stage {stage.Index + 1}").transform).ToArray();
             foreach (Transform stage in _stages) stage.SetParent(Root, false);
             foreach (Rocket.PlacedPart part in rocket.Parts)
@@ -88,7 +90,7 @@ namespace SpaceRace.Drawing
 
         private Transform Copy(string name, Transform parent)
         {
-            Transform model = _shelf.Find(name);
+            Transform? model = _paints.Part(name);
             if (model == null) throw new MissingReferenceException($"There's no model for {name}. Add it to art/outer-banks/parts.py.");
             Transform copy = UnityEngine.Object.Instantiate(model, parent);
             copy.name = name;
@@ -101,6 +103,7 @@ namespace SpaceRace.Drawing
             // On the side, the model's front faces away from the rocket.
             bool onSide = bottom.X * bottom.X + bottom.Z * bottom.Z > 0;
             model.SetLocalPositionAndRotation(ToUnity.Vector(bottom), onSide ? Quaternion.LookRotation(Outward(bottom), Vector3.up) : Quaternion.identity);
+            if (name == CapsuleModel.Part) Capsule = new CapsuleModel(model, _paints);
             Boxes.Add(new Box(model, bottom, diameter, length));
             return model;
         }

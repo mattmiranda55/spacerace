@@ -60,6 +60,8 @@ namespace SpaceRace.Flight
                 noseLength = last.Spec.Length;
                 noseDrag = last.Spec.DragCoefficient ?? BluntDrag;
             }
+            // A capsule gets narrower on its own, and that's counted with the parts that do.
+            else noseDrag = last.Spec.DragCoefficient ?? BluntDrag;
 
             double sideArea = diameter * (top - bottom - noseLength / 3);
             List<Rocket.PlacedPart> tapered = stack.Where(p => p.Spec.Shape != null && p.Spec.Kind != PartKind.Nose).ToList();

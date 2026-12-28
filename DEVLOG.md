@@ -410,3 +410,18 @@ The first drive went straight through the pad at 50 km/h, and the truck climbed 
 ![In the driver's seat](devlog/0.6.0-alpha.22-seat.jpg)
 ![Over the sand](devlog/0.6.0-alpha.22-sand.jpg)
 ![Into the rocket](devlog/0.6.0-alpha.22-bump.jpg)
+
+## 0.6.0-alpha.23: crew launch (2026-12-27)
+
+There's a second red tower at the pad now, 71 m tall, and a way to the top. Walk into the lift, ride up, cross the walkway and climb through the hatch into a seat. Then launch, looking out of your own eyes. During the countdown the walkway swings out of the way.
+
+Matt sent pictures of a real crew walkway and approved ours from pictures of the Blender model, first the capsule and then the tower.
+
+Lamps don't light rooms in the game by themselves, so Blender works out their light and saves it as a picture. The first try had black patches all over the round room and the hatch. The simple models for far away stood in the same places, and blocked the lamps while Blender worked.
+
+Then the sun shone straight through the cabin wall, but only on the pad. At some heights Unity left out every shadow. The camera sees very near and very far at once, and rounding got in the way. Out of 120 heights near the ground, 15 failed. The camera still sees to the horizon, but Unity now looks for shadows only in the nearest part. No height has failed since.
+
+![The new tower](devlog/0.6.0-alpha.23-tower.jpg)
+![On the walkway](devlog/0.6.0-alpha.23-walkway.jpg)
+![In the seat](devlog/0.6.0-alpha.23-seat.jpg)
+![The arm swings away](devlog/0.6.0-alpha.23-arm.jpg)

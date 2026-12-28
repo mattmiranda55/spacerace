@@ -108,12 +108,12 @@ public class EffectsTests
         Assert.False(countdown.Advance(10));
         countdown.Start();
         Assert.False(countdown.Advance(1));
-        Assert.Equal(Countdown.Length - 1, countdown.Left);
+        Assert.Equal(countdown.Length - 1, countdown.Left);
         countdown.Stop();
         Assert.False(countdown.Advance(10));
-        Assert.Equal(Countdown.Length, countdown.Left);
+        Assert.Equal(countdown.Length, countdown.Left);
         countdown.Start();
-        Assert.True(countdown.Advance(Countdown.Length));
+        Assert.True(countdown.Advance(countdown.Length));
         Assert.False(countdown.Advance(1));
     }
 

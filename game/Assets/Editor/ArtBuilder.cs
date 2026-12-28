@@ -23,6 +23,9 @@ namespace SpaceRace.Editor
         private sealed class Paint
         {
             public string name = "", a = "", b = "";
+            public float[]? holes;
+            /// <summary>The picture with the light of the lamps around it.</summary>
+            public string? lamps;
             public float rough, metal, glow, scale, bump, lo, hi, streak, shaded;
             public float[] stretch = { };
             /// <summary>Stones, pits, cracks and blown sand.</summary>
@@ -45,11 +48,13 @@ namespace SpaceRace.Editor
             Directory.CreateDirectory(Materials);
             List<Paint> list = JsonConvert.DeserializeObject<List<Paint>>(File.ReadAllText(Folder + "materials.json"))!;
             list.AddRange(JsonConvert.DeserializeObject<List<Paint>>(File.ReadAllText(Folder + "truck materials.json"))!);
+            foreach (string crew in CrewBuilder.Models) list.AddRange(JsonConvert.DeserializeObject<List<Paint>>(File.ReadAllText(Folder + crew + " materials.json"))!);
             Dictionary<string, Material> made = MakeSurfaces(list, noise);
             paints.Site = ImportModel("Outer Banks.fbx", made, readable: true);
             paints.HeavyPad = ImportModel("Heavy pad.fbx", made, readable: true);
             paints.Parts = ImportModel("Rocket parts.fbx", made, readable: true);
             TruckBuilder.Fill(paints, made);
+            CrewBuilder.Fill(paints, made, noise);
             Vector3 arm = paints.Site.transform.Find("Arm low").localPosition;
             if (Vector3.Distance(arm, new Vector3(10.9f, 0, -5.4f)) > 0.01f) throw new Exception($"The tower came out at {arm}, so the axes aren't what the game expects.");
 
@@ -86,7 +91,7 @@ namespace SpaceRace.Editor
             return Load<Texture>(Folder + "Noise.png");
         }
 
-        private static Texture ImportFlat(string file, int size, TextureImporterFormat format, bool srgb = false, bool small = false, bool repeats = true, bool readable = false)
+        internal static Texture ImportFlat(string file, int size, TextureImporterFormat format, bool srgb = false, bool small = false, bool repeats = true, bool readable = false)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(Folder + file);
             importer.sRGBTexture = srgb;
@@ -129,6 +134,8 @@ namespace SpaceRace.Editor
                 material.SetVector("_Stone", paint.stone is { } stone ? new Vector4(stone[0], stone[1], stone[2], stone[3]) : Vector4.zero);
                 material.SetColor("_Blown", Hex(list.Single(p => p.name == "Sand").b));
                 material.SetTexture("_Noise", noise);
+                material.SetVector("_Holes", paint.holes is { } holes ? new Vector4(holes[0], holes[1], 0, 0) : Vector4.zero);
+                if (paint.lamps != null) CrewBuilder.Light(material, paint.lamps);
                 material.SetFloat("_Cull", (float)(TwoSided.Contains(paint.name) ? CullMode.Off : CullMode.Back));
                 made.Add(paint.name, material);
             }

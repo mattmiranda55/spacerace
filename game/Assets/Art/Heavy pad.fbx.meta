@@ -42,6 +42,156 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Capsule black
+    second: {fileID: 2100000, guid: 71f152b2cadcd47aaa56570a91228b4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule black lit
+    second: {fileID: 2100000, guid: 5d94fe7ab8dcc4b348b2b974c8879a8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule brass lit
+    second: {fileID: 2100000, guid: 3a1f23b8ddb174c179fa87e329ad6529, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule cloth lit
+    second: {fileID: 2100000, guid: a80cfdc76269c4fa0a7ef1cfa222e9e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule dark
+    second: {fileID: 2100000, guid: 2bb46f4f440384db79deb66f53380198, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule dark lit
+    second: {fileID: 2100000, guid: dcc0d53680c3b4e84886a9ac543e3083, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule light lit
+    second: {fileID: 2100000, guid: 39e7a915426c443ca9ba867cb091aae5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule navy
+    second: {fileID: 2100000, guid: d76fa12f4646b411bbdc63cbdce9def1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule orange
+    second: {fileID: 2100000, guid: f6e48a2e8f03c49a4b3f357379e1d37a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule orange lit
+    second: {fileID: 2100000, guid: ff76c57f545e7436c8e4c1399905c150, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule pad lit
+    second: {fileID: 2100000, guid: 8f8a18abb498043b4be0b5d7e5afc32e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule rubber
+    second: {fileID: 2100000, guid: 54d8064c3e21649379657b3b89105921, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule rubber lit
+    second: {fileID: 2100000, guid: afbedf62b57e14fbc91f4d8e4bc3a900, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule seam
+    second: {fileID: 2100000, guid: 1d5870d23b12b4e3189cc09beb3eefd8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule seam lit
+    second: {fileID: 2100000, guid: 4d15b387957624a77b9e714ae8d26d91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin
+    second: {fileID: 2100000, guid: 817a1ab39d7aa4128a9867ae2d26802a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin black
+    second: {fileID: 2100000, guid: b07152f3ce63e4ffbae31ce280b7f898, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin black lit
+    second: {fileID: 2100000, guid: 8c0408c251096495b9338e2605c6ea65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin gray
+    second: {fileID: 2100000, guid: 1ecf194414d734052bd0fcd3c5766345, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin gray lit
+    second: {fileID: 2100000, guid: 4efd3f0a0cd894d90bf279b8731d4d35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin lit
+    second: {fileID: 2100000, guid: a783763ec73f348f9b5a5ecfe97cf383, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin metal
+    second: {fileID: 2100000, guid: 3dc43d51e20e74523bb9d4c4d90c8ba0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin red
+    second: {fileID: 2100000, guid: a2fcf62b3387e4847a5a27a6b099688d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin red lit
+    second: {fileID: 2100000, guid: a9e4bf4b27d5e4db7919c81ed9cb892d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule slate lit
+    second: {fileID: 2100000, guid: a0bedeea97c8f48fd8c5e8dc2cd8d531, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule steel
+    second: {fileID: 2100000, guid: 516549c4b24df400198cf4da6ff9521e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule steel lit
+    second: {fileID: 2100000, guid: 3ca5d6ce8da2c4e03abb0a73632451d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule strap lit
+    second: {fileID: 2100000, guid: b17f703cb528148138c2e8dd72c318d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule white
+    second: {fileID: 2100000, guid: dcad800e0dd5c466c888c4e1a00809a4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule white lit
+    second: {fileID: 2100000, guid: add2d52c480de409eb22aef551100874, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Carbon
     second: {fileID: 2100000, guid: e0c16456acff047df8adac9d8cb84af2, type: 2}
   - first:
@@ -79,6 +229,176 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Cream paint
     second: {fileID: 2100000, guid: 55e9c5ab0b53b4cac9e0cbd5a24be9fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew amber
+    second: {fileID: 2100000, guid: 22b1ebd43f4134a6194b15399b0f6c6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew amber lit
+    second: {fileID: 2100000, guid: 894c6804a890747ee909c4fb66645f05, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew black
+    second: {fileID: 2100000, guid: b50d82f8390024c40ac58591e9b1fd5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew black lit
+    second: {fileID: 2100000, guid: cdc0f3cfd7a524269b1e0c17e247d424, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew brass
+    second: {fileID: 2100000, guid: 635b7daf237824d1b890895b6484fc11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew brass lit
+    second: {fileID: 2100000, guid: bb62fced6fe574c2b9fd444ae45b6c5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew chrome
+    second: {fileID: 2100000, guid: e79c4467db0ff423db9daf5c60660be5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew chrome lit
+    second: {fileID: 2100000, guid: acb0d8b7aa9b6415db9c9b6152cb7de6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew concrete
+    second: {fileID: 2100000, guid: ba7ce266071304c029747aaaa5788a17, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew cream
+    second: {fileID: 2100000, guid: d45e8951b74c94b1e80fa98458c5af23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew cream lit
+    second: {fileID: 2100000, guid: 67a06aa152ff3484b84f6510daf2a1d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew cushion lit
+    second: {fileID: 2100000, guid: e38fe86a5c7454471a38a8fe5fbd4ca7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew dark glass
+    second: {fileID: 2100000, guid: 677328ddaa7134e34aabbb1f42f6b19a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew dial
+    second: {fileID: 2100000, guid: 20e9ba71d7a814bc5b8b9439fb5cd4e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew dial lit
+    second: {fileID: 2100000, guid: 3e47c9c43b79b449180c63ec73f57000, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew floor
+    second: {fileID: 2100000, guid: 4d5dffdbc626e4e3ba7b99c2864ddd53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew floor lit
+    second: {fileID: 2100000, guid: c9a02a1c79f8d427bbe8d541caeec4f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew gray
+    second: {fileID: 2100000, guid: 7f06c84e5660f4293abefad6c83eef62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew gray lit
+    second: {fileID: 2100000, guid: 18138c659d92a42b299d29281b6ec167, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew grille lit
+    second: {fileID: 2100000, guid: e73628d9693f343cb84543c4895b533c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew holes lit
+    second: {fileID: 2100000, guid: 5a06b7fde909f4b6b84b604bb2564caf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew lamp red
+    second: {fileID: 2100000, guid: 7b5699daa17384eb8aa455cef6b23e15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew light
+    second: {fileID: 2100000, guid: c2af582ce758540d1b19f72ae74a4494, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew light lit
+    second: {fileID: 2100000, guid: e818f5f89fc85428faba955c8c84f6e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew navy
+    second: {fileID: 2100000, guid: eac08d995921b4cd9884d9befc8cc43d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew navy lit
+    second: {fileID: 2100000, guid: 62fb0f0f874cb46fe940961b0517ae3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew orange
+    second: {fileID: 2100000, guid: dee0b86c0182d4343bc5ac2c87f361cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew orange lit
+    second: {fileID: 2100000, guid: 2e485c0c60a314756a76a1ae93835bca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew pipe
+    second: {fileID: 2100000, guid: d27959557175e4c3cbfb01d4a9526181, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew red
+    second: {fileID: 2100000, guid: 7dd87f307607a4caea4c7f31252509b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew red lit
+    second: {fileID: 2100000, guid: daeed5425a69a41858ef36b79b9f7bd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew warm
+    second: {fileID: 2100000, guid: fd6696fa9432840fa9b1ebb9650d7144, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew white
+    second: {fileID: 2100000, guid: b2db785a525ca4f3b95a536413ceedb3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew white lit
+    second: {fileID: 2100000, guid: 5359d04784527498cbe8c64f40444dbc, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

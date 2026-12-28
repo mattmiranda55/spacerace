@@ -36,8 +36,10 @@ piece('tower')
 for k in range(FLOORS_DOWN + FLOORS_UP): z = GROUND + BAY * k; copy(foot_ if k == 0 else knee_ if k == 1 else straight, T((TOWER, 0, z - .19))); copy(shaft_, T((CX, 0, z)))
 for x, y in square_(HALF + 1.7): lathe('Footing', [(1.3, GROUND), (1.3, GROUND + .5), (1.0, GROUND + .8), (.0005, GROUND + .8)], pale, 4, place=T((TOWER + x, y, 0)) @ turned('Z', 45), smooth=20)
 GAP = (152, 250); gallery(0, GAP); gallery(-3 * BAY); gallery(-6 * BAY)
+block('Tower base', (13.6, 13.6, 1.2), pale, at=(TOWER, 0, GROUND - .58), r=.06)  # A little over the pad, where they overlap.
 for z in (-3 * BAY, -6 * BAY, -10 * BAY):
-    boxes('Deck', [(TOWER - 1.93, 0, z - .06, 2.10, 6, .12), (TOWER + 2.6, -.9, z - .06, .8, 4.2, .12), (TOWER + .6, -2.15, z - .06, 3.2, 1.7, .12)], grate); copy(front, T((CX, 0, z)))
+    if z > GROUND + 1: boxes('Deck', [(TOWER - 1.93, 0, z - .06, 2.10, 6, .12), (TOWER + 2.6, -.9, z - .06, .8, 4.2, .12), (TOWER + .6, -2.15, z - .06, 3.2, 1.7, .12)], grate)
+    copy(front, T((CX, 0, z)))
 # The top landing: a proper floor, a wall round the lift doors, and a roof with lamps.
 boxes('Landing floor', [((16.05 + CX + FX) / 2 + .02, -.0, -.03, CX + FX - 16.05, 2.9, .06), (TOWER - 1.93, -2.2, -.05, 2.1, 1.6, .10), (TOWER - 2.2, 2.2, -.05, 1.6, 1.6, .10), (TOWER + 2.6, -.9, -.05, .8, 4.2, .10), (TOWER + .6, -2.15, -.05, 3.2, 1.7, .10)], mat_black); boxes('Landing inlay', [((16.05 + CX + FX) / 2, s * 1.36, .002, CX + FX - 16.05, .02, .006) for s in (-1, 1)], brass)
 copy(front, T((CX, 0, 0))); copy(cab, T((CX, 0, 0)))

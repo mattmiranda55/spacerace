@@ -1,0 +1,64 @@
+"""Builds the crew capsule with its cabin, opens a real way in, makes it light enough for the game, and saves it for Unity. Run it with art/on-mini.sh, then pick Space Race > Build art in Unity.
+Heights are from the cabin's floor. The trunk's foot is 4.55 m below it."""
+import time
+if 'SIZE' not in globals(): SIZE, BAKES = 4096, 512
+SCENE, KIND, HERE = 'Crew cabin', 'Cabin ', ROOT + 'art/crew-cabin/'
+def step(name): exec(compile(open(HERE + name + '.py').read(), name + '.py', 'exec'), globals()); print(name, 'built', flush=True)
+for name in ('kit', 'shell', 'niche', 'seats'): step(name)
+CREW = (); STICKS = [1 if x > 0 else -1 for x, *_ in SEATS]; BODIES = [None] * 4  # Nobody sits in them here. crew.py takes minutes.
+for name in ('place_seats', 'cargo', 'screens', 'outside', 'docking', 'trunk'): step(name)
+exec(compile(open(ROOT + 'art/game/lighter.py').read(), 'lighter.py', 'exec'), globals())
+C = KIND
+
+# The way in. The skin's opening is larger than the cabin wall's, and the door is what was cut out of both, a little smaller.
+def hole(w0, w1, z0, z1, r, less=0.): return [(p.x, p.y) for p in rounded([(-w0 / 2 + less, z0 + less, 0), (w0 / 2 - less, z0 + less, 0), (w1 / 2 - less, z1 - less, 0), (-w1 / 2 + less, z1 - less, 0)], r, 10)]
+def body(name, *collections): return next(o for c in collections for o in bpy.data.collections[C + c].objects if o.name.split('.')[0] == name)
+skin_, wall_ = body('Skin', 'outside'), body('Shell', 'shell'); INTO = bpy.data.collections.get(C + 'hatch') or piece('hatch')
+OUTLINES = {'skin': (1.0, .94, .36, 1.70, .20), 'wall': (.80, .80, .52, 1.54, .16)}; leaf = []
+def kept(o, tool):
+    c = bpy.data.objects.new('Hatch leaf', o.data.copy()); INTO.objects.link(c); c.matrix_world = o.matrix_world; b = c.modifiers.new('Keep', 'BOOLEAN'); b.object = tool; b.operation = 'INTERSECT'; b.solver = 'EXACT'; b.material_mode = 'TRANSFER'
+    scene().view_layers[0].update(); me = bpy.data.meshes.new_from_object(c.evaluated_get(bpy.context.evaluated_depsgraph_get())); c.modifiers.clear(); c.data = me; bpy.data.objects.remove(tool, do_unlink=True); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(35)); return c
+for o, which, m in ((skin_, 'skin', gray), (wall_, 'wall', dark)):
+    leaf.append(kept(o, prism('Tool', hole(*OUTLINES[which], less=.007), -2.6, -1.0, m))); carve(o, [prism('Tool', hole(*OUTLINES[which]), -2.6, -1.0, m)])
+# Between the skin and the wall there's a hand's width of nothing, so the door and the doorway each get a collar.
+ring_out, ring_in = hole(*OUTLINES['skin']), hole(*OUTLINES['wall']); radius_at = lambda x, z, off: -math.sqrt(max(radius(z) ** 2 - x * x, .01)) + off
+def collar(name, a, b, off_a, off_b, m):
+    n = len(a); o = thing(name, [(x, radius_at(x, z, off_a), z) for x, z in a] + [(x, radius_at(x, z, off_b), z) for x, z in b], [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)], m); return o
+frame_in = collar('Hatch frame', ring_out, ring_in, .012, .040, dark); door_back = collar('Hatch leaf', hole(*OUTLINES['skin'], less=.007), hole(*OUTLINES['wall'], less=.007), .016, .036, gray); leaf.append(door_back)
+for o in [o for o in bpy.data.collections[C + 'outside'].objects if named(o) in ('Handle cup', 'Handle')]: leaf.append(o)
+for o in [o for o in bpy.data.collections[C + 'hatch'].objects if named(o) in ('Lever hub', 'Lever', 'Lever grip', 'Arrow', 'Arrow tip')]: leaf.append(o)
+
+O = C + 'outer '
+PAINTS = Paints('Capsule', {
+    'white': ({}, C + 'white panel', C + 'seat shell', C + 'number plate', C + 'locker door'), 'dark': ({}, C + 'dark panel', C + 'panel ledge', C + 'panel housing', C + 'case'), 'black': ({}, C + 'black', C + 'panel board', C + 'button block', C + 'wing', C + 'carbon'),
+    'pad': (dict(bump=.012, scale=80), C + 'wall padding'), 'cloth': (dict(bump=.02, scale=90), C + 'black cloth'), 'slate': (dict(bump=.02, scale=90), C + 'slate cloth'), 'strap': ({}, C + 'strap', C + 'canvas', C + 'piping'), 'steel': (dict(rough=.3), C + 'steel'), 'brass': ({}, C + 'brass'),
+    'rubber': ({}, C + 'rubber'), 'orange': ({}, C + 'orange'), 'seam': ({}, C + 'seam', C + 'label'), 'light': (dict(glow=3.4), C + 'light', C + 'soft light'),
+    'skin': (dict(streak=.06), O + 'white', C + 'trunk inside', C + 'flag white'), 'skin black': ({}, O + 'black', C + 'soot', C + 'solar cell', C + 'engine bell', C + 'heat tile'), 'skin gray': ({}, O + 'gray', C + 'cell line'), 'skin red': ({}, O + 'red', C + 'flag red'), 'skin metal': ({}, O + 'metal'), 'navy': ({}, C + 'marking', C + 'flag blue')})
+GLASS = {C + 'window glass': 'Capsule window'}
+leaf_names = {o.name for o in leaf}; get = lambda *names: [q for n in names for q in things(C + n) if q[0].name not in leaf_names]
+def is_screen(o): return bool(o.data.materials) and o.data.materials[0].name.startswith(C + 'display ')
+outside_ = get('outside', 'docking', 'nose cap', 'trunk'); inside_ = [q for q in get('shell', 'windows', 'seams', 'ceiling', 'floor', 'wall details', 'wall padding', 'niche', 'seat 1', 'seat 2', 'seat 3', 'seat 4', 'cargo', 'screens', 'hatch') if not is_screen(q[0])]
+PANES = [q for q in outside_ if q[0].data.materials and q[0].data.materials[0].name in GLASS]; outside_ = [q for q in outside_ if q not in PANES]; ZERO = V((0, 0, 0)); HINGE = V((-.50, -math.sqrt(radius(1.03) ** 2 - .25), 0))
+PIECES = {'Outside_LOD0': (outside_, ZERO, 0), 'Outside_LOD1': (outside_ + [(o, o.matrix_world) for o in leaf], ZERO, 1), 'Panes': (PANES, ZERO, 0), 'Hatch': ([(o, o.matrix_world) for o in leaf], HINGE, 0), 'Cabin': (inside_, ZERO, 0)}
+RATIOS = {'Wall pad': .18, 'Seat cushion': .32, 'Seat shell': .28, 'Nose cap': .12, 'Skin': .22, 'Pod': .22, 'Shell': .30, 'Hatch leaf': .5, 'Heat shield': .3, 'Bolts': .35, 'Window rim': .3, 'Escape engine': .4, 'Pod band': .3, 'Shoulder strap': .5, 'Lap strap': .5, 'Piping': .3, 'Arm pad': .3, 'Footrest': .4, 'Radiator': .3, 'Cell line': 1, 'Solar panel': .3, 'Trunk hoop': .4, 'Fastener': .2, 'Locker seal': .3, 'Locker pull': .25, 'Latch cup': .3,
+    'Hatch seal': .2, 'Bag strap': .3, 'Hatch ring': .5, 'Hatch handle': .4, 'Hatch bolt': .4, 'Window ring': .4, 'Window seal': .4, 'Grab handle': .4, 'Seam': .5, 'Docking seal': .5, 'Soft ring': .5, 'Docking base': .5, 'Barrel': 1, 'Umbilical': .5, 'Foot': .5}
+SMALL = ('Rivet', 'Bolts', 'Fastener', 'Thruster mouth', 'Seam', 'Handle', 'Handle cup', 'Hatch gap', 'Cap spoke', 'Cap inside', 'Notch', 'Cell line', 'Sensor')
+light_ = lighten(PIECES, RATIOS, SMALL, .3); shelf = bpy.data.scenes.new('Capsule for the game'); made = {}
+for name, (objects, pivot, far) in PIECES.items(): made[name] = join(name, objects, pivot, far, light_, PAINTS, shelf, GLASS, (0, 0), name in ('Cabin', 'Hatch'), SMALL, (lambda c: V((0, 0, 1.4))) if name == 'Cabin' else None)
+
+def screens():
+    """The displays, which keep where their pictures go."""
+    import bmesh; b = bmesh.new(); mats = []; uv = b.loops.layers.uv.new('Picture')
+    for o, place in [q for n in ('screens', 'hatch') for q in things(C + n) if is_screen(q[0])]:
+        n = 'Screen ' + o.data.materials[0].name[len(C + 'display '):]; n in mats or mats.append(n); layer = o.data.uv_layers[0].data
+        for p in o.data.polygons:
+            f = b.faces.new([b.verts.new(TURN @ (place @ o.data.vertices[i].co)) for i in p.vertices]); f.material_index = mats.index(n)
+            for loop, i in zip(f.loops, p.loop_indices): loop[uv].uv = layer[i].uv
+    me = bpy.data.meshes.new('Screens'); b.to_mesh(me); b.free(); [me.materials.append(bpy.data.materials.new(n)) for n in mats]; o = bpy.data.objects.new('Screens', me); shelf.collection.objects.link(o); print('PIECE Screens', mats); return o
+closed = [made[n] for n in ('Cabin', 'Hatch')]; shade(closed, closed, GLASS, 48, 60., 0.); shade([made['Outside_LOD0']], [made['Outside_LOD0'], made['Hatch']], GLASS, 24); shade([made['Outside_LOD1'], made['Panes']], [], GLASS, 0)
+bake(closed, shelf, 'Crew capsule lamps', SIZE, BAKES); made['Screens'] = screens()
+write(shelf, list(made.values()), 'Crew capsule', PAINTS, 'Crew capsule lamps')
+import shutil
+os.makedirs(ART + 'Displays', exist_ok=True)
+for n in {n.name[len('Screen '):] for n in made['Screens'].data.materials}: shutil.copyfile(HERE + 'displays/' + n + '.png', ART + 'Displays/' + n + '.png')
+print('TOP', max((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'BOTTOM', min((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'HINGE', tuple(HINGE)); print('SHAPE', [(round(z, 2), round(2 * radius(z), 2)) for z in (-.3, 0, .6, 1.2, 1.8, 2.4, 3.0, 3.4)])

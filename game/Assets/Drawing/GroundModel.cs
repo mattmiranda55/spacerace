@@ -36,6 +36,8 @@ namespace SpaceRace.Drawing
             var renderer = thing.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = paints.Planet;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+            // Unity doesn't look as far as the planet goes, so this always draws it.
+            renderer.localBounds = new Bounds(Vector3.zero, Vector3.one * 1e7f);
             Build(origin);
         }
 

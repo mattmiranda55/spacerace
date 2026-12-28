@@ -27,6 +27,8 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double Mass { get; set; }
         [JsonProperty(Required = Required.Always)] public double Price { get; set; }
         public double Propellant { get; set; }
+        /// <summary>How many people it carries.</summary>
+        public int Seats { get; set; }
         /// <summary>Turning force of built-in cold-gas thrusters, about any axis. Their gas isn't counted yet.</summary>
         public double ThrusterTorque { get; set; }
         /// <summary>Push of one jet on a block of thrusters on the side. How well it turns the rocket depends on where it sits.</summary>

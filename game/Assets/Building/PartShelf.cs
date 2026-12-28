@@ -91,10 +91,10 @@ namespace SpaceRace.Building
     /// <summary>Makes models of parts, and knows the shape of each.</summary>
     public sealed class PartShelf
     {
-        private readonly Transform _shelf;
+        private readonly Paints _paints;
         private readonly Dictionary<string, Outline> _outlines = new Dictionary<string, Outline>();
 
-        public PartShelf(Paints paints) { _shelf = paints.Parts.transform; }
+        public PartShelf(Paints paints) { _paints = paints; }
 
         public PartModel Make(PartSpec spec, Transform parent) => new PartModel(spec, Copy, parent);
 
@@ -161,7 +161,7 @@ namespace SpaceRace.Building
 
         private Transform Find(string id)
         {
-            Transform model = _shelf.Find(id);
+            Transform? model = _paints.Part(id);
             return model != null ? model : throw new MissingReferenceException($"There's no model for {id}. Add it to art/outer-banks/parts.py.");
         }
 

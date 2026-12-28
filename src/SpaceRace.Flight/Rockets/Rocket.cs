@@ -158,6 +158,9 @@ namespace SpaceRace.Flight
             return lowest;
         }
 
+        /// <summary>Whether people ride on it.</summary>
+        public bool Crewed => Parts.Any(p => p.Spec.Seats > 0);
+
         /// <summary>Whether a stage has a nose that opens and stays on it.</summary>
         public bool HasJaws(int stage) => Jaws(stage) != null;
         /// <summary>The jaws of a stage whose nose opens like that.</summary>

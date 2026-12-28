@@ -33,5 +33,13 @@ namespace SpaceRace.Base
             view.Chase.Pitch = _pitch;
             view.Frame(0);
         }
+
+        /// <summary>Fits the picture to the window, which can change.</summary>
+        /// <param name="across">Where the rocket stands across the screen, from 0 to 1.</param>
+        public void Aim(float across = 0.5f)
+        {
+            _scenery.Slide = 2 * across - 1;
+            _scenery.Aim();
+        }
     }
 }

@@ -137,10 +137,7 @@ def struts(place, feet):
             lathe('Strut joint', [(.0005, -.022), (.013, -.018), (.022, 0), (.013, .018), (.0005, .022)], steel, 20, place=Matrix.Translation(b)); rod('Strut pin', b, at, .011, steel)
 
 SHARED = {}
-SIDE_AT = .278  # How far out the seat's sides stand. The arm rests are 4 cm farther, because the sides lean out.
-ARM_AT = SIDE_AT + .040
-FEET = V((0, -.790, -.020)); FOOT_OUT = V((0, .62, .78)).normalized(); FOOT_UP = V((0, -.78, .62)).normalized()  # The ankles, and which way the instep and the toes point.
-STICK = V((ARM_AT - .004, -.236, .277))
+exec(compile(open(ROOT + 'art/crew-cabin/sitting.py').read(), 'sitting.py', 'exec'), globals())
 STRAPS_AT, STRAP_OUT, BUCKLE_AT = .405, .138, .865  # Where the straps come out of the back, how far from the middle, and where they meet.
 FLOOR = lambda x, y: Matrix.Translation((x, y, .013)) @ frame((0, 0, 0), (0, 0, -1), (0, 1, 0))
 SEATS = [(-1.08, .0, 3, 0), (-.36, .24, 0, -1), (.36, .24, 0, 1), (1.08, .0, -3, 0)]

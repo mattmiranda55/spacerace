@@ -24,6 +24,28 @@ namespace SpaceRace.Drawing
         public readonly Daylight Daylight;
         public readonly Camera Lens;
         private readonly double _nearest;
+        /// <summary>For someone inside a rocket, who sees things right in front of them, in meters.</summary>
+        private const float Closest = 0.05f;
+        private const double CloseSeesTimes = 1.5e7;
+        /// <summary>
+        /// Unity looks for things to draw, and for what throws shadows, no farther than this, in meters. It's much less than the camera sees,
+        /// because rounding made Unity leave out every shadow at some heights when it looked all the way. Only the planet is farther away.
+        /// </summary>
+        private const double LooksAtLeast = 20_000, LooksAtMost = 100_000, LooksPastHeight = 1.25;
+
+        /// <summary>Whether the camera is inside a rocket.</summary>
+        public bool Close;
+        /// <summary>How far the picture slides to the right, in halves of the screen, without turning the camera.</summary>
+        public float Slide;
+        private float _near, _sees, _looks;
+
+        private void ShowSite(bool shows)
+        {
+            if (Pad.Root.gameObject.activeSelf == shows) return;
+            Pad.Show(shows);
+            HeavyPad.Root.gameObject.SetActive(shows);
+        }
+
 
         public Scenery(Camera lens, Light sun, Paints paints)
         {
@@ -44,8 +66,27 @@ namespace SpaceRace.Drawing
             Daylight.Follow(camera);
             double height = Math.Max(CelestialBody.Earth.Altitude(camera), 0);
             double farthest = Math.Sqrt(height * (2 * CelestialBody.Earth.Radius + height)) * RoomToSpare + PastHorizon;
-            Lens.farClipPlane = (float)farthest;
-            Lens.nearClipPlane = (float)Math.Max(_nearest, farthest / SeesTimes);
+            _sees = (float)farthest;
+            _looks = (float)Math.Min(farthest, Math.Clamp(height * LooksPastHeight, LooksAtLeast, LooksAtMost));
+            _near = Close ? (float)Math.Max(Closest, farthest / CloseSeesTimes) : (float)Math.Max(_nearest, farthest / SeesTimes);
+            ShowSite(height * LooksPastHeight < LooksAtMost);
+            Aim();
+        }
+
+        /// <summary>Fits the picture to the window again. Following does it too.</summary>
+        public void Aim()
+        {
+            Lens.nearClipPlane = _near;
+            Lens.farClipPlane = _looks;
+            Lens.projectionMatrix = Through(_sees);
+            Lens.cullingMatrix = Through(_looks) * Lens.worldToCameraMatrix;
+        }
+
+        private Matrix4x4 Through(float farthest)
+        {
+            Matrix4x4 lens = Matrix4x4.Perspective(Lens.fieldOfView, Lens.aspect, _near, farthest);
+            lens.m02 = -Slide;
+            return lens;
         }
     }
 }

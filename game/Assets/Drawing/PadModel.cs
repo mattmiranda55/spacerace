@@ -29,6 +29,9 @@ namespace SpaceRace.Drawing
         public readonly Transform Root;
         public readonly WaterModel Water;
         public readonly Grass Grass;
+        /// <summary>The tower that crews go up, and how it moves.</summary>
+        public readonly CrewTowerModel CrewTower;
+        public readonly CrewTower Crew = new CrewTower();
         private readonly CelestialBody _body;
         private readonly GroundSite _site;
         private readonly Transform[] _arms;
@@ -46,6 +49,7 @@ namespace SpaceRace.Drawing
             model.SetLocalPositionAndRotation(new Vector3(0, -Top, 0), Quaternion.Euler(0, Turn, 0));
             Water = new WaterModel(Root, LaunchPad.Trench, paints);
             Grass = Grass.On(model, paints);
+            CrewTower = new CrewTowerModel(Root, paints);
             _arms = new[] { Child("Arm low"), Child("Arm high") };
             _armsAt = Array.ConvertAll(_arms, arm => arm.localPosition);
             _smallPosts = Child("Posts");
@@ -53,13 +57,20 @@ namespace SpaceRace.Drawing
             // Halfway between the legs.
             _smallPosts.localRotation = _bigPosts.localRotation = Quaternion.Euler(0, 45 - Turn, 0);
             _posts = _smallPosts;
-            Shader.SetGlobalVector(Hole, new Vector4(Mathf.Cos(Turn * Mathf.Deg2Rad), Mathf.Sin(Turn * Mathf.Deg2Rad), HalfSize, TowardSea));
+            Show(true);
 
             Transform Child(string name)
             {
                 Transform child = model.Find(name);
                 return child != null ? child : throw new MissingReferenceException($"The launch site has no {name}.");
             }
+        }
+
+        /// <summary>Leaves the site out for a camera that's too far away to see it, and fills the planet in under it.</summary>
+        public void Show(bool shows)
+        {
+            Root.gameObject.SetActive(shows);
+            Shader.SetGlobalVector(Hole, new Vector4(Mathf.Cos(Turn * Mathf.Deg2Rad), Mathf.Sin(Turn * Mathf.Deg2Rad), shows ? HalfSize : -1, TowardSea));
         }
 
         /// <summary>Whether the model takes the planet's place at a spot east and north of the pad.</summary>
@@ -71,8 +82,11 @@ namespace SpaceRace.Drawing
 
         /// <summary>Puts the arms and posts straight where they belong.</summary>
         /// <param name="held">Height of the rocket they hold, or 0 for none.</param>
-        public void Settle(double held, double width)
+        /// <param name="crewed">Whether the crew's arm goes to it.</param>
+        public void Settle(double held, double width, bool crewed = false)
         {
+            Crew.Put(!crewed);
+            CrewTower.Show(Crew);
             _smallPosts.gameObject.SetActive(false);
             _bigPosts.gameObject.SetActive(false);
             _posted = width < TooWide;
@@ -90,6 +104,13 @@ namespace SpaceRace.Drawing
             if (_open == 1) return;
             _open = Math.Min(_open + seconds / SwingTime, 1);
             Pose();
+        }
+
+        /// <summary>Swings the crew's arm away from the rocket or back to it, a little more each frame.</summary>
+        public void SwingCrewArm(double seconds, bool away)
+        {
+            Crew.MoveArm(seconds, away);
+            CrewTower.Show(Crew);
         }
 
         private static float Height(Transform arm) => arm.GetComponent<MeshFilter>().sharedMesh.bounds.center.y;

@@ -26,10 +26,14 @@ namespace SpaceRace.Flying
 
         /// <summary>The stock launcher to practice with.</summary>
         public static string Design = RocketPlan.Stock;
+        /// <summary>The player has just taken their seat in the capsule, so the flight starts there.</summary>
+        public static bool Aboard;
 
         private Contract? _contract;
         private Rocket _rocket = null!;
         private RocketModel _upper = null!, _booster = null!;
+        /// <summary>Only for a rocket with a crew.</summary>
+        public Cockpit? Cockpit { get; private set; }
         private LaunchPanel _panel = null!;
         private bool _fast;
         private Timeline _timeline = null!;
@@ -51,6 +55,12 @@ namespace SpaceRace.Flying
             _rocket = _contract == null ? CareerGame.Parts.Build(Design) : CareerGame.Build(CareerGame.Career!.Plan, _contract);
             _upper = new RocketModel(_rocket, Paints);
             _booster = new RocketModel(_rocket.Alone(0), Paints);
+            if (_rocket.Crewed)
+            {
+                Cockpit = new Cockpit(_upper, Paints) { Inside = Aboard };
+                Countdown = new Countdown(CrewTower.CountFrom);
+            }
+            Aboard = false;
             _panel = new LaunchPanel(GroundSite.LandingPad, _contract);
             double orbit = _contract?.Orbit ?? PracticeOrbit;
             LoadingScreen.WaitFor(() => _planning == null);
@@ -58,7 +68,11 @@ namespace SpaceRace.Flying
             Begin(Math.Max(45, _upper.Height * 1.75));
         }
 
-        private void OnDestroy() => _stopPlanning.Cancel();
+        private void OnDestroy()
+        {
+            _stopPlanning.Cancel();
+            Cockpit?.Dispose();
+        }
 
         protected override FlightView NewView()
         {
@@ -130,6 +144,26 @@ namespace SpaceRace.Flying
 
         protected override void Measure(string path) => gameObject.AddComponent<LaunchMeasure>().Begin(this, path);
 
+        /// <summary>The crew only sees the capsule's own flight from their seats.</summary>
+        private bool Seated => Cockpit != null && Cockpit.Inside && Mission!.Flown == MissionHalf.Upper;
+
+        protected override void Look(Mouse mouse)
+        {
+            if (Seated) Cockpit!.Look(MouseLook.Read(mouse));
+            else base.Look(mouse);
+        }
+
+        /// <summary>Which eyes to see through. After this the camera follows whatever it's on.</summary>
+        private void Sit(Keyboard keys)
+        {
+            if (Cockpit == null) return;
+            if (keys.Pressed(Act.View) && Mission!.Flown == MissionHalf.Upper) Cockpit.Inside = !Cockpit.Inside;
+            else if (Mission!.Flown == MissionHalf.Booster) Cockpit.Inside = false;
+            Overlay.Busy = Cockpit.Inside;
+            Readings felt = Mission.Upper.Read();
+            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, Mission.Upper.Nose), Time.deltaTime);
+        }
+
         protected override void Press(Keyboard keys)
         {
             Mission mission = Mission!;
@@ -142,6 +176,7 @@ namespace SpaceRace.Flying
             if (mission.Flown == MissionHalf.Booster && !mission.Assist && !mission.Autopilot) BoosterFlight.PressBoosterKeys(keys, mission.Current);
             _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo(mission);
 
+            Sit(keys);
             ChaseCamera chase = View.Chase;
             // Null once the player has left, which can be earlier in this same frame.
             if (CareerGame.Flying != null) CareerGame.Settle(mission);
@@ -196,7 +231,7 @@ namespace SpaceRace.Flying
                 _timeline = new Timeline(_plan);
             }
             _timeline.Watch(Mission!.Upper, Mission.Booster);
-            _panel.Write(Mission, _timeline, Countdown.Left, Overlay, _fast ? FastText : "", Question);
+            _panel.Write(Mission, _timeline, Countdown.Left, Countdown.Running, Overlay, _fast ? FastText : "", Question);
         }
     }
 }

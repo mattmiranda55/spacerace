@@ -1,0 +1,240 @@
+using System;
+using System.Collections;
+using System.Diagnostics;
+using System.Linq;
+using SpaceRace.Drawing;
+using SpaceRace.Flight;
+using SpaceRace.Flying;
+using SpaceRace.Measuring;
+using SpaceRace.Menus;
+using SpaceRace.Walking;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Debug = UnityEngine.Debug;
+
+namespace SpaceRace.Base
+{
+    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. Saves pictures and quits.</summary>
+    public sealed class CrewMeasure : ScreenMeasure
+    {
+        private sealed class Boarded : RunInfo
+        {
+            public FrameTimer.Speed AtTheTower = new FrameTimer.Speed(), OnTheWalkway = new FrameTimer.Speed();
+            public double Loading, LoadingFlight, Rode, Crossed;
+            public bool InTheLift, AtTheTop, AtTheHatch, Aboard, Passed;
+        }
+
+        private sealed class Flown : RunInfo
+        {
+            public FrameTimer.Speed InTheSeat = new FrameTimer.Speed(), Climbing = new FrameTimer.Speed(), HighUp = new FrameTimer.Speed();
+            public bool ArmAway, InOrbit, Passed;
+        }
+
+        private OnFoot _on = null!;
+        private LaunchFlight _flight = null!;
+        private Walker Walker => _on.Walker;
+        private Cockpit Seat => _flight.Cockpit!;
+
+        protected override IEnumerator Run()
+        {
+            RunInfo.RunFlatOut();
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
+            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Board();
+        }
+
+        private IEnumerator Board()
+        {
+            var results = new Boarded();
+            var clock = Stopwatch.StartNew();
+            yield return ClickWithMouse("Explore");
+            yield return Until("the site", () => (_on = FindAnyObjectByType<OnFoot>()) != null && _on.Walker != null && !LoadingScreen.Covering);
+            results.Loading = clock.Elapsed.TotalSeconds;
+            yield return Frames(20);
+            yield return Look("01 first look", 15);
+            At(8, 0.4, -30);
+            Walker.Turn = CrewTower.Outward - 1.2;
+            yield return Frames(10);
+            yield return Look("02 tower from below", 40);
+
+            RealTime(true);
+            At(15.5, 0.2, 0);
+            yield return Frames(20);
+            yield return Look("03 lift doors", 4);
+            yield return Timed(3, timer => results.AtTheTower = timer);
+            yield return Go(2.75, Key.W);
+            Hold();
+            yield return Until("standing still", () => Walker.Velocity.Length < 0.05);
+            results.InTheLift = _on.Boarding.InReach(Walker) && Walker.OnGround;
+            Walker.Turn = CrewTower.Outward + Math.PI;
+            yield return Look("04 in the lift", 5);
+            yield return Press(Key.E);
+            double from = Walker.Feet.Y;
+            yield return Wait(0.8);
+            yield return Look("05 doors shutting", 0);
+            yield return Until("half way up", () => _on.Boarding.Lift.Height > 30);
+            yield return Look("06 riding", -5);
+            yield return Until("the top", () => _on.Boarding.Lift.Waiting && _on.Boarding.Lift.Up, 120);
+            results.Rode = Walker.Feet.Y - from;
+            results.AtTheTop = Math.Abs(results.Rode - CrewTower.Floor) < 0.1 && Walker.OnGround;
+            yield return Look("07 doors open at the top", 0);
+
+            yield return Go(3, Key.W);
+            Hold();
+            yield return Look("08 on the walkway", 0);
+            yield return Timed(3, timer => results.OnTheWalkway = timer);
+            yield return Go(6, Key.W);
+            Hold();
+            for (int i = 0; i < 4; i++)
+            {
+                yield return Look($"08 round room {i}", i == 3 ? 40 : 0);
+                Walker.Turn += Math.PI / 2;
+            }
+            yield return Go(2, Key.W);
+            Hold();
+            yield return Until("standing still", () => Walker.Velocity.Length < 0.05);
+            results.Crossed = CrewTower.Seen(Walker.Feet).along;
+            results.AtTheHatch = _on.Boarding.InReach(Walker);
+            yield return Look("09 at the hatch", -10);
+            if (!results.AtTheHatch) At(3.1, CrewTower.Floor + 0.05, 0);
+            Walker.Turn = CrewTower.Outward + Math.PI;
+            _on.Pitch = 0;
+            yield return Frames(5);
+
+            clock.Restart();
+            yield return Press(Key.E);
+            for (int i = 0; i < 12; i++)
+            {
+                yield return Wait(0.45);
+                yield return Picture($"10 getting in {i:00}");
+            }
+            yield return Until("the flight", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
+            results.LoadingFlight = clock.Elapsed.TotalSeconds;
+            results.Aboard = _flight.Cockpit != null && Seat.Inside;
+            yield return Frames(20);
+            yield return Picture("11 aboard");
+            results.Passed = results.InTheLift && results.AtTheTop && results.AtTheHatch && results.Aboard;
+            Finish(results, results.Passed);
+        }
+
+        private IEnumerator Fly()
+        {
+            var results = new Flown();
+            LaunchFlight.Design = RocketPlan.Crew;
+            LaunchFlight.Aboard = true;
+            LoadingScreen.Go(LaunchFlight.Scene);
+            yield return Until("the flight", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
+            yield return Frames(20);
+            foreach (var (name, up, aside) in new[] { ("ahead", 0, 0), ("left", 0, -80), ("right", 0, 80), ("up", 45, 0), ("down", -50, 0) })
+            {
+                Seat.Looks = (up * Constants.Degree, aside * Constants.Degree);
+                yield return Frames(2);
+                yield return Picture("11 seat, " + name);
+            }
+            Seat.Looks = (0, 0);
+            yield return Timed(4, timer => results.InTheSeat = timer);
+
+            yield return Press(Key.P);
+            yield return Wait(3);
+            yield return Press(Key.V);
+            for (int i = 0; i < 4; i++)
+            {
+                yield return Frames(3);
+                yield return Picture($"12 arm swinging {i}");
+                yield return Wait(2);
+            }
+            yield return Press(Key.V);
+            Seat.Looks = (0, 60 * Constants.Degree);
+            yield return Until("liftoff", () => _flight.Mission!.Upper.Altitude > 80, 120);
+            yield return Picture("13 liftoff, window");
+            results.ArmAway = _flight.View.Pad.Crew.Away == 1;
+            Seat.Looks = (0, 0);
+            yield return Timed(8, timer => results.Climbing = timer);
+            yield return Picture("14 climbing");
+            RealTime(false);
+            Hold(Key.T);
+            bool whole = Environment.GetCommandLineArgs().Contains("-orbit");
+            foreach (double height in whole ? new[] { 5_000.0, 30_000, 70_000, 95_000 } : new[] { 5_000.0, 30_000 })
+            {
+                yield return Until($"{height / 1000} km", () => _flight.Mission!.Upper.Altitude > height, 120);
+                yield return Picture($"15 at {height / 1000:000} km");
+                Seat.Looks = (0, (height < 20_000 ? -75 : 75) * Constants.Degree);
+                yield return Frames(2);
+                yield return Picture($"15 at {height / 1000:000} km, window");
+                yield return Press(Key.V);
+                yield return Frames(3);
+                yield return Picture($"15 at {height / 1000:000} km, outside");
+                yield return Press(Key.V);
+                Hold(Key.T);
+                Seat.Looks = (0, 0);
+            }
+            Hold();
+            RealTime(true);
+            yield return Timed(4, timer => results.HighUp = timer);
+            if (!whole)
+            {
+                results.Passed = results.ArmAway;
+                Finish(results, results.Passed);
+                yield break;
+            }
+            RealTime(false);
+            Hold(Key.T);
+            yield return Until("orbit", () => _flight.Mission!.SatelliteInOrbit, 120);
+            Hold();
+            results.InOrbit = true;
+            yield return Frames(5);
+            yield return Picture("16 orbit");
+            yield return Press(Key.V);
+            yield return Frames(5);
+            yield return Picture("17 orbit, outside");
+
+            results.Passed = results.ArmAway && results.InOrbit;
+            Finish(results, results.Passed);
+        }
+
+        private void Finish(RunInfo results, bool passed)
+        {
+            results.Save(SavePath);
+            Debug.Log($"Boarding {(passed ? "worked" : "FAILED")}: {SavePath}");
+            Application.Quit(passed ? 0 : 1);
+        }
+
+        /// <summary>Stands somewhere on the crew tower's own line, looking at the tower.</summary>
+        private void At(double along, double up, double aside) => _on.Put(CrewTower.OnSite(along, up, aside), CrewTower.Outward);
+
+        private IEnumerator Go(double seconds, params Key[] keys)
+        {
+            Hold(keys);
+            yield return Wait(seconds);
+        }
+
+        private static IEnumerator Wait(double seconds)
+        {
+            for (float t = 0; t < seconds; t += Time.deltaTime) yield return null;
+        }
+
+        private IEnumerator Look(string name, double up)
+        {
+            _on.Pitch = up * Constants.Degree;
+            yield return null;
+            yield return Picture(name);
+        }
+
+        private static IEnumerator Timed(double seconds, Action<FrameTimer.Speed> done)
+        {
+            // Saving a picture takes a moment.
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
+            var timer = new FrameTimer();
+            while (timer.Seconds < seconds)
+            {
+                yield return null;
+                timer.Tick();
+            }
+            done(timer.Read());
+        }
+
+        private static IEnumerator Frames(int count)
+        {
+            for (int i = 0; i < count; i++) yield return null;
+        }
+    }
+}

@@ -10,7 +10,7 @@ namespace SpaceRace.Flying
     public sealed class LaunchPanel
     {
         private static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Engine on"), (Act.Down, "Engine off") }, HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
-            LetGo = { (Act.LetGo, "Next stage") }, Swap = { (Act.Swap, "Swap") }, Nothing = { },
+            LetGo = { (Act.LetGo, "Next stage") }, Swap = { (Act.Swap, "Swap") }, Nothing = { }, See = { (Act.View, "Inside or outside") },
             OtherKeys = { (Act.Faster, "Faster"), (Act.Autopilot, "Autopilot"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Leave") };
 
         private readonly BoosterPanel _booster;
@@ -32,9 +32,10 @@ namespace SpaceRace.Flying
 
         /// <param name="timeline">Belongs to this mission.</param>
         /// <param name="left">Seconds of the countdown to go.</param>
+        /// <param name="counting">Whether it's running.</param>
         /// <param name="fast">How many times faster it's going, or "".</param>
         /// <param name="question">Shown instead of what to do next, unless it's "".</param>
-        public void Write(Mission mission, Timeline timeline, double left, FlightOverlay overlay, string fast, string question)
+        public void Write(Mission mission, Timeline timeline, double left, bool counting, FlightOverlay overlay, string fast, string question)
         {
             bool goingUp = mission.Flown == MissionHalf.Upper;
             Flight.Flight upper = mission.Upper;
@@ -54,8 +55,8 @@ namespace SpaceRace.Flying
 
             overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") },
                 goingUp ? mission.Assist ? AssistKeys : HandKeys : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys,
-                goingUp ? LetGo : Nothing, mission.Booster == null ? Nothing : Swap, OtherKeys));
-            overlay.Message(question != "" ? question : Message(mission, left < Countdown.Length));
+                goingUp ? LetGo : Nothing, mission.Booster == null ? Nothing : Swap, upper.Rocket.Crewed && goingUp ? See : Nothing, OtherKeys));
+            overlay.Message(question != "" ? question : Message(mission, counting));
         }
 
         /// <summary>Before the booster is let go, it does the flying and the second stage waits.</summary>
@@ -73,7 +74,7 @@ namespace SpaceRace.Flying
         {
             Flight.Flight flight = mission.Upper;
             double full = flight.Rocket.Stages[flight.State.Stage].Propellant, bottom = Ascent.Periapsis(flight);
-            panel.Show(flight, flight.State.Stage == 1 ? "STAGE 2" : "SATELLITE", tag, flown);
+            panel.Show(flight, flight.State.Stage == 1 ? "STAGE 2" : Payload(flight).ToUpperInvariant(), tag, flown);
             panel.Mark(flight, mission.OrbitAltitude);
             if (flight.State.Phase == FlightPhase.Crashed) panel.HeightFoot(null, null, null);
             else panel.HeightFoot(Ascent.Apoapsis(flight), bottom > 0 ? bottom : (double?)null, null);
@@ -89,7 +90,9 @@ namespace SpaceRace.Flying
 
         private static string Name(Act act) => Controls.Name(act);
 
-        private static string Name(Flight.Flight upper) => upper.State.Stage switch { 0 => "rocket", 1 => "second stage", _ => "satellite" };
+        private static string Name(Flight.Flight upper) => upper.State.Stage switch { 0 => "rocket", 1 => "second stage", _ => Payload(upper) };
+        /// <summary>What the rocket takes to orbit.</summary>
+        private static string Payload(Flight.Flight upper) => upper.Rocket.Crewed ? "capsule" : "satellite";
 
         private string Message(Mission mission, bool counting)
         {
@@ -105,7 +108,7 @@ namespace SpaceRace.Flying
             {
                 0 => FirstStageHint(mission, counting),
                 1 => SecondStageHint(mission),
-                _ => "The satellite was let go too low, so it will fall back.",
+                _ => $"The {Payload(mission.Upper)} was let go too low, so it will fall back.",
             };
         }
 
@@ -128,7 +131,7 @@ namespace SpaceRace.Flying
             if (upper.State.Phase == FlightPhase.Crashed)
                 return $"The {Name(upper)} crashed: {upper.Events.Last(e => e.Kind == FlightEventKind.Crashed).Detail}.";
             return mission.SatelliteInOrbit
-                ? $"Satellite in orbit, {Instruments.Distance(Ascent.Periapsis(upper))} up at its lowest and {Instruments.Distance(Ascent.Apoapsis(upper))} at its highest."
+                ? $"{(upper.Rocket.Crewed ? "Capsule" : "Satellite")} in orbit, {Instruments.Distance(Ascent.Periapsis(upper))} up at its lowest and {Instruments.Distance(Ascent.Apoapsis(upper))} at its highest."
                 : null;
         }
 
@@ -163,7 +166,7 @@ namespace SpaceRace.Flying
                 if (((LaunchHandPilot)mission.Hands).Rounding) return "Rounding out the orbit. The engine stops itself.";
                 return top > mission.OrbitAltitude ? $"Press {Name(Act.Down)} to stop the engine." : $"Stop the engine with {Name(Act.Down)} when the path tops out at {Kilometers(mission.OrbitAltitude)} km.";
             }
-            if (Ascent.InOrbit(flight)) return $"In orbit. Press {Name(Act.LetGo)} to let the satellite go.";
+            if (Ascent.InOrbit(flight)) return $"In orbit. Press {Name(Act.LetGo)} to let the {Payload(flight)} go.";
             if (flight.State.Propellant[1] <= 0) return "Out of propellant before reaching orbit.";
             if (!HighEnough(mission, top)) return $"Tap {Name(Act.Up)} to light the engine.";
             double wait = Ascent.SecondsToRounding(flight);

@@ -1,6 +1,6 @@
 {
     "name": "SpaceRace.Drawing",
     "rootNamespace": "SpaceRace.Drawing",
-    "references": [ "SpaceRace.Flight" ],
+    "references": [ "SpaceRace.Flight", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime" ],
     "autoReferenced": false
 }

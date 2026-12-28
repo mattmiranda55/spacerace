@@ -6,10 +6,10 @@ def run_all(steps):
     for step in steps: began = time.time(); exec(compile(open(step + '.py').read(), step + '.py', 'exec'), globals()); print(step.split('/')[-1], 'built', round(time.time() - began, 1))
 SCENE, KIND, STEPS = 'Crew cabin', 'Cabin ', ['kit', 'shell', 'outside', 'docking', 'trunk']; run_all([CABIN + 'build'])  # The hood is shaped to the capsule's skin.
 SCENE, KIND, PICTURES = 'Crew tower', 'Crewway ', 'out/crew-tower/'; HERE = ROOT + 'art/crew-tower/'
-R, GROUND = 2.30, -59.0
+R, GROUND = 2.30, -59.6  # In the game the walkway's floor is this high above the pad. CrewTower.cs has it too.
 DAYLIGHT = (.50, -.80, .36)  # Where the sun is.
 HIGHER = .30  # The walkway's floor is this far above the capsule's, a small step below its hatch.
 POD, POD_R, ROOM_R = 4.75, 2.05, 1.72  # The round room beside the capsule: its middle, and how wide it is outside and in.
 HALL0, HALL1 = 6.85, 15.20  # The hall's ends.
-TOWER, HALF, BAY = 19.20, 3.0, 5.9
+TOWER, HALF, BAY = 19.20, 3.0, 5.96  # Ten of these from the ground to the walkway.
 run_all([CABIN + 'kit', CABIN + 'space', CABIN + 'skin', ROOT + 'art/satellites/common', ROCKETS + 'common', ROCKETS + 'large/steel', ROCKETS + 'ground', ROOT + 'art/tower/steelwork', HERE + 'paint', HERE + 'hall', HERE + 'pod', HERE + 'lift', HERE + 'tower', HERE + 'look'])

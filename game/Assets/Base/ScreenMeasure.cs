@@ -32,6 +32,7 @@ namespace SpaceRace.Base
                 : args.Contains("-wide") ? thing.AddComponent<WideRocketMeasure>()
                 : args.Contains("-heavy") ? thing.AddComponent<HeavyMeasure>()
                 : args.Contains("-catch") ? thing.AddComponent<CatchMeasure>()
+                : args.Contains("-crew") || args.Contains("-crewflight") ? thing.AddComponent<CrewMeasure>()
                 : args.Contains("-heavypad") ? thing.AddComponent<HeavyPadMeasure>()
                 : args.Contains("-staging") ? thing.AddComponent<StagingMeasure>()
                 : args.Contains("-vablanding") ? thing.AddComponent<VabLandingMeasure>()
@@ -110,14 +111,14 @@ namespace SpaceRace.Base
         protected static IEnumerator ForecastIsIn() =>
             Until("the forecast", () => Everything<Label>().All(label => label.text != "Trying it out..."));
 
-        protected static IEnumerator Until(string what, Func<bool> done)
+        protected static IEnumerator Until(string what, Func<bool> done, float atMost = WaitAtMost)
         {
             Debug.Log($"Waiting for {what}");
             int from = Time.frameCount;
             for (float started = Time.realtimeSinceStartup; !done();)
             {
-                if (Time.realtimeSinceStartup - started > WaitAtMost)
-                    throw new InvalidOperationException($"Waited {WaitAtMost} s and {Time.frameCount - from} frames for {what}, in the {SceneManager.GetActiveScene().name} scene.");
+                if (Time.realtimeSinceStartup - started > atMost)
+                    throw new InvalidOperationException($"Waited {atMost} s and {Time.frameCount - from} frames for {what}, in the {SceneManager.GetActiveScene().name} scene.");
                 yield return null;
             }
         }

@@ -27,6 +27,7 @@ namespace SpaceRace.Base
         [SerializeField] private Paints _paints = null!;
 
         private MenuPages? _pages;
+        private RocketStand? _stand;
         private float _across = BesideTitle;
         private string? _problem;
 
@@ -39,7 +40,8 @@ namespace SpaceRace.Base
             }
             Cursor.lockState = CursorLockMode.None;
             CareerGame.Home = CareerGame.TitleScene;
-            new RocketStand(_lens, _sun, _paints, 4.7, -0.14, 38).Show(CareerGame.Parts.Build(RocketPlan.Stock));
+            _stand = new RocketStand(_lens, _sun, _paints, 4.7, -0.14, 38);
+            _stand.Show(CareerGame.Parts.Build(RocketPlan.Stock));
             Aim();
             if (MeasureRun.Going == null && RunInfo.PathAfter("-measure") is string path) ScreenMeasure.StartRun(path);
             _problem = CareerGame.TryLoad();
@@ -57,13 +59,7 @@ namespace SpaceRace.Base
         }
 
         /// <summary>Slides the picture sideways without turning the camera, which would lean the tower.</summary>
-        private void Aim()
-        {
-            _lens.ResetProjectionMatrix();
-            Matrix4x4 lens = _lens.projectionMatrix;
-            lens.m02 = 1 - 2 * _across;
-            _lens.projectionMatrix = lens;
-        }
+        private void Aim() => _stand!.Aim(_across);
 
         private VisualElement Main()
         {
@@ -99,6 +95,12 @@ namespace SpaceRace.Base
                     LaunchFlight.Design = id;
                     LoadingScreen.Go(scene);
                 }, id == RocketPlan.Stock ? new[] { "pick" } : new string[0]));
+            if (scene == LaunchFlight.Scene)
+                page.Choices.Add(Widgets.Pill(CareerGame.Parts.Design(RocketPlan.Crew).Name, "", () =>
+                {
+                    LaunchFlight.Design = RocketPlan.Crew;
+                    LoadingScreen.Go(scene);
+                }));
             // It stages while its engines burn, which only rockets from the VAB can do.
             if (scene == LaunchFlight.Scene)
                 page.Choices.Add(Widgets.Pill(CareerGame.Parts.Design(RocketPlan.Heavy).Name, "", () => VabFlight.Go(new BuiltRocket(SavedRockets.OpenStock(RocketPlan.Heavy)), CareerGame.TitleScene)));

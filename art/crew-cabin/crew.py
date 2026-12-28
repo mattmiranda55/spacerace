@@ -1,16 +1,7 @@
 """The crew: the astronaut from art/astronaut, sitting in the seats. In a seat's own place the hips are near 0 and the feet point to -y."""
 A = {'ROOT': ROOT, '__name__': 'astronaut'}; exec(compile(open(ROOT + 'art/astronaut/build.py').read(), 'build.py', 'exec'), A)
 bpy.context.window_manager.windows[0].scene = scene(); from mathutils.bvhtree import BVHTree
-RECLINE = 49.; HIPS = V((0, -.010, .161))  # How far the back leans, and where the middle of the hips sits.
-def sit(stick, grips=True):
-    """Seated. stick is the side of the outer hand, 1 for left and -1 for right. It holds the stick, or lies on the arm rest."""
-    T = A['turn']; p = A['Pose'](HIPS - A['end']('Hips', 0), T(x=-RECLINE)); p.set(Chest=T(x=0), Neck=T(x=4), Head=T(x=4))
-    for s in ('Left', 'Right'):
-        k = A['side'](s); p.limb(s + 'UpperLeg', s + 'LowerLeg', FEET + V((k * .125, 0, 0)), (k * .12, 0, 1)); p.foot(s, FOOT_UP + V((k * .10, 0, 0)), FOOT_OUT)
-        if k == stick and grips: p.limb(s + 'UpperArm', s + 'LowerArm', V((k * (STICK.x + .0326), STICK.y + .078, STICK.z + .068)), (k * .12, .3, -1)); p.hand(s, (0, -1, 0), (-k, 0, 0)); p.curl(s, {'Rest': (50, 72, 7), 'Little': (35, 62, -3)}, 0)
-        elif k == stick: p.limb(s + 'UpperArm', s + 'LowerArm', V((k * (ARM_AT + .006), -.150, .349)), (k * .15, .3, -1)); p.hand(s, (0, -1, .05), (-k * .18, 0, -1)); p.curl(s, .16, .2)
-        else: p.limb(s + 'UpperArm', s + 'LowerArm', V((k * .185, -.165, .342)), (k * .55, .3, -.8)); p.hand(s, (-k * .35, -1, .02), (-k * .15, -.05, -1)); p.curl(s, .22, .25)
-    return p
+exec(compile(open(ROOT + 'art/crew-cabin/sitting.py').read(), 'sitting.py', 'exec'), A); sit = A['sit']
 SITTING = {}
 def sitting(stick, grips):
     if (stick, grips) not in SITTING:

@@ -1,0 +1,588 @@
+[
+ {
+  "name": "Capsule black",
+  "a": "#0d0e10",
+  "b": "#0d0e10",
+  "rough": 0.55,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule black lit",
+  "a": "#0d0e10",
+  "b": "#0d0e10",
+  "rough": 0.55,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule brass lit",
+  "a": "#b58a46",
+  "b": "#b58a46",
+  "rough": 0.28,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule cloth lit",
+  "a": "#2b2d31",
+  "b": "#2b2d31",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule dark",
+  "a": "#25282d",
+  "b": "#25282d",
+  "rough": 0.48,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule dark lit",
+  "a": "#25282d",
+  "b": "#25282d",
+  "rough": 0.48,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule light lit",
+  "a": "#fffaf4",
+  "b": "#fffaf4",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.4,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Capsule navy",
+  "a": "#1a2747",
+  "b": "#1a2747",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule orange",
+  "a": "#d4501c",
+  "b": "#d4501c",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule orange lit",
+  "a": "#d4501c",
+  "b": "#d4501c",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule pad lit",
+  "a": "#b8b3a7",
+  "b": "#b8b3a7",
+  "rough": 0.88,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 80,
+  "bump": 0.012,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule rubber",
+  "a": "#141517",
+  "b": "#141517",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule rubber lit",
+  "a": "#141517",
+  "b": "#141517",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule seam",
+  "a": "#6d6c69",
+  "b": "#6d6c69",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule seam lit",
+  "a": "#6d6c69",
+  "b": "#6d6c69",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule skin",
+  "a": "#e9e7e1",
+  "b": "#e9e7e1",
+  "rough": 0.46,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0.06,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule skin black",
+  "a": "#141518",
+  "b": "#141518",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule skin black lit",
+  "a": "#141518",
+  "b": "#141518",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule skin gray",
+  "a": "#85888d",
+  "b": "#85888d",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule skin gray lit",
+  "a": "#85888d",
+  "b": "#85888d",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule skin lit",
+  "a": "#e9e7e1",
+  "b": "#e9e7e1",
+  "rough": 0.46,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0.06,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule skin metal",
+  "a": "#8c8f92",
+  "b": "#8c8f92",
+  "rough": 0.34,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule skin red",
+  "a": "#c23a1c",
+  "b": "#c23a1c",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule skin red lit",
+  "a": "#c23a1c",
+  "b": "#c23a1c",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule slate lit",
+  "a": "#565b61",
+  "b": "#565b61",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule steel",
+  "a": "#b9bcc0",
+  "b": "#b9bcc0",
+  "rough": 0.3,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule steel lit",
+  "a": "#b9bcc0",
+  "b": "#b9bcc0",
+  "rough": 0.3,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule strap lit",
+  "a": "#17181b",
+  "b": "#17181b",
+  "rough": 0.75,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule white",
+  "a": "#d9dadd",
+  "b": "#d9dadd",
+  "rough": 0.36,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Capsule white lit",
+  "a": "#d9dadd",
+  "b": "#d9dadd",
+  "rough": 0.36,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ }
+]

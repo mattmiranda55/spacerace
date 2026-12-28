@@ -12,9 +12,16 @@ namespace SpaceRace.Drawing
         public Texture SkyPicture = null!, ClearSky = null!, SkyLight = null!;
         /// <summary>Where grass grows on the launch site, and how high the ground is there.</summary>
         public Texture2D GrassMap = null!;
+        /// <summary>The model of a rocket's part, or null if there's none.</summary>
+        public Transform? Part(string name) => name == CapsuleModel.Part ? Capsule.transform : Parts.transform.Find(name);
+
         /// <summary>The kei truck, and the paint its beacon and brake lamps get when they're lit.</summary>
         public GameObject Truck = null!;
         public Material BeaconLit = null!, BrakesLit = null!;
+        /// <summary>The tower that crews go up, with its arm, and the capsule on top of the rocket.</summary>
+        public GameObject CrewTower = null!, Capsule = null!;
+        /// <summary>The capsule's windows as they look from outside, and through them.</summary>
+        public Material CapsuleWindowDark = null!, CapsuleWindowClear = null!;
         public Suit LaunchSuit = null!, SpacewalkSuit = null!;
     }
 
