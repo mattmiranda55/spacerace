@@ -20,7 +20,7 @@ namespace SpaceRace.Drawing
         public static readonly Vector3 Doorstep = new Vector3(0, 1.3f, -2.7f);
 
         private readonly Transform _hatch;
-        private readonly GameObject[] _inside;
+        private readonly GameObject[] _inside, _cover;
         private readonly Renderer _panes;
         private readonly Paints _paints;
 
@@ -31,6 +31,7 @@ namespace SpaceRace.Drawing
             Cabin = part.GetChild(0);
             _hatch = Child("Hatch");
             _inside = new[] { Child("Cabin").gameObject, Child("Screens").gameObject };
+            _cover = new[] { Child("Cover_LOD0").gameObject, Child("Cover_LOD1").gameObject };
             _panes = Child("Panes").GetComponent<Renderer>();
             Inside(false);
             Open(0);
@@ -56,6 +57,17 @@ namespace SpaceRace.Drawing
         {
             Transform child = Cabin.Find(name);
             return child != null ? child : throw new MissingReferenceException($"The crew capsule has no {name}.");
+        }
+
+        /// <summary>The cover over the parachutes, on or gone.</summary>
+        public void Cover(bool on) { foreach (GameObject level in _cover) level.SetActive(on); }
+
+        /// <summary>A copy of the cover by itself, to throw away.</summary>
+        public Transform LooseCover(Transform parent)
+        {
+            Transform loose = UnityEngine.Object.Instantiate(_cover[0], parent).transform;
+            loose.name = "Loose cover";
+            return loose;
         }
 
         /// <summary>Whether the cabin shows. From farther away its windows are dark.</summary>

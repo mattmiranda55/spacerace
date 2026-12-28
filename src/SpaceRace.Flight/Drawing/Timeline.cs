@@ -28,7 +28,7 @@ namespace SpaceRace.Flight
     {
         public const string Liftoff = "LIFTOFF", MaxQ = "MAX-Q", Meco = "MECO", Parted = "STAGE SEP", Fairing = "FAIRING", Deploy = "DEPLOY",
             BoostBack = "BOOSTBACK", LandingBurn = "LANDING BURN", Landing = "LANDING", Crash = "CRASHED", BurnedOut = "BURNOUT", SecondBurn = "SES-2",
-            TrunkGone = "TRUNK", HomeBurn = "DEORBIT";
+            TrunkGone = "TRUNK", HomeBurn = "DEORBIT", Drogues = "DROGUES", Mains = "MAINS", Splashdown = "SPLASHDOWN";
 
         /// <summary>Something that's due but hasn't happened stays this far ahead, in seconds.</summary>
         private const double Soon = 3;
@@ -122,6 +122,9 @@ namespace SpaceRace.Flight
                         FlightEventKind.Ignition when second => $"SES-{++lit}",
                         FlightEventKind.EngineCutoff or FlightEventKind.OutOfPropellant => second ? $"SECO-{++stopped}" : Meco,
                         FlightEventKind.FairingDropped => Fairing,
+                        FlightEventKind.DroguesOut => Drogues,
+                        FlightEventKind.MainsOut => Mains,
+                        FlightEventKind.Landed when upper.State.AfloatSince <= what.Time => Splashdown,
                         FlightEventKind.Landed => Landing,
                         FlightEventKind.Crashed => Crash,
                         _ => null,

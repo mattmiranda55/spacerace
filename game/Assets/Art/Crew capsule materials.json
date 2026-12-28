@@ -527,6 +527,25 @@
   "lamps": "Crew capsule lamps"
  },
  {
+  "name": "Capsule strap",
+  "a": "#17181b",
+  "b": "#17181b",
+  "rough": 0.75,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
   "name": "Capsule strap lit",
   "a": "#17181b",
   "b": "#17181b",

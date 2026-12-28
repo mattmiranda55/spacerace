@@ -257,8 +257,8 @@ namespace SpaceRace.Base
         private sealed class Homeward : RunInfo
         {
             public FrameTimer.Speed Hottest = new FrameTimer.Speed(), Low = new FrameTimer.Speed();
-            public double WaitsFor, Brightest, MostLoad, FromSpot;
-            public bool Passed;
+            public double WaitsFor, Brightest, MostLoad, FromSpot, TouchedAt;
+            public bool ByHand, Passed;
         }
 
         /// <summary>Home from orbit with the real keys, filmed. It skips the climb: the capsule is put in orbit once the booster is off.</summary>
@@ -316,14 +316,35 @@ namespace SpaceRace.Base
             RealTime(false);
             yield return Film("d seat", 5, () => capsule.Altitude > 33_000, Note);
             yield return Press(Key.V);
-            yield return Film("e after", 8, () => capsule.Altitude > 2_000, () => Outside(2.4, 0.2, 24));
+            yield return Film("e after", 8, () => !capsule.UnderParachutes, () => Outside(2.4, 0.2, 24));
+            // From here the game picks how far away the camera is.
+            void Around(double turn, double pitch) { Note(); (chase.Yaw, chase.Pitch) = (turn, pitch); }
+            yield return Film("f drogues", 1, () => state.Time < state.DroguesOutAt + 7, () => Around(1.3, 0.1));
+            yield return Picture("3 drogues");
+            Time.captureDeltaTime = 0.2f;
+            while (capsule.Altitude > 2_600) yield return null;
+            // The big ones by hand, higher than the autopilot does it.
+            yield return Press(Key.P);
+            yield return Frames(30);
+            yield return Picture("3 by hand");
+            yield return Press(Key.G);
+            results.ByHand = mission.Home == null && !double.IsInfinity(state.MainsOutAt);
+            while (double.IsInfinity(state.MainsOutAt)) yield return null;
+            yield return Film("g mains", 1.2f, () => state.Time < state.MainsOutAt + 17, () => Around(1.5, 0.05));
+            yield return Picture("4 mains");
             RealTime(true);
             yield return Timed(3, timer => results.Low = timer);
             RealTime(false);
-            yield return Picture("3 low");
-            while (state.Phase == FlightPhase.Flying) yield return null;
+            (chase.Distance, chase.Pitch) = (14, -0.9);
+            for (int i = 0; i < 60; i++) yield return null;
+            yield return Picture("5 looking up");
+            Time.captureDeltaTime = 0.2f;
+            while (capsule.Altitude > 30) yield return null;
+            yield return Film("h splashdown", 1.6f, () => state.Phase == FlightPhase.Flying || state.Time < state.AfloatSince + 17, () => { Around(2.9, 0.14); if (state.Phase == FlightPhase.Flying) chase.Distance = 100; });
+            yield return Picture("6 afloat");
+            results.TouchedAt = capsule.Touch.down;
             results.FromSpot = (CelestialBody.Earth.PointAbove(GroundSite.Splashdown, 0, state.Time) - state.Position).Length;
-            results.Passed = results.Brightest > 0.5 && results.MostLoad < 5 && results.FromSpot < 2_500 && mission.Trunk != null;
+            results.Passed = results.Brightest > 0.5 && results.MostLoad < 5 && results.FromSpot < 2_500 && mission.CapsuleHome && results.TouchedAt < 10 && results.ByHand && mission.Trunk != null;
             Finish(results, results.Passed);
         }
 
@@ -334,6 +355,14 @@ namespace SpaceRace.Base
             if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
             System.IO.Directory.CreateDirectory(folder);
             Time.captureDeltaTime = times / 30;
+            // A run for the parachutes alone goes past everything before them.
+            if (name[0] < 'f' && Environment.GetCommandLineArgs().Contains("-chutes"))
+            {
+                Time.captureDeltaTime = 0.3f;
+                for (; on(); aim()) yield return null;
+                RealTime(false);
+                yield break;
+            }
             for (int i = 0; on() && i < 500; i++)
             {
                 aim();

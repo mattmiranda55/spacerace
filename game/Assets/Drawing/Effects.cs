@@ -7,7 +7,7 @@ namespace SpaceRace.Drawing
     public sealed class Effects
     {
         /// <summary>In degrees: engines at full power, the hardest wind a booster falls through, and kicks.</summary>
-        private const double EngineShake = 0.16, WindShake = 0.1, IgnitionKick = 0.2, PartingKick = 0.3, LandingKick = 0.35, CrashKick = 1.5;
+        private const double EngineShake = 0.16, WindShake = 0.1, IgnitionKick = 0.2, PartingKick = 0.3, LandingKick = 0.35, ChuteKick = 0.3, CrashKick = 1.5;
         private const double HardWind = 22_000;
         /// <summary>Shaking is half as strong this many meters away.</summary>
         private const double HalfAway = 60;
@@ -70,6 +70,8 @@ namespace SpaceRace.Drawing
                     double middle = view.Rockets[rocket].Middle(view.FlightOf(rocket)!);
                     _smoke.Burst(view.NowOf(rocket).PointAt(new Vec3d(0, middle, 0)), view.NowOf(rocket).Time);
                 }
+                if (what.Kind == FlightEventKind.Landed && view.FlightOf(rocket) is { } fell && fell.State.AfloatSince <= what.Time)
+                    _smoke.Plunge(view.NowOf(rocket).PointAt(new Vec3d(0, fell.Rocket.Stages[fell.State.Stage].Bottom, 0)), view.Rockets[rocket].Widest(fell) / 2, view.NowOf(rocket).Time);
                 _shake.Kick(Near(view, rocket) * Kick(what.Kind) * ShakeStrength);
             }
             _shake.Advance(rumble * ShakeStrength, seconds);
@@ -82,6 +84,7 @@ namespace SpaceRace.Drawing
             FlightEventKind.Ignition => IgnitionKick,
             FlightEventKind.StageSeparation => PartingKick,
             FlightEventKind.Landed => LandingKick,
+            FlightEventKind.DroguesOut or FlightEventKind.MainsOut => ChuteKick,
             FlightEventKind.Crashed => CrashKick,
             _ => 0,
         };

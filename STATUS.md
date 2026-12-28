@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.30`, where the large ship and the crew capsule fly home from orbit (2026-12-28). **Next:** flying home, picked by Matt: parachutes for the capsule once Matt has pictures, landing the ship on legs or in the tower, then heat damage and crashes that explode. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.31`, where the crew capsule comes home from orbit on parachutes (2026-12-28). **Next:** flying home, picked by Matt: landing the ship on legs or in the tower, then heat damage and crashes that explode. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -38,7 +38,7 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - In the split view, boosters come off to the left and right. With three or more, some still stand behind each other.
 - The push for its weight isn't shown anymore, and neither is what a part weighs or costs on its own.
 - The hall is made of plain boxes in code. It gets modeled in Blender once Matt likes how it works.
-- Parts come in three widths, 1.6 m, 4.6 m and 9.6 m, and nothing joins them yet. Adapters and parachutes are still to come.
+- Parts come in three widths, 1.6 m, 4.6 m and 9.6 m, and nothing joins them yet. Adapters are still to come, and so are parachutes for rockets built here.
 - Not checked by a person: how the mouse feels, and scrolling on a trackpad.
 - A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. Three of seven runs went over the 11.1 ms limit, up to 17 ms. The Unity editor was busy during at least one of those, but it isn't proven to be the cause.
 
@@ -82,7 +82,7 @@ Explore starts beside a rocket with a crew capsule on the first pad. Matt approv
 - **The flight** is a normal launch, seen from the seat. The mouse looks around, and V switches between inside and outside. Leaving goes back to the pad. It's also in Practice, under Whole launch, and starts outside there.
 - **The arm swings away during the countdown,** which takes 14.5 s for a crew instead of 8. The hood folds back first. Stopping the countdown brings the arm back. With any other rocket on the pad the arm is already out of the way.
 - **The rocket** is the medium launcher with the capsule in place of the satellite. It has grid fins, because there are no jaws. Its booster lands within 7 m in the tests. The capsule's weight and price are guesses.
-- **Missing:** the capsule can't come home, so the flight ends in orbit. The other three seats are empty. The screens show painted pictures, not the real flight, and the stick and buttons do nothing. Climbing in is a glide, without an animation. The masks, telephone and board in the round room are only there to look at.
+- **Missing:** the other three seats are empty. The screens show painted pictures, not the real flight, and the stick and buttons do nothing. Climbing in is a glide, without an animation. The masks, telephone and board in the round room are only there to look at.
 - `src/SpaceRace.Flight/World/CrewTower.cs` and `Walking/Lift.cs` hold the arm's and lift's movements, with tests.
 - `art/crew-tower/build.py` and `art/crew-cabin/build.py` make them in Blender. `export.py` beside each makes the version for the game and bakes the lamps' light, on the Mac mini: `art/on-mini.sh art/crew-tower/export.py`. Then pick Space Race > Build art in Unity.
 - `-crew -measure` rides up and takes a seat. `-crewflight -measure` launches in the seat, up to 30 km in about a minute, or to orbit with `-orbit`.
@@ -145,7 +145,9 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 - **Large crew capsule: still needed.** The large rocket has no crew capsule yet, neither the model nor the way in at the raised pad. Matt asked on 2026-12-27 to keep it on the list, after the mach diamonds.
 - **The capsule flies home** since `0.6.0-alpha.30`, on the crew launcher. P (`CapsulePilot`) finds the pass, drops the trunk 75 seconds before the burn, burns, and aims for a spot in the sea 8 km east of the pad. By hand, X drops the trunk, F turns the shield to the wind and WASD points its lift. With the keys let go, the assist heads for the spot.
 - **How it falls:** the air pushes square to the rounded shield, so all of that push goes through the middle of the ball the shield is a piece of, high above its balance. That holds it shield first with nothing steering. With its weight 8 cm to one side it hangs at 18 degrees, with lift 0.3 times its drag. In the test flight: 2.2 g at most, glow 0.91 out of 1, 1.1 km from the spot, 60 fps with no slow frames, from outside and from the seat. That run put the capsule in orbit instead of flying the climb.
-- **The capsule can't land yet.** It has no parachutes and hits the water at about 77 m/s.
+- **Parachutes** since `0.6.0-alpha.31`, look approved by Matt from pictures on 2026-12-28 (`art/parachutes/`). Two drogues go out at 5.5 km and three mains at 1.6 km, held half shut for 7 seconds first. The autopilot and the assist open them, or G does. They don't open above 250 m/s, where the air is too thin, or for the mains above 90 m/s.
+- **How they work:** `ChuteSpec` in `parts.json` has the sizes and times. They pull at the knot of the straps, so the capsule swings and hangs 10 degrees tilted by itself. In the test flight: 3.5 g at most, 8.2 m/s at the water, 542 m from the spot, 60 fps with no slow frames. Afterwards it floats (`Floating`). `CanopyMesh` and `Cloth.shader` draw them from the same opening numbers.
+- **Still simple about them:** they're always whole, there's no wind to drift in, they cast no shadow, and only the sea east of the pad counts as sea. Anywhere else the capsule stands still where it came down.
 - Called on the first lap it's home in about 35 minutes. Later it can wait up to 6.5 hours for a pass it has the propellant for, about 8 minutes at 50 times speed.
 - The trunk is a part of its own, `crew_trunk_46`. Rockets saved in the VAB with the old capsule come up without one. A capsule from the VAB can't fly home yet.
 - The cabin's painted screens still say to burn first and drop the trunk after. The flight does it the other way round, like the real ones.

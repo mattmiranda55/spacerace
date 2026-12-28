@@ -125,6 +125,7 @@ def bake(lit, shelf, file, size, samples):
     for o in shelf.objects: o.hide_render = o not in lit
     for o in lit: o.data.uv_layers.new(name='Lamps'); o.select_set(True)
     bpy.context.view_layer.objects.active = lit[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.5 / size, area_weight=0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    if not samples: return
     picture_ = bpy.data.images.new(file, size, size, float_buffer=True, alpha=False); picture_.generated_color = (0, 0, 0, 1)
     for m in {m for o in lit for m in o.data.materials}:
         if not m.use_nodes: m.use_nodes = True

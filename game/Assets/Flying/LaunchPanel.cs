@@ -11,7 +11,7 @@ namespace SpaceRace.Flying
     {
         private static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Engine on"), (Act.Down, "Engine off") }, HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
             LetGo = { (Act.LetGo, "Next stage") }, Swap = { (Act.Swap, "Swap") }, Nothing = { }, See = { (Act.View, "Inside or outside") },
-            TrunkKey = { (Act.LetGo, "Drop trunk") }, HomeKey = { (Act.Autopilot, "Fly home") }, TakeOver = { (Act.Autopilot, "Take over") }, ShieldKey = { (Act.Fins, "Shield first") }, CapsuleKeys = { (Act.Faster, "Faster"), (Act.View, "Inside or outside"), (Act.Leave, "Leave") },
+            TrunkKey = { (Act.LetGo, "Drop trunk") }, HomeKey = { (Act.Autopilot, "Fly home") }, TakeOver = { (Act.Autopilot, "Take over") }, ShieldKey = { (Act.Fins, "Shield first") }, ChuteKey = { (Act.Legs, "Parachutes") }, AfterKeys = { (Act.View, "Inside or outside"), (Act.TryAgain, "Try again"), (Act.Leave, "Leave") }, CapsuleKeys = { (Act.Faster, "Faster"), (Act.View, "Inside or outside"), (Act.Leave, "Leave") },
             OtherKeys = { (Act.Faster, "Faster"), (Act.Autopilot, "Autopilot"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Leave") };
 
         private readonly BoosterPanel _booster;
@@ -56,10 +56,12 @@ namespace SpaceRace.Flying
 
             if (goingUp && mission.CanComeHome)
             {
-                bool hasTrunk = !upper.HasShield, falls = upper.State.BellyFirst, alone = mission.Home != null;
-                overlay.Keys(Controls.Caps(alone ? new (string, string)[] { } : new[] { (Controls.Lean, "Steer") }, alone ? TakeOver : HomeKey,
-                    alone || falls ? Nothing : hasTrunk ? TrunkKey : HandKeys, alone || hasTrunk ? Nothing : ShieldKey, CapsuleKeys));
+                bool hasTrunk = !upper.HasShield, falls = upper.State.BellyFirst, alone = mission.Home != null, hangs = upper.UnderParachutes;
+                overlay.Keys(Controls.Caps(alone || hangs ? new (string, string)[] { } : new[] { (Controls.Lean, "Steer") }, alone ? TakeOver : HomeKey,
+                    alone || falls || hangs ? Nothing : hasTrunk ? TrunkKey : HandKeys, alone || hasTrunk || hangs ? Nothing : upper.CanOpenParachutes ? ChuteKey : ShieldKey,
+                    !alone && hangs && upper.CanOpenParachutes ? ChuteKey : Nothing, CapsuleKeys));
             }
+            else if (goingUp && mission.CapsuleHome) overlay.Keys(Controls.Caps(new (string, string)[] { }, mission.Booster == null ? Nothing : Swap, AfterKeys));
             else overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") },
                 goingUp ? mission.Assist ? AssistKeys : HandKeys : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys,
                 goingUp ? LetGo : Nothing, mission.Booster == null ? Nothing : Swap, upper.Rocket.Crewed && goingUp ? See : Nothing, OtherKeys));
@@ -143,6 +145,11 @@ namespace SpaceRace.Flying
             Flight.Flight upper = mission.Upper;
             if (upper.State.Phase == FlightPhase.Crashed)
                 return $"The {Name(upper)} crashed: {upper.Events.Last(e => e.Kind == FlightEventKind.Crashed).Detail}.";
+            if (mission.CapsuleHome)
+            {
+                double away = (upper.Body.PointAbove(GroundSite.Splashdown, 0, upper.State.Time) - upper.State.Position).Length;
+                return $"{(upper.State.AfloatSince <= upper.State.Time ? "Splashdown" : "Landed")} at {upper.Touch.down * 3.6:F0} km/h, {Instruments.Distance(away)} from the spot.";
+            }
             return mission.SatelliteInOrbit
                 ? $"{(upper.Rocket.Crewed ? "Capsule" : "Satellite")} in orbit, {Instruments.Distance(Ascent.Periapsis(upper))} up at its lowest and {Instruments.Distance(Ascent.Apoapsis(upper))} at its highest."
                 : null;

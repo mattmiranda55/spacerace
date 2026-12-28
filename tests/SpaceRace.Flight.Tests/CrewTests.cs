@@ -201,15 +201,65 @@ public class CrewTests
         {
             Skip(m);
             Assert.True(capsule.State.Time < from + 3_600, "It takes more than an hour.");
-            if (m.Home!.Now != WayHome.Step.Fall) continue;
+            if (m.Home!.Now != WayHome.Step.Fall || capsule.UnderParachutes) continue;
             load = Math.Max(load, capsule.Read().AirAcceleration.Length / Constants.StandardGravity);
             if (capsule.Altitude < 60_000) Assert.InRange(Vec3d.Angle(-capsule.Nose, capsule.SurfaceVelocity) / Deg, 5, 30);
         }
         Assert.Equal(capsule.Rocket.Stages.Count - 1, capsule.State.Stage);
         Assert.InRange((CelestialBody.Earth.PointAbove(GroundSite.Splashdown, 0, capsule.State.Time) - capsule.State.Position).Length, 0, 2_000);
         Assert.InRange(load, 1, 5);
-        // No parachutes yet.
-        Assert.InRange(capsule.Touch.down, 60, 95);
+        Assert.Equal(FlightPhase.Grounded, capsule.State.Phase);
+        Assert.InRange(capsule.Touch.down, 6, 10);
+        Assert.InRange(capsule.State.DroguesOutAt, 0, capsule.State.MainsOutAt - 10);
+        Assert.Contains(new Timeline(Array.Empty<Milestone>()).Happened(capsule, null), m => m.Name == Timeline.Splashdown);
+        // It goes under and comes back up, and nothing lights its engines.
+        double lowest = 0, highest = -9;
+        for (int i = 0; i < 1_500; i++)
+        {
+            m.Step();
+            double bottom = capsule.Body.Altitude(capsule.PointAt(capsule.Rocket.Stages[^1].Bottom));
+            lowest = Math.Min(lowest, bottom);
+            if (i > 1_000) highest = Math.Max(highest, bottom);
+        }
+        Assert.InRange(lowest, -4, -1);
+        Assert.InRange(highest, -0.6, 0.1);
+        Assert.False(capsule.State.EngineOn);
+    }
+
+    /// <summary>The covers stay shut in wind that would tear the cloth, and where there's no air to fill it.</summary>
+    [Fact]
+    public void ParachutesOnlyOpenWhereTheyWork()
+    {
+        Mission m = InOrbit();
+        m.Separate();
+        Assert.False(m.Upper.OpenParachutes());
+        Flight capsule = Falling(20_000).Upper;
+        Assert.False(capsule.OpenParachutes());
+        while (capsule.Altitude > 5_000) capsule.Step();
+        Assert.True(capsule.OpenParachutes());
+        // The big ones have to wait for the small ones.
+        Assert.False(capsule.OpenParachutes());
+        double load = 0;
+        while (!capsule.OpenParachutes()) capsule.Step();
+        for (int i = 0; i < 1_500; i++)
+        {
+            capsule.Step();
+            load = Math.Max(load, capsule.Read().AirAcceleration.Length / Constants.StandardGravity);
+        }
+        Assert.InRange(load, 1.5, 6);
+        // Up here the air is thinner, so it falls faster than it would by the sea.
+        double thin = Math.Sqrt(capsule.Body.Air.Density(capsule.Altitude) / capsule.Body.Air.Density(0));
+        Assert.InRange(capsule.SurfaceVelocity.Length * thin, 7.5, 9);
+        Assert.InRange(Vec3d.Angle(capsule.Nose, CelestialBody.Up(capsule.State.Position)) / Deg, 4, 15);
+    }
+
+    [Fact]
+    public void OnlyDroguesArentEnough()
+    {
+        Flight capsule = Falling(5_000).Upper;
+        while (capsule.State.Phase == FlightPhase.Flying) capsule.Step();
+        Assert.True(capsule.UnderParachutes);
+        Assert.Equal(FlightPhase.Crashed, capsule.State.Phase);
     }
 
     /// <summary>Nothing steers it, and it starts well off the way it hangs.</summary>

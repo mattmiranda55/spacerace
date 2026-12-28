@@ -51,6 +51,7 @@ namespace SpaceRace.Flight
         public SkirtSpec? Skirt { get; set; }
         /// <summary>The bottom is a heat shield, to fall on.</summary>
         public ShieldSpec? Shield { get; set; }
+        public ChuteSpec? Parachutes { get; set; }
         /// <summary>Two pins that a tower can catch it by, along the part's own x. This is how high their undersides are above its bottom.</summary>
         public double? CatchPins { get; set; }
 

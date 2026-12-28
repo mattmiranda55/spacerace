@@ -20,6 +20,9 @@ namespace SpaceRace.Flight
         /// <summary>The air has to push this hard, in m/s^2, before rolling does anything.</summary>
         private const double Bites = 0.3;
 
+        /// <summary>How high the small parachutes go out, and the big ones, in meters.</summary>
+        public const double DroguesAt = 5_500, MainsAt = 1_600;
+
         private readonly BellyFall _way = new BellyFall();
         private double _up, _bank, _goal, _looksAt, _side = 1;
         private (double lean, double lift, double drag) _hangs;
@@ -59,6 +62,7 @@ namespace SpaceRace.Flight
         {
             if (flight.State.Phase != FlightPhase.Flying) return;
             _way.Follow(flight);
+            if (Hanging(flight, assist)) return;
             if (stick.Length > 0.05)
             {
                 Vec3d left = Vec3d.Cross(CelestialBody.Up(flight.State.Position), _way.Heading);
@@ -73,8 +77,20 @@ namespace SpaceRace.Flight
             Hang(flight);
         }
 
+        /// <summary>Lets the parachutes out when it's time.</summary>
+        /// <param name="opens">Leave it to the player when this is false.</param>
+        /// <returns>Whether it hangs under them. Then there's nothing left to steer.</returns>
+        private static bool Hanging(Flight flight, bool opens)
+        {
+            if (opens && flight.Altitude < (flight.UnderParachutes ? MainsAt : DroguesAt)) flight.OpenParachutes();
+            if (!flight.UnderParachutes) return false;
+            flight.State.NoseTarget = flight.State.SideTarget = Vec3d.Zero;
+            return true;
+        }
+
         private protected override void Fall(Flight flight)
         {
+            if (Hanging(flight, true)) return;
             FlightState s = flight.State;
             if (s.Time >= _looksAt && flight.Read().AirAcceleration.Length > Bites)
             {

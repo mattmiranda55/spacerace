@@ -87,6 +87,9 @@ namespace SpaceRace.Flight
         public static GroundSite FromDegrees(double latitude, double longitude) =>
             new GroundSite(latitude * Constants.Degree, longitude * Constants.Degree);
 
+        /// <summary>East of the islands off the coast of the launch pad. The game's map has the rest of the coast, but nothing comes down there yet.</summary>
+        public bool InSea => Longitude > Homebase.Longitude + 300 / (CelestialBody.Earth.Radius * Math.Cos(Homebase.Latitude));
+
         /// <summary>The launch pad on the Outer Banks.</summary>
         public static readonly GroundSite Homebase = FromDegrees(35.25, -75.53);
         /// <summary>The raised pad for the heavy lifter, 260 m south of the first. The height is where the mouths of its engines go.</summary>

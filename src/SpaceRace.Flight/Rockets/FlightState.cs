@@ -31,6 +31,11 @@ namespace SpaceRace.Flight
         public bool BellyFirst;
         /// <summary>When folding legs are all the way down. Infinite until they're told to unfold.</summary>
         public double LegsDownAt = double.PositiveInfinity;
+        /// <summary>When the small parachutes were let out, and the big ones. Infinite until then.</summary>
+        public double DroguesOutAt = double.PositiveInfinity, MainsOutAt = double.PositiveInfinity;
+        /// <summary>When it came down in the sea, and how fast. Infinite unless it's floating there.</summary>
+        public double AfloatSince = double.PositiveInfinity;
+        internal double FellIn;
         /// <summary>When the nose that stays on the booster last opened. Infinite until then.</summary>
         public double JawsOpenedAt = double.PositiveInfinity;
         /// <summary>What the pilot asks for, 0 to 1. The engine can't go below its own minimum.</summary>

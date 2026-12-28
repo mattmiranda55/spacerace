@@ -3,7 +3,7 @@ namespace SpaceRace.Flight
     public enum FlightEventKind
     {
         Ignition, Liftoff, EngineCutoff, OutOfPropellant, StageSeparation, FairingDropped,
-        GridFinsOut, LegsUnfolding,
+        GridFinsOut, LegsUnfolding, DroguesOut, MainsOut,
         ReachedSpace, EnteredAir, Landed, Crashed
     }
 

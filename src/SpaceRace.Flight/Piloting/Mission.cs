@@ -75,7 +75,10 @@ namespace SpaceRace.Flight
         /// <summary>The capsule's trunk, once it's been let go.</summary>
         public Flight? Trunk { get; private set; }
         /// <summary>There's only a capsule left, so it can go home.</summary>
-        public bool CanComeHome => Upper.Rocket.Crewed && PayloadFree && Upper.State.Phase == FlightPhase.Flying;
+        public bool CanComeHome => CapsuleFree && Upper.State.Phase == FlightPhase.Flying;
+        private bool CapsuleFree => Upper.Rocket.Crewed && PayloadFree;
+        /// <summary>The capsule is back, and whole.</summary>
+        public bool CapsuleHome => CapsuleFree && Upper.State.Phase == FlightPhase.Grounded;
         /// <summary>Brings the capsule home by itself. Null while the player flies it, or before that.</summary>
         public CapsulePilot? Home { get; private set; }
 
@@ -90,7 +93,7 @@ namespace SpaceRace.Flight
         /// <summary>Turns the capsule's heat shield to the wind, or back.</summary>
         public void TurnShield()
         {
-            if (!CanComeHome || Home != null || !Upper.HasShield) return;
+            if (!CanComeHome || Home != null || !Upper.HasShield || Upper.UnderParachutes) return;
             Upper.State.BellyFirst = !Upper.State.BellyFirst;
             Upper.State.SideTarget = Vec3d.Zero;
             TakeControls();
@@ -150,12 +153,14 @@ namespace SpaceRace.Flight
             Booster?.Step(PilotOf(MissionHalf.Booster));
         }
 
-        private IPilot PilotOf(MissionHalf half)
+        private IPilot? PilotOf(MissionHalf half)
         {
+            // Nothing may light its engines in the sea.
+            if (half == MissionHalf.Upper && CapsuleHome) return null;
             if (half == MissionHalf.Upper && CanComeHome)
             {
                 // Left falling on its shield, it goes on home.
-                if (half != Flown && Upper.State.BellyFirst) Home ??= new CapsulePilot(GroundSite.Splashdown);
+                if (half != Flown && (Upper.State.BellyFirst || Upper.UnderParachutes)) Home ??= new CapsulePilot(GroundSite.Splashdown);
                 if (Home != null) return Home;
                 if (half == Flown) return Hands;
             }
@@ -167,7 +172,7 @@ namespace SpaceRace.Flight
 
         private void TakeControls()
         {
-            Hands = Flown == MissionHalf.Upper && CanComeHome ? new CapsuleHandPilot(new CapsulePilot(GroundSite.Splashdown)) { Assist = AscentAssist }
+            Hands = Flown == MissionHalf.Upper && CapsuleFree ? new CapsuleHandPilot(new CapsulePilot(GroundSite.Splashdown)) { Assist = AscentAssist }
                 : Flown == MissionHalf.Upper
                 ? (HandControls)new LaunchHandPilot(OrbitAltitude, BoosterReserve) { AscentAssist = AscentAssist }
                 : new BoosterHandPilot(_landing) { LandingAssist = LandingAssist };

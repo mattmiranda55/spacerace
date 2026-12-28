@@ -113,6 +113,8 @@ namespace SpaceRace.Flying
             {
                 case FlightEventKind.Ignition: _bangs.PlayOneShot(_whoosh, 0.7f * near); break;
                 case FlightEventKind.StageSeparation: _bangs.PlayOneShot(_clunk, 0.6f * near); break;
+                case FlightEventKind.DroguesOut: _bangs.PlayOneShot(_clunk, 0.7f * near); _bangs.PlayOneShot(_whoosh, 0.6f * near); break;
+                case FlightEventKind.MainsOut: _bangs.PlayOneShot(_whoosh, near); break;
                 case FlightEventKind.Landed: _bangs.PlayOneShot(_thump, 0.8f * near); break;
                 case FlightEventKind.Crashed: _bangs.PlayOneShot(_boom, near); break;
             }

@@ -181,6 +181,7 @@ namespace SpaceRace.Flying
                 else mission.Autopilot = !mission.Autopilot;
             }
             if (capsule && keys.Pressed(Act.Fins)) mission.TurnShield();
+            if (capsule && keys.Pressed(Act.Legs) && mission.Home == null) mission.Upper.OpenParachutes();
             // From the seat there's no camera to steer by, so forward is the way it's going.
             if (Seated && Flight.State.BellyFirst) Face(Flight.SurfaceVelocity);
             if (OnThePad) Count(keys);
@@ -194,7 +195,24 @@ namespace SpaceRace.Flying
             ChaseCamera chase = View.Chase;
             // Null once the player has left, which can be earlier in this same frame.
             if (CareerGame.Flying != null) CareerGame.Settle(mission);
-            chase.Focus += (View.Rocket.Middle(Flight) - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
+            var (higher, back) = Chutes(mission);
+            chase.Focus += (View.Rocket.Middle(Flight) + higher - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / (back > 0 ? ChuteLag : FocusLag)));
+            if (back > chase.Distance || back > 0 && mission.CapsuleHome) chase.Distance += (back - chase.Distance) * (1 - Math.Exp(-Time.deltaTime / ChuteLag));
+        }
+
+        /// <summary>Seconds the camera takes to back off for the parachutes, and for how long. After that the player can go closer again.</summary>
+        private const double ChuteLag = 0.7, BacksOffFor = 6;
+
+        /// <summary>How much higher to look so the parachutes fit in, and how far away to go for them. 0 to leave that alone.</summary>
+        private static (double higher, double back) Chutes(Mission mission)
+        {
+            FlightState s = mission.Upper.State;
+            if (mission.Flown != MissionHalf.Upper || !mission.Upper.UnderParachutes) return (0, 0);
+            // Once it's in the water the camera comes closer again.
+            if (s.Phase != FlightPhase.Flying) return (0, s.Time - s.AfloatSince is > 0 and < BacksOffFor ? 60 : 0);
+            bool mains = s.Time > s.MainsOutAt;
+            double since = s.Time - (mains ? s.MainsOutAt : s.DroguesOutAt);
+            return (mains ? 20 : 7, since > BacksOffFor ? 0 : mains ? 115 : 46);
         }
 
         /// <summary>Space or the autopilot starts the countdown. Ctrl stops it.</summary>
@@ -230,7 +248,7 @@ namespace SpaceRace.Flying
             if (mission.Booster == null || mission.Upper.State.EngineOn || mission.Upper.Parting || mission.Booster.State.EngineOn) return false;
             bool boosterWaits = mission.Booster.State.Phase != FlightPhase.Flying || mission.Booster.Altitude > BoosterPanel.LongFallAbove;
             // On the way down there's something to steer from the last few km on.
-            if (mission.CanComeHome && !Ascent.InOrbit(mission.Upper)) return boosterWaits && (mission.Home != null || mission.Upper.Altitude > BoosterPanel.LongFallAbove);
+            if (mission.CanComeHome && !Ascent.InOrbit(mission.Upper)) return boosterWaits && (mission.Home != null || mission.Upper.Altitude > BoosterPanel.LongFallAbove || mission.Upper.State.Time > mission.Upper.State.MainsOutAt);
             bool upperWaits = mission.Upper.State.Phase == FlightPhase.Crashed || Ascent.InOrbit(mission.Upper)
                 || Ascent.SecondsToRounding(mission.Upper) > SlowBeforeBurn;
             return boosterWaits && upperWaits;

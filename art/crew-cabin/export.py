@@ -1,7 +1,7 @@
 """Builds the crew capsule with its cabin, opens a real way in, makes it light enough for the game, and saves it for Unity. Run it with art/on-mini.sh, then pick Space Race > Build art in Unity.
 Heights are from the cabin's floor. The trunk's foot is 4.55 m below it."""
 import time
-if 'SIZE' not in globals(): SIZE, BAKES = 4096, 512
+if 'SIZE' not in globals(): SIZE, BAKES = 4096, 512  # BAKES = 0 keeps the light that was baked before, for a change that nobody in the cabin sees.
 SCENE, KIND, HERE = 'Crew cabin', 'Cabin ', ROOT + 'art/crew-cabin/'
 def step(name): exec(compile(open(HERE + name + '.py').read(), name + '.py', 'exec'), globals()); print(name, 'built', flush=True)
 for name in ('kit', 'shell', 'niche', 'seats'): step(name)
@@ -28,10 +28,22 @@ frame_in = collar('Hatch frame', ring_out, ring_in, .012, .040, dark); door_back
 for o in [o for o in bpy.data.collections[C + 'outside'].objects if named(o) in ('Handle cup', 'Handle')]: leaf.append(o)
 for o in [o for o in bpy.data.collections[C + 'hatch'].objects if named(o) in ('Lever hub', 'Lever', 'Lever grip', 'Arrow', 'Arrow tip')]: leaf.append(o)
 
+# The cover over the parachutes comes off, and there's a bay behind it. The cabin's ceiling is in the way low down, so the bay only gets deep above that.
+COVER = lambda less=0.: hole(1.10, .74, 1.84, 2.66, .08, less); INTO = bpy.data.collections.get(C + 'cover') or piece('cover'); cloth_ = paint('bag', '#8d8571', .9, edge=0)
+for o in list(bpy.data.collections[C + 'outside'].objects):
+    if named(o) == 'Cover gap' or named(o) == 'Rivet' and o.matrix_world.translation.y < 0 and o.matrix_world.translation.z > 1.8: bpy.data.objects.remove(o, do_unlink=True)
+lid = kept(skin_, prism('Tool', COVER(.006), -2.6, -1.0, gray)); lid.name = 'Cover lid'
+carve(skin_, [prism('Tool', COVER(), -2.6, -1.0, gray)]); INTO = bpy.data.collections[C + 'outside']
+deep_at = lambda z: next(y0 + (y1 - y0) * (z - z0) / (z1 - z0) for (z0, y0), (z1, y1) in zip(BAY, BAY[1:]) if z <= z1); BAY = [(1.80, -1.53), (2.13, -1.47), (2.32, -1.17), (2.70, -1.10)]
+rim = COVER(); n_ = len(rim); thing('Bay', [(x, radius_at(x, z, .004), z) for x, z in rim] + [(x * .96, deep_at(z), z) for x, z in rim], [(k, (k + 1) % n_, (k + 1) % n_ + n_, k + n_) for k in range(n_)], gray, smooth=30)
+right = sorted([(x * .96, z) for x, z in rim if x > 0], key=lambda q: q[1]); right = [q for k, q in enumerate(right) if not k or q[1] - right[k - 1][1] > 1e-4]; levels = sorted({z for _, z in right} | {2.13, 2.32}); half_at = lambda z: next(a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) for a, b in zip(right, right[1:]) if z <= b[1] + 1e-9)
+thing('Bay back', [(s_ * half_at(z), deep_at(z), z) for z in levels for s_ in (-1, 1)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(levels) - 1)], gray, smooth=30)
+for x, y, z, w, d, h in ((-.18, -1.33, 2.43, .32, .24, .26), (.17, -1.32, 2.42, .30, .24, .24), (0, -1.575, 1.99, .74, .09, .20)): block('Empty bag', (w, d, h), cloth_, place=Matrix.Translation((x, y, z)), r=.04)
+
 O = C + 'outer '
 PAINTS = Paints('Capsule', {
     'white': ({}, C + 'white panel', C + 'seat shell', C + 'number plate', C + 'locker door'), 'dark': ({}, C + 'dark panel', C + 'panel ledge', C + 'panel housing', C + 'case'), 'black': ({}, C + 'black', C + 'panel board', C + 'button block', C + 'wing', C + 'carbon'),
-    'pad': (dict(bump=.012, scale=80), C + 'wall padding'), 'cloth': (dict(bump=.02, scale=90), C + 'black cloth'), 'slate': (dict(bump=.02, scale=90), C + 'slate cloth'), 'strap': ({}, C + 'strap', C + 'canvas', C + 'piping'), 'steel': (dict(rough=.3), C + 'steel'), 'brass': ({}, C + 'brass'),
+    'pad': (dict(bump=.012, scale=80), C + 'wall padding'), 'cloth': (dict(bump=.02, scale=90), C + 'black cloth'), 'slate': (dict(bump=.02, scale=90), C + 'slate cloth'), 'strap': ({}, C + 'strap', C + 'canvas', C + 'piping', C + 'bag'), 'steel': (dict(rough=.3), C + 'steel'), 'brass': ({}, C + 'brass'),
     'rubber': ({}, C + 'rubber'), 'orange': ({}, C + 'orange'), 'seam': ({}, C + 'seam', C + 'label'), 'light': (dict(glow=3.4), C + 'light', C + 'soft light'),
     'skin': (dict(streak=.06), O + 'white', C + 'trunk inside', C + 'flag white'), 'skin black': ({}, O + 'black', C + 'soot', C + 'solar cell', C + 'engine bell', C + 'heat tile'), 'skin gray': ({}, O + 'gray', C + 'cell line'), 'skin red': ({}, O + 'red', C + 'flag red'), 'skin metal': ({}, O + 'metal'), 'navy': ({}, C + 'marking', C + 'flag blue')})
 GLASS = {C + 'window glass': 'Capsule window'}
@@ -39,7 +51,7 @@ leaf_names = {o.name for o in leaf}; get = lambda *names: [q for n in names for 
 def is_screen(o): return bool(o.data.materials) and o.data.materials[0].name.startswith(C + 'display ')
 outside_ = get('outside', 'docking', 'nose cap'); trunk_ = get('trunk'); inside_ = [q for q in get('shell', 'windows', 'seams', 'ceiling', 'floor', 'wall details', 'wall padding', 'niche', 'seat 1', 'seat 2', 'seat 3', 'seat 4', 'cargo', 'screens', 'hatch') if not is_screen(q[0])]
 PANES = [q for q in outside_ if q[0].data.materials and q[0].data.materials[0].name in GLASS]; outside_ = [q for q in outside_ if q not in PANES]; ZERO = V((0, 0, 0)); HINGE = V((-.50, -math.sqrt(radius(1.03) ** 2 - .25), 0))
-PIECES = {'Outside_LOD0': (outside_, ZERO, 0), 'Outside_LOD1': (outside_ + [(o, o.matrix_world) for o in leaf], ZERO, 1), 'Trunk_LOD0': (trunk_, ZERO, 0), 'Trunk_LOD1': (trunk_, ZERO, 1), 'Panes': (PANES, ZERO, 0), 'Hatch': ([(o, o.matrix_world) for o in leaf], HINGE, 0), 'Cabin': (inside_, ZERO, 0)}
+PIECES = {'Outside_LOD0': (outside_, ZERO, 0), 'Outside_LOD1': (outside_ + [(o, o.matrix_world) for o in leaf], ZERO, 1), 'Trunk_LOD0': (trunk_, ZERO, 0), 'Trunk_LOD1': (trunk_, ZERO, 1), 'Cover_LOD0': (get('cover'), ZERO, 0), 'Cover_LOD1': (get('cover'), ZERO, 1), 'Panes': (PANES, ZERO, 0), 'Hatch': ([(o, o.matrix_world) for o in leaf], HINGE, 0), 'Cabin': (inside_, ZERO, 0)}
 RATIOS = {'Wall pad': .18, 'Seat cushion': .32, 'Seat shell': .28, 'Nose cap': .12, 'Skin': .22, 'Pod': .22, 'Shell': .30, 'Hatch leaf': .5, 'Heat shield': .3, 'Bolts': .35, 'Window rim': .3, 'Escape engine': .4, 'Pod band': .3, 'Shoulder strap': .5, 'Lap strap': .5, 'Piping': .3, 'Arm pad': .3, 'Footrest': .4, 'Radiator': .3, 'Cell line': 1, 'Solar panel': .3, 'Trunk hoop': .4, 'Fastener': .2, 'Locker seal': .3, 'Locker pull': .25, 'Latch cup': .3,
     'Hatch seal': .2, 'Bag strap': .3, 'Hatch ring': .5, 'Hatch handle': .4, 'Hatch bolt': .4, 'Window ring': .4, 'Window seal': .4, 'Grab handle': .4, 'Seam': .5, 'Docking seal': .5, 'Soft ring': .5, 'Docking base': .5, 'Barrel': 1, 'Umbilical': .5, 'Foot': .5}
 SMALL = ('Rivet', 'Bolts', 'Fastener', 'Thruster mouth', 'Seam', 'Handle', 'Handle cup', 'Hatch gap', 'Cap spoke', 'Cap inside', 'Notch', 'Cell line', 'Sensor')
@@ -55,7 +67,7 @@ def screens():
             f = b.faces.new([b.verts.new(TURN @ (place @ o.data.vertices[i].co)) for i in p.vertices]); f.material_index = mats.index(n)
             for loop, i in zip(f.loops, p.loop_indices): loop[uv].uv = layer[i].uv
     me = bpy.data.meshes.new('Screens'); b.to_mesh(me); b.free(); [me.materials.append(bpy.data.materials.new(n)) for n in mats]; o = bpy.data.objects.new('Screens', me); shelf.collection.objects.link(o); print('PIECE Screens', mats); return o
-closed = [made[n] for n in ('Cabin', 'Hatch')]; shade(closed, closed, GLASS, 48, 60., 0.); shade([made['Outside_LOD0']], [made['Outside_LOD0'], made['Hatch']], GLASS, 24); shade([made['Trunk_LOD0']], [made['Trunk_LOD0']], GLASS, 24); shade([made['Outside_LOD1'], made['Trunk_LOD1'], made['Panes']], [], GLASS, 0)
+closed = [made[n] for n in ('Cabin', 'Hatch')]; shade(closed, closed, GLASS, 48, 60., 0.); shade([made['Outside_LOD0']], [made['Outside_LOD0'], made['Hatch']], GLASS, 24); shade([made['Trunk_LOD0']], [made['Trunk_LOD0']], GLASS, 24); shade([made['Cover_LOD0'], made['Cover_LOD1']], [], GLASS, 0); shade([made['Outside_LOD1'], made['Trunk_LOD1'], made['Panes']], [], GLASS, 0)
 bake(closed, shelf, 'Crew capsule lamps', SIZE, BAKES); made['Screens'] = screens()
 write(shelf, list(made.values()), 'Crew capsule', PAINTS, 'Crew capsule lamps')
 import shutil

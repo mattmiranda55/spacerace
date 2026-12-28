@@ -158,6 +158,14 @@ namespace SpaceRace.Flight
             return lowest;
         }
 
+        /// <summary>The parachutes it can come down on, once nothing is left under them.</summary>
+        public ChuteSpec? Parachutes(int stage)
+        {
+            foreach (PlacedPart p in Parts)
+                if (p.Stage == stage && p.Spec.Parachutes != null) return p.Spec.Parachutes;
+            return null;
+        }
+
         /// <summary>The first stage of what it brings to orbit. A capsule's trunk and the capsule itself are two of them.</summary>
         public int PayloadStage
         {

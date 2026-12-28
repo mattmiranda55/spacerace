@@ -499,3 +499,14 @@ There are no parachutes yet, so it hits the water at nearly 300 km/h. In the tes
 
 ![The trunk drifting off](devlog/0.6.0-alpha.30-trunk.jpg)
 ![Shield first through the hottest part](devlog/0.6.0-alpha.30-shield.jpg)
+
+## 0.6.0-alpha.31: parachutes (2026-12-28)
+
+The capsule comes down softly now. At 5.5 km a cover flies off and two drogues shoot out. At 1.6 km three big parachutes take over. They open half way, wait, and then fill, so they don't pull too hard. The capsule hits the sea at 30 km/h, throws up spray and floats there while they sink next to it.
+
+It all happens by itself, or with G by hand.
+
+Matt asked for "normal big parachutes with orange and white circles on them", and said about the pictures: "Yeah, that's pretty much exactly what I was thinking about."
+
+![Under three parachutes](devlog/0.6.0-alpha.31-mains.jpg)
+![Looking up at them](devlog/0.6.0-alpha.31-looking-up.jpg)

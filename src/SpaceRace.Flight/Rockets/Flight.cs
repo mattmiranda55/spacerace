@@ -171,7 +171,39 @@ namespace SpaceRace.Flight
         /// <summary>Falling on a heat shield is a way down for it.</summary>
         public virtual bool HasShield => Shape.Shield != null;
 
+        /// <summary>Null when it has none that can open now.</summary>
+        public virtual ChuteSpec? Parachutes => Rocket.Parachutes(_state.Stage);
+        public bool UnderParachutes => !double.IsInfinity(_state.DroguesOutAt);
+        /// <summary>Whether its next parachutes can take the wind there is now. Without air to fill them they stay in too.</summary>
+        public bool CanOpenParachutes
+        {
+            get
+            {
+                if (_state.Phase != FlightPhase.Flying || !(Parachutes is ChuteSpec chutes) || !double.IsInfinity(_state.MainsOutAt)) return false;
+                double speed = SurfaceVelocity.Length;
+                if (!UnderParachutes) return speed < chutes.Drogues.MostSpeed && Body.Air.Density(Altitude) * speed * speed / 2 > LeastPressure;
+                return _state.Time > _state.DroguesOutAt + chutes.Drogues.Stretch + chutes.Drogues.Fill && speed < chutes.Mains.MostSpeed;
+            }
+        }
+        private const double LeastPressure = 100;
+
         // --- What a pilot can do ---
+
+        /// <summary>Lets the small parachutes out, or the big ones after them.</summary>
+        public bool OpenParachutes()
+        {
+            if (!CanOpenParachutes) return false;
+            if (UnderParachutes)
+            {
+                _state.MainsOutAt = _state.Time;
+                Record(FlightEventKind.MainsOut);
+                return true;
+            }
+            CutOff();
+            _state.DroguesOutAt = _state.Time;
+            Record(FlightEventKind.DroguesOut);
+            return true;
+        }
 
         public virtual void Ignite()
         {
@@ -462,8 +494,19 @@ namespace SpaceRace.Flight
             double density = Body.Air.Density(altitude);
             if (density <= 0) return (Vec3d.Zero, Vec3d.Zero);
             Vec3d wind = attitude.InverseRotate(Body.SurfaceVelocity(r, v));
-            return Shape.Push(wind, turn, density, Atmosphere.SpeedOfSound(altitude), mass.Center, _state.GridFinsOut);
+            var (force, torque) = Shape.Push(wind, turn, density, Atmosphere.SpeedOfSound(altitude), mass.Center, _state.GridFinsOut);
+            if (!UnderParachutes || !(Parachutes is ChuteSpec chutes)) return (force, torque);
+            Vec3d knot = new Vec3d(0, Rocket.Stages[_state.Stage].Bottom + chutes.Knot, 0) + chutes.Opens * chutes.KnotOut - mass.Balance;
+            if (Shape.Shield is ShieldSpec shield) knot -= shield.Lifts * shield.OffCenter;
+            // They follow the knot, so when the capsule swings, they hold it back.
+            Vec3d there = wind + Vec3d.Cross(turn, knot);
+            Vec3d pull = there * (-there.Length * density / 2 * chutes.DragArea(_state.Time - _state.DroguesOutAt, _state.Time - _state.MainsOutAt));
+            // Straps that twist up stop it from turning round.
+            return (force + pull, torque + Vec3d.Cross(knot, pull) - Vec3d.UnitY * (turn.Y * mass.Inertia.YY / TwistsFor));
         }
+
+        /// <summary>Seconds in which its straps stop it from spinning.</summary>
+        private const double TwistsFor = 2;
 
         /// <summary>Forces from the engines and the air, and what they turn the rocket with, in body axes.</summary>
         private protected virtual (Vec3d engines, Vec3d air, Vec3d torque) Push(Vec3d r, Vec3d v, Quatd attitude, Vec3d turn, MassProperties mass, Steering steering)
@@ -559,8 +602,11 @@ namespace SpaceRace.Flight
 
         private protected void StandOnGround()
         {
-            Vec3d ground = Body.PointAbove(_state.Spot, 0, _state.Time);
-            Quatd lean = _state.Lean.LengthSquared == 0 ? Quatd.Identity : Quatd.FromAxisAngle(_state.Lean.Normalized, _state.Lean.Length);
+            double floats = 0;
+            Vec3d leans = _state.Lean;
+            if (!double.IsInfinity(_state.AfloatSince)) (floats, leans) = Floating.At(_state.Time - _state.AfloatSince, _state.FellIn, leans, Mass.Mass, Rocket.Parts[^1].Spec.Diameter);
+            Vec3d ground = Body.PointAbove(_state.Spot, floats, _state.Time);
+            Quatd lean = leans.LengthSquared == 0 ? Quatd.Identity : Quatd.FromAxisAngle(leans.Normalized, leans.Length);
             _state.Attitude = (CelestialBody.Upright(ground) * lean * Quatd.FromAxisAngle(Vec3d.UnitY, _state.Heading)).Normalized;
             _state.Position = ground + _state.Attitude.Rotate(Mass.Balance - new Vec3d(0, StandsAt, 0));
             _state.Velocity = Body.GroundVelocity(_state.Position);
@@ -587,6 +633,11 @@ namespace SpaceRace.Flight
             Touch = (down, drift, tilt);
             string how = (legs != null && !LegsDown ? "legs not down, " : "") + HowItTouched;
             _state.EngineOn = false;
+            if (Parachutes is ChuteSpec chutes && !double.IsInfinity(_state.MainsOutAt) && down <= chutes.SafeSpeed && drift <= chutes.SafeSpeed && tilt < MostSplashTilt)
+            {
+                SplashDown(down, how);
+                return;
+            }
             bool safe = legs != null && LegsDown && down <= legs.MaxDescentSpeed && drift <= MaxLandingDrift && tilt <= MaxLandingTilt;
             if (!safe)
             {
@@ -599,6 +650,28 @@ namespace SpaceRace.Flight
             GroundSite under = Body.SiteUnder(PointAt(StandsAt), _state.Time);
             _state.Spot = new GroundSite(under.Latitude, under.Longitude, LaunchPad.GroundUnder(Body, PointAt(StandsAt), _state.Time));
             Vec3d side = CelestialBody.Upright(_state.Position).InverseRotate(_state.Attitude.Rotate(Vec3d.UnitX));
+            _state.Heading = Math.Atan2(-side.Z, side.X);
+            StandOnGround();
+        }
+
+        private const double MostSplashTilt = 45 * Constants.Degree;
+
+        /// <summary>It stays where it came down. In the sea it floats there.</summary>
+        private void SplashDown(double down, string how)
+        {
+            Record(FlightEventKind.Landed, how);
+            _state.Phase = FlightPhase.Grounded;
+            GroundSite under = Body.SiteUnder(LowestPoint, _state.Time);
+            _state.Spot = new GroundSite(under.Latitude, under.Longitude, LaunchPad.GroundUnder(Body, LowestPoint, _state.Time));
+            Quatd stands = CelestialBody.Upright(Body.PointAbove(_state.Spot, 0, _state.Time)).Inverse * _state.Attitude;
+            Vec3d nose = stands.Rotate(Vec3d.UnitY);
+            if (under.InSea)
+            {
+                _state.Lean = Vec3d.Cross(Vec3d.UnitY, nose).Normalized * Vec3d.Angle(Vec3d.UnitY, nose);
+                _state.AfloatSince = _state.Time;
+                _state.FellIn = down;
+            }
+            Vec3d side = Quatd.Between(nose, Vec3d.UnitY).Rotate(stands.Rotate(Vec3d.UnitX));
             _state.Heading = Math.Atan2(-side.Z, side.X);
             StandOnGround();
         }

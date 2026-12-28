@@ -8,7 +8,7 @@ namespace SpaceRace.Drawing
     public sealed class Paints : ScriptableObject
     {
         public GameObject Parts = null!, Site = null!, HeavyPad = null!;
-        public Material Planet = null!, Sky = null!, Flame = null!, Stream = null!, Plasma = null!, Smoke = null!, Water = null!, Grass = null!;
+        public Material Planet = null!, Sky = null!, Flame = null!, Stream = null!, Plasma = null!, Smoke = null!, Water = null!, Grass = null!, Cloth = null!;
         public Texture SkyPicture = null!, ClearSky = null!, SkyLight = null!;
         /// <summary>Where grass grows on the launch site, and how high the ground is there.</summary>
         public Texture2D GrassMap = null!;

@@ -61,6 +61,8 @@ namespace SpaceRace.Editor
             paints.Planet = MakePlanet(list, noise, coast);
             paints.Sky = Make("Sky", "Space Race/Sky");
             paints.Water = Make("Water", "Space Race/Water");
+            paints.Cloth = Make("Cloth", "Space Race/Cloth");
+            paints.Cloth.SetTexture("_Noise", noise);
             paints.Grass = Make("Grass", "Space Race/Grass");
             paints.Grass.SetTexture("_Noise", noise);
             paints.GrassMap = (Texture2D)ImportFlat("Grass.png", 1024, TextureImporterFormat.RGBA32, repeats: false, readable: true);

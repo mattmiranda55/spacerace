@@ -201,6 +201,21 @@ namespace SpaceRace.Flight
             });
         }
 
+        /// <summary>The spray that's thrown up all round something that comes down in the sea.</summary>
+        public void Plunge(Vec3d where, double radius, double time)
+        {
+            Vec3d at = Ground(time).InverseRotate(where), up = CelestialBody.Up(at);
+            for (int i = 0; i < 140; i++)
+            {
+                Vec3d away = Away(at, Between(0, 2 * Math.PI));
+                Add(new Puff
+                {
+                    At = at + away * (radius * Between(0.9, 1.3)) + up * 0.3, Thrown = away * Between(2, 9) + up * Between(1, 7), Slowing = 0.7, Life = Between(0.8, 2.2), FirstSize = 0.7,
+                    Growth = Between(1.4, 3), Thickness = 0.55, Cooling = 1, Steam = true,
+                });
+            }
+        }
+
         /// <summary>The cloud from a crash.</summary>
         public void Burst(Vec3d where, double time)
         {

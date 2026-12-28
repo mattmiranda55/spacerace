@@ -192,6 +192,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Capsule strap
+    second: {fileID: 2100000, guid: 8e91a26a731b24784a7e6bff236e2341, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Capsule strap lit
     second: {fileID: 2100000, guid: b17f703cb528148138c2e8dd72c318d6, type: 2}
   - first:
