@@ -138,6 +138,7 @@ namespace SpaceRace.Building
         protected override void DrawMarks()
         {
             if (Pilot is BoosterHandPilot) _booster.DrawMarks(View);
+            else if (Built.Flown == 0 && Built.Home == null && Built.ComesDown != null && Built.Rocket.Altitude < BoosterPanel.LongFallAbove && Built.SpotOf(0) is GroundSite spot) _booster.DrawPad(View, spot);
         }
 
         /// <summary>The piece to show beside the rocket: the one being flown, or one that's landing itself. 0 for none.</summary>
@@ -174,7 +175,7 @@ namespace SpaceRace.Building
             bool flown = Built.Flown == 0, flying = rocket.State.Phase == FlightPhase.Flying;
             var (left, full) = rocket.Supply;
             panel.Show(rocket, "ROCKET", !rocket.Guided ? "NO GUIDANCE" : !flown || Built.Home != null ? "AUTO" : Built.Assist ? "ASSIST" : "", flown);
-            panel.Mark(rocket, null);
+            panel.Mark(rocket, Built.ComesDown?.FlipHeight(rocket) is double flip ? BoosterPanel.OnDial(rocket, flip) : (double?)null);
             double bottom = flying ? Ascent.Periapsis(rocket) : 0;
             // The big dials show these when it's alone.
             panel.HeightFoot(flying && panel == Overlay.Right ? Ascent.Apoapsis(rocket) : (double?)null, bottom > 0 && panel == Overlay.Right ? bottom : (double?)null, null);
@@ -198,11 +199,21 @@ namespace SpaceRace.Building
             Overlay.Left.Fuel(full > 0 ? left / full : -1, null);
         }
 
+        /// <summary>When to swing the ship upright, for a player who brings it down with the assist.</summary>
+        private string FlipHint(BuiltFlight ship)
+        {
+            if (Built.Home != null || !Built.Assist || !Settings.Hints.On || !(Built.ComesDown is HomePilot down)) return "";
+            string burn = Controls.Name(Act.Up);
+            if (down.Landing) return ship.State.EngineOn ? $"Keep holding {burn}." : $"Hold {burn}.";
+            if (!(down.FlipHeight(ship) is double flip)) return "";
+            return ship.HeightLeft > flip * 1.2 ? $"Get ready to hold {burn}." : $"Hold {burn} now.";
+        }
+
         private string Message(BuiltFlight flown)
         {
             if (Time.unscaledTime < _cantSwapUntil) return "Nothing aboard to steer it with.";
             var landing = Pilot as BoosterHandPilot;
-            if ((landing == null ? Instruments.Outcome(flown) : _booster.Outcome(flown)) is string outcome)
+            if ((landing != null ? _booster.Outcome(flown) : Built.SpotOf(Built.Flown) is GroundSite spot ? BoosterPanel.Outcome(flown, spot) : Instruments.Outcome(flown)) is string outcome)
                 return Built.Next == Built.Flown ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : $"{outcome} Press {Controls.Name(Act.Swap)} to swap.";
             if (landing != null) return _booster.Hint(flown, landing);
             if (Pilot is BuiltHandPilot { Stopping: true }) return "The engine stops when the air is thin enough.";
@@ -211,7 +222,7 @@ namespace SpaceRace.Building
                 int left = Math.Max((int)(at - flown.State.Time), 0);
                 return $"Heading home in {left / 60}:{left % 60:00}.";
             }
-            if (flown.State.Phase != FlightPhase.Grounded) return "";
+            if (flown.State.Phase != FlightPhase.Grounded) return FlipHint(flown);
             if (flown.Burning) return flown.State.Throttle == 1 ? "Too heavy to lift off." : "";
             return Settings.Hints.On && !Countdown.Running ? $"Press {Controls.Name(Act.LetGo)} to launch." : "";
         }

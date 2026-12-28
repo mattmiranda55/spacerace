@@ -18,12 +18,13 @@ namespace SpaceRace.Flight
         {
             var built = (BuiltFlight)flight;
             if (built.State.Phase == FlightPhase.Crashed) return;
-            if (Home != null && built.State.BellyFirst && built.HasWings)
+            if (Home != null && built.HasWings && (built.State.BellyFirst || Assist && Home.Landing))
             {
                 Stopping = false;
                 LetGoOfNose();
-                MoveThrottle(built);
-                Home.FlyByHand(built, Stick(built), Assist);
+                bool lands = Assist && (Home.Landing || Home.FlipHeight(built) != null);
+                if (!lands) MoveThrottle(built);
+                Home.FlyByHand(built, Stick(built), Assist, lands && Climb > 0);
                 return;
             }
             bool helps = Assist && built.Guided && built.State.Phase == FlightPhase.Flying;

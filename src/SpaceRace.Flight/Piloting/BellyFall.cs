@@ -25,9 +25,20 @@ namespace SpaceRace.Flight
         /// <summary>Follows the way it's going. Call it once a step.</summary>
         public void Follow(Flight flight)
         {
+            if (_facing) return;
             Vec3d along = flight.SurfaceVelocity.Without(CelestialBody.Up(flight.State.Position));
             if (along.Length > KeepsHeading || Heading.LengthSquared == 0) Heading = along.Normalized;
         }
+
+        /// <summary>Turns the heading toward a level direction and keeps it there, whichever way it goes. Call it once a step.</summary>
+        public void Face(Vec3d way)
+        {
+            _facing = true;
+            double left = Vec3d.Angle(Heading, way), most = SwingRate * Flight.StepLength;
+            if (left > most) Heading = Quatd.FromAxisAngle(Vec3d.Cross(Heading, way).Normalized, most).Rotate(Heading);
+            else Heading = way.Normalized;
+        }
+        private bool _facing;
 
         /// <summary>Two directions square to the wind to push in: up while it's fast and ahead once it drops, and to the left of its heading.</summary>
         public static (Vec3d lift, Vec3d side) Ways(Vec3d wind, Vec3d up, Vec3d heading)
@@ -37,16 +48,18 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Points it so the air pushes it that way, as shares of how hard the air brakes it.</summary>
-        public void Lean(BuiltFlight flight, double lift, double side)
+        /// <param name="steady">Its nose stays on the heading, and only its wings push it to the side.</param>
+        public void Lean(BuiltFlight flight, double lift, double side, bool steady = false)
         {
             FlightState s = flight.State;
             s.BellyFirst = true;
+            s.WingsIn = s.TurnsFast = false;
             Vec3d wind = flight.SurfaceVelocity.Normalized;
             var (ahead, left) = Ways(wind, CelestialBody.Up(s.Position), Heading);
             double all = Math.Sqrt(lift * lift + side * side);
             if (all > MostPush) (lift, side) = (lift * MostPush / all, side * MostPush / all);
             // The whole body pushes along the nose and only the wings across it, so the nose swings round toward a bigger push, or straight away from it.
-            double way = lift < 0 ? -1 : 1, goal = Math.Atan2(side * way, Math.Abs(lift) + TooSmall), most = SwingRate * Flight.StepLength;
+            double way = lift < 0 ? -1 : 1, goal = steady ? 0 : Math.Atan2(side * way, Math.Abs(lift) + TooSmall), most = SwingRate * Flight.StepLength;
             _swung += Math.Clamp(goal - _swung, -most, most);
             Vec3d nose = ahead * Math.Cos(_swung) + left * Math.Sin(_swung), across = left * Math.Cos(_swung) - ahead * Math.Sin(_swung);
             double along = Math.Atan(lift * Math.Cos(_swung) + side * Math.Sin(_swung));
@@ -60,7 +73,9 @@ namespace SpaceRace.Flight
 
         /// <summary>Where and when it comes down, if it keeps being pushed the same way.</summary>
         /// <param name="drag">Coefficient times area over twice the mass.</param>
-        public static (Vec3d position, double time) Predict(CelestialBody body, Vec3d r, Vec3d v, double time, double drag, double lift, double side)
+        /// <param name="heading">The one it has now, if it's in the air already.</param>
+        /// <param name="down">How high it stops looking, in meters.</param>
+        public static (Vec3d position, double time) Predict(CelestialBody body, Vec3d r, Vec3d v, double time, double drag, double lift, double side, Vec3d heading = default, double down = 0)
         {
             // Nothing happens above the air, so it goes there in one go.
             double top = body.Radius + body.Air.Top;
@@ -71,14 +86,13 @@ namespace SpaceRace.Flight
                 (r, v) = Kepler.Propagate(r, v, body.Mu, wait);
                 time += wait;
             }
-            Vec3d heading = Vec3d.Zero;
             for (int i = 0; i < 20_000; i++)
             {
-                double high = body.Altitude(r), dt = high < 45_000 ? 0.5 : 1;
+                double high = body.Altitude(r) - down, dt = high < 45_000 ? 0.5 : 1;
                 Vec3d up = CelestialBody.Up(r), along = body.SurfaceVelocity(r, v).Without(up);
                 if (along.Length > KeepsHeading || heading.LengthSquared == 0) heading = along.Normalized;
                 Vec3d half = v + Pull(r, v) * (dt / 2), middle = r + v * (dt / 2), next = r + half * dt;
-                double low = body.Altitude(next);
+                double low = body.Altitude(next) - down;
                 if (low <= 0)
                 {
                     double part = high <= 0 ? 0 : high / (high - low);

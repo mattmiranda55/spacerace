@@ -164,17 +164,19 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Sets the throttle so it reaches the ground at touchdown speed.</summary>
-        public static void Brake(Flight flight)
+        /// <param name="mayPick">False keeps all the engines on that are burning now.</param>
+        /// <param name="slowest">How fast it still sinks once it's nearly there, in m/s.</param>
+        public static void Brake(Flight flight, bool mayPick = true, double slowest = TouchdownSpeed)
         {
             FlightState s = flight.State;
             Vec3d up = CelestialBody.Up(s.Position);
             double down = -Vec3d.Dot(flight.SurfaceVelocity, up);
-            PickEngines(flight, down);
+            if (mayPick) PickEngines(flight, down);
             double mass = flight.Mass.Mass, gravity = flight.Body.Gravity(s.Position).Length;
             double left = flight.HeightLeft - SlowBy(flight);
             double braking = left > 0.5 && down > TouchdownSpeed
                 ? (down * down - TouchdownSpeed * TouchdownSpeed) / (2 * left)
-                : 1.5 * (down - TouchdownSpeed);
+                : 1.5 * (down - slowest);
             double drag = Vec3d.Dot(flight.Read().AirAcceleration, up);
             s.Throttle = Math.Clamp((gravity + braking - drag) * mass / (flight.FullThrust * Math.Max(Vec3d.Dot(flight.Nose, up), 0.5)), 0, 1);
         }

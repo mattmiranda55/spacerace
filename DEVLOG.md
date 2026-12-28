@@ -510,3 +510,15 @@ Matt asked for "normal big parachutes with orange and white circles on them", an
 
 ![Under three parachutes](devlog/0.6.0-alpha.31-mains.jpg)
 ![Looking up at them](devlog/0.6.0-alpha.31-looking-up.jpg)
+
+## 0.6.0-alpha.32: the ship lands (2026-12-28)
+
+The large ship doesn't crash at the end anymore. It falls belly first until it's about 400 m up, lights all four engines, swings upright and comes down slowly. Then either the red tower catches it by two new pins under its nose fins, or it stands on four legs. Matt wanted both, and what you build decides: legs go to the landing pad, no legs go to the tower.
+
+The tower can catch the booster and then the ship in one flight. The booster gets moved to the landing pad in between.
+
+By hand, hold the throttle up when the hint says so and keep holding it.
+
+![Swinging upright](devlog/0.6.0-alpha.32-flip.jpg)
+![Hanging from the tower's arms](devlog/0.6.0-alpha.32-caught.jpg)
+![Standing on its legs](devlog/0.6.0-alpha.32-legs.jpg)

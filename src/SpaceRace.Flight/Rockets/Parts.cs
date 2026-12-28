@@ -293,6 +293,8 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public int Count { get; set; }
         /// <summary>Meters above the bottom of what they're on.</summary>
         public double Up { get; set; }
+        /// <summary>How far round from the side the first one is, in degrees.</summary>
+        public double Turn { get; set; }
     }
 
     /// <summary>Every known part and stock design. A misspelled or missing field is an error, not a silent zero.</summary>

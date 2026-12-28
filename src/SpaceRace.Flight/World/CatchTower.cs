@@ -4,7 +4,7 @@ namespace SpaceRace.Flight
 {
     /// <summary>
     /// The red tower's two arms. They wait high up and wide open, close under the pins of a booster that comes down between them,
-    /// and lower it onto the raised pad. art/outer-banks/heavy_pad.py and HeavyPadModel.cs have the same sizes.
+    /// and lower it onto the raised pad. A ship stays hanging, because it can't stand there. art/outer-banks/heavy_pad.py and HeavyPadModel.cs have the same sizes.
     /// </summary>
     public sealed class CatchTower
     {
@@ -71,6 +71,14 @@ namespace SpaceRace.Flight
             if (Holds != null) Lower(Holds);
             else if (booster?.Pins is double pins && booster.State.Phase == FlightPhase.Flying) Meet(booster, pins);
             else Close(false, 0, 0);
+        }
+
+        /// <summary>Lets go of what it holds, so it can catch something else.</summary>
+        internal void Release()
+        {
+            Holds = null;
+            SetDown = false;
+            _above = double.PositiveInfinity;
         }
 
         private (Vec3d middle, Vec3d up, Vec3d east, Vec3d north) Axes(double time)

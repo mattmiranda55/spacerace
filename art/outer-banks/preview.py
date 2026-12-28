@@ -24,7 +24,7 @@ for entry in design['stack']:
         for k in range(petals['count'] if petals else 0): a = math.radians(petals['turn'] + 360 * k / petals['count']); r = wide(spec, petals['hinge']); put(entry['part'] + ' petal', Matrix.Translation((r * math.cos(a), r * math.sin(a), z + petals['hinge'])) @ Matrix.Rotation(a + math.pi / 2, 4, 'Z'))
         for ring in entry.get('around', []):
             own = SIZES[ring['part']]; lo, hi = ring.get('up', 0), ring.get('up', 0) + own['length']; r0, r1 = wide(spec, lo), wide(spec, hi); tilt = math.atan2(r0 - r1, own['length'])
-            for k in range(ring['count']): a = 2 * math.pi * k / ring['count']; put(ring['part'], Matrix.Rotation(a + math.pi / 2, 4, 'Z') @ Matrix.Translation((0, -(r0 + r1) / 2, z + (lo + hi) / 2)) @ Matrix.Rotation(-tilt, 4, 'X') @ Matrix.Translation((0, -own['diameter'] / 2, -own['length'] / 2)))
+            for k in range(ring['count']): a = 2 * math.pi * k / ring['count'] + math.radians(ring.get('turn', 0)); put(ring['part'], Matrix.Rotation(a + math.pi / 2, 4, 'Z') @ Matrix.Translation((0, -(r0 + r1) / 2, z + (lo + hi) / 2)) @ Matrix.Rotation(-tilt, 4, 'X') @ Matrix.Translation((0, -own['diameter'] / 2, -own['length'] / 2)))
         z += spec['length']
 print('triangles', total)
 if STAND:  # The way HeavyPadModel.cs puts it together.

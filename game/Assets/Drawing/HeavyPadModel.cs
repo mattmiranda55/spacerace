@@ -115,11 +115,12 @@ namespace SpaceRace.Drawing
             Pose();
         }
 
-        /// <summary>Closes the clamps on a booster that has been put back, a little more each frame.</summary>
-        public void Hold(double seconds)
+        /// <summary>Closes the clamps on a booster that has been put back, or opens them once it's gone, a little more each frame.</summary>
+        public void Hold(bool booster, double seconds)
         {
-            if (_back >= ClampTime) return;
-            _back += seconds;
+            double back = Math.Clamp(_back + (booster ? seconds : -seconds), 0, ClampTime);
+            if (back == _back) return;
+            _back = back;
             Pose();
         }
 

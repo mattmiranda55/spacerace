@@ -1,9 +1,12 @@
+using System;
 using System.Collections;
+using System.IO;
 using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
 using SpaceRace.Menus;
+using UnityEngine;
 
 namespace SpaceRace.Base
 {
@@ -57,6 +60,47 @@ namespace SpaceRace.Base
             for (int i = 0; i < 2; i++) { Aim(); yield return null; }
             Aim();
             yield return Picture(name);
+        }
+
+        private const float Pace = 1 / 30f;
+
+        /// <param name="times">How many times faster than real it goes.</param>
+        protected IEnumerator Film(string name, float times, Func<bool> on, Action aim)
+        {
+            string folder = $"{Path.ChangeExtension(SavePath, null)} {name}";
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            Directory.CreateDirectory(folder);
+            aim();
+            yield return null;
+            // One frame can't be longer than a third of a second, so the fastest films leave frames out.
+            int each = Mathf.CeilToInt(times / 9);
+            Time.captureDeltaTime = Pace * times / each;
+            for (int i = 0; on() && i < 1500; i++)
+            {
+                for (int k = 1; k < each; k++)
+                {
+                    aim();
+                    yield return null;
+                }
+                aim();
+                yield return new WaitForEndOfFrame();
+                Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+                File.WriteAllBytes($"{folder}/{i:0000}.jpg", picture.EncodeToJPG(92));
+                Destroy(picture);
+                yield return null;
+            }
+            RealTime(false);
+        }
+
+        /// <summary>Round the planet at 100 km from over the pad, with what's left after a climb.</summary>
+        protected void Orbit()
+        {
+            FlightState state = Rocket.State;
+            Vec3d up = state.Position.Normalized;
+            state.Position = up * (CelestialBody.Earth.Radius + 99_500);
+            state.Velocity = CelestialBody.East(state.Position) * CelestialBody.Earth.CircularSpeed(99_500);
+            state.TurnRate = Vec3d.Zero;
+            state.Propellant[^1] = 29_000;
         }
 
         protected static IEnumerator Frames(int count)

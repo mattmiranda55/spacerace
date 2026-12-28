@@ -71,6 +71,12 @@ def tank_shoulder_96(b, L):
     f = shape_of('tank_shoulder_96'); shell_96(b, f, L, [(3, lift_cream), (5.6, poppy), (L, lift_cream)], (3, 5.6)); hoop_96(b, f, .02, .10, .014, plain_steel); seam_96(b, f, 3); seam_96(b, f, 5.6); duct(b, f, GAP, L - GAP, -45, ends=(False, False)); duct(b, f, GAP, L - GAP, 135, ends=(False, False))
     flag(b, 0, 0, 1.3, at=at_96(-162, 1.5, f)); words(b, '01', 0, 0, 1.5, navy, at=at_96(-135, 7.4, f), step=.3)
     for a in (-152, -94): hatch_96(b, f, a, 7.4, 1.0, 1.0)
+def pins_96(b, f, z):
+    """The tower's arms close under these."""
+    for a in (0, 180):
+        r = f(z) + .3; c, s = math.cos(turned(a)), math.sin(turned(a)); at = lambda x, y, up: ((r + x) * c - y * s, (r + x) * s + y * c, z + up)
+        for x0, x1, w, m in ((-.5, .36, .62, plain_steel), (.3, 1.5, .46, plain_steel), (1.48, 1.82, .70, plain_steel), (1.80, 1.87, .55, poppy)): b.beam(at(x0, 0, 0), at(x1, 0, 0), w, m, 28)
+        for y in (-.45, .45): i = [at(x, y + t, up) for t in (-.06, .06) for x, up in ((-.4, .5), (.55, .5), (.1, -1.9), (-.4, -1.9))]; b.hull(i, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], plain_steel)
 PETALS = SIZES['booster_head_96']['gridFin']['petals']; PETAL_TALL, PETAL_HALF = 5.6, 24
 def booster_head_96(b, L):
     f = shape_of('booster_head_96'); shell_96(b, f, L, [(10.2, lift_cream), (L, bare_steel)], (10.2,)); hoop_96(b, f, .02, .10, .014, plain_steel); z0, z1 = PETALS['hinge'], PETALS['hinge'] + PETAL_TALL
@@ -83,11 +89,7 @@ def booster_head_96(b, L):
         for j in range(n): b.face((i + j, i + j + 1, i + n + j + 2, i + n + j + 1), dark_steel, True)
         b.sure.update(range(first, len(b.f)))
         for e in (-.6, 0, .6): p = at_96(a + PETAL_HALF * e, z0, f); b.hull([p(x, y, up) for up in (-.05, .24) for x, y in ((-.27, -.24), (.27, -.24), (.27, .1), (-.27, .1))], [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], plain_steel)
-    for a in (0, 180):
-        # The tower's arms close under these.
-        z = 11.5; r = f(z) + .3; c, s = math.cos(turned(a)), math.sin(turned(a)); at = lambda x, y, up: ((r + x) * c - y * s, (r + x) * s + y * c, z + up)
-        for x0, x1, w, m in ((-.5, .36, .62, plain_steel), (.3, 1.5, .46, plain_steel), (1.48, 1.82, .70, plain_steel), (1.80, 1.87, .55, poppy)): b.beam(at(x0, 0, 0), at(x1, 0, 0), w, m, 28)
-        for y in (-.45, .45): i = [at(x, y + t, up) for t in (-.06, .06) for x, up in ((-.4, .5), (.55, .5), (.1, -1.9), (-.4, -1.9))]; b.hull(i, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], plain_steel)
+    pins_96(b, f, 11.5)
 def petal(b, L):
     """One brake panel, standing on its hinge and facing away from the rocket, with the middle of its hinge at the middle of the model."""
     f = shape_of('booster_head_96'); z0 = PETALS['hinge']; n = 16; rows = 3; i = len(b.v); w = n + 1; first = len(b.f)
@@ -116,14 +118,14 @@ def engine_vac_96(b, L):
     b.lathe([(R96, GAP), (w - .06, GAP), (w - .06, .12), (w, .12), (w, deep), (.001, deep)][::-1], HS, dark_steel, cap=False, sure=True, smooth=False)
     for k in range(48): a = 2 * math.pi * k / 48; b.beam(((w - .03) * math.cos(a), (w - .03) * math.sin(a), .15), ((w - .03) * math.cos(a), (w - .03) * math.sin(a), deep), .07, dark_steel, 4)
     for z in (1.0, 2.3): b.lathe([(w, z - .05), (w - .16, z - .04), (w - .16, z + .04), (w, z + .05)], 96, dark_steel, cap=False)
-    jets(b, f, [(a, 4.9) for a in (-110.625, -69.375, 48.75, 131.25)]); duct(b, f, 4.4, L - GAP, -30, .45, .2, (True, False)); duct(b, f, 4.4, L - GAP, -150, .45, .2, (True, False))
+    jets(b, f, [(a, 4.9) for a in (-110.625, -69.375, 69.375, 110.625)]); duct(b, f, 4.4, L - GAP, -26, .45, .2, (True, False)); duct(b, f, 4.4, L - GAP, -154, .45, .2, (True, False))
 def cargo_bay_96(b, L):
     f = shape_of('cargo_bay_96'); shell_96(b, f, L, [(L, lift_cream)], (L - .06,)); z0, z1 = .2, 11.2
     for a in (-127.5, -52.5): p = at_96(a, (z0 + z1) / 2, f); plate(b, p, .10, z1 - z0 + .1, .012, plain_steel, .01); plate(b, p, .03, z1 - z0, .016, inside, .005)
     for z in (z0, z1):
         for k in range(5): p = at_96(-120 + 15 * k, z, f); plate(b, p, turned(15) * R96 + .01, .10, .012, plain_steel, .001); plate(b, p, turned(15) * R96 + .01, .03, .016, inside, .001)
     saturn(b, at_96(-90, 5.7, f), 3.1)
-    for a in (-30, -150): duct(b, f, GAP, 12.0, a, .45, .2, (False, True))
+    for a in (-26, -154): duct(b, f, GAP, 12.0, a, .45, .2, (False, True))
     for a in (20, 160): hatch_96(b, f, a, 4.2, .9, 1.3)
 def tank_short_96(b, L): f = shape_of('tank_short_96'); shell_96(b, f, L, [(L, poppy)], ()); seam_96(b, f, .08)
 def tank_medium_96(b, L):
@@ -132,6 +134,8 @@ def tank_medium_96(b, L):
 def crew_deck_96(b, L):
     f = shape_of('crew_deck_96'); shell_96(b, f, L, [(L, lift_cream)], (4.0,)); seam_96(b, f, 4.0)
     for z in (2.1, 6.9): porthole(b, f, -90, z, .62)
+    pins_96(b, f, SIZES['crew_deck_96']['catchPins'])
+def folding_leg_96(b, L): folding_leg_46(b, L, R96)
 def nose_96(b, L):
     f = shape_of('nose_96'); shell_96(b, f, 11.2, [(11.15, lift_cream)], (1.8,), roof=False); seam_96(b, f, 1.8); b.lathe([(.66, 11.02), (.68, 11.12), (.42, 11.32), (.001, L)], 40, plain_steel, cap=False, sure=True); jets(b, f, [(a, 3.4) for a in (-146.25, -33.75, 33.75, 146.25)]); hatch_96(b, f, -90, 5.8, .8, .8)
 
@@ -151,5 +155,5 @@ def steer_96(name, thick, flap):
             for k in range(12): x = root + .7 + (span - 1.1) * k / 11; b.beam(side(Vector((x, y * (thick / 2 - .01), cut + .45))), side(Vector((x, y * (thick / 2 + .02), cut + .45))), .05, plain_steel, 5)
     return make
 
-HEAVY = {'cluster_sl_96': cluster_96, 'tank_booster_96': tank_booster_96, 'tank_shoulder_96': tank_shoulder_96, 'booster_head_96': booster_head_96, 'hot_ring_96': hot_ring_96, 'engine_vac_96': engine_vac_96, 'cargo_bay_96': cargo_bay_96, 'tank_short_96': tank_short_96, 'tank_medium_96': tank_medium_96, 'crew_deck_96': crew_deck_96, 'nose_96': nose_96, 'fin_96': steer_96('fin_96', .52, 1.5), 'wing_96': steer_96('wing_96', .52, 1.9), 'nose_fin_96': steer_96('nose_fin_96', .52, 1.0)}
-HEAVY_EXTRAS = [('booster_head_96 petal', petal, 0)]
+HEAVY = {'cluster_sl_96': cluster_96, 'tank_booster_96': tank_booster_96, 'tank_shoulder_96': tank_shoulder_96, 'booster_head_96': booster_head_96, 'hot_ring_96': hot_ring_96, 'engine_vac_96': engine_vac_96, 'cargo_bay_96': cargo_bay_96, 'tank_short_96': tank_short_96, 'tank_medium_96': tank_medium_96, 'crew_deck_96': crew_deck_96, 'nose_96': nose_96, 'folding_leg_96': folding_leg_96, 'fin_96': steer_96('fin_96', .52, 1.5), 'wing_96': steer_96('wing_96', .52, 1.9), 'nose_fin_96': steer_96('nose_fin_96', .52, 1.0)}
+HEAVY_EXTRAS = [('booster_head_96 petal', petal, 0), ('folding_leg_96 foot', foot_46, 0), ('folding_leg_96 strut', strut_46, 1)]

@@ -56,11 +56,14 @@ namespace SpaceRace.Flying
             _mark = new GroundSite(_mark.Latitude + (_landing.Latitude - _mark.Latitude) * part, _mark.Longitude + (_landing.Longitude - _mark.Longitude) * part);
         }
 
+        /// <summary>Only where it should come down.</summary>
+        public void DrawPad(FlightView view, GroundSite pad) => _marks.Pad(view.Flight.Body.PointAbove(pad, 0, view.Now.Time), view);
+
         public void DrawMarks(FlightView view)
         {
             Flight.Flight flight = view.Flight;
             double now = view.Now.Time;
-            _marks.Pad(flight.Body.PointAbove(_pad, 0, now), view);
+            DrawPad(view, _pad);
             if (flight.State.Phase != FlightPhase.Flying) return;
             Predict(flight, now);
             if (_lands) _marks.Landing(flight.Body.PointAbove(_mark, _pad.Height, now), view);
@@ -73,25 +76,31 @@ namespace SpaceRace.Flying
             bool flown = pilot != null, flying = flight.State.Phase == FlightPhase.Flying;
             _burnHeight = flown && flying && flight.Altitude < BurnHeightBelow ? pilot!.BurnHeight(flight) : 0;
             panel.Show(flight, "BOOSTER", tag, flown);
-            // The dial counts from the ground, but a tower's arms are higher up.
-            panel.Mark(flight, _burnHeight > 0 && !flight.State.EngineOn ? _burnHeight + flight.FootAltitude - flight.HeightLeft : (double?)null);
+            panel.Mark(flight, _burnHeight > 0 && !flight.State.EngineOn ? OnDial(flight, _burnHeight) : (double?)null);
             panel.HeightFoot(null, null, flown && flying && _lands ? _miss : flying ? (double?)null : FromPad(flight));
             var (left, full) = flight is BuiltFlight built ? built.Supply : (flight.State.Propellant[0], flight.Rocket.Stages[0].Propellant);
             panel.Fuel(left / full, null);
         }
 
+        /// <summary>The dial counts from the ground, but a tower's arms are higher up.</summary>
+        public static double OnDial(Flight.Flight flight, double height) => height + flight.FootAltitude - flight.HeightLeft;
+
         /// <summary>How it landed or crashed and how far from the pad, or null if it hasn't yet.</summary>
-        public string? Outcome(Flight.Flight flight)
+        public string? Outcome(Flight.Flight flight) => Outcome(flight, _pad);
+
+        public static string? Outcome(Flight.Flight flight, GroundSite pad)
         {
             string? outcome = Instruments.Outcome(flight);
             if (outcome != null && flight.State.Caught) return outcome;
-            string away = $"{Instruments.Distance(FromPad(flight))} from the middle of the pad.";
+            string away = $"{Instruments.Distance(From(pad, flight))} from the middle of the pad.";
             return outcome == null ? null : flight.State.Phase == FlightPhase.Crashed ? $"{outcome} {away}" : $"{outcome.TrimEnd('.')}, {away}";
         }
 
-        public double FromPad(Flight.Flight flight)
+        public double FromPad(Flight.Flight flight) => From(_pad, flight);
+
+        private static double From(GroundSite spot, Flight.Flight flight)
         {
-            Vec3d pad = flight.Body.PointAbove(_pad, 0, flight.State.Time);
+            Vec3d pad = flight.Body.PointAbove(spot, 0, flight.State.Time);
             return (pad - flight.State.Position).Without(CelestialBody.Up(pad)).Length;
         }
 

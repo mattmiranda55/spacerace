@@ -31,6 +31,7 @@ namespace SpaceRace.Base
             ScreenMeasure run = args.Contains("-drive") ? thing.AddComponent<DriveMeasure>() : args.Contains("-walk") ? (ScreenMeasure)thing.AddComponent<WalkMeasure>() : args.Contains("-menus") ? thing.AddComponent<MenuMeasure>() : args.Contains("-vab") ? thing.AddComponent<WorkshopMeasure>()
                 : args.Contains("-wide") ? thing.AddComponent<WideRocketMeasure>()
                 : args.Contains("-reentry") ? thing.AddComponent<ReentryMeasure>()
+                : args.Contains("-shiplanding") ? thing.AddComponent<LandingMeasure>()
                 : args.Contains("-swing") ? thing.AddComponent<SwingMeasure>()
                 : args.Contains("-exhaust") ? thing.AddComponent<ExhaustMeasure>()
                 : args.Contains("-heavy") ? thing.AddComponent<HeavyMeasure>()

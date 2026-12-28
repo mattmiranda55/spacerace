@@ -58,6 +58,19 @@
         { "part": "tank_short_96" },
         { "part": "crew_deck_96" },
         { "part": "nose_96", "around": [ { "part": "nose_fin_96", "count": 2, "up": 0.6 } ] }
+      ] },
+    { "id": "OR-5", "name": "Heavy lifter, ship on legs",
+      "stack": [
+        { "part": "cluster_sl_96" },
+        { "part": "tank_booster_96", "around": [ { "part": "fin_96", "count": 4, "up": 0.8 } ] },
+        { "part": "tank_shoulder_96" },
+        { "part": "booster_head_96" },
+        { "part": "hot_ring_96" },
+        { "part": "engine_vac_96", "around": [ { "part": "folding_leg_96", "count": 4, "turn": 45 } ] },
+        { "part": "cargo_bay_96", "around": [ { "part": "wing_96", "count": 2, "up": -5.3 } ] },
+        { "part": "tank_short_96" },
+        { "part": "crew_deck_96" },
+        { "part": "nose_96", "around": [ { "part": "nose_fin_96", "count": 2, "up": 0.6 } ] }
       ] }
   ]
 }

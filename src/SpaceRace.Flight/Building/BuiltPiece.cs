@@ -299,19 +299,24 @@ namespace SpaceRace.Flight
             return 0;
         }
 
+        /// <summary>Folded further than this, a wing is in the way of legs that swing out.</summary>
+        private const double ClearsLegs = 45 * Constants.Degree;
+
+        /// <summary>Folds the wings in, or puts them back out.</summary>
+        public void Fold(double[] folds, bool wingsIn, double seconds)
+        {
+            double most = FoldRate * seconds;
+            foreach (Fin wing in _wings) folds[wing.Part] += Math.Clamp((!wingsIn ? 0 : Legs?.UnfoldTime > 0 ? Math.Min(wing.Folds, ClearsLegs) : wing.Folds) - folds[wing.Part], -most, most);
+        }
+
         /// <summary>Folds the wings toward where the air turns it the way it's wanted, as far as they can move in some seconds.</summary>
-        /// <param name="wanted">The turning force the air should give in all. Null puts them back out.</param>
+        /// <param name="wanted">The turning force the air should give in all.</param>
         /// <param name="air">What it gives now.</param>
-        public void Fold(double[] folds, Vec3d? wanted, Vec3d air, Vec3d wind, Vec3d turn, double density, Vec3d balance, double seconds)
+        public void Fold(double[] folds, Vec3d wanted, Vec3d air, Vec3d wind, Vec3d turn, double density, Vec3d balance, double seconds)
         {
             const double small = 0.01;
             double most = FoldRate * seconds;
             int count = _wings.Length;
-            if (!(wanted is Vec3d goal))
-            {
-                foreach (Fin wing in _wings) folds[wing.Part] = Math.Max(folds[wing.Part] - most, 0);
-                return;
-            }
             // How much each one adds for each radian, and then the smallest moves that together give what's missing.
             Span<double> sums = stackalloc double[count * count], right = stackalloc double[count];
             Span<Vec3d> adds = stackalloc Vec3d[count];
@@ -327,7 +332,7 @@ namespace SpaceRace.Flight
                 foreach (Fin wing in _wings) folds[wing.Part] += Math.Clamp(wing.Folds / 2 - folds[wing.Part], -most, most);
                 return;
             }
-            Vec3d missing = goal - air;
+            Vec3d missing = wanted - air;
             double calm = strongest * RestsHalfway;
             for (int i = 0; i < count; i++)
             {

@@ -7,7 +7,7 @@ namespace SpaceRace.Flight.Tests;
 public class CatchTests
 {
     /// <summary>Flown up by hand with the assist, and parted with a share of the booster's propellant left.</summary>
-    private static BuiltLaunch Parted(double left)
+    internal static BuiltLaunch Parted(double left)
     {
         var launch = new BuiltLaunch(new BuiltRocket(CraftFile.FromDesign(Stock.Design(RocketPlan.Heavy), Stock, 3)), CelestialBody.Earth, GroundSite.LandingPad);
         double full = launch.Rocket.State.Propellant[0];

@@ -148,11 +148,13 @@ def grid_fin_46(b, L):
     for x in (-1, 1): b.box((x * .4, .09, -.21), (.11, .3, .42), composite)
 
 HINGE_46 = SIZES['folding_leg_46']['leg']['hinge']
-AXIS = W + SIZES['folding_leg_46']['diameter'] / 2 - HINGE_46['in']  # How far out the leg's hinge is.
-def on_leg(x, z, lift): a = x / W; return ((W + lift) * math.sin(a), AXIS - (W + lift) * math.cos(a), z)
-def folding_leg_46(b, L):
+def leg_on(r):
+    """Places on a leg that covers the side of a body of that radius: x round it, z up, lift out."""
+    axis = r + SIZES['folding_leg_46']['diameter'] / 2 - HINGE_46['in']  # How far out the leg's hinge is.
+    return lambda x, z, lift: ((r + lift) * math.sin(x / r), axis - (r + lift) * math.cos(x / r), z)
+def folding_leg_46(b, L, r=W):
     """A curved panel that covers the engine section's side, with two feet at its hinge and a strut's cover down the middle."""
-    long = L / .985; n, rows = 12, 26; ts = [1 - (1 - k / rows) ** 1.25 for k in range(rows + 1)]; wide = lambda t: 1.62 - 1.24 * max(0, t - .06) / .94 if t < .955 else .44 * math.sqrt(max(0, 1 - ((t - .955) / .045) ** 2)); low = lambda u, t: long * t + 1.35 * (1 - u * u) * (1 - t) ** 6
+    on_leg = leg_on(r); long = L / .985; n, rows = 12, 26; ts = [1 - (1 - k / rows) ** 1.25 for k in range(rows + 1)]; wide = lambda t: 1.62 - 1.24 * max(0, t - .06) / .94 if t < .955 else .44 * math.sqrt(max(0, 1 - ((t - .955) / .045) ** 2)); low = lambda u, t: long * t + 1.35 * (1 - u * u) * (1 - t) ** 6
     i, w = len(b.v), n + 1; b.v += [on_leg((2 * k / n - 1) * wide(t), low(2 * k / n - 1, t), lift) for lift in (.085, .02) for t in ts for k in range(w)]; far = w * (rows + 1); first = len(b.f)
     for j in range(rows):
         for k in range(n): b.face((i + j * w + k, i + j * w + k + 1, i + (j + 1) * w + k + 1, i + (j + 1) * w + k), composite, True); b.face((i + far + j * w + k, i + far + (j + 1) * w + k, i + far + (j + 1) * w + k + 1, i + far + j * w + k + 1), composite, True)

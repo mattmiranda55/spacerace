@@ -313,7 +313,7 @@ exec(open(ROOT + 'art/outer-banks/heavy_parts.py').read())
 MAKERS = dict(engine_sl_16=engine_sl, engine_vac_16=engine_vac, cluster_sl_16=cluster, decoupler_16=decoupler, hot_ring_16=hot_ring, release_ring_16=release_ring, guidance_16=guidance, probe_core_16=probe_core, thrusters_small=thrusters, grid_fin_16=grid_fin, fin_16=fin, side_coupler_16=side_coupler,
     solid_short_16=solid, solid_long_16=solid, nose_blunt_16=nose_blunt, nose_ogive_16=nose_ogive, nose_cone_16=nose_cone, nose_two_cone_16=nose_two_cone, fairing_16=fairing, lander_leg_16=lander_leg, folding_leg_16=folding_leg, flat_bus_16=bus, flat_antenna_16=antenna, camera_bus_16=camera, radar_bus_16=radar)
 MAKERS.update({k: steel_tank for k in SIZES if k.startswith('tank')}); MAKERS.update(WIDE); MAKERS.update(HEAVY)
-missing = set(SIZES) - set(MAKERS) - {'crew_capsule_46'}  # The capsule has its own scene, art/crew-cabin.
+missing = set(SIZES) - set(MAKERS) - {'crew_capsule_46', 'crew_trunk_46'}  # The capsule and its trunk have their own scene, art/crew-cabin.
 if missing: raise ValueError(f'No model for {missing}')
 
 def make_parts(scene):

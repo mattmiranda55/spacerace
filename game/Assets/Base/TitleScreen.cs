@@ -103,7 +103,8 @@ namespace SpaceRace.Base
                 }));
             // It stages while its engines burn, which only rockets from the VAB can do.
             if (scene == LaunchFlight.Scene)
-                page.Choices.Add(Widgets.Pill(CareerGame.Parts.Design(RocketPlan.Heavy).Name, "", () => VabFlight.Go(new BuiltRocket(SavedRockets.OpenStock(RocketPlan.Heavy)), CareerGame.TitleScene)));
+                foreach (string id in new[] { RocketPlan.Heavy, RocketPlan.HeavyOnLegs })
+                    page.Choices.Add(Widgets.Pill(CareerGame.Parts.Design(id).Name, "", () => VabFlight.Go(new BuiltRocket(SavedRockets.OpenStock(id)), CareerGame.TitleScene)));
             page.Choices.Add(Widgets.Pill("Back", "", () => _pages!.Back()));
             return page;
         }

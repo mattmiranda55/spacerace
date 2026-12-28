@@ -8,7 +8,7 @@ namespace SpaceRace.Flight
     /// </summary>
     internal static class AttitudeControl
     {
-        private const double MaxTurnRate = 10 * Constants.Degree;
+        private const double MaxTurnRate = 10 * Constants.Degree, FastTurnRate = 35 * Constants.Degree;
         private const double AngleGain = 1.5;
         private const double MaxRollRate = 6 * Constants.Degree, RollGain = 0.5;
         private const double RateGain = 3;
@@ -44,7 +44,7 @@ namespace SpaceRace.Flight
             double angle = Vec3d.Angle(Vec3d.UnitY, target);
             Vec3d axis = Vec3d.Cross(Vec3d.UnitY, target).Normalized;
             if (axis.LengthSquared == 0 && angle > 1) axis = Vec3d.UnitX;
-            double rate = Math.Min(MaxTurnRate, Math.Min(AngleGain * angle, Math.Sqrt(most.pitch / Math.Max(mass.Inertia.XX, mass.Inertia.ZZ) * angle)));
+            double rate = Math.Min(state.TurnsFast ? FastTurnRate : MaxTurnRate, Math.Min(AngleGain * angle, Math.Sqrt(most.pitch / Math.Max(mass.Inertia.XX, mass.Inertia.ZZ) * angle)));
             return mass.Inertia.Times(axis * rate + Vec3d.UnitY * RollRate(state, most.roll / mass.Inertia.YY) - state.TurnRate) * RateGain;
         }
 

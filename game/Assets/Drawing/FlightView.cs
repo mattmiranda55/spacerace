@@ -104,7 +104,7 @@ namespace SpaceRace.Drawing
             else if (Crewed) Pad.SwingCrewArm(seconds, _counting);
             _padSettled = true;
             heavy.Swing(Arms);
-            if (BackOnPad) heavy.Hold(seconds);
+            heavy.Hold(BackOnPad, seconds);
             Pad.Water.Show(raised ? null : Effects?.Deluge, seconds);
             heavy.Water.Show(raised ? Effects?.Deluge : null, seconds);
             Place(Pad.Root, Pad.At(Now.Time));

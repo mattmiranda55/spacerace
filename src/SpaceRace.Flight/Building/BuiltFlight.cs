@@ -63,9 +63,9 @@ namespace SpaceRace.Flight
         /// <summary>The middle between them, in the world.</summary>
         internal Vec3d PinsAt => PointAt(_now.Low + (Pins ?? 0));
         /// <summary>A tower is going to catch it, so it flies its pins to the arms instead of its feet to the ground.</summary>
-        public bool ForTower { get; internal set; }
+        public bool ForTower { get; set; }
         /// <summary>It could stand on the raised pad again, or there's something in the way and it has to stay on the arms.</summary>
-        internal bool FitsPad => ReferenceEquals(LaunchPad.For(Built), LaunchPad.Raised);
+        internal bool FitsPad => Has(0) && ReferenceEquals(LaunchPad.For(Built), LaunchPad.Raised);
 
         public override double HeightLeft => ForTower && Pins is double pins && State.Phase == FlightPhase.Flying
             ? Body.Altitude(PinsAt) - CatchTower.RailFor(pins) : FootAltitude;
@@ -93,6 +93,15 @@ namespace SpaceRace.Flight
             Vec3d low = pins - (CelestialBody.Upright(pins) * turn).Rotate(new Vec3d(0, _now.Low + Pins!.Value - StandsAt, 0));
             GroundSite under = Body.SiteUnder(low, State.Time);
             State.Spot = new GroundSite(under.Latitude, under.Longitude, Body.Altitude(low));
+            StandOnGround();
+        }
+
+        /// <summary>It's been taken somewhere else while nobody looked, and stands there.</summary>
+        internal void MoveTo(GroundSite spot)
+        {
+            State.Spot = spot;
+            State.Caught = false;
+            State.Lean = Vec3d.Zero;
             StandOnGround();
         }
 
@@ -493,12 +502,17 @@ namespace SpaceRace.Flight
         private protected override void MoveWings()
         {
             if (!_now.HasWings) return;
-            double density = Body.Air.Density(Altitude);
+            if (!State.BellyFirst || State.Phase != FlightPhase.Flying)
+            {
+                _now.Fold(State.Folds, State.WingsIn && State.Phase == FlightPhase.Flying, StepLength);
+                return;
+            }
+            double density = Guided ? Body.Air.Density(Altitude) : 0;
             MassProperties mass = Mass;
             Vec3d wind = Wind;
-            if (!State.BellyFirst || !Guided || density <= 0 || State.Phase != FlightPhase.Flying)
+            if (density <= 0)
             {
-                _now.Fold(State.Folds, State.BellyFirst && State.Phase == FlightPhase.Flying ? (Vec3d?)Vec3d.Zero : null, Vec3d.Zero, wind, State.TurnRate, 0, mass.Balance, StepLength);
+                _now.Fold(State.Folds, Vec3d.Zero, Vec3d.Zero, wind, State.TurnRate, 0, mass.Balance, StepLength);
                 return;
             }
             Vec3d air = AirPush(State.Position, State.Velocity, State.Attitude, State.TurnRate, mass).torque;

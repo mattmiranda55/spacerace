@@ -17,7 +17,10 @@ namespace SpaceRace.Flight
         private readonly GroundSite _landing;
         private int _forTower;
         private int _landings;
-        private readonly GroundSite _homeSpot;
+        /// <summary>Where the ship comes down. Null until it's on its way.</summary>
+        private GroundSite? _homeSpot;
+        /// <summary>Under this height the ship needs the tower for itself, in meters. It's taken lower if someone is watching what's there.</summary>
+        private const double MakesRoomBelow = 60_000, MakesRoomAnyway = 15_000;
 
         public double Time { get; private set; }
         public IReadOnlyList<BuiltFlight> Pieces => Rocket.Pieces;
@@ -25,7 +28,7 @@ namespace SpaceRace.Flight
         /// <summary>Where the rocket stood.</summary>
         public readonly LaunchPad Pad;
 
-        /// <summary>Catches the first piece that has pins and no legs.</summary>
+        /// <summary>Catches the first piece that has pins and no legs, and then the ship if it's the same.</summary>
         public readonly CatchTower Tower;
 
         /// <param name="landing">Where the first booster comes back to.</param>
@@ -34,7 +37,6 @@ namespace SpaceRace.Flight
             Pad = LaunchPad.For(rocket);
             Rocket = new BuiltFlight(rocket, body, Pad.Site);
             _landing = landing;
-            _homeSpot = landing;
             Tower = new CatchTower(body);
             RocketAssist = assist;
             LandingAssist = landingAssist;
@@ -50,7 +52,7 @@ namespace SpaceRace.Flight
         public BuiltFlight Of(int craft) => craft == 0 ? Rocket : Pieces[craft - 1];
 
         /// <summary>Where one of them is meant to land, if it can.</summary>
-        public GroundSite? SpotOf(int craft) => craft > 0 && craft <= _spots.Count ? _spots[craft - 1] : null;
+        public GroundSite? SpotOf(int craft) => craft == 0 ? _homeSpot : craft <= _spots.Count ? _spots[craft - 1] : null;
 
         public bool RocketAssist { get; private set; }
         public bool LandingAssist { get; private set; }
@@ -96,11 +98,14 @@ namespace SpaceRace.Flight
         /// <summary>Brings the ship home by itself. Null while the player flies it, or before that.</summary>
         public HomePilot? Home { get; private set; }
 
+        /// <summary>What brings the ship down now, by itself or with the player's help. Null before it turns its belly to the wind.</summary>
+        public HomePilot? ComesDown => Home ?? (Flown == 0 && Rocket.State.Phase == FlightPhase.Flying ? (Hands as BuiltHandPilot)?.Home : null);
+
         /// <summary>Hands the ship to the autopilot to bring it home, or takes it back.</summary>
         public void ComeHome(bool on)
         {
             if (on == (Home != null) || on && !CanComeHome) return;
-            Home = on ? new HomePilot(_homeSpot) : null;
+            Home = on ? new HomePilot(HomeSpot()) : null;
             if (Flown == 0) Hands = NewHands();
         }
 
@@ -110,7 +115,10 @@ namespace SpaceRace.Flight
             if (!CanComeHome || Home != null) return;
             FlightState state = Rocket.State;
             state.BellyFirst = !state.BellyFirst;
+            // Upright, spread wings would catch as much air as its engines push.
+            state.WingsIn = !state.BellyFirst;
             state.SideTarget = Vec3d.Zero;
+            HomeSpot();
             Hands = NewHands();
         }
 
@@ -124,7 +132,8 @@ namespace SpaceRace.Flight
                 StepOne(craft);
                 Of(craft).FeelExhaust(Rocket);
             }
-            Tower.Step(_forTower > 0 ? Of(_forTower) : null);
+            MakeRoom();
+            Tower.Step(ShipsTurn ? Rocket : _forTower > 0 ? Of(_forTower) : null);
             Time += Flight.StepLength;
         }
 
@@ -148,7 +157,7 @@ namespace SpaceRace.Flight
                 if (craft == 0)
                 {
                     // Left falling belly first, it goes on home.
-                    if (flight.State.BellyFirst) ComeHome(true);
+                    if (flight.State.BellyFirst || flight.State.WingsIn && flight.Altitude < flight.Body.Air.Top) ComeHome(true);
                     if (Home != null)
                     {
                         flight.Step(Home);
@@ -179,14 +188,39 @@ namespace SpaceRace.Flight
                     _spots.Add(LaunchPad.Raised.Site);
                     _forTower = _spots.Count;
                 }
-                else _spots.Add(lands ? new GroundSite(_landing.Latitude + GroundSite.LandingPadsApart * _landings++ / Rocket.Body.Radius, _landing.Longitude) : (GroundSite?)null);
+                else _spots.Add(lands ? NextLandingPad() : (GroundSite?)null);
                 _pilots.Add(null);
             }
         }
 
-        private HandControls NewHands() => SpotOf(Flown) is GroundSite spot
+        private GroundSite NextLandingPad() => new GroundSite(_landing.Latitude + GroundSite.LandingPadsApart * _landings++ / Rocket.Body.Radius, _landing.Longitude);
+
+        /// <summary>Picks where the ship comes down, once. With pins and no legs the tower catches it, and anything else goes to a landing pad.</summary>
+        private GroundSite HomeSpot()
+        {
+            if (_homeSpot is GroundSite picked) return picked;
+            Rocket.ForTower = Rocket.CanBeCaught;
+            GroundSite spot = Rocket.ForTower ? LaunchPad.Raised.Site : NextLandingPad();
+            _homeSpot = spot;
+            return spot;
+        }
+
+        /// <summary>The ship is low enough for the tower to look out for, and no booster is on its way there.</summary>
+        private bool ShipsTurn => Rocket.ForTower && (ReferenceEquals(Tower.Holds, Rocket) || Rocket.Altitude < MakesRoomBelow && Tower.Holds == null && !BoosterComes);
+        private bool BoosterComes => _forTower > 0 && Of(_forTower).State.Phase == FlightPhase.Flying;
+
+        /// <summary>A booster that the tower caught is taken to a landing pad before the ship gets there.</summary>
+        private void MakeRoom()
+        {
+            if (!Rocket.ForTower || Rocket.State.Phase != FlightPhase.Flying || !(Tower.Holds is BuiltFlight booster) || ReferenceEquals(booster, Rocket)) return;
+            if (Rocket.Altitude > (Flown == _forTower ? MakesRoomAnyway : MakesRoomBelow)) return;
+            Tower.Release();
+            booster.MoveTo(NextLandingPad());
+        }
+
+        private HandControls NewHands() => Flown > 0 && SpotOf(Flown) is GroundSite spot
             ? new BoosterHandPilot(spot) { LandingAssist = LandingAssist }
-            : (HandControls)new BuiltHandPilot { Assist = RocketAssist, Home = Flown == 0 ? new HomePilot(_homeSpot) : null };
+            : (HandControls)new BuiltHandPilot { Assist = RocketAssist, Home = Flown == 0 && _homeSpot is GroundSite home ? new HomePilot(home) : null };
 
         /// <summary>An autopilot made for the stock rockets, kept from pointing the nose further than this one can come back from.</summary>
         private sealed class Careful : IPilot

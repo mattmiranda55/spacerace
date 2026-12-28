@@ -33,6 +33,10 @@ namespace SpaceRace.Flight
         public double LegsDownAt = double.PositiveInfinity;
         /// <summary>When the small parachutes were let out, and the big ones. Infinite until then.</summary>
         public double DroguesOutAt = double.PositiveInfinity, MainsOutAt = double.PositiveInfinity;
+        /// <summary>It swings its nose round as fast as it can, instead of gently.</summary>
+        public bool TurnsFast;
+        /// <summary>Its wings stay folded in while it stands on its engines. Spread out, they catch as much air as its engines push.</summary>
+        public bool WingsIn;
         /// <summary>When it came down in the sea, and how fast. Infinite unless it's floating there.</summary>
         public double AfloatSince = double.PositiveInfinity;
         internal double FellIn;
