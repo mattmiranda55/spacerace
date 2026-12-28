@@ -425,3 +425,18 @@ Then the sun shone straight through the cabin wall, but only on the pad. At some
 ![On the walkway](devlog/0.6.0-alpha.23-walkway.jpg)
 ![In the seat](devlog/0.6.0-alpha.23-seat.jpg)
 ![The arm swings away](devlog/0.6.0-alpha.23-arm.jpg)
+
+## 0.6.0-alpha.24: mach diamonds (2026-12-27)
+
+Sixteen engines used to make one big flame. Now each has its own stream, with a row of glowing diamonds in it.
+
+They come from pressure. The air squeezes the gas until it bounces off itself in a bright point, spreads out, and gets squeezed again. Matt sent pictures, videos and two pages about it.
+
+The first version looked good but still. Matt saw it wasn't moving like a real one and asked for the equation from Wikipedia. It says how far the first diamond is from the engine: 0.67 times the width of the engine's throat, times the root of the pressure in the chamber over the pressure of the air. For the big engines that comes out at 1.8 bells down, about where it is in Matt's photo.
+
+Now they start at the bell when an engine lights, and push out as the pressure builds. They pull back in when it throttles down, and stretch and fade on the way up.
+
+![Just lit](devlog/0.6.0-alpha.24-lit.jpg)
+![Full thrust](devlog/0.6.0-alpha.24-full.jpg)
+![From below](devlog/0.6.0-alpha.24-below.jpg)
+![At 10 km](devlog/0.6.0-alpha.24-high.jpg)

@@ -9,20 +9,27 @@ namespace SpaceRace.Drawing
     public sealed class Flames
     {
         private const double LightsIn = 0.12, DiesIn = 0.2;
-        /// <summary>Length at full throttle, in engine widths.</summary>
-        private const double Lengths = 8;
+        /// <summary>Seconds a chamber takes to get most of the way to another pressure, and how much longer the slowest engine takes.</summary>
+        private const double BuildsIn = 0.35, Slowest = 0.5;
+        /// <summary>Length at full throttle on the ground, in widths of the bell, and how much longer it gets in space.</summary>
+        private const double Lengths = 26, Stretches = 0.8;
+        /// <summary>How much of a solid booster's diamonds its soot hides.</summary>
+        private const double Soot = 0.75;
         private const double LightPower = 60;
         /// <summary>For exhaust that leaves a hot staging ring: seconds to swell and to fade, and how far out and down it goes, in engine widths.</summary>
         private const double SwellsIn = 0.5, ThinsIn = 0.35, SwellsTo = 3.8, TrailsTo = 10;
         private const int Streaks = 12;
-        private static readonly int Shape = Shader.PropertyToID("_Shape"), Look = Shader.PropertyToID("_Look"), Ring = Shader.PropertyToID("_Ring");
+        private static readonly int Shape = Shader.PropertyToID("_Shape"), Look = Shader.PropertyToID("_Look"), Ring = Shader.PropertyToID("_Ring"), Shocks = Shader.PropertyToID("_Shocks");
 
         private readonly MeshRenderer[] _flames;
         private EngineSpec? _placed;
-        /// <summary>Where each engine stands, for clusters whose rings are written out, and how far from the middle the furthest is.</summary>
+        /// <summary>Where each engine stands, for clusters whose rings are written out.</summary>
         private (double x, double z)[]? _places;
-        private double _furthest;
+        /// <summary>Frames left to draw one of each far too small to see. The graphics chip takes a fifth of a second the first time, which would freeze the game as the engines light.</summary>
+        private int _toWarm = 3;
         private readonly double[] _burning;
+        /// <summary>The pressure in each engine's chamber, as a share of the most there is.</summary>
+        private readonly double[] _pressure;
         private readonly Light? _light;
         /// <summary>What comes out of a hot staging ring, on rockets with one.</summary>
         private readonly MeshRenderer? _outward;
@@ -35,7 +42,8 @@ namespace SpaceRace.Drawing
         {
             _flames = new MeshRenderer[most];
             _burning = new double[most];
-            for (int i = 0; i < most; i++) _flames[i] = Shapes.AddFlame(rocket, paints.Flame);
+            _pressure = new double[most];
+            for (int i = 0; i < most; i++) _flames[i] = Shapes.AddStream(rocket, paints.Stream);
             if (ring) _outward = Shapes.AddFlame(rocket, paints.Flame);
             PutOut();
             if (!shines) return;
@@ -50,10 +58,25 @@ namespace SpaceRace.Drawing
         public void PutOut()
         {
             Array.Clear(_burning, 0, _burning.Length);
+            Array.Clear(_pressure, 0, _pressure.Length);
             foreach (MeshRenderer flame in _flames) flame.gameObject.SetActive(false);
             _swollen = 0;
             if (_outward != null) _outward.gameObject.SetActive(false);
             if (_light != null) _light.enabled = false;
+            if (_toWarm <= 0) return;
+            _toWarm--;
+            Warm(_flames[0]);
+            if (_outward != null) Warm(_outward);
+        }
+
+        private void Warm(MeshRenderer flame)
+        {
+            _block.SetVector(Shape, new Vector4(0.001f, 0.001f, 1, 0.001f));
+            _block.SetVector(Look, Vector4.zero);
+            _block.SetVector(Ring, new Vector4(0.001f, 0.001f, Streaks, 0));
+            _block.SetVector(Shocks, Vector4.one);
+            flame.SetPropertyBlock(_block);
+            flame.gameObject.SetActive(true);
         }
 
         /// <param name="engine">Null for a stage without one.</param>
@@ -75,6 +98,9 @@ namespace SpaceRace.Drawing
             for (int i = 0; i < _flames.Length; i++)
             {
                 _burning[i] = i < exhaust.Lit ? Math.Min(_burning[i] + seconds / LightsIn, 1) : Math.Max(_burning[i] - seconds / DiesIn, 0);
+                // No two engines are quite alike.
+                double odd = i * 0.618 % 1, goal = i < exhaust.Lit ? exhaust.Throttle * (0.97 + 0.06 * odd) : 0;
+                _pressure[i] += (goal - _pressure[i]) * (1 - Math.Exp(-seconds / (BuildsIn * (1 + Slowest * odd))));
                 _flames[i].gameObject.SetActive(_burning[i] > 0);
                 brightest = Math.Max(brightest, _burning[i]);
                 if (_burning[i] == 0) continue;
@@ -82,21 +108,14 @@ namespace SpaceRace.Drawing
                 double turn = 2 * Math.PI * i / Math.Max(engines - 1, 1), away = i == 0 ? 0 : across * 0.33;
                 var (x, z) = _places != null ? _places[i] : (Math.Cos(turn) * away, Math.Sin(turn) * away);
                 _flames[i].transform.localPosition = ToUnity.Vector(new Vec3d(x, engine.Bottom, z));
-                double throttle = exhaust.Lit > 0 ? exhaust.Throttle : engine.Spec.Engine.MinThrottle;
-                double length = Lengths * across * Math.Sqrt(throttle) * (engine.Spec.Engine.Solid ? 1.5 : engines == 1 || exhaust.Lit <= 1 ? 0.7 : 1);
-                // Close together they run into one, longest in the middle.
-                double crowd = 0;
-                if (_places != null && engines > 9)
-                {
-                    length *= 0.75 * (1 - 0.6 * (x * x + z * z) / (_furthest * _furthest));
-                    crowd = 0.6;
-                }
+                double length = Lengths * width * Math.Sqrt(Math.Max(_pressure[i], 0.1)) * (1 + Stretches * (1 - air));
+                Plume plume = Plume.Of(engine.Spec.Engine, _pressure[i], exhaust.Air);
                 double glow = i > 0 ? 0 : across * (exhaust.Lit > 1 ? 3 : 1.8);
                 // Down to the shield and no further.
                 _block.SetVector(Shape, inRing ? new Vector4((float)width, (float)across * 0.5f, 1, (float)across) : new Vector4((float)width, (float)length, (float)air, (float)glow));
-                _block.SetVector(Ring, Vector4.zero);
                 // The seconds start again now and then, because a 32-bit clock gets coarse.
-                _block.SetVector(Look, new Vector4((float)_burning[i], (float)(time % 100), i * 1.7f, (float)crowd));
+                _block.SetVector(Look, new Vector4((float)_burning[i], (float)(time % 100), i * 1.7f, engine.Spec.Engine.Solid ? (float)Soot : 0));
+                _block.SetVector(Shocks, new Vector4((float)plume.First, (float)plume.Apart, (float)plume.Clear, (float)plume.Spread));
                 _flames[i].SetPropertyBlock(_block);
             }
             if (_light == null) return;
@@ -110,7 +129,6 @@ namespace SpaceRace.Drawing
         {
             _placed = engine;
             _places = engine.Rings == null ? null : Bell.Places(engine).ToArray();
-            _furthest = _places == null ? 0 : _places.Max(place => Math.Sqrt(place.x * place.x + place.z * place.z));
         }
 
         private void ShowOutward(MeshRenderer flame, double across, double bottom, Exhaust exhaust, double air, double time, double more)
