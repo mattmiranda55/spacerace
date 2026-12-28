@@ -44,7 +44,7 @@ namespace SpaceRace.Flight
         /// <summary>All the engines of a rocket together.</summary>
         public static Exhaust Of(Flight flight, Placement now)
         {
-            Vec3d nozzle = now.PointAt(flight.Nozzle), down = -now.Attitude.Rotate(Vec3d.UnitY);
+            Vec3d swing = flight.Swing, nozzle = now.PointAt(flight.Nozzle), down = -now.Attitude.Rotate(swing + Vec3d.UnitY * Math.Sqrt(1 - swing.LengthSquared));
             double altitude = flight.Body.Altitude(nozzle), air = flight.Body.Air.Density(altitude) / ThickAir, height = altitude - LaunchPad.GroundUnder(flight.Body, nozzle, now.Time);
             if (flight.EnginesLit == 0) return new Exhaust(0, 0, nozzle, down, height, air, 0);
             double throttle = Math.Clamp(flight.State.Throttle, flight.Engine!.MinThrottle, 1);

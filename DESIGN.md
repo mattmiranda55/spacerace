@@ -25,7 +25,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Listed thrust is at the pressure an engine is tuned for. Propellant flow never changes with altitude; thrust does.
 - A decoupler leaves with the stage below it, and that stage flies on as a craft of its own.
 - Stages part where the air is too thin to turn them over: the engine cuts off, the rocket coasts up nose first, then lets go.
-- A launch starts with a 3 second countdown. The flight stands still for it, so a countdown never changes how a rocket flies.
+- A launch starts with an 8 second countdown: the engines try their steering, and the last 3 seconds are for the water. The flight stands still for it, so a countdown never changes how a rocket flies.
 - The booster lands on its own pad 150 m north of the launch pad, on one engine of its nine. All nine at their lowest would push with about seven times its weight.
 - The player can swap between the two halves at any moment. The autopilot flies the other one, and takes over from wherever it was left.
 - On the way up, burns start with one press and stop with another. With the assist on, the first stage waits to stop until the air is thin enough, because in thicker air it always tumbles.
@@ -105,7 +105,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Parts for the 4.6 m rocket live in `art/outer-banks/wide_parts.py`. They're lighter copies of the approved models in `art/rockets/mid`, so a change to the look goes into both.
 - It's always late afternoon under the camera, all the way round the planet. The sky, its light and the haze are worked out from the camera's height, so the air turns bluer on the way up and black with stars in space.
 - The planet is colored from a small map of the real coast, drawn by hand from latitudes and longitudes. The modeled launch site takes its place for about 400 m round the pad.
-- The first launch pad works like a Falcon 9's. Two stacks beside the rocket pour water onto the pad from the start of the countdown, and a trench carries the exhaust out of one side as a white cloud. The trench's and stacks' places are written down twice, in `LaunchPad.cs` and `art/outer-banks/scene.py`, so change both.
+- The first launch pad works like a Falcon 9's. Two stacks beside the rocket pour water onto the pad for the last 3 seconds of the countdown, and a trench carries the exhaust out of one side as a white cloud. The trench's and stacks' places are written down twice, in `LaunchPad.cs` and `art/outer-banks/scene.py`, so change both.
 - The heavy lifter has a pad of its own, 260 m south of the first, with a sloped base and a red tower. It rests in a hole with its skirt on eight clamps, a ring of nozzles sprays water in under the engines, and a tunnel lets the fire out toward the sea and inland. `art/outer-banks/heavy_pad.py` is a lighter copy of the approved look in `art/tower`, and `LaunchPad.cs` and `HeavyPadModel.cs` have the same sizes, so a change goes into all of them. `CatchTower.cs` has the arms' sizes too.
 - A rocket from the VAB uses the raised pad when its base is wider than 10 m and nothing beside it reaches lower than the pad's deck. Everything else uses the first pad.
 - The simulation's ground is flat except on the raised pad. A `GroundSite` can have a height, and `LaunchPad.GroundUnder` says how high the ground is under a point. The towers and buildings aren't solid.

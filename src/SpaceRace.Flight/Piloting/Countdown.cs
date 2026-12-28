@@ -14,7 +14,7 @@ namespace SpaceRace.Flight
         public double Left { get; private set; }
         public bool Running { get; private set; }
 
-        public Countdown(double length = Final) { Left = Length = length; }
+        public Countdown(double length = SteeringCheck.Starts) { Left = Length = length; }
 
         public void Start()
         {

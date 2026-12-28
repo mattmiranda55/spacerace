@@ -19,7 +19,7 @@ namespace SpaceRace.Drawing
         /// <summary>For exhaust that leaves a hot staging ring: seconds to swell and to fade, and how far out and down it goes, in engine widths.</summary>
         private const double SwellsIn = 0.5, ThinsIn = 0.35, SwellsTo = 3.8, TrailsTo = 10;
         private const int Streaks = 12;
-        private static readonly int Shape = Shader.PropertyToID("_Shape"), Look = Shader.PropertyToID("_Look"), Ring = Shader.PropertyToID("_Ring"), Shocks = Shader.PropertyToID("_Shocks");
+        private static readonly int Shape = Shader.PropertyToID("_Shape"), Look = Shader.PropertyToID("_Look"), Ring = Shader.PropertyToID("_Ring"), Shocks = Shader.PropertyToID("_Shocks"), Bend = Shader.PropertyToID("_Bend");
 
         private readonly MeshRenderer[] _flames;
         private EngineSpec? _placed;
@@ -80,9 +80,10 @@ namespace SpaceRace.Drawing
         }
 
         /// <param name="engine">Null for a stage without one.</param>
+        /// <param name="bells">Its bells, which the exhaust swings with, or null if they're fixed.</param>
         /// <param name="burning">Null to leave the flames out.</param>
         /// <param name="inRing">Its exhaust hits the shield of a hot staging ring and leaves sideways.</param>
-        public void Show(Rocket.PlacedPart? engine, Exhaust? burning, double time, double seconds, bool inRing = false)
+        public void Show(Rocket.PlacedPart? engine, Engines? bells, Exhaust? burning, double time, double seconds, bool inRing = false)
         {
             if (engine == null || !(burning is Exhaust exhaust))
             {
@@ -92,6 +93,12 @@ namespace SpaceRace.Drawing
             int engines = engine.Spec.Engine!.Engines;
             double across = engine.Spec.Diameter, width = engine.Spec.Engine.Rings != null ? engine.Spec.Engine.Mouth * 2 : across * (engines == 1 ? 0.6 : 0.24);
             if (_placed != engine.Spec.Engine) FindPlaces(engine.Spec.Engine);
+            // Gas goes straight on the way its bell pointed when it left, so far from a bell that's turning the exhaust is a little
+            // behind: sideways by the turning speed times the distance squared over the speed of the gas.
+            Quaternion turned = bells?.Turned ?? Quaternion.identity;
+            double gas = engine.Spec.Engine.Isp(exhaust.Air * 101_325) * Constants.StandardGravity;
+            Vector4 bend = bells == null || inRing ? Vector4.zero : (Vector4)ToUnity.Vector(bells.Speed * (width / gas));
+            var joint = new Vector3(0, (float)(engine.Bottom + engine.Spec.Engine.Joint), 0);
             // Thin air lets the flame spread out and fade.
             double air = Math.Pow(Math.Min(exhaust.Air, 1), 0.3), brightest = 0;
             if (_outward != null) ShowOutward(_outward, across, engine.Bottom, exhaust, air, time, inRing ? seconds / SwellsIn : -seconds / ThinsIn);
@@ -107,7 +114,8 @@ namespace SpaceRace.Drawing
                 // The first is in the middle, with the rest in a ring round it.
                 double turn = 2 * Math.PI * i / Math.Max(engines - 1, 1), away = i == 0 ? 0 : across * 0.33;
                 var (x, z) = _places != null ? _places[i] : (Math.Cos(turn) * away, Math.Sin(turn) * away);
-                _flames[i].transform.localPosition = ToUnity.Vector(new Vec3d(x, engine.Bottom + engine.Spec.Engine.MouthUp, z));
+                Vector3 hangs = joint + ToUnity.Vector(new Vec3d(x, 0, z)), mouth = Vector3.up * (float)(engine.Spec.Engine.MouthUp - engine.Spec.Engine.Joint);
+                _flames[i].transform.SetLocalPositionAndRotation(hangs + turned * mouth, turned);
                 double length = Lengths * width * Math.Sqrt(Math.Max(_pressure[i], 0.1)) * (1 + Stretches * (1 - air));
                 Plume plume = Plume.Of(engine.Spec.Engine, _pressure[i], exhaust.Air);
                 double glow = i > 0 ? 0 : across * (exhaust.Lit > 1 ? 3 : 1.8);
@@ -116,6 +124,7 @@ namespace SpaceRace.Drawing
                 // The seconds start again now and then, because a 32-bit clock gets coarse.
                 _block.SetVector(Look, new Vector4((float)_burning[i], (float)(time % 100), i * 1.7f, engine.Spec.Engine.Solid ? (float)Soot : 0));
                 _block.SetVector(Shocks, new Vector4((float)plume.First, (float)plume.Apart, (float)plume.Clear, (float)plume.Spread));
+                _block.SetVector(Bend, bend);
                 _flames[i].SetPropertyBlock(_block);
             }
             if (_light == null) return;

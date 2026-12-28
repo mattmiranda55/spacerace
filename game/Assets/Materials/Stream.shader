@@ -21,7 +21,11 @@ Shader "Space Race/Stream"
             float4 _Look;   // burning, seconds, seed, how much soot hides the diamonds
             float4 _Shocks; // the first diamond and the distance between two, in bells, how clear they are, how wide the stream gets
 
+            float4 _Bend;   // how far it bends aside while its bell turns, in bells for each bell down squared
+
             static const int Steps = 14;
+
+            float2 Middle(float down) { return _Bend.xz * down * down; }
 
             struct Input { float3 at : POSITION; float2 kind : TEXCOORD0; };
             struct Output
@@ -68,6 +72,7 @@ Shader "Space Race/Stream"
                 }
                 float down = input.at.y * Length(), radius = Outside(down) * 1.12;
                 output.place = float3(input.at.x * radius, down, input.at.z * radius);
+                output.place.xz += Middle(down);
                 output.clip = TransformObjectToHClip(float3(output.place.x, -down, output.place.z) * _Shape.x);
                 return output;
             }
@@ -87,6 +92,7 @@ Shader "Space Race/Stream"
             // What one spot in the stream gives off, and in w how much it hides.
             float4 Gas(float3 at, float seconds)
             {
+                at.xz -= Middle(at.y);
                 float down = at.y, away = length(at.xz), air = _Shape.z, clear = _Shocks.z * (1 - _Look.w);
                 // Burning is never even. Gas that left at a higher pressure has its shocks further down, by the root of the pressure.
                 float left = seconds - down / Speed + _Look.z * 7;
@@ -144,8 +150,14 @@ Shader "Space Race/Stream"
                 float3 way = normalize(input.place - input.eye), from = input.eye;
                 // Where the look passes closest to the middle, and how far it goes through the gas around there.
                 float across = max(dot(way.xz, way.xz), 1e-4), middle = -dot(from.xz, way.xz) / across;
-                float radius = Outside(clamp(from.y + middle * way.y, 0, Length())) * 1.02;
-                float2 closest = from.xz + way.xz * middle;
+                // The stream may be bent, so it's where the stream is at that height. Once more from there is close enough.
+                float2 aside = Middle(clamp(from.y + middle * way.y, 0, Length()));
+                middle = -dot(from.xz - aside, way.xz) / across;
+                float height = clamp(from.y + middle * way.y, 0, Length());
+                aside = Middle(height);
+                // Along the stream it passes through much of the bend.
+                float radius = Outside(height) * 1.02 + way.y * way.y * length(Middle(Length()));
+                float2 closest = from.xz - aside + way.xz * middle;
                 float room = radius * radius - dot(closest, closest);
                 if (room <= 0) return 0;
                 float half_ = sqrt(room / across), start = max(middle - half_, 0), end = middle + half_;

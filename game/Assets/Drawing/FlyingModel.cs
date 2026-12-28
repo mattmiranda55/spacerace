@@ -27,6 +27,9 @@ namespace SpaceRace.Drawing
         /// <summary>How wide it is where the pad holds it.</summary>
         public double Width { get; protected set; }
 
+        /// <summary>Seconds left of the countdown it's waiting for, or null when there's none.</summary>
+        public double? ToGo;
+
         protected FlyingModel(string name) { Root = new GameObject(name).transform; }
 
         /// <summary>Halfway up what's left of the rocket.</summary>

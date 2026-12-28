@@ -451,3 +451,14 @@ Every engine is now a model of its own, hanging from the joint it swings on. Nex
 
 ![The heavy lifter's sixteen](devlog/0.6.0-alpha.25-sixteen.jpg)
 ![All three](devlog/0.6.0-alpha.25-engines.jpg)
+
+## 0.6.0-alpha.26: engines that swing (2026-12-28)
+
+The rockets have always steered by swinging their engines, but nothing showed it. Now the bells turn, up to 6 degrees, and the exhaust goes with them. All sixteen of the heavy lifter move together. It's the real steering angle, not an animation, and it uses all 6 degrees more often than expected: at every hard turn, and most of the time while the booster turns round to come home.
+
+Before lift-off the engines try it out: right, left, front, back and once round. The countdown is 8 seconds now, to make room for it.
+
+Seeing it also showed a mistake. Over the catch tower the booster's engines went round and round at full swing, because its autopilot corrected faster than something that heavy can lean. It comes in almost still now.
+
+![The bells swung to one side on the pad](devlog/0.6.0-alpha.26-check.jpg)
+![The exhaust leaning while the heavy lifter steers](devlog/0.6.0-alpha.26-steering.jpg)

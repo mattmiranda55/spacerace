@@ -143,6 +143,14 @@ namespace SpaceRace.Flight
             return (0, 0);
         }
 
+        /// <summary>Whether an engine has nothing joined below it.</summary>
+        public bool IsFree(int part)
+        {
+            foreach (BuiltPiece.Motor motor in _now.Motors)
+                if (motor.Part == part) return motor.Free;
+            return false;
+        }
+
         /// <summary>Whether an engine burns inside a hot staging ring, so its exhaust leaves sideways.</summary>
         public bool BurnsInRing(int part)
         {
@@ -483,12 +491,9 @@ namespace SpaceRace.Flight
             Vec3d engines = Vec3d.Zero;
             foreach (BuiltPiece.Motor motor in _now.Motors)
             {
-                double thrust = Thrust(motor, pressure), most = thrust * motor.Swing;
+                double thrust = Thrust(motor, pressure);
                 if (thrust == 0) continue;
-                Vec3d arm = motor.Pivot - mass.Balance;
-                Vec3d side = most > 0 ? steering.Swing * (most / swing) : Vec3d.Zero;
-                if (RollArm(arm) > 0) side += new Vec3d(arm.Z, 0, -arm.X).Normalized * (steering.EngineRoll * most / roll);
-                side = side.Without(motor.Up).ClampedTo(most);
+                Vec3d arm = motor.Pivot - mass.Balance, side = Sideways(motor, arm, thrust * motor.Swing, swing, roll, steering);
                 Vec3d push = side + motor.Up * Math.Sqrt(thrust * thrust - side.LengthSquared);
                 engines += push;
                 torque += Vec3d.Cross(arm, push);
@@ -499,6 +504,49 @@ namespace SpaceRace.Flight
                 torque += Vec3d.Cross(new Vec3d(0, _now.GridFins(1, mass.Balance).arm, 0), steering.Fins);
             }
             return (engines, air, torque + steering.Thrusters);
+        }
+
+        /// <summary>One engine part's share of the steering.</summary>
+        /// <param name="most">What it can push sideways, and what all of them can, straight and to roll.</param>
+        private static Vec3d Sideways(in BuiltPiece.Motor motor, Vec3d arm, double most, double swing, double roll, in Steering steering)
+        {
+            Vec3d side = most > 0 ? steering.Swing * (most / swing) : Vec3d.Zero;
+            if (RollArm(arm) > 0) side += new Vec3d(arm.Z, 0, -arm.X).Normalized * (steering.EngineRoll * most / roll);
+            return side.Without(motor.Up).ClampedTo(most);
+        }
+
+        public override Vec3d SwingOf(int part)
+        {
+            double pressure = Body.Air.Pressure(Altitude), swing = 0, roll = 0;
+            Vec3d balance = Mass.Balance, own = Vec3d.Zero;
+            foreach (BuiltPiece.Motor motor in _now.Motors)
+            {
+                double most = Thrust(motor, pressure) * motor.Swing;
+                swing += most;
+                roll += most * RollArm(motor.Pivot - balance);
+            }
+            foreach (BuiltPiece.Motor motor in _now.Motors)
+            {
+                double thrust = motor.Part == part ? Thrust(motor, pressure) : 0;
+                if (thrust > 0) own = Sideways(motor, motor.Pivot - balance, thrust * motor.Swing, swing, roll, Steered) / thrust;
+            }
+            return own;
+        }
+
+        public override Vec3d Swing
+        {
+            get
+            {
+                Vec3d swing = Vec3d.Zero;
+                double all = 0;
+                foreach (BuiltPiece.Motor motor in _now.Motors)
+                {
+                    if (!Burns(motor) || motor.InRing) continue;
+                    all += motor.Spec.Thrust;
+                    if (motor.Spec.Joint > 0) swing += SwingOf(motor.Part) * motor.Spec.Thrust;
+                }
+                return all > 0 ? swing / all : Vec3d.Zero;
+            }
         }
 
         // --- Stages ---

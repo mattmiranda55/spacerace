@@ -63,7 +63,11 @@ namespace SpaceRace.Building
         {
             _finsOut = flight.State.GridFinsOut ? 1 : 0;
             for (int i = 0; i < _shared.Parts.Length; i++)
-                if (((BuiltFlight)flight).Has(i)) _shared.Flames[i]?.PutOut();
+            {
+                if (!((BuiltFlight)flight).Has(i)) continue;
+                _shared.Flames[i]?.PutOut();
+                _shared.Parts[i].Engines?.Center();
+            }
         }
 
         public override void Show(Flight.Flight flight, Placement now, double seconds, bool burning)
@@ -80,7 +84,9 @@ namespace SpaceRace.Building
                 part.Open(JawsSpec.Openness(now.Time - state.JawsOpenedAt));
                 if (part.Spec.Leg?.UnfoldTime > 0 || part.Spec.GridFin != null)
                     part.Swing(part.Spec.Leg == null ? 0 : 1 - Math.Clamp((state.LegsDownAt - now.Time) / part.Spec.Leg.UnfoldTime, 0, 1), _finsOut);
-                _shared.Flames[i]?.Show(_shared.Engines[i], burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds, built.BurnsInRing(i));
+                // The check is only for engines with nothing under them.
+                part.Engines?.Swing(built.Built.Parts[i].Pose.Turn.InverseRotate(built.SwingOf(i)), built.IsFree(i) ? ToGo : null, seconds);
+                _shared.Flames[i]?.Show(_shared.Engines[i], part.Engines, burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds, built.BurnsInRing(i));
             }
         }
     }

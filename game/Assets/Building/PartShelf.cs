@@ -18,6 +18,8 @@ namespace SpaceRace.Building
         /// <summary>The half of a fairing that's thrown away.</summary>
         public readonly Transform? Shell;
         public readonly PartSpec Spec;
+        /// <summary>Null unless it has engines that can swing.</summary>
+        public readonly Engines? Engines;
         private readonly Transform? _capped, _open;
         private readonly FoldingLeg? _leg;
         private readonly GridFin? _fin;
@@ -40,7 +42,7 @@ namespace SpaceRace.Building
             }
             Transform main = copy(spec.Id, Root);
             main.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            Engines.Hang(spec, copy, main);
+            Engines = Engines.Hang(spec, copy, main);
             if (spec.Kind == PartKind.Tank)
             {
                 _open = main;

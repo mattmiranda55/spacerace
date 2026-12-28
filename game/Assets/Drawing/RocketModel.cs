@@ -20,6 +20,8 @@ namespace SpaceRace.Drawing
         private readonly Flames _flames;
         /// <summary>The engine of each stage. A satellite has none.</summary>
         private readonly Rocket.PlacedPart?[] _engines;
+        /// <summary>The bells of each stage's engine that can swing.</summary>
+        private readonly Engines?[] _bells;
         private double _finsOut;
         /// <summary>Where the crew sits, if there is one.</summary>
         public CapsuleModel? Capsule { get; private set; }
@@ -31,6 +33,7 @@ namespace SpaceRace.Drawing
             _paints = paints;
             _stages = rocket.Stages.Select(stage => new GameObject($"Stage {stage.Index + 1}").transform).ToArray();
             foreach (Transform stage in _stages) stage.SetParent(Root, false);
+            _bells = new Engines?[_stages.Length];
             foreach (Rocket.PlacedPart part in rocket.Parts)
             {
                 Transform stage = _stages[part.Stage];
@@ -43,7 +46,11 @@ namespace SpaceRace.Drawing
                     else if (spec.Leg?.UnfoldTime > 0) _legs.Add(new FoldingLeg(spec, name => Copy(name, stage), ToUnity.Vector(at), Outward(at)));
                     // The model of a fixed leg starts at its foot, lower than its part by the leg's reach.
                     else if (spec.Leg != null) Add(stage, spec.Id, at - new Vec3d(0, spec.Leg.Reach, 0), spec.Diameter, spec.Length + spec.Leg.Reach);
-                    else Engines.Hang(spec, Copy, Add(stage, spec.Kind == PartKind.Tank && !UnderATank(part) ? spec.Id + " top" : spec.Id, at, spec.Diameter, spec.Length));
+                    else
+                    {
+                        Transform model = Add(stage, spec.Kind == PartKind.Tank && !UnderATank(part) ? spec.Id + " top" : spec.Id, at, spec.Diameter, spec.Length);
+                        if (Engines.Hang(spec, Copy, model) is Engines bells) _bells[part.Stage] = bells;
+                    }
                 }
                 Height = Math.Max(Height, part.Top);
                 if (spec.Shell == null) continue;
@@ -68,6 +75,7 @@ namespace SpaceRace.Drawing
         {
             _finsOut = flight.State.GridFinsOut ? 1 : 0;
             _flames.PutOut();
+            foreach (Engines? bells in _bells) bells?.Center();
         }
 
         public override void Show(Flight.Flight flight, Placement now, double seconds, bool burning)
@@ -80,7 +88,8 @@ namespace SpaceRace.Drawing
             foreach (FoldingLeg leg in _legs) leg.Swing(1 - Math.Clamp((state.LegsDownAt - time) / leg.UnfoldTime, 0, 1));
             _finsOut = Math.Clamp(_finsOut + (state.GridFinsOut ? seconds : -seconds), 0, 1);
             foreach (GridFin fin in _fins) fin.Swing(_finsOut);
-            _flames.Show(_engines[state.Stage], burning ? Exhaust.Of(flight, now) : (Exhaust?)null, time, seconds);
+            _bells[state.Stage]?.Swing(flight.SwingOf(0), ToGo, seconds);
+            _flames.Show(_engines[state.Stage], _bells[state.Stage], burning ? Exhaust.Of(flight, now) : (Exhaust?)null, time, seconds);
         }
 
         private bool UnderATank(Rocket.PlacedPart part) => _rocket.Parts.Any(other =>

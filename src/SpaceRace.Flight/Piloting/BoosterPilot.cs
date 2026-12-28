@@ -125,7 +125,7 @@ namespace SpaceRace.Flight
             Vec3d across = toPad * (6 / (seconds * seconds)) - drift * (4 / seconds);
             // For the last few meters, standing still matters more than the middle of the pad.
             double foot = Math.Max(flight.HeightLeft, 0);
-            if (foot < (Falling.ForTower(flight) ? SettleForTower : SettleHeight * turn)) across = Falling.Settle(toPad, drift, foot, turn);
+            if (foot < (Falling.ForTower(flight) ? SettleForTower : SettleHeight * turn)) across = Falling.Settle(toPad, drift, foot, turn, Falling.ForTower(flight));
             Falling.Accelerate(flight, across, LandingLean);
             Falling.Brake(flight);
         }

@@ -183,7 +183,7 @@ namespace SpaceRace.Flying
             _effects.ShakeStrength = Settings.Shake.Strength;
             Look(Mouse.current);
             Steer(keys);
-            View.Frame(Time.deltaTime * Pace, Countdown.Running, Countdown.Left <= Countdown.Final);
+            View.Frame(Time.deltaTime * Pace, Countdown.Running ? Countdown.Left : (double?)null);
             _sounds.Follow(View);
             DrawOverlay();
         }

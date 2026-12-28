@@ -56,16 +56,16 @@ namespace SpaceRace.Drawing
         /// <summary>Whether the camera is inside a rocket.</summary>
         public bool Inside => Chase.Eyes != null;
 
-        /// <param name="counting">The flight waits for a countdown, but water and smoke go on.</param>
-        /// <param name="water">Whether the pad's water is on during it.</param>
-        public void Frame(double seconds, bool counting = false, bool water = true)
+        /// <param name="toGo">Seconds left of a countdown, or null. The flight waits for it, but water and smoke go on.</param>
+        public void Frame(double seconds, double? toGo = null)
         {
-            _counting = counting;
-            Advance(counting ? 0 : seconds);
+            _counting = toGo != null;
+            Rockets[0].ToGo = toGo;
+            Advance(_counting ? 0 : seconds);
             ReadNews();
 
             Chase.Follow(Now);
-            Effects?.Advance(this, seconds, counting && water);
+            Effects?.Advance(this, seconds, toGo <= Countdown.Final);
             Quatd look = Effects == null ? Chase.Attitude : Chase.Attitude * Effects.Shake;
             Lens.transform.SetPositionAndRotation(Vector3.zero, ToUnity.Rotation(look));
 

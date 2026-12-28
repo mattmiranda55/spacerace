@@ -132,6 +132,20 @@ namespace SpaceRace.Flight
         public virtual int EnginesLit => !_state.EngineOn ? 0 : _state.LandingEngines ? Engine!.LandingEngines : Engine!.Engines;
         /// <summary>Every engine there is to see from below, for a picture of them.</summary>
         public virtual IReadOnlyList<Bell> Bells => Rocket.Bells(_state.Stage, _state.EngineOn, _state.LandingEngines);
+        /// <summary>What it steered with in the last step.</summary>
+        private protected Steering Steered { get; private set; }
+
+        /// <summary>Which way an engine's bell is swung, in the rocket's axes: the sideways share of its push, so the sine of the angle. Zero when it isn't burning.</summary>
+        /// <param name="part">Its number in the rocket's parts. It only matters for a rocket from the VAB.</param>
+        public virtual Vec3d SwingOf(int part)
+        {
+            double thrust = ThrustNow(_state.Position);
+            return thrust > 0 ? Steered.Swing.ClampedTo(thrust * Math.Sin(Engine!.Gimbal * Constants.Degree)) / thrust : Vec3d.Zero;
+        }
+
+        /// <summary>The same for all the engines together, going by the bells that can be seen to swing.</summary>
+        public virtual Vec3d Swing => Engine?.Joint > 0 ? SwingOf(0) : Vec3d.Zero;
+
         /// <summary>What they push with, going by what the engines are rated at.</summary>
         public virtual double RatedPush => _state.EngineOn ? Engine!.Thrust * Lit(Engine) * RealThrottle(Engine) : 0;
 
@@ -478,6 +492,7 @@ namespace SpaceRace.Flight
             {
                 if (TotalThrust <= Mass.Mass * Body.Gravity(_state.Position).Length)
                 {
+                    Steered = default;
                     BurnPropellant(dt);
                     _state.Time += dt;
                     StandOnGround();
@@ -491,7 +506,7 @@ namespace SpaceRace.Flight
             Vec3d r = _state.Position, v = _state.Velocity, w = _state.TurnRate;
             Quatd q = _state.Attitude;
             MassProperties start = Mass;
-            Steering steering = Steer(start);
+            Steering steering = Steered = Steer(start);
             Rates a = Evaluate(r, v, q, w, start, steering, out _);
             BurnPropellant(dt / 2);
             MassProperties middle = Mass;

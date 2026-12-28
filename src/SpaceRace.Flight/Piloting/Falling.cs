@@ -79,8 +79,9 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Sideways acceleration that puts it over the middle and stops it there, for the last few meters.</summary>
-        public static Vec3d Settle(Vec3d toPad, Vec3d drift, double foot, double turn) =>
-            ((toPad * (0.24 / turn)).ClampedTo(foot * 0.2 / turn) - drift) * (0.64 / turn);
+        /// <param name="gently">For a booster that comes down to a tower. Asked for more than this, one that heavy can't lean fast enough, and its engines swing round and round at their limit.</param>
+        public static Vec3d Settle(Vec3d toPad, Vec3d drift, double foot, double turn, bool gently) =>
+            ((toPad * ((gently ? 0.16 : 0.24) / turn)).ClampedTo(foot * 0.2 / turn) - drift) * ((gently ? 0.28 : 0.64) / turn);
 
         /// <summary>A tower is going to catch it.</summary>
         public static bool ForTower(Flight flight) => flight is BuiltFlight { ForTower: true };

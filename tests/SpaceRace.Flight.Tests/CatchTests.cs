@@ -51,7 +51,11 @@ public class CatchTests
         BuiltFlight booster = launch.Pieces[0];
         Assert.False(booster.CanLand);
         Assert.NotNull(launch.SpotOf(1));
-        FlyDown(launch);
+        int engines = Enumerable.Range(0, booster.Built.Parts.Count).First(part => booster.Built.Parts[part].Spec.Id == "cluster_sl_96");
+        double swung = 0;
+        FlyDown(launch, () => swung = booster.HeightLeft < 15 && booster.State.EngineOn ? Math.Max(swung, booster.SwingOf(engines).Length) : swung);
+        // It's lined up by then. They used to circle at their limit all the way into the arms.
+        Assert.InRange(swung, 0, 1.5 * Deg);
         Assert.True(booster.State.Caught, $"{booster.Events.Last().Kind}: {booster.Events.Last().Detail}, {Aside(booster):F1} m off with {booster.Supply.left / 1000:F0} t left");
         Assert.True(Aside(booster) < 2.5);
         Assert.False(booster.State.GridFinsOut);

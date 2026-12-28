@@ -15,6 +15,8 @@ namespace SpaceRace.Flight
         private const double DriftSpeed = 15;
         /// <summary>Meters from a tower that it lines itself up from.</summary>
         private const double HelpsWithin = 40;
+        /// <summary>Meters from the middle and meters a second. Further off or faster than this it needs a firm push, or the arms don't have time to close.</summary>
+        private const double NearlyThere = 2.5, NearlyStill = 0.8;
 
         private readonly GroundSite _pad;
         private readonly LandingBurn _burn = new LandingBurn();
@@ -100,7 +102,7 @@ namespace SpaceRace.Flight
             Vec3d drift = Falling.DriftSoon(flight), toPad = Falling.ToPad(flight, _pad);
             // A tower's arms only reach a little way, so close to them it lines itself up while the stick is let go.
             bool helps = Falling.ForTower(flight) && wanted.LengthSquared == 0 && toPad.Length < HelpsWithin;
-            Falling.Accelerate(flight, helps ? Falling.Settle(toPad, drift, foot, turn) : (wanted - drift) * (0.7 / (turn * turn)), LandingLean);
+            Falling.Accelerate(flight, helps ? Falling.Settle(toPad, drift, foot, turn, toPad.Length < NearlyThere && drift.Length < NearlyStill) : (wanted - drift) * (0.7 / (turn * turn)), LandingLean);
             Falling.Brake(flight);
         }
     }
