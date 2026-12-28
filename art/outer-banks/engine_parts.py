@@ -22,7 +22,7 @@ def scaled(b, by): b.v = [(x * by, y * by, z * by) for x, y, z in b.v]
 def black_bell(b, L): E['big_engine'](b); hangs(L, E['BIG_TALL'])
 def ribbed_bell_of(b, L): by = SIZES[L]['engine']['mouth'] / .55; E['ribbed_engine'](b, .55, 1.27, .56, .30, 8, 48, [(200, .16, .93, 16), (285, .30, .93, -14), (60, .16, .93, 12)]); scaled(b, by); hangs(L, (1.27 + 1.47 * .56) * by)
 def smooth_bell(b, L): by = SIZES[L]['engine']['mouth'] / E['VAC_MOUTH']; E['vacuum_engine'](b); scaled(b, by); hangs(L, E['VAC_TALL'] * by)
-BELLS = [(id + ' bell', make, id) for id, make in dict(cluster_sl_96=black_bell, cluster_sl_46=ribbed_bell_of, cluster_sl_16=ribbed_bell_of, engine_sl_16=ribbed_bell_of, engine_vac_46=smooth_bell, engine_vac_16=smooth_bell).items()]
+BELLS = [(id + ' bell', make, id) for id, make in dict(cluster_sl_96=black_bell, cluster_sl_46=ribbed_bell_of, cluster_sl_16=ribbed_bell_of, engine_sl_16=ribbed_bell_of, engine_vac_46=smooth_bell, engine_vac_16=smooth_bell, engine_vac_96=smooth_bell).items()]
 def bay(b, id, foot, wide, m, segs=96, wall=.05):
     """The inside of the skirt the engines hang in, and the plate they hang from."""
     z = SIZES[id]['engine']['joint']; b.lathe([(wide - wall, z), (wide - wall, foot), (wide, foot)], segs, metal, cap=False, sure=True, smooth=False); b.lathe([(.001, z), (wide - wall, z)], segs, m, cap=False, sure=True, smooth=False)

@@ -14,7 +14,7 @@ namespace SpaceRace.Base
 {
     /// <summary>
     /// Films the heavy lifter's engines swinging, with a camera bolted to the rocket: the check on the pad, steering on the way up, and
-    /// turning its booster round. Every film is a folder of pictures, 60 for each second. Times frames in between and quits.
+    /// turning its booster round. With -ship, only the ship's own engines after staging. Every film is a folder of pictures, 60 for each second. Times frames in between and quits.
     /// </summary>
     public sealed class SwingMeasure : VabRun
     {
@@ -24,7 +24,7 @@ namespace SpaceRace.Base
         {
             public FrameTimer.Speed Steering = new FrameTimer.Speed();
             /// <summary>Degrees.</summary>
-            public double MostOnTheWayUp, MostTurningRound;
+            public double MostOnTheWayUp, MostTurningRound, MostOnTheShip;
             public bool LostFocus, Passed;
         }
 
@@ -40,6 +40,11 @@ namespace SpaceRace.Base
             yield return Until("the pad", () => Flight != null && Flight.Built != null && !LoadingScreen.Covering);
             yield return Frames(20);
             Flight!.ShowOverlay(false);
+            if (Environment.GetCommandLineArgs().Contains("-ship"))
+            {
+                yield return FilmShip(results);
+                yield break;
+            }
 
             Hold(Key.X);
             yield return null;
@@ -77,8 +82,40 @@ namespace SpaceRace.Base
             double from = Built.Time;
             yield return Film("5 turning round", () => Built.Time < from + 12, () => { Note(ref results.MostTurningRound); Look(45, -0.1, 2, 200); });
 
+            Finish(results, results.MostOnTheWayUp > 2 && results.MostTurningRound > 2);
+        }
+
+        /// <summary>Lifts off, drops the booster early, and steers the ship seen from below and close by.</summary>
+        private IEnumerator FilmShip(Results results)
+        {
+            Hold(Key.X);
+            yield return null;
+            Hold();
+            while (Flight!.Countdown.Running) yield return null;
+            while (Rocket.State.Propellant[0] > Rocket.Built.FullTank(0) * 0.3) yield return null;
+            yield return Press(Key.X);
+            while (Built.Pieces.Count == 0) yield return null;
+            double from = Built.Time;
+            yield return Film("1 from below", () => Built.Time < from + 7, () => { Steer(); Note(ref results.MostOnTheShip); Look(17, -0.75, 0.5, 200); });
+            yield return Film("2 whole exhaust", () => Built.Time < from + 14, () => { Steer(); Note(ref results.MostOnTheShip); Look(75, -0.1, -8, 200); });
+            RealTime(true);
+            yield return Frames(3);
+            var timer = new FrameTimer();
+            while (timer.Seconds < 5)
+            {
+                Steer();
+                Look(17, -0.75, 0.5, 200);
+                yield return null;
+                timer.Tick();
+            }
+            results.Steering = timer.Read();
+            Finish(results, results.MostOnTheShip > 2);
+        }
+
+        private void Finish(Results results, bool passed)
+        {
             results.LostFocus = LostFocus;
-            results.Passed = results.MostOnTheWayUp > 2 && results.MostTurningRound > 2;
+            results.Passed = passed;
             results.Save(SavePath);
             Debug.Log($"Swinging {(results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(results.Passed ? 0 : 1);
@@ -96,9 +133,17 @@ namespace SpaceRace.Base
 
         private void Note(ref double most)
         {
-            BuiltFlight flown = Built.Current;
-            int engines = Enumerable.Range(0, flown.Built.Parts.Count).First(part => flown.Built.Parts[part].Spec.Engine != null);
-            most = Math.Max(most, Math.Asin(flown.SwingOf(engines).Length) / Constants.Degree);
+            most = Math.Max(most, Math.Asin(Built.Current.SwingOf(LowestEngines).Length) / Constants.Degree);
+        }
+
+        /// <summary>The lowest part with engines that's still on, by its number.</summary>
+        private int LowestEngines
+        {
+            get
+            {
+                BuiltFlight flown = Built.Current;
+                return Enumerable.Range(0, flown.Built.Parts.Count).First(part => flown.Built.Parts[part].Spec.Engine != null && flown.Has(part));
+            }
         }
 
         /// <summary>Bolts the camera to the rocket. It looks at a height above the engines' mouths, from so many meters and up or down from there.</summary>
@@ -106,7 +151,7 @@ namespace SpaceRace.Base
         {
             ChaseCamera chase = Flight!.View.Chase;
             Quatd way = Quatd.FromAxisAngle(Vec3d.UnitY, turn * Constants.Degree) * Quatd.FromAxisAngle(Vec3d.UnitX, -pitch);
-            chase.Eyes = (new Vec3d(0, height, 0) + way.Rotate(new Vec3d(0, 0, distance)), way);
+            chase.Eyes = (new Vec3d(0, Built.Current.Built.Parts[LowestEngines].Pose.At.Y + height, 0) + way.Rotate(new Vec3d(0, 0, distance)), way);
         }
 
         private IEnumerator Film(string name, Func<bool> on, Action aim)

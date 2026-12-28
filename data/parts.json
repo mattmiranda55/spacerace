@@ -81,7 +81,7 @@
       "gridFin": { "area": 180, "slope": 3, "maxAngle": 12, "dragArea": 170, "petals": { "count": 4, "turn": 45, "hinge": 2.6, "opens": 52 } } },
     { "id": "hot_ring_96", "name": "Heavy hot staging ring", "kind": "decoupler", "hotStaging": true, "diameter": 9.6, "length": 3.28, "mass": 6000, "price": 60000 },
     { "id": "engine_vac_96", "name": "Heavy ship engines", "kind": "engine", "diameter": 9.6, "length": 5.8, "mass": 8000, "price": 240000, "propellant": 15000,
-      "engine": { "thrust": 1800000, "ratedAt": "vacuum", "ispSeaLevel": 192, "ispVacuum": 320, "minThrottle": 0.3, "gimbal": 6, "engines": 4, "landingEngines": 2, "mouth": 1.08, "rings": [ { "count": 4, "out": 2.45, "turn": 45 } ] } },
+      "engine": { "thrust": 1800000, "ratedAt": "vacuum", "ispSeaLevel": 192, "ispVacuum": 320, "minThrottle": 0.3, "gimbal": 6, "engines": 4, "landingEngines": 2, "mouth": 1.08, "mouthUp": 0.3, "joint": 3.847, "rings": [ { "count": 4, "out": 2.45, "turn": 45 } ] } },
     { "id": "cargo_bay_96", "name": "Heavy cargo bay", "kind": "tank", "diameter": 9.6, "length": 12.8, "mass": 9000, "price": 110000 },
     { "id": "tank_short_96", "name": "Heavy short tank", "kind": "tank", "diameter": 9.6, "length": 2.2, "mass": 1500, "price": 12000, "propellant": 14600 },
     { "id": "tank_medium_96", "name": "Heavy medium tank", "kind": "tank", "diameter": 9.6, "length": 8.8, "mass": 5800, "price": 44000, "propellant": 58600 },

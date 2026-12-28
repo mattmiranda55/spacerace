@@ -462,3 +462,9 @@ Seeing it also showed a mistake. Over the catch tower the booster's engines went
 
 ![The bells swung to one side on the pad](devlog/0.6.0-alpha.26-check.jpg)
 ![The exhaust leaning while the heavy lifter steers](devlog/0.6.0-alpha.26-steering.jpg)
+
+## 0.6.0-alpha.27: the ship's engines (2026-12-28)
+
+The large ship was the last rocket with the old engines. It has four of the smooth ones made for space now, a little bigger than on the other rockets, and they swing too. Their bay got 35 cm deeper to fit them.
+
+![The ship's four engines, just after leaving the booster](devlog/0.6.0-alpha.27-ship.jpg)

@@ -54,17 +54,6 @@ def saturn(b, p, size):
     # The ring passes behind the planet at the top, so it's left open there.
     for wide, up, m in ((.17, .022, lift_cream), (.075, .028, navy)): i = len(b.v); b.v += [p(*ring(turned(128 + 284 * k / 60), e), up) for k in range(61) for e in (1 - wide, 1 + wide)]; [b.face((i + 2 * k, i + 2 * k + 1, i + 2 * k + 3, i + 2 * k + 2), m) for k in range(60)]
     disc(*ring(-.75, 1), size * .062, .034, navy); b.sure.update(range(first, len(b.f)))
-def bells_96(b, id, mouth_z, tall, roof, throat, segs):
-    """Every engine of a part: a ribbed bell, its chamber and a boot where it goes through the plate."""
-    e = SIZES[id]['engine']; r = e['mouth']
-    for ring in e['rings']:
-        for k in range(ring['count']):
-            a = turned(ring.get('turn', 0) + 360 * k / ring['count']); x, y = ring['out'] * math.cos(a), ring['out'] * math.sin(a); curve = [(r * (throat + (1 - throat) * math.sin(t * math.pi / 2) ** .85), mouth_z + tall * (1 - t)) for t in (j / 8 for j in range(9))][::-1]
-            b.lathe([(r * .97, mouth_z), (r + .02, mouth_z + .02), (r + .02, mouth_z + .09)] + [(q, z) for q, z in curve[1:]], segs, big_bell, (x, y, 0), cap=False, sure=True); b.lathe([(q * .97, z + .005) for q, z in curve[::-1]], segs, inside, (x, y, 0), cap=False, sure=True)
-            for j in range(2, 8): q, z = curve[j]; b.lathe([(q - .01, z - .035), (q + .035, z), (q - .01, z + .035)], segs, big_bell, (x, y, 0), cap=False)
-            top = mouth_z + tall; b.lathe([(r * throat, top - .02), (r * throat * 1.35, top + (roof - top) * .3), (r * throat * 1.35, top + (roof - top) * .6), (r * .5, roof - .28), (r * .55, roof - .02)], 20, metal, (x, y, 0), cap=False)
-            for t in (.5, 3.4): c = turned(47 * k) + t; b.beam((x + r * .42 * math.cos(c), y + r * .42 * math.sin(c), top + (roof - top) * .1), (x + r * .42 * math.cos(c), y + r * .42 * math.sin(c), roof), .16, metal, 10)
-
 UNDER = 3.4  # The booster's skirt starts this high above its engines' mouths.
 def cluster_96(b, L):
     f = shape_of('cluster_sl_96'); plate_z = SIZES['cluster_sl_96']['engine']['joint']; shell_96(b, f, L, [(L, plain_steel)], (), UNDER, floor=False); b.lathe([(f(UNDER) - .22, plate_z), (f(UNDER) - .22, UNDER), (f(UNDER), UNDER)], HS, dark_steel, cap=False, sure=True, smooth=False); b.lathe([(.001, plate_z), (f(UNDER) - .22, plate_z)], HS, heat, cap=False, sure=True, smooth=False)
@@ -123,11 +112,11 @@ def hot_ring_96(b, L):
             for a, c in zip(p, p[1:]): b.beam(a, c, .115, plain_steel, 4)
     shield = [(R96 - .30, .02), (R96 - .9, .10), (R96 - 1.9, .42), (R96 - 3.0, 1.02), (R96 - 3.9, 1.72), (.35, 2.15), (.001, 2.2)]; b.lathe(shield, 96, scorched, cap=False, sure=True)
 def engine_vac_96(b, L):
-    f = shape_of('engine_vac_96'); deep, w = 3.5, R96 - .14; shell_96(b, f, L, [(2.6, plain_steel), (L, lift_cream)], (2.6,), floor=False); seam_96(b, f, 2.6)
-    b.lathe([(R96, GAP), (w - .06, GAP), (w - .06, .12), (w, .12), (w, deep + .35), (R96 * .8, deep + .12), (R96 * .5, deep), (.001, deep)][::-1], HS, dark_steel, cap=False)
+    f = shape_of('engine_vac_96'); deep, w = SIZES['engine_vac_96']['engine']['joint'], R96 - .14; shell_96(b, f, L, [(2.6, plain_steel), (L, lift_cream)], (2.6,), floor=False); seam_96(b, f, 2.6)
+    b.lathe([(R96, GAP), (w - .06, GAP), (w - .06, .12), (w, .12), (w, deep), (.001, deep)][::-1], HS, dark_steel, cap=False, sure=True, smooth=False)
     for k in range(48): a = 2 * math.pi * k / 48; b.beam(((w - .03) * math.cos(a), (w - .03) * math.sin(a), .15), ((w - .03) * math.cos(a), (w - .03) * math.sin(a), deep), .07, dark_steel, 4)
-    for z in (1.0, 2.1): b.lathe([(w, z - .05), (w - .16, z - .04), (w - .16, z + .04), (w, z + .05)], 96, dark_steel, cap=False)
-    bells_96(b, 'engine_vac_96', .41, 2.52, deep, .15, 40); jets(b, f, [(a, 4.9) for a in (-110.625, -69.375, 48.75, 131.25)]); duct(b, f, 4.4, L - GAP, -30, .45, .2, (True, False)); duct(b, f, 4.4, L - GAP, -150, .45, .2, (True, False))
+    for z in (1.0, 2.3): b.lathe([(w, z - .05), (w - .16, z - .04), (w - .16, z + .04), (w, z + .05)], 96, dark_steel, cap=False)
+    jets(b, f, [(a, 4.9) for a in (-110.625, -69.375, 48.75, 131.25)]); duct(b, f, 4.4, L - GAP, -30, .45, .2, (True, False)); duct(b, f, 4.4, L - GAP, -150, .45, .2, (True, False))
 def cargo_bay_96(b, L):
     f = shape_of('cargo_bay_96'); shell_96(b, f, L, [(L, lift_cream)], (L - .06,)); z0, z1 = .2, 11.2
     for a in (-127.5, -52.5): p = at_96(a, (z0 + z1) / 2, f); plate(b, p, .10, z1 - z0 + .1, .012, plain_steel, .01); plate(b, p, .03, z1 - z0, .016, inside, .005)
