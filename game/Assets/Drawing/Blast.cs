@@ -83,8 +83,10 @@ namespace SpaceRace.Drawing
         /// <param name="speed">How fast it goes on, in the planet's frame.</param>
         /// <param name="ground">It's on the ground, which it burns on and spreads over.</param>
         /// <param name="sand">The ground is loose.</param>
-        public void Start(Vec3d at, Fireball size, double air, Vector3 along, Vec3d speed, bool ground, bool sand)
+        /// <param name="mark">Made from the crash. The shape of the fire comes from it.</param>
+        public void Start(Vec3d at, Fireball size, double air, Vector3 along, Vec3d speed, bool ground, bool sand, ulong mark)
         {
+            _own = new Vector3((float)Marks.Share(mark, 0), (float)Marks.Share(mark, 1), (float)Marks.Share(mark, 2));
             Going = true;
             _at = at;
             _drift = speed;
@@ -120,6 +122,8 @@ namespace SpaceRace.Drawing
         private Vector4 _fuel;
         private Vector3 _along;
         private bool _sand;
+        /// <summary>Where in the lumps this one's own are.</summary>
+        private Vector3 _own;
 
         /// <param name="sun">The way to the sun, in Unity's world.</param>
         public void Advance(double seconds, Vector3 sun, Quaternion turned)
@@ -158,6 +162,7 @@ namespace SpaceRace.Drawing
             _maths.SetFloat("_Gravity", 9.8f);
             _maths.SetVector("_Wind", new Vector3(Wind, 0, 0));
             _maths.SetFloat("_Thick", Thick);
+            _maths.SetVector("_Own", _own);
         }
 
         private float Thick => 26 / _wide * _dense;
@@ -270,6 +275,7 @@ namespace SpaceRace.Drawing
             _block.SetTexture("_Gas", _gas[0]);
             _block.SetTexture("_Lit", _lit[0]);
             _block.SetTexture("_Lumps", _lumps!);
+            _block.SetVector("_Own", _own);
             _block.SetVector("_Size2", new Vector4(_box.x, _box.y, _box.z, Thick));
             _block.SetVector("_Look2", new Vector4(_age, whole, _wide, _lasts));
             _cloud.SetPropertyBlock(_block);

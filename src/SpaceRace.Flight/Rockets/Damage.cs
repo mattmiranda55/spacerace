@@ -19,6 +19,8 @@ namespace SpaceRace.Flight
         private const double WreckWeight = 300;
         /// <summary>The share of its speed that's left after it flies into something.</summary>
         private const double StoppedTo = 0.25;
+        /// <summary>The share of its propellant that's still in the pieces of something that broke up lower than this, in meters, and how much of its weight the biggest one is.</summary>
+        private const double StillBurns = 0.06, LowBreak = 6_000, BiggestPiece = 0.12;
 
         /// <summary>How wide it is, without fins and legs.</summary>
         public virtual double Width
@@ -72,7 +74,7 @@ namespace SpaceRace.Flight
             Vec3d wind = _state.Attitude.InverseRotate(SurfaceVelocity).Normalized;
             double burns = Reentry.Of(this, Width).Burns, heat = burns * StepLength;
             if (heat <= 0) return;
-            if (_state.BurnMark == 0) _state.BurnMark = HeatShield.Mark(_state);
+            if (_state.BurnMark == 0) _state.BurnMark = Marks.Of(_state);
             if (Shield is Vec3d faces)
             {
                 double low = StandsAt, high = Highest, width = Width;
@@ -99,12 +101,14 @@ namespace SpaceRace.Flight
             _state.Phase = FlightPhase.Crashed;
             Record(FlightEventKind.Crashed, why);
             _state.Ruin = Ruin.Falls;
+            _state.FuelInPieces = Altitude < LowBreak ? PropellantLeft * StillBurns : 0;
             Explode();
         }
 
         private void Explode()
         {
             _state.Exploded = true;
+            _state.LostMark = Marks.Of(_state);
             Record(FlightEventKind.Exploded);
         }
 
@@ -117,6 +121,7 @@ namespace SpaceRace.Flight
             double high = mass.Balance.Y - StandsAt;
             if (Touch.down > SmashedFrom || Touch.drift > SmashedFrom || Touch.tilt > Math.PI / 4 || high * 2 < Width * FallsOver)
             {
+                Dig(mass.Mass, PropellantLeft, Highest - StandsAt, PointAt(StandsAt));
                 Explode();
                 return;
             }
@@ -133,6 +138,16 @@ namespace SpaceRace.Flight
             _state.Lean = over * Math.Max(Vec3d.Dot(leans, over), 1 * Constants.Degree);
             _state.TopplesAt = Math.Max(Vec3d.Dot(turns, over), 0.03);
             _state.Ruin = Ruin.Topples;
+        }
+
+        /// <summary>Works out the hole it leaves, if it's on sand. The sea closes again, and the raised pad is thick concrete.</summary>
+        private void Dig(double mass, double propellant, double length, Vec3d where)
+        {
+            if (Body.SiteUnder(where, _state.Time).InSea || LaunchPad.GroundUnder(Body, where, _state.Time) > 0) return;
+            Quatd ground = Body.Turned(_state.Time);
+            Vec3d at = ground.InverseRotate(where);
+            at -= CelestialBody.Up(at) * Body.Altitude(at);
+            _state.Crater = Crater.Of(new Crater.Hit(mass, propellant, Width, length, ground.InverseRotate(SurfaceVelocity), ground.InverseRotate(Nose)), at, Body.Gravity(_state.Position).Length, Marks.Of(_state));
         }
 
         private static double AboutItsFoot(MassProperties mass, double high) => mass.Inertia.XX + mass.Mass * high * high;
@@ -157,6 +172,9 @@ namespace SpaceRace.Flight
             StandOnGround();
             if (angle < Flat) return;
             _state.Ruin = Ruin.None;
+            // The ground stops it, but it was still going round its foot.
+            _state.Velocity += CelestialBody.Up(_state.Position) * (-_state.TopplesAt * high * 0.5);
+            Dig(mass.Mass, PropellantLeft, Highest - StandsAt, _state.Position);
             Explode();
         }
 
@@ -172,6 +190,7 @@ namespace SpaceRace.Flight
             if (low > 0) return;
             _state.Position -= CelestialBody.Up(_state.Position) * low;
             _state.Ruin = Ruin.None;
+            Dig(Mass.Mass * BiggestPiece + _state.FuelInPieces, _state.FuelInPieces, Width, _state.Position);
             Record(FlightEventKind.WreckDown);
         }
     }

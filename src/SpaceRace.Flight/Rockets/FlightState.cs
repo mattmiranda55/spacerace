@@ -61,6 +61,11 @@ namespace SpaceRace.Flight
         public Ruin Ruin;
         /// <summary>How fast it's falling over, in radians a second.</summary>
         internal double TopplesAt;
+        /// <summary>The hole it made in the ground, and what's still in the pieces of something that broke up in the air, in kilograms.</summary>
+        public Crater? Crater;
+        public double FuelInPieces;
+        /// <summary>Made from how it was lost. The way its pieces fly and its fire looks comes from this.</summary>
+        public ulong LostMark;
         /// <summary>There's nothing left of it but pieces.</summary>
         public bool Exploded;
         /// <summary>The heat its front has taken since it left the ground, in J/m^2, and the same pointing to where the wind came from, in its own axes. One that tumbled took it on every side.</summary>
@@ -68,8 +73,6 @@ namespace SpaceRace.Flight
         public Vec3d HeatedFrom;
         /// <summary>How far the heat has eaten through it where there's no shield. It comes apart at 1.</summary>
         public double BurntThrough;
-        /// <summary>The game draws a number for every flight, so no two that go the same way burn the same. Always 0 in tests and forecasts.</summary>
-        public int Luck;
         /// <summary>Set by how it hit the air, the moment it starts to burn. Everything about the pattern of its burns comes from this. 0 before that.</summary>
         public ulong BurnMark;
         /// <summary>How far each weak spot of its heat shield has worn away. A piece flies off at 1.</summary>

@@ -544,3 +544,13 @@ A crash is a crash now. The fire and smoke are a gas that the graphics chip work
 ![Too fast](devlog/0.6.0-alpha.34-hard.jpg)
 ![Falling over](devlog/0.6.0-alpha.34-over.jpg)
 ![Burning up without the shield to the wind](devlog/0.6.0-alpha.34-burned-up.jpg)
+
+## 0.6.0-alpha.35: craters (2026-12-28)
+
+A crash leaves a hole now, as big as the crash was. Matt: "if it's the big booster or something, it's a giant explosion, giant crater." How heavy it was, how fast it came in and how much propellant was left decide the size, and a rocket that comes in low and fast digs a long one. The sand around it is burnt, the grass is gone, and on the landing pad the concrete breaks away. The camera sinks down to look at it once the rocket is gone.
+
+Nothing is drawn by chance or made up ahead of time, which is Matt's rule for the whole game. The same crash always leaves the same hole and throws the same pieces. The smallest difference in how it hits makes another one.
+
+![A capsule, a ship and the whole large rocket, from equally far away](devlog/0.6.0-alpha.35-craters.jpg)
+![After the whole large rocket came down](devlog/0.6.0-alpha.35-giant.jpg)
+![A capsule through the landing pad](devlog/0.6.0-alpha.35-pad.jpg)

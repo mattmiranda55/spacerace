@@ -10,6 +10,8 @@ namespace SpaceRace.Drawing
         public double Distance;
         /// <summary>Height on the rocket to look at.</summary>
         public double Focus;
+        /// <summary>How much lower than that it looks, once there's only a hole left to see.</summary>
+        public double Lowered;
         /// <summary>Bolted to the rocket and turning with it. Otherwise it stays upright over the ground.</summary>
         public bool Bolted;
         /// <summary>Someone's eyes inside the rocket: where they are on it, and how they're turned. They take the place of all of the above.</summary>
@@ -27,7 +29,7 @@ namespace SpaceRace.Drawing
                 Position = rocket.PointAt(at);
                 return;
             }
-            Vec3d focus = rocket.PointAt(new Vec3d(0, Focus, 0));
+            Vec3d focus = rocket.PointAt(new Vec3d(0, Focus - Lowered, 0));
             Quatd frame = Bolted ? rocket.Attitude : CelestialBody.Upright(focus);
             Attitude = (frame * Quatd.FromAxisAngle(Vec3d.UnitY, Yaw) * Quatd.FromAxisAngle(Vec3d.UnitX, -Pitch)).Normalized;
             Position = focus + Attitude.Rotate(new Vec3d(0, 0, Distance));

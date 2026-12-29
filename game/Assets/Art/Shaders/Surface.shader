@@ -108,6 +108,7 @@ Shader "Space Race/Surface"
             #include "Lit.hlsl"
             #include "Grain.hlsl"
             #include "Scorch.hlsl"
+            #include "Crater.hlsl"
 
             // The noise repeats every 8 lumps. The second, turned copy hides that and adds the fine grain.
             float Lumpy(float3 at)
@@ -144,6 +145,8 @@ Shader "Space Race/Surface"
                     GrainyGround(p.own.xz, away, grown, p.color.g, color, height, tilt.xz);
                 #endif
                 if (any(_Stone > 0)) GrainyStone(p.own, away, _Stone, _Blown.rgb, color, height, tilt);
+                half open = 1 - _Shaded * p.color.g;
+                if (_Craters > 0) Cratered(p.world, color, rough, open);
                 if (_Streak > 0)
                 {
                     float run = SAMPLE_TEXTURE3D(_Noise, sampler_Noise, p.own * float3(1, 0.044, 1)).r;
@@ -156,7 +159,6 @@ Shader "Space Race/Surface"
                 if (_Bump > 0) normal = normalize(Bumped(normal, p.world, height) + TransformObjectToWorldDir(tilt, false));
 
                 half3 glow = _Glow.rgb;
-                half open = 1 - _Shaded * p.color.g;
                 if (_Burnt.w > 0) Scorch(p.own, p.ownNormal * (front || _Cull > 0.5 ? 1 : -1), color, rough, metal, open, glow);
                 #if _LAMPS
                     // The lamps are all around, so metal and the shine at a grazing angle just get their color back.

@@ -31,10 +31,9 @@ public class DamageTests
     }
 
     /// <summary>Holds one side to the wind through the hottest part.</summary>
-    private static BuiltFlight Through(Vec3d side, int luck = 0, double steep = 0)
+    private static BuiltFlight Through(Vec3d side, double steep = 0)
     {
         BuiltFlight ship = Ship();
-        ship.State.Luck = luck;
         Put(ship, GroundSite.Homebase, 60_000, new Vec3d(2_200, -steep, 0), _ => Quatd.Identity);
         for (int i = 0; i < 50 * 300 && ship.State.Phase == FlightPhase.Flying; i++)
         {
@@ -59,12 +58,11 @@ public class DamageTests
     [Fact]
     public void No_two_flights_burn_the_same_but_a_flight_can_be_repeated()
     {
-        FlightState one = Through(BuiltFlight.Belly, 1).State, again = Through(BuiltFlight.Belly, 1).State, other = Through(BuiltFlight.Belly, 2).State, steeper = Through(BuiltFlight.Belly, 1, 1).State;
+        FlightState one = Through(BuiltFlight.Belly).State, again = Through(BuiltFlight.Belly).State, other = Through(BuiltFlight.Belly, 0.001).State;
         Assert.NotEqual(0ul, one.BurnMark);
         Assert.Equal(one.BurnMark, again.BurnMark);
         Assert.Equal(one.Worn, again.Worn);
         Assert.NotEqual(one.BurnMark, other.BurnMark);
-        Assert.NotEqual(one.BurnMark, steeper.BurnMark);
     }
 
     /// <summary>The same way to go, at a heat that a wide hull gets on a calm way down and one it gets on a hard one.</summary>
@@ -156,6 +154,53 @@ public class DamageTests
         Assert.InRange(ship.State.Time - from, 2, 12);
         Assert.InRange(Vec3d.Dot(ship.Nose, east), 0.98, 1);
         Assert.InRange(ship.Altitude, 3, 7);
+    }
+
+    private static BuiltFlight Smashed(double down, double fuel, double sideways = 0, GroundSite? over = null)
+    {
+        BuiltFlight ship = Ship();
+        ship.State.Propellant[^1] = fuel;
+        Put(ship, over ?? GroundSite.LandingPad, 100, new Vec3d(sideways, -down, 0), CelestialBody.Upright);
+        while (ship.State.Phase == FlightPhase.Flying) ship.Step();
+        while (ship.State.Ruin != Ruin.None) ship.Step();
+        return ship;
+    }
+
+    [Fact]
+    public void A_crash_makes_its_own_crater()
+    {
+        Crater one = Smashed(80, 25_000).State.Crater!.Value, again = Smashed(80, 25_000).State.Crater!.Value, other = Smashed(80.001, 25_000).State.Crater!.Value;
+        Assert.Equal(one, again);
+        Assert.NotEqual(one.Mark, other.Mark);
+        Crater faster = Smashed(200, 25_000).State.Crater!.Value, fuller = Smashed(80, 200_000).State.Crater!.Value, slanted = Smashed(80, 25_000, 200).State.Crater!.Value;
+        Assert.True(faster.Depth > one.Depth && fuller.Depth > one.Depth);
+        Near(1, one.HalfLong / one.HalfWide, 0.05);
+        Assert.True(slanted.HalfLong / slanted.HalfWide > 1.2);
+        // Deepest near the middle, higher than before at the rim, and flat again past the end.
+        Assert.InRange(one.HeightAt(0, 0) / one.Depth, -1.3, -0.7);
+        double highest = 0;
+        for (int i = 0; i < 100; i++) highest = Math.Max(highest, one.HeightAt(0, one.HalfWide * i / 50));
+        Assert.InRange(highest / one.Depth, 0.1, 0.4);
+        Assert.Equal(0, one.HeightAt(one.HalfLong * Crater.Ends, 0));
+    }
+
+    [Fact]
+    public void The_sea_and_the_raised_pad_keep_no_crater()
+    {
+        Assert.Null(Smashed(80, 25_000, 0, new GroundSite(GroundSite.Homebase.Latitude, GroundSite.Homebase.Longitude + 0.002)).State.Crater);
+        Assert.Null(Smashed(80, 25_000, 0, LaunchPad.Raised.Site).State.Crater);
+    }
+
+    /// <summary>Kinney and Graham's rule is that a ton of TNT on the ground leaves a hole about 8 m wide.</summary>
+    [Fact]
+    public void Craters_go_from_a_dent_to_a_giant_hole()
+    {
+        Crater Hole(double mass, double fuel, double width, double length, double speed) =>
+            Crater.Of(new Crater.Hit(mass, fuel, width, length, CelestialBody.Up(Vec3d.UnitX) * -speed, Vec3d.UnitX), Vec3d.UnitX * CelestialBody.Earth.Radius, 9.8, 7)!.Value;
+        Crater capsule = Hole(8_000, 300, 4.6, 5, 90), ship = Hole(150_000, 25_000, 9.6, 50, 80), full = Hole(1_300_000, 1_100_000, 9.6, 70, 150);
+        Assert.InRange(capsule.HalfWide, 1.5, 4);
+        Assert.InRange(ship.HalfWide, 5, 12);
+        Assert.InRange(full.HalfWide, 15, 35);
     }
 
     [Theory]

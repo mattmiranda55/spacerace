@@ -25,11 +25,17 @@ namespace SpaceRace.Drawing
         private readonly Scorch[] _scorch;
         private readonly int[] _eventsSeen;
         private bool _padSettled, _counting;
+        /// <summary>In seconds.</summary>
+        private const double SinksIn = 1.5;
+        private double _sunk;
 
         /// <summary>Flame, smoke and camera shake. Null leaves them out, for measuring how steady the rest is.</summary>
         public Effects? Effects;
         /// <summary>What happened since the last frame, and to which rocket.</summary>
         public readonly List<(int rocket, FlightEvent what)> News = new List<(int, FlightEvent)>();
+
+        /// <summary>What crashes have done to the ground so far.</summary>
+        public readonly List<Crater> Craters = new List<Crater>();
 
         /// <summary>Turns a 64-bit position into a drawn one. The jitter test swaps in the old game's mistake.</summary>
         public Func<Vec3d, Vec3d, Vector3> Placed = ToUnity.Position;
@@ -69,7 +75,10 @@ namespace SpaceRace.Drawing
             Rockets[0].ToGo = toGo;
             Advance(_counting ? 0 : seconds);
             ReadNews();
+            Craters.Clear();
+            for (int i = 0; i < Rockets.Count; i++) if (FlightOf(i)?.State.Crater is Crater crater) Craters.Add(crater);
 
+            LookDown(seconds);
             Chase.Follow(Now);
             Effects?.Advance(this, seconds, toGo <= Countdown.Final);
             Quatd look = Effects == null ? Chase.Attitude : Chase.Attitude * Effects.Shake;
@@ -82,11 +91,21 @@ namespace SpaceRace.Drawing
             Effects?.Draw(Chase.Position, Now.Time);
             _scenery.Close = Inside;
             _scenery.Follow(Chase.Position);
+            _scenery.Craters.Show(Craters);
+            _scenery.Craters.Place(Chase.Position, Now.Time);
             if (Pad.Root.gameObject.activeSelf) DrawPad(seconds);
             GroundModel ground = _scenery.Ground;
             if (!ground.Root.gameObject.activeSelf) return;
             ground.Follow(Now.Base, Now.Time);
             Place(ground.Root, ground.At(Now.Time));
+        }
+
+        /// <summary>Lets the camera sink to the crater, so it isn't left looking at where the rocket's middle was.</summary>
+        private void LookDown(double seconds)
+        {
+            Crater? hole = Flight.State.Crater;
+            _sunk = hole == null ? 0 : _sunk + (1 - _sunk) * (1 - Math.Exp(-seconds / SinksIn));
+            Chase.Lowered = hole is Crater crater ? _sunk * (Chase.Focus - Now.Attitude.InverseRotate(CelestialBody.Earth.Turned(Now.Time).Rotate(crater.At) - Now.Base).Y) : 0;
         }
 
         private void DrawPad(double seconds)
@@ -141,7 +160,7 @@ namespace SpaceRace.Drawing
             Reentry air = Reentry.Of(flight, Rockets[i].Widest(flight));
             // The first is made right away, so the graphics chip has everything ready long before it's needed.
             _scorch[i].Show(flight, Rockets[i].Widest(flight), air.Heat, seconds);
-            foreach (HeatShield.Spot spot in _scorch[i].Shed) Effects.Shed(this, i, spot);
+            foreach (var (which, spot) in _scorch[i].Shed) Effects.Shed(this, i, which, spot);
             if (_plasma[i] == null && (i == 0 || air.Glow > 0)) _plasma[i] = new Plasma(Rockets[i].Root, _scenery.Paints);
             return _plasma[i]?.Show(air, ToUnity.Vector(flight.SurfaceVelocity), Rockets[i].Widest(flight), NowOf(i).Time, Inside && Crewed) ?? false;
         }

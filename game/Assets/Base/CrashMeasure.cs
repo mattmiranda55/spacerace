@@ -12,16 +12,18 @@ using UnityEngine.InputSystem;
 namespace SpaceRace.Base
 {
     /// <summary>
-    /// Films tiles coming off the large ship, and loses it in four ways: straight into the ground, falling over after a slow landing, into the catch tower, and
+    /// Films tiles coming off the large ship, drops the whole large rocket with full tanks, and loses the ship in four ways: straight into the ground, falling over after a slow landing, into the catch tower, and
     /// burning up without its shield to the wind. Each starts from the pad, and is then put where it goes wrong. Times frames in the fire and quits.
     /// </summary>
     public sealed class CrashMeasure : VabRun
     {
         private sealed class Results : RunInfo
         {
-            public FrameTimer.Speed InTheFire = new FrameTimer.Speed();
+            public FrameTimer.Speed InTheFire = new FrameTimer.Speed(), Giant = new FrameTimer.Speed();
             public string Hard = "", Over = "", Tower = "", Burned = "";
             public int TilesLost;
+            /// <summary>How wide the craters are, in meters.</summary>
+            public double HardCrater, GiantCrater;
             public double ToppledFor, BurnedAt;
             public bool LostFocus, Passed;
         }
@@ -45,6 +47,38 @@ namespace SpaceRace.Base
                 Put(Sand, 260, new Vec3d(6, -75, 0), 0.12);
                 yield return Lost("film a hard", 8, 105, 0.08, 40);
                 _results.Hard = Last;
+                _results.HardCrater = Wide;
+                yield return Again();
+            }
+
+            if (Wanted("giant"))
+            {
+                yield return Launch(true);
+                Put(Sand, 230, new Vec3d(8, -60, 0), 0.05);
+                RealTime(true);
+                var timer = new FrameTimer();
+                // Through the blast and the moment the crater is made.
+                for (float after = 0; after < 3 && timer.Seconds < 30; after += State.Exploded ? Time.unscaledDeltaTime : 0)
+                {
+                    ChaseCamera chase = Flight!.View.Chase;
+                    (chase.Distance, chase.Pitch, chase.Yaw) = (330, 0.2, 40 * Constants.Degree);
+                    yield return null;
+                    timer.Tick();
+                }
+                _results.Giant = timer.Read();
+                RealTime(false);
+                _results.GiantCrater = Wide;
+                yield return Lost("film f giant", 5, 330, 0.2, 40);
+                // On to where the smoke is gone.
+                Time.captureDeltaTime = 1 / 30f;
+                for (float t = 0; t < 85; t += Time.deltaTime) yield return null;
+                double done = Clock + 0.4;
+                yield return Film("film g giant after", 1, () => Clock < done, () =>
+                {
+                    Clock += Time.deltaTime;
+                    ChaseCamera chase = Flight!.View.Chase;
+                    (chase.Distance, chase.Pitch, chase.Yaw) = (120, 0.35, 40 * Constants.Degree);
+                });
                 yield return Again();
             }
 
@@ -99,7 +133,7 @@ namespace SpaceRace.Base
             }
 
             _results.LostFocus = LostFocus;
-            _results.Passed = (!Wanted("hard") || _results.Hard == "Exploded") && (!Wanted("over") || _results.Over == "Exploded" && _results.ToppledFor > 2)
+            _results.Passed = (!Wanted("hard") || _results.Hard == "Exploded" && _results.HardCrater > 5) && (!Wanted("giant") || _results.GiantCrater > 2 * _results.HardCrater) && (!Wanted("over") || _results.Over == "Exploded" && _results.ToppledFor > 2)
                 && (!Wanted("tower") || _results.Tower == "Hit the tower") && (!Wanted("burned") || _results.Burned == "Burned up") && (!Wanted("tiles") || _results.TilesLost > 0);
             _results.Save(SavePath);
             Debug.Log($"Losing the ship {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
@@ -109,7 +143,10 @@ namespace SpaceRace.Base
         /// <summary>All of them, or the ones named after -lose, with commas.</summary>
         private static bool Wanted(string way) => !(RunInfo.PathAfter("-lose") is string some) || some.Split(',').Contains(way);
 
-        private IEnumerator Launch()
+        private double Wide => State.Crater is Crater crater ? 2 * crater.HalfWide : 0;
+
+        /// <param name="whole">With the booster still on it, and everything full.</param>
+        private IEnumerator Launch(bool whole = false)
         {
             RealTime(false);
             yield return ClickWithMouse("Practice");
@@ -120,6 +157,11 @@ namespace SpaceRace.Base
             yield return Press(Key.X);
             while (Flight!.Countdown.Running) yield return null;
             yield return FlyTo(12);
+            if (whole)
+            {
+                Rocket.CutOff();
+                yield break;
+            }
             State.Propellant[0] = Rocket.Built.FullTank(0) * 0.3;
             yield return Press(Key.X);
             while (Built.Pieces.Count == 0) yield return null;

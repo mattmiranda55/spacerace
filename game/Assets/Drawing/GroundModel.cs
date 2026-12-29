@@ -93,6 +93,66 @@ namespace SpaceRace.Drawing
             _mesh.SetTriangles(corners, 0);
         }
 
+        /// <summary>A round piece of ground with a crater in it.</summary>
+        public sealed class Patch
+        {
+            internal readonly List<Vector3> Points = new List<Vector3>(), Normals = new List<Vector3>();
+            internal readonly List<Vector2> Paint = new List<Vector2>(), Map = new List<Vector2>();
+            internal readonly List<int> Corners = new List<int>();
+            /// <summary>Its middle on the map in kilometers, and two rows that turn meters from there into a circle of 1.</summary>
+            public Vector4 OnMap, AcrossMap;
+
+            public void Fill(Mesh mesh)
+            {
+                mesh.Clear();
+                mesh.indexFormat = IndexFormat.UInt32;
+                mesh.SetVertices(Points);
+                mesh.SetNormals(Normals);
+                mesh.SetUVs(0, Paint);
+                mesh.SetUVs(1, Map);
+                mesh.SetTriangles(Corners, 0);
+            }
+        }
+
+        /// <summary>Works on any thread. Its middle goes where the crater's is, standing upright.</summary>
+        public Patch PatchFor(Crater crater)
+        {
+            const int rings = 48, sides = 128;
+            var patch = new Patch();
+            Quatd frame = CelestialBody.Upright(crater.At);
+            var (east, north) = Painted(_body.SiteUnder(crater.At, 0));
+            double wholeEast = Math.Floor(east / Repeat) * Repeat, wholeNorth = Math.Floor(north / Repeat) * Repeat, step = crater.HalfWide * 0.02;
+            for (int i = 0; i <= rings; i++)
+                for (int k = 0; k < (i == 0 ? 1 : sides); k++)
+                {
+                    double away = Crater.Ends * i / rings, turn = 2 * Math.PI * k / sides, along = away * crater.HalfLong * Math.Cos(turn), across = away * crater.HalfWide * Math.Sin(turn);
+                    Vec3d up = CelestialBody.Up(crater.At + crater.Along * along + crater.Across * across);
+                    var (e, n) = Painted(_body.SiteUnder(up, 0));
+                    double height = crater.HeightAt(along, across);
+                    patch.Points.Add(ToUnity.Vector(frame.InverseRotate(up * (_body.Radius - Drop(e, n) + height) - crater.At)));
+                    Vec3d normal = up - crater.Along * ((crater.HeightAt(along + step, across) - height) / step) - crater.Across * ((crater.HeightAt(along, across + step) - height) / step);
+                    patch.Normals.Add(ToUnity.Vector(frame.InverseRotate(i == rings ? up : normal.Normalized)));
+                    patch.Paint.Add(new Vector2((float)(e - wholeEast), (float)(n - wholeNorth)));
+                    patch.Map.Add(Kilometers(e, n));
+                    if (i == 0) continue;
+                    int next = (k + 1) % sides, ring = 1 + (i - 1) * sides, inner = ring - sides;
+                    if (i == 1) patch.Corners.AddRange(new[] { 0, ring + next, ring + k });
+                    else patch.Corners.AddRange(new[] { inner + k, ring + next, ring + k, inner + k, inner + next, ring + next });
+                }
+            // The map is stretched far from the pad, so its ends are looked up on it.
+            Vector2 middle = Kilometers(east, north), a = End(crater.Along * crater.HalfLong), b = End(crater.Across * crater.HalfWide);
+            float area = a.x * b.y - a.y * b.x;
+            patch.OnMap = middle;
+            patch.AcrossMap = new Vector4(b.y / area, -b.x / area, -a.y / area, a.x / area);
+            return patch;
+
+            Vector2 End(Vec3d way)
+            {
+                var (e, n) = Painted(_body.SiteUnder(crater.At + way * Crater.Ends, 0));
+                return new Vector2((float)((e - east) * Tile), (float)((n - north) * Tile));
+            }
+        }
+
         /// <summary>How high the drawn ground is above a flat plane through the pad, this many meters from it.</summary>
         public static double HeightAt(double away) => -Drop(away / Tile, 0) - away * away / (2 * CelestialBody.Earth.Radius);
 

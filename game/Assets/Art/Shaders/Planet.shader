@@ -13,6 +13,8 @@ Shader "Space Race/Planet"
         _ForestB ("Forest B", Color) = (0.36, 0.35, 0.2, 1)
         _Shallow ("Shallow sea", Color) = (0.36, 0.55, 0.54, 1)
         _Deep ("Deep sea", Color) = (0.11, 0.27, 0.4, 1)
+        // For the patch that a crater is in: its number, from 1.
+        [HideInInspector] _Dug ("Crater", Float) = 0
     }
     SubShader
     {
@@ -22,12 +24,17 @@ Shader "Space Race/Planet"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             half4 _SandA, _SandB, _ScrubA, _ScrubB, _ForestA, _ForestB, _Shallow, _Deep;
+            float _Dug;
         CBUFFER_END
         TEXTURE3D(_Noise);
         SAMPLER(sampler_Noise);
         TEXTURE2D(_Coast);
         SAMPLER(sampler_Coast);
         float4 _Hole; // The site's turn as cosine and sine, half its size in meters, and how far toward the sea it reaches
+
+        #include "Crater.hlsl"
+        float4 _CraterMap[MOST_CRATERS];    // Where on the map its middle is
+        float4 _CraterAcross[MOST_CRATERS]; // From meters on the map to where the patch ends, at 1
 
         struct Corner { float3 place : POSITION; float3 normal : NORMAL; float2 tile : TEXCOORD0; float2 map : TEXCOORD1; };
         struct Point
@@ -50,11 +57,18 @@ Shader "Space Race/Planet"
             return p;
         }
 
-        // Leaves room for the modeled site.
+        // Leaves room for the modeled site and for craters.
         void Cut(Point p)
         {
             float2 at = p.map * 1000, turned = float2(at.x * _Hole.x - at.y * _Hole.y, at.x * _Hole.y + at.y * _Hole.x);
             clip(max(max(abs(turned.x), abs(turned.y)) - _Hole.z, at.x - _Hole.w));
+            if (_Dug > 0) return;
+            [loop] for (int i = 0; i < (int)_Craters; i++)
+            {
+                float2 from = (p.map - _CraterMap[i].xy) * 1000;
+                float2 out1 = float2(dot(from, _CraterAcross[i].xy), dot(from, _CraterAcross[i].zw));
+                clip(dot(out1, out1) - 0.97);
+            }
         }
         ENDHLSL
 
@@ -111,6 +125,10 @@ Shader "Space Race/Planet"
                 float height = 0;
                 float2 tilt = 0;
                 GrainyGround(p.meters, away, grown, shore.wet, land, height, tilt);
+                half rough1 = 1, open = 1;
+                if (_Craters > 0) Cratered(p.world, land, rough1, open);
+                // The light is made for flat ground, so a slope is measured against that.
+                float3 plain = _Dug > 0 ? _CraterFrom[(int)_Dug - 1][1].xyz : normal;
                 float3 east = normalize(cross(normal, float3(0.31, 0.95, 0.02))), north = cross(east, normal);
 
                 float shadow = GetMainLight(TransformWorldToShadowCoord(p.world)).shadowAttenuation;
@@ -122,9 +140,9 @@ Shader "Space Race/Planet"
                 half3 day = half3(0.225, 0.29, 0.41);
                 half3 sun = lerp(_GroundSun.rgb * 0.26, half3(0.62, 0.55, 0.48), FromAbove());
                 float3 rough = normalize(Bumped(normal, p.world, height) + east * tilt.x + north * tilt.y);
-                float high = max(dot(normal, _MainLightPosition.xyz), 0.12);
-                sun *= clamp(1 + (dot(rough, _MainLightPosition.xyz) - dot(normal, _MainLightPosition.xyz)) / high, 0.2, 2.5);
-                half3 light = sun * shadow + lerp(day, sky, exp(-away / 2000) * _Height.w) + Lamps(p.world, normal, p.clip);
+                float high = max(dot(plain, _MainLightPosition.xyz), 0.12);
+                sun *= clamp(1 + (dot(rough, _MainLightPosition.xyz) - dot(plain, _MainLightPosition.xyz)) / high, 0.2, 2.5);
+                half3 light = sun * shadow + lerp(day, sky, exp(-away / 2000) * _Height.w) * open + Lamps(p.world, normal, p.clip);
                 half3 color = land * light;
 
                 float2 wave = float2(Lumps(p.meters, 700, 0.2) - 0.5, Lumps(p.meters, 700, 0.6) - 0.5) * 0.25 * exp(-away / 3000);

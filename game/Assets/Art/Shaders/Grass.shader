@@ -24,6 +24,8 @@ Shader "Space Race/Grass"
         TEXTURE3D(_Noise);
         SAMPLER(sampler_Noise);
 
+        #include "Crater.hlsl"
+
         struct Tuft { float3 place; float turn, size, rank, dry, bloom; };
         StructuredBuffer<Tuft> _Tufts;
         float4x4 _Meadow;  // From the site's model to the world
@@ -67,6 +69,12 @@ Shader "Space Race/Grass"
             float away = distance(tuft.place, _MeadowEye.xyz), share = Share(away, _MeadowEye.w);
             gone = saturate((share - tuft.rank) * 10);
             float along = corner.kind.x, height = tuft.size;
+            if (_Craters > 0)
+            {
+                float2 lost = Mown(mul(_Meadow, float4(tuft.place, 1)).xyz);
+                gone *= 1 - lost.x;
+                height *= 1 - 0.75 * lost.y;
+            }
             // Only some have stalks with seeds.
             if (corner.kind.z > 0.5 && corner.kind.y > tuft.bloom) gone = 0;
             middle *= height * gone;
@@ -133,6 +141,7 @@ Shader "Space Race/Grass"
                 half3 blade = lerp(_Fresh.rgb, _Dry.rgb, saturate(tuft.dry + (corner.kind.y - 0.5) * 0.7 + along * along * 0.35));
                 p.color = corner.kind.z > 1.5 ? _Seed.rgb : corner.kind.z > 0.5 ? _Dry.rgb : lerp(_Low.rgb, blade, smoothstep(0, 0.45, along));
                 p.color *= 0.8 + 0.4 * frac(corner.kind.y * 7.3);
+                if (_Craters > 0) p.color = lerp(p.color, half3(0.02, 0.018, 0.016), Mown(mul(_Meadow, float4(tuft.place, 1)).xyz).y * 0.9);
 
                 float3 normal = normalize(p.up * 0.7 + face * 0.6);
                 half open = lerp(0.3, 1, saturate(along * 1.6));

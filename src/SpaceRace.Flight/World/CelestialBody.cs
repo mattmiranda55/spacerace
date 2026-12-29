@@ -39,6 +39,9 @@ namespace SpaceRace.Flight
             return position * (-Mu / (r * r * r));
         }
 
+        /// <summary>From the frame that turns with the planet to the world.</summary>
+        public Quatd Turned(double time) => Quatd.FromAxisAngle(Vec3d.UnitZ, SpinRate * time);
+
         /// <summary>How fast the ground, and the air with it, moves at a point.</summary>
         public Vec3d GroundVelocity(Vec3d position) => Vec3d.Cross(Spin, position);
 

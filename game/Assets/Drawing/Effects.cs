@@ -12,8 +12,6 @@ namespace SpaceRace.Drawing
         private const double HardWind = 22_000;
         /// <summary>In widths of the fireball: lower than this it spreads over the ground, and from this far away it shakes half as hard.</summary>
         private const double OnTheGround = 0.4, FeltFrom = 1.5;
-        /// <summary>The share of the propellant that's still in the pieces of something that broke up lower than this, in meters.</summary>
-        private const double StillBurns = 0.06, LowBreak = 6_000;
         /// <summary>Shaking is half as strong this many meters away.</summary>
         private const double HalfAway = 60;
 
@@ -24,7 +22,6 @@ namespace SpaceRace.Drawing
         /// <summary>The second is for what comes down after a blast in the air, or for another rocket.</summary>
         private readonly Blast[] _blasts;
         private int _nextBlast;
-        private double _fuelInPieces;
         private readonly CameraShake _shake = new CameraShake();
         public readonly Deluge Deluge = new Deluge();
 
@@ -66,6 +63,7 @@ namespace SpaceRace.Drawing
         public void Advance(FlightView view, double seconds, bool counting)
         {
             _smoke.Advance(seconds);
+            _wreckage.Craters = view.Craters;
             _wreckage.Advance(seconds);
             foreach (Blast blast in _blasts) if (blast.Going) blast.Advance(seconds, -RenderSettings.sun.transform.forward, Turned(blast.At, view.Now.Time));
             double rumble = 0;
@@ -117,21 +115,20 @@ namespace SpaceRace.Drawing
             bool low = height < Math.Max(size.Width * OnTheGround, tall);
             // What hit the ground stops there.
             if (low) speed = speed.Without(CelestialBody.Up(at)) * 0.2;
-            _fuelInPieces = _body.Altitude(at) < LowBreak ? fuel * StillBurns : 0;
-            _wreckage.Throw(model.Root, ground.InverseRotate(now.Base), at, nose, tall, wide, speed, size.Width, ToUnity.Rotation(ground));
-            Light(at - (low ? CelestialBody.Up(at) * height : Vec3d.Zero), size, nose * (tall / 2), speed, low);
+            _wreckage.Throw(model.Root, ground.InverseRotate(now.Base), at, nose, tall, wide, speed, size.Width, ToUnity.Rotation(ground), flight.State.LostMark);
+            Light(at - (low ? CelestialBody.Up(at) * height : Vec3d.Zero), size, nose * (tall / 2), speed, low, flight.State.LostMark);
             _shake.Kick(Felt(view, now.Base, size.Width) * BlastKick * ShakeStrength);
         }
 
         /// <summary>A piece of its heat shield flies off.</summary>
-        internal void Shed(FlightView view, int rocket, HeatShield.Spot spot)
+        internal void Shed(FlightView view, int rocket, int which, HeatShield.Spot spot)
         {
             Placement now = view.NowOf(rocket);
             Quatd ground = _smoke.Ground(now.Time);
             Material? paint = null;
             foreach (MeshRenderer part in view.Rockets[rocket].Root.GetComponentsInChildren<MeshRenderer>(false))
                 if (part.sharedMaterial != null && part.sharedMaterial.shader.name == "Space Race/Surface") { paint = part.sharedMaterial; break; }
-            if (paint != null) _wreckage.Shed(paint, ground.InverseRotate(now.PointAt(spot.At)), ground.InverseRotate(now.Attitude.Rotate(spot.Out)), ground.InverseRotate(view.FlightOf(rocket)!.SurfaceVelocity), spot.Size);
+            if (paint != null) _wreckage.Shed(paint, ground.InverseRotate(now.PointAt(spot.At)), ground.InverseRotate(now.Attitude.Rotate(spot.Out)), ground.InverseRotate(view.FlightOf(rocket)!.SurfaceVelocity), spot.Size, view.FlightOf(rocket)!.State.BurnMark + (ulong)which);
         }
 
         /// <summary>The rest of something that broke up in the air hits the ground.</summary>
@@ -145,16 +142,17 @@ namespace SpaceRace.Drawing
             bool sea = _body.SiteUnder(at, 0).InSea;
             if (sea) _smoke.Plunge(where, 6, now.Time);
             else _smoke.Burst(where, now.Time);
-            if (_fuelInPieces > 0) Light(at, Fireball.Of(_fuelInPieces, _body.Air.Density(0)), Vec3d.Zero, Vec3d.Zero, true);
+            FlightState state = view.FlightOf(rocket)!.State;
+            if (state.FuelInPieces > 0) Light(at, Fireball.Of(state.FuelInPieces, _body.Air.Density(0)), Vec3d.Zero, Vec3d.Zero, true, ~state.LostMark);
             _shake.Kick(Near(view, where) * LandingKick * ShakeStrength);
         }
 
-        private void Light(Vec3d at, Fireball size, Vec3d along, Vec3d speed, bool low)
+        private void Light(Vec3d at, Fireball size, Vec3d along, Vec3d speed, bool low, ulong mark)
         {
             Vector3 lies = ToUnity.Vector(CelestialBody.Upright(at).InverseRotate(along));
             bool sea = low && _body.SiteUnder(at, 0).InSea;
             if (sea) _smoke.Plunge(at, size.Width * 0.2, 0);
-            _blasts[_nextBlast].Start(at, size, _body.Air.Density(_body.Altitude(at)) / _body.Air.Density(0), lies, low ? Vec3d.Zero : speed, low, low && !sea && LaunchPad.GroundUnder(_body, at, 0) <= 0);
+            _blasts[_nextBlast].Start(at, size, _body.Air.Density(_body.Altitude(at)) / _body.Air.Density(0), lies, low ? Vec3d.Zero : speed, low, low && !sea && LaunchPad.GroundUnder(_body, at, 0) <= 0, mark);
             _nextBlast = 1 - _nextBlast;
         }
 

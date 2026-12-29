@@ -26,7 +26,7 @@ namespace SpaceRace.Drawing
         private bool _posted;
         private static readonly int Hole = Shader.PropertyToID("_Hole");
 
-        public readonly Transform Root;
+        public readonly Transform Root, Model;
         public readonly WaterModel Water;
         public readonly Grass Grass;
         /// <summary>The tower that crews go up, and how it moves.</summary>
@@ -46,6 +46,7 @@ namespace SpaceRace.Drawing
             _site = site;
             Root = new GameObject("Pad").transform;
             Transform model = UnityEngine.Object.Instantiate(paints.Site, Root).transform;
+            Model = model;
             model.SetLocalPositionAndRotation(new Vector3(0, -Top, 0), Quaternion.Euler(0, Turn, 0));
             Water = new WaterModel(Root, LaunchPad.Trench, paints);
             Grass = Grass.On(model, paints);

@@ -44,7 +44,7 @@ namespace SpaceRace.Drawing
         }
 
         /// <summary>The pieces of its shield that flew off since the last picture.</summary>
-        public readonly List<HeatShield.Spot> Shed = new List<HeatShield.Spot>();
+        public readonly List<(int which, HeatShield.Spot spot)> Shed = new List<(int, HeatShield.Spot)>();
 
         /// <param name="heat">What the air gives its front now, in W/m^2.</param>
         public void Show(Flight.Flight flight, double width, double heat, double seconds)
@@ -80,7 +80,7 @@ namespace SpaceRace.Drawing
                 var hole = new Vector4(at.x, at.y, at.z, (float)spot.Size);
                 bool known = false;
                 for (int k = 0; k < _lost; k++) known |= Holes[_first + HeatShield.Weak - 1 - k] == hole;
-                if (!known) Shed.Add(spot);
+                if (!known) Shed.Add((i, spot));
                 Found[seen++] = hole;
             }
             _lost = seen;
@@ -93,12 +93,13 @@ namespace SpaceRace.Drawing
         private static readonly Vector4[] Found = new Vector4[HeatShield.Weak];
 
         /// <summary>Burns it all at once, for something that's in pieces.</summary>
-        public static void Char(Renderer part, float amount, float size)
+        /// <param name="mark">Its own pattern: three numbers from 0 to 1.</param>
+        public static void Char(Renderer part, float amount, float size, Vector3 mark)
         {
             Paint.Clear();
             Paint.SetVector(Burnt, new Vector4(0.6f, 0, 0.8f, amount));
             Paint.SetVector(Shape, new Vector4(size, -size, size, 0));
-            Paint.SetVector(Mark, new Vector4(UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, 0));
+            Paint.SetVector(Mark, mark);
             part.SetPropertyBlock(Paint);
         }
 
@@ -109,7 +110,7 @@ namespace SpaceRace.Drawing
             Vector3 wind = ToUnity.Vector(from.LengthSquared > 0.01 ? from.Normalized : Vec3d.UnitY);
             // One that turned over and over is burnt all round.
             float tumbled = 1 - Mathf.InverseLerp(0.35f, 0.9f, (float)from.Length);
-            var mark = new Vector4((float)HeatShield.Chance(state.BurnMark, 1_000), (float)HeatShield.Chance(state.BurnMark, 1_001), (float)HeatShield.Chance(state.BurnMark, 1_002), tumbled);
+            var mark = new Vector4((float)Marks.Share(state.BurnMark, 1_000), (float)Marks.Share(state.BurnMark, 1_001), (float)Marks.Share(state.BurnMark, 1_002), tumbled);
             _root.GetComponentsInChildren(false, _found);
             float low = float.PositiveInfinity, high = float.NegativeInfinity;
             foreach (MeshRenderer part in _found)

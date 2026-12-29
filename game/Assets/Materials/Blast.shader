@@ -21,6 +21,7 @@ Shader "Space Race/Blast"
 
             Texture3D<float4> _Gas, _Lit;
             Texture3D<float> _Lumps;
+            float3 _Own;
             float4 _Size2; // the box in meters, and how much a meter of the thickest soot hides
             float4 _Look2; // seconds, how much of it is left, meters across, seconds the fire lasts
             static const int Steps = 72;
@@ -36,7 +37,7 @@ Shader "Space Race/Blast"
 
             // Wien's law, next to a black body of 2200 K, for the middle of red, green and blue.
             float3 Shining(float kelvin) { return float3(1, 0.52, 0.137) * exp(float3(-23587, -26160, -30942) * (1 / max(kelvin, 300) - 1 / 2200.0)); }
-            float Rough(float3 at) { return _Lumps.SampleLevel(sampler_LinearRepeat, at, 0) - 0.5; }
+            float Rough(float3 at) { return _Lumps.SampleLevel(sampler_LinearRepeat, at + _Own, 0) - 0.5; }
 
             half4 Fragment(Output input) : SV_Target
             {

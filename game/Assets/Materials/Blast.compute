@@ -28,6 +28,7 @@ float _Thick;           // how much a meter of the thickest soot hides
 SamplerState sampler_linear_clamp;
 SamplerState sampler_linear_repeat;
 Texture3D<float> _Lumps;
+float3 _Own; // Where in the lumps this blast's own are
 Texture3D<float4> _Speed, _Gas, _LitWas;
 Texture3D<float> _Pressure, _Swells;
 RWTexture3D<float4> _SpeedTo, _GasTo, _LitTo;
@@ -37,7 +38,7 @@ float3 Place(uint3 cell, float3 box) { return ((cell + 0.5) / _Size - float3(0.5
 float3 Spot(float3 at, float3 box) { return at / box + float3(0.5, 0.5 - 0.5 * _Floor, 0.5); }
 int3 In(int3 cell) { return clamp(cell, 0, _Size - 1); }
 bool Out(int3 cell) { return any(cell < 0) || any(cell >= _Size); }
-float Noise(float3 at) { return _Lumps.SampleLevel(sampler_linear_repeat, at, 0); }
+float Noise(float3 at) { return _Lumps.SampleLevel(sampler_linear_repeat, at + _Own, 0); }
 float3 Noise3(float3 at) { return float3(Noise(at), Noise(at + 0.37), Noise(at.zxy + 0.71)) - 0.5; }
 
 // The still air outside of the box comes in with the wind.

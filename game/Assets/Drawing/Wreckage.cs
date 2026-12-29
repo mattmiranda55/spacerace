@@ -40,7 +40,10 @@ namespace SpaceRace.Drawing
         private readonly CelestialBody _body;
         private readonly Smoke _smoke;
         private readonly List<Piece> _pieces = new List<Piece>();
-        private readonly System.Random _random = new System.Random(5);
+        /// <summary>Started again from each crash's own number, so the same crash throws the same pieces the same way.</summary>
+        private System.Random _random = new System.Random(0);
+        /// <summary>What the pieces can fall into.</summary>
+        public IReadOnlyList<Crater> Craters = Array.Empty<Crater>();
         private static Mesh[]? _shapes;
         private readonly Streaks _streaks;
 
@@ -62,9 +65,11 @@ namespace SpaceRace.Drawing
         /// <param name="at">The middle of it, and the way its nose points, in the planet's frame.</param>
         /// <param name="speed">In the planet's frame.</param>
         /// <param name="ground">From the planet's frame to Unity's world.</param>
-        public void Throw(Transform rocket, Vec3d foot, Vec3d at, Vec3d nose, double tall, double wide, Vec3d speed, double fireball, Quaternion ground)
+        /// <param name="mark">Made from the crash.</param>
+        public void Throw(Transform rocket, Vec3d foot, Vec3d at, Vec3d nose, double tall, double wide, Vec3d speed, double fireball, Quaternion ground, ulong mark)
         {
             Clear();
+            _random = new System.Random((int)mark);
             _shapes ??= Torn();
             double hard = ThrownAt * Math.Sqrt(fireball / 50);
             Vec3d up = CelestialBody.Up(at);
@@ -93,7 +98,7 @@ namespace SpaceRace.Drawing
                 copy.transform.SetParent(thing, false);
                 copy.transform.SetPositionAndRotation(part.transform.position - middle, part.transform.rotation);
                 copy.transform.localScale = part.transform.lossyScale;
-                Scorch.Char(copy.GetComponent<MeshRenderer>(), 0.8f, small[i].size / 2);
+                Scorch.Char(copy.GetComponent<MeshRenderer>(), 0.8f, small[i].size / 2, Pattern());
                 Fly(thing, foot + ToUnity.Back(back * (middle - rocket.position)), small[i].size * 0.3f, 220);
             }
             for (int i = 0; i < Sheets && paints.Count > 0; i++)
@@ -104,7 +109,7 @@ namespace SpaceRace.Drawing
                 var paint = thing.GetComponent<MeshRenderer>();
                 paint.sharedMaterial = paints[_random.Next(paints.Count)];
                 thing.transform.localScale = new Vector3(size, size, size * (float)Between(0.6, 1.5));
-                Scorch.Char(paint, (float)Between(0.55, 1), 1);
+                Scorch.Char(paint, (float)Between(0.55, 1), 1, Pattern());
                 Fly(thing.transform, at + nose * Between(-0.5, 0.5) * tall, size * 0.12f, high && i % 9 == 0 ? Heavy : 60);
             }
 
@@ -119,7 +124,7 @@ namespace SpaceRace.Drawing
                 double fast = hard * Math.Pow(_random.NextDouble(), 1.6) + hard * 0.12;
                 _pieces.Add(new Piece
                 {
-                    Thing = thing, At = from + way * (wide * 0.5), Speed = speed + way * fast + up * (hard * 0.2 * _random.NextDouble()), Axis = UnityEngine.Random.onUnitSphere, Turn = UnityEngine.Random.rotationUniform,
+                    Thing = thing, At = from + way * (wide * 0.5), Speed = speed + way * fast + up * (hard * 0.2 * _random.NextDouble()), Axis = Way(), Turn = Quaternion.AngleAxis((float)Between(0, 360), Way()),
                     Spin = (float)Between(60, 420), Thick = thick, Weight = weight * (float)Between(0.6, 2), Burns = _pieces.Count % 5 == 0 && _pieces.Count / 5 < Burning,
                 });
             }
@@ -127,8 +132,9 @@ namespace SpaceRace.Drawing
 
         /// <summary>A few tiles come off together and burn away behind it.</summary>
         /// <param name="at">In the planet's frame, like the way out from there and the speed.</param>
-        public void Shed(Material paint, Vec3d at, Vec3d way, Vec3d speed, double size)
+        public void Shed(Material paint, Vec3d at, Vec3d way, Vec3d speed, double size, ulong mark)
         {
+            _random = new System.Random((int)mark);
             _shapes ??= Torn();
             for (int i = 0; i < 5; i++)
             {
@@ -137,11 +143,11 @@ namespace SpaceRace.Drawing
                 thing.GetComponent<MeshFilter>().sharedMesh = _shapes[i % Shapes];
                 thing.GetComponent<MeshRenderer>().sharedMaterial = paint;
                 thing.transform.localScale = new Vector3(big, big, big);
-                Scorch.Char(thing.GetComponent<MeshRenderer>(), 1, 1);
+                Scorch.Char(thing.GetComponent<MeshRenderer>(), 1, 1, Pattern());
                 Vec3d aside = new Vec3d(Between(-1, 1), Between(-1, 1), Between(-1, 1));
                 _pieces.Add(new Piece
                 {
-                    Thing = thing.transform, At = at + way * 0.3 + aside * size, Speed = speed + way * Between(3, 14) + aside * 4, Axis = UnityEngine.Random.onUnitSphere, Turn = UnityEngine.Random.rotationUniform,
+                    Thing = thing.transform, At = at + way * 0.3 + aside * size, Speed = speed + way * Between(3, 14) + aside * 4, Axis = Way(), Turn = Quaternion.AngleAxis((float)Between(0, 360), Way()),
                     Spin = (float)Between(300, 900), Thick = big * 0.3f, Weight = (float)Between(12, 40),
                 });
             }
@@ -170,6 +176,7 @@ namespace SpaceRace.Drawing
                     for (piece.Due += seconds; piece.Due >= TrailEvery; piece.Due -= TrailEvery) _smoke.Soot(piece.At, piece.Speed, 0.5 + Math.Min(piece.Thick * 2, 0.9), 1 - piece.Age / BurnsFor);
 
                 double low = _body.Altitude(piece.At) - LaunchPad.GroundUnder(_body, piece.At, 0) - piece.Thick;
+                if (low < 60) foreach (Crater crater in Craters) low -= crater.HeightAt(piece.At);
                 if (low > 0) continue;
                 if (_body.SiteUnder(piece.At, 0).InSea)
                 {
@@ -203,6 +210,15 @@ namespace SpaceRace.Drawing
                 _streaks.Add(at, Vector3.ClampMagnitude(behind, LongestTrail) * (Mathf.Clamp01(big / 1.6f) * piece.Hot), big, piece.Hot * flares, piece.Spin);
             }
             _streaks.Draw();
+        }
+
+        private Vector3 Pattern() => new Vector3((float)_random.NextDouble(), (float)_random.NextDouble(), (float)_random.NextDouble());
+
+        /// <summary>Every way is as likely as the next.</summary>
+        private Vector3 Way()
+        {
+            float up = (float)Between(-1, 1), turn = (float)Between(0, 2 * Math.PI), out1 = Mathf.Sqrt(1 - up * up);
+            return new Vector3(out1 * Mathf.Cos(turn), up, out1 * Mathf.Sin(turn));
         }
 
         private double Between(double least, double most) => least + (most - least) * _random.NextDouble();

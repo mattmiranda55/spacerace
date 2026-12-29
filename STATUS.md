@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.34`, where coming home scorches the ship, its heat shield loses pieces, and crashes explode (2026-12-28). **Next:** talking the crater through with Matt, who has ideas for it. After that Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.35`, where crashes leave craters and nothing about a crash is random (2026-12-28). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -192,10 +192,13 @@ The large rocket is in the game as a stock design, `OR-3`: 101.6 m tall, 581 t, 
 - **By hand, with the assist:** hold throttle up when the hint says so, or when the altitude reaches the mark on its dial, and keep holding. It flips and lines itself up, and WASD moves it. Let go and the engines stop. Without holding anything it crashes. With the assist off it's all up to the player, and nobody has tried that yet.
 - In the test run the tower caught it at 2.0 m/s and 1.2 degrees of lean, and on legs it stood 4.2 m from the middle, both at 60 fps with no slow frames. That run put the ship in orbit after staging instead of flying the climb. In the simulation a whole flight works, with the booster caught first. Returns called on three different laps all landed, with 2.5 t or more left for the tower and 3.2 t on legs.
 - **Heat damage** since `0.6.0-alpha.34` (`Damage`). The wind-facing side soaks up heat, worked out with the same formula as the glow. Wrong side to the wind, a ship breaks up between 20 and 60 km. Nose first too. A climb leaves the paint clean.
-- **The burns are generated.** Which side, how dark and how even come from the flight's own heat, and the streaks from a number that changes with the smallest difference in how it hit the air. The game also draws a number for each flight, so even two autopilot flights differ. Matt approved the look on 2026-12-28, before each flight had its own pattern.
+- **The burns are generated.** Which side, how dark and how even come from the flight's own heat, and the streaks from a number that changes with the smallest difference in how it hit the air. Two flights that are flown exactly alike burn exactly alike, since `0.6.0-alpha.35`. Matt approved the look on 2026-12-28, before each flight had its own pattern.
 - **Pieces of the heat shield fly off** (`HeatShield`): 12 weak spots, somewhere else each flight, each wearing away with the heat that gets to it. Four autopilot returns of the large ship lost 1, 3, 4 and 4 in the simulation. The holes are only for looks, which Matt decided on 2026-12-28: they don't let heat in, and don't get worse. How strong the spots are is a guess.
 - **Crashes explode** (`Blast`, `Wreckage`). The fireball's size and time come from NASA's measurements of real ones, and the gas is worked out on the graphics chip. Slower than 14 m/s, something tall falls over first. The tower stops what hits it, but its arms aren't solid, and stock rockets still fly through it.
-- Nothing breaks from bending or from too much wind yet. There's no crater: Matt wants to talk that through first.
+- Nothing breaks from bending or from too much wind yet.
+- **Crashes leave craters** since `0.6.0-alpha.35` (`Crater`, `CraterModel`, `Crater.hlsl`). The size comes from weight, speed and width by Holsapple's rule for dry sand, plus the hole that the propellant left in the tanks blows by Kinney and Graham's. A capsule without parachutes leaves about 6 m, a ship with landing fuel 10 to 18 m, and the whole large rocket with full tanks 30 to 45 m. How much of the propellant goes off is a guess. A flat, fast crash digs a long hole and throws more forward.
+- No dirt moves and nothing lands in a crater. It's made once, on another thread, and shows a few frames later, behind the fire. On concrete the slab breaks off at the edge. The sea and the raised pad keep none. In the test run the full large rocket went down at 60 fps with no slow frames, 11.8 ms on the graphics chip. A new flight starts with whole ground.
+- **Nothing about a crash is drawn by chance** (`Marks`). Matt's rule for the whole game, from 2026-12-28. The hole's outline, the pieces, the fire and the burns get their shapes from a number made out of the flight itself. Two test runs gave the same crater to the last digit. Engine smoke and the sound of footsteps still use ordinary random numbers.
 - Called on the first two laps it's home within about an hour. Later the pad has turned away, and it can wait up to 4.7 hours, about 6 minutes at 50 times speed.
 - Weights, pushes and prices are our own guesses, picked so that it flies. How much more it could carry hasn't been worked out.
 - It holds 60 fps in the VAB, at liftoff and while staging. The first launch after a new build hitched once as the engines lit, 34 ms and 79 ms in two tries. The same build run again didn't, so it's probably the Mac preparing the graphics code.
@@ -349,7 +352,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 ## Not in yet
 
 - Heat and breaking up. The booster hits 22 kPa on the way down and takes no harm.
-- Crashes that explode, failures that look like failures, and maybe a crater. Matt asked for them on 2026-12-28.
+- Failures that look like failures. Matt asked for them on 2026-12-28. Exploding crashes and craters are in.
 - More than five contracts, and anything to spend money on besides rockets.
 - Keeping a landed booster to fly again. It turns into money.
 - An autopilot that flies a rocket from the VAB off the pad and through its stages.

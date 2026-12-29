@@ -66,7 +66,7 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Turns the planet's own frame into the world's.</summary>
-        public Quatd Ground(double time) => Quatd.FromAxisAngle(Vec3d.UnitZ, _body.SpinRate * time);
+        public Quatd Ground(double time) => _body.Turned(time);
 
         public void Clear()
         {

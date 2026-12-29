@@ -86,7 +86,6 @@ namespace SpaceRace.Flying
             _timeline = new Timeline(_plan);
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
             Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
-            Mission.Upper.State.Luck = UnityEngine.Random.Range(1, int.MaxValue);
             return new MissionView(new MissionClock(Mission), _upper, _booster, _trunk, Scenery);
         }
 
@@ -164,8 +163,9 @@ namespace SpaceRace.Flying
         private void Sit(Keyboard keys)
         {
             if (Cockpit == null) return;
-            if (keys.Pressed(Act.View) && Mission!.Flown == MissionHalf.Upper) Cockpit.Inside = !Cockpit.Inside;
-            else if (Mission!.Flown == MissionHalf.Booster) Cockpit.Inside = false;
+            // After a blast there's nothing left to sit in.
+            if (Mission!.Flown == MissionHalf.Booster || Flight.State.Exploded) Cockpit.Inside = false;
+            else if (keys.Pressed(Act.View)) Cockpit.Inside = !Cockpit.Inside;
             Overlay.Busy = Cockpit.Inside;
             Readings felt = Mission.Upper.Read();
             Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, Mission.Upper.Nose), Time.deltaTime);

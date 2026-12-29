@@ -21,6 +21,7 @@ namespace SpaceRace.Drawing
         /// <summary>Parked near the pad, until someone takes it.</summary>
         public readonly TruckModel Truck;
         public readonly GroundModel Ground;
+        public readonly CraterModel Craters;
         public readonly Daylight Daylight;
         public readonly Camera Lens;
         public readonly Paints Paints;
@@ -59,6 +60,7 @@ namespace SpaceRace.Drawing
             Truck.Root.SetParent(Pad.Root, false);
             Truck.Root.SetLocalPositionAndRotation(TruckModel.Parked, Quaternion.Euler(0, TruckModel.ParkedTurn, 0));
             Ground = new GroundModel(CelestialBody.Earth, GroundSite.Homebase, paints);
+            Craters = new CraterModel(CelestialBody.Earth, GroundSite.Homebase, Ground, Pad.Model, paints);
             Daylight = new Daylight(CelestialBody.Earth, lens, sun, paints);
         }
 
