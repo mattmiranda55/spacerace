@@ -15,3 +15,10 @@ def railing(a, b, m, place=UP, tall=1.15):
     a, b = V(a), V(b); n = max(1, round((b - a).length / 1.5))
     for k in range(n + 1): p = a.lerp(b, k / n); rod('Rail post', p, p + V((0, 0, tall)), .035, m, 8, place=place)
     for e in (tall * .5, tall): rod('Rail', a + V((0, 0, e)), b + V((0, 0, e)), .035, m, 8, place=place)
+cut_ = carve
+def carve(o, tools):
+    """Cuts also in a library, which has to be in the scene while that happens."""
+    own = scene().collection; out_of = INTO.name not in own.children
+    if out_of: own.children.link(INTO); scene().view_layers[0].update()
+    cut_(o, tools)
+    if out_of: own.children.unlink(INTO)

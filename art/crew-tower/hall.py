@@ -1,6 +1,6 @@
 """The walkway's hall: a cream car with rounded corners, deep black windows, and strips of light along the floor and the ceiling."""
 SIDE, OUT_SIDE = .98, 1.30  # Where its walls are, inside and outside.
-WINDOW_Z = 1.47; BAYS = 4; STEP = (HALL1 - HALL0) / BAYS; WINDOWS = [HALL0 + STEP * (k + .5) for k in range(BAYS)]
+WINDOW_Z = 1.47; STEP = (HALL1 - HALL0) / BAYS; WINDOWS = [HALL0 + STEP * (k + .5) for k in range(BAYS)]
 LOOK_IN, LOOK_OUT = oval(1.72, .94, .27), oval(1.44, .70, .21)
 def both(points): return points + [(-y, z) for y, z in reversed(points)]
 OUTSIDE_ = [(p.x, p.y) for p in rounded([(-.80, -.42, 0), (.80, -.42, 0), (1.30, .02, 0), (1.30, 2.32, 0), (.92, 2.74, 0), (-.92, 2.74, 0), (-1.30, 2.32, 0), (-1.30, .02, 0)], [.22, .22, .34, .36, .30, .30, .36, .34], 10)]
@@ -17,12 +17,12 @@ for s in (-1, 1):
 for k in range(BAYS + 1):
     x = HALL0 + STEP * k
     if k < BAYS and k: pipe_shell('Outside rib', [(y * 1.014, 1.16 + (z - 1.16) * 1.012) for y, z in OUTSIDE_], [(y * .99, 1.16 + (z - 1.16) * .99) for y, z in OUTSIDE_], x - .055, x + .055, cream)
-for x in (HALL0 + STEP * .5, HALL0 + STEP * 2.5): block('Air unit', (1.5, .95, .34), panel_white, at=(x, 0, 2.90), r=.06); [block('Air unit slat', (1.3, .03, .02), frame_black, at=(x, -.36 + .09 * k, 3.075)) for k in range(9)]
+for x in [HALL0 + STEP * (k + .5) for k in range(0, BAYS, 2)]: block('Air unit', (1.5, .95, .34), panel_white, at=(x, 0, 2.90), r=.06); [block('Air unit slat', (1.3, .03, .02), frame_black, at=(x, -.36 + .09 * k, 3.075)) for k in range(9)]
 for s in (-1, 1): rod('Roof rail', (HALL0, s * .80, 3.02), (HALL1, s * .80, 3.02), .022, mount_gray, 10); [rod('Roof post', (HALL0 + STEP * k / 2, s * .80, 2.70), (HALL0 + STEP * k / 2, s * .80, 3.02), .018, mount_gray, 8) for k in range(2 * BAYS + 1)]
 rod('Roof pipe', (HALL0 - .3, .52, 2.80), (HALL1 + .5, .52, 2.80), .055, pipe_blue); rod('Roof pipe', (HALL0 - .3, -.52, 2.79), (HALL1 + .5, -.52, 2.79), .045, chrome)
 
 piece('hall truss')
-TRUSS0, TRUSS1, DEEP = 5.4, HALL1 + .55, -2.75; low = lambda x: -.95 + (DEEP + .95) * (x - TRUSS0) / (TRUSS1 - TRUSS0); n = 7; xs = [TRUSS0 + (TRUSS1 - TRUSS0) * k / n for k in range(n + 1)]
+TRUSS1, DEEP = HALL1 + .55, -2.75; low = lambda x: -.95 + (DEEP + .95) * (x - TRUSS0) / (TRUSS1 - TRUSS0); n = TRUSSES; xs = [TRUSS0 + (TRUSS1 - TRUSS0) * k / n for k in range(n + 1)]
 for s in (-1, 1):
     y = s * .74; beam((TRUSS0 - .3, y, -.52), (TRUSS1, y, -.52), .16, poppy); beam((TRUSS0, y, low(TRUSS0)), (TRUSS1, y, DEEP), .18, poppy); beam((TRUSS0 - .3, y, -.52), (TRUSS0, y, low(TRUSS0)), .13, poppy)
     for k in range(n + 1): beam((xs[k], y, -.52), (xs[k], y, low(xs[k])), .10, poppy); (k < n) and beam((xs[k], y, -.52), (xs[k + 1], y, low(xs[k + 1])), .10, poppy); block('Joint plate', (.34, .03, .30), poppy, at=(xs[k], y + s * .07, -.60), r=.01); block('Joint plate', (.34, .03, .30), poppy, at=(xs[k], y + s * .07, low(xs[k]) + .06), r=.01)

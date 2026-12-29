@@ -1,5 +1,5 @@
 """The hull with its windows, the main floor, the way down, the counter, the table and the lights."""
-IN, OUT, HIGH, DECK, THICK = 4.42, 4.80, 7.25, 2.70, .22  # The room's radius, the ship's, the top of the dome, the upper deck and how thick it is.
+IN, OUT, HIGH, DECK, THICK = 4.42, 4.77, 7.25, 2.70, .22  # The room's radius, the wall's outside just under the ship's skin, the top of the dome, the upper deck and how thick it is.
 warm_white = paint('panel', '#e6e4de', .5, grain=.12, grain_size=700, edge=.006, wear=.25); hull_edge = paint('cut wall', '#8d887e', .9, edge=0); floor_dark = paint('floor', '#565a5e', .7, grain=.3, grain_size=900); floor_mid = paint('floor ring', '#83857f', .65, grain=.3, grain_size=900)
 frame_dark = paint('window frame', '#1d1f23', .5); metal = paint('rail', '#a9a59d', .32, .9); dark_metal = paint('dark metal', '#565b62', .45, .7); wood = paint('worktop', '#8f938c', .5, grain=.15, grain_size=900, edge=.004, wear=.3); poppy = paint('poppy', '#d9481f', .45); cloth_ = paint('bedding', '#b9b2a4', .9, grain=.5, grain_size=1200); shade = paint('dark cloth', '#33363b', .9)
 glow = paint('strip light', '#fffaf2', glow=48.); glow_soft = paint('low light', '#fff1de', glow=22.); line_ = paint('joint', '#57534c', .9, edge=0)
@@ -27,19 +27,19 @@ def fine(w, h, r):
     p = round_rect(w, h, r, 8); out = []
     for a, b in zip(p, p[1:] + p[:1]): k = max(1, int(math.dist(a, b) / .08)); out += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
     return out
-def window_frame(a):
-    """A dark ring round a window, with its bolts."""
-    s = fine(*WIN); grow = lambda e: [(x * (1 + 2 * e / WIN[0]), y * (1 + 2 * e / WIN[1])) for x, y in s]; rings = [bent(grow(e), a, WIN_Z, r) for e, r in ((-.004, IN + .06), (-.004, IN - .035), (.015, IN - .045), (.105, IN - .045), (.12, IN - .035), (.12, IN + .02))]; n = len(s)
+def window_frame(a, size=WIN, high=WIN_Z):
+    """A dark ring round a window or a door, with its bolts."""
+    s = fine(*size); grow = lambda e: [(x * (1 + 2 * e / size[0]), y * (1 + 2 * e / size[1])) for x, y in s]; rings = [bent(grow(e), a, high, r) for e, r in ((-.004, IN + .06), (-.004, IN - .035), (.015, IN - .045), (.105, IN - .045), (.12, IN - .035), (.12, IN + .02))]; n = len(s)
     o = thing('Window frame', [p for ring in rings for p in ring], [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(len(rings) - 1) for k in range(n)], frame_dark, smooth=40)
     if o.data.polygons[2 * n].normal.dot(at(a, 1)) > 0: o.data.flip_normals()
-    for x, y in grow(.06)[::3]: lathe('Window bolt', [(.012, 0), (.012, .006), (.0005, .008)], metal, 8, place=on_wall(a + math.degrees(x / IN), WIN_Z + y, IN - .045) @ turned('X', 90))
-PORT = (-90, 1.60, .50); HATCH = (-24, 1.02, (1.10, 1.96, .30))
+    for x, y in grow(.06)[::3]: lathe('Window bolt', [(.012, 0), (.012, .006), (.0005, .008)], metal, 8, place=on_wall(a + math.degrees(x / IN), high + y, IN - .045) @ turned('X', 90))
+PORT = (-90, 1.60, .50); HATCH = (-24.375, 1.02, (1.10, 1.96, .30))  # The way in: its angle, how high its middle is, and its size. lifter.py has it too.
 FRAME = [(-54, -54), (-54, 54)]
 def hull(cut=None):
     """cut takes a part away, so pictures can look in."""
     prof = [(IN, -.02), (IN, 5.06), (4.30, 5.10), (4.30, 5.22)] + DOME + [(.0005, 7.55), (OUT, 7.45), (OUT, -.5), (.0005, -.5), (.0005, -.32), (IN, -.32)]
     o = lathe('Hull', prof, warm_white, 192, closed=True)
-    tools = lambda: [bent_prism('Window cut', fine(*WIN), a, WIN_Z, 3.9, 5.6, frame_dark) for a in WINDOWS]
+    tools = lambda: [bent_prism('Window cut', fine(*WIN), a, WIN_Z, 3.9, 5.6, frame_dark) for a in WINDOWS] + [bent_prism('Door cut', fine(*HATCH[2]), *HATCH[:2], 3.9, 5.6, frame_dark)]
     carve(o, tools() + [prism('Port cut', circle(PORT[2], 48), -.3, .8, frame_dark, place=on_wall(*PORT[:2])), lathe('Way down cut', [(.56, -.6), (.56, .2)], frame_dark, 64, caps=True)])
     f = lathe('Main floor', [(.56, 0), (IN, 0), (IN, -.32), (.56, -.32)], floor_dark, 128, closed=True); g = lathe('Floor ring', [(.56, .012), (1.62, .012), (1.62, -.01), (.56, -.01)], floor_mid, 128, closed=True)
     if cut:

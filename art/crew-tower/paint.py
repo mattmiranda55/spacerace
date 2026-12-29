@@ -31,13 +31,6 @@ def arch(outline):
     """The part of a doorway's outline above the floor, from one foot over the top to the other."""
     w = max(y for y, z in outline); low_ = [p for p in outline if p[1] > 0]; top = max(z for y, z in outline) / 2; rise = sorted((p for p in low_ if p[0] > 0), key=lambda p: (p[1], -p[0])); foot = next((y for y, z in rise), w) if rise[0][1] < top else w
     return [(foot, 0.)] + rise + [(-y, z) for y, z in reversed(rise)] + [(-foot, 0.)]
-cut_ = carve
-def carve(o, tools):
-    """Cuts also in a library, which has to be in the scene while that happens."""
-    own = scene().collection; out_of = INTO.name not in own.children
-    if out_of: own.children.link(INTO); scene().view_layers[0].update()
-    cut_(o, tools)
-    if out_of: own.children.unlink(INTO)
 def shifted(outline, x, z): return [(a + x, b + z) for a, b in outline]
 def arc(name, prof, a0, a1, m, middle, smooth=40, ends=True):
     """Pulls an outline of (radius, z) round a middle, between two angles from +x."""
