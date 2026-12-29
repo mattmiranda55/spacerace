@@ -16,25 +16,45 @@ def arc(a0, a1, r, z, n=40): return [at(a0 + (a1 - a0) * k / n, r, z) for k in r
 def bar(name, path, w, h, m, closed=False): return sweep(name, path, round_rect(w, h, min(w, h) * .3, 3), m, closed=closed)
 
 DOME = [tuple(p) for p in curve([(4.40, 5.22), (4.20, 5.85), (3.62, 6.50), (2.70, 6.98), (1.55, 7.20), (.0005, HIGH)], 10)]
-WINDOWS = [-90 + 17 * k for k in range(-3, 4)]; WIN_Z, WIN = DECK + 1.62, (.96, 1.22, .20)  # One row above the seats.
+CHOICES = {'row': ([-90 + 17 * k for k in range(-3, 4)], (.96, 1.22, .20)), 'three': ([-130, -90, -50], (2.30, 1.42, .30)), 'two': ([-117, -63], (3.25, 1.42, .34))}  # Where the windows are, and how wide, how tall and how round.
+if 'CHOICE' not in globals(): CHOICE = 'row'
+(WINDOWS, WIN), WIN_Z = CHOICES[CHOICE], DECK + 1.60
+HALF_WIN = math.degrees(WIN[0] / 2 / IN)
+def bent(outline, a, z, r): return [at(a + math.degrees(x / IN), r, z + y) for x, y in outline]
+def bent_prism(name, outline, a, z, r0, r1, m):
+    """An outline wrapped round the wall, from one radius to another."""
+    n = len(outline); return facing(thing(name, bent(outline, a, z, r0) + bent(outline, a, z, r1), [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)], m, smooth=40))
+def fine(w, h, r):
+    """A rounded outline with points along its long sides, so it bends with the wall."""
+    p = round_rect(w, h, r, 8); out = []
+    for a, b in zip(p, p[1:] + p[:1]): k = max(1, int(math.dist(a, b) / .08)); out += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+    return out
+def window_frame(a):
+    """A dark ring round a window, with its bolts."""
+    s = fine(*WIN); grow = lambda e: [(x * (1 + 2 * e / WIN[0]), y * (1 + 2 * e / WIN[1])) for x, y in s]; rings = [bent(grow(e), a, WIN_Z, r) for e, r in ((-.004, IN + .06), (-.004, IN - .035), (.015, IN - .045), (.105, IN - .045), (.12, IN - .035), (.12, IN + .02))]; n = len(s)
+    o = thing('Window frame', [p for ring in rings for p in ring], [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(len(rings) - 1) for k in range(n)], frame_dark, smooth=40)
+    if o.data.polygons[2 * n].normal.dot(at(a, 1)) > 0: o.data.flip_normals()
+    for x, y in grow(.06)[::3]: lathe('Window bolt', [(.012, 0), (.012, .006), (.0005, .008)], metal, 8, place=on_wall(a + math.degrees(x / IN), WIN_Z + y, IN - .045) @ turned('X', 90))
 PORT = (-90, 1.60, .50); HATCH = (-24, 1.02, (1.10, 1.96, .30))
 FRAME = [(-54, -54), (-54, 54)]
 def hull(cut=None):
     """cut takes a part away, so pictures can look in."""
     prof = [(IN, -.02), (IN, 5.06), (4.30, 5.10), (4.30, 5.22)] + DOME + [(.0005, 7.55), (OUT, 7.45), (OUT, -.5), (.0005, -.5), (.0005, -.32), (IN, -.32)]
-    o = lathe('Hull', prof, warm_white, 192, closed=True); band = sector('Window band', IN - .035, IN + .10, -90 - 60, -90 + 60, WIN_Z - .86, WIN_Z + .80, frame_dark, .03)
-    tools = lambda: [prism('Window cut', round_rect(*WIN, 8), -.4, .8, frame_dark, place=on_wall(a, WIN_Z)) for a in WINDOWS]
-    carve(o, tools() + [prism('Port cut', circle(PORT[2], 48), -.3, .8, frame_dark, place=on_wall(*PORT[:2])), lathe('Way down cut', [(.56, -.6), (.56, .2)], frame_dark, 64, caps=True)]); band = carve(band, tools())
+    o = lathe('Hull', prof, warm_white, 192, closed=True)
+    tools = lambda: [bent_prism('Window cut', fine(*WIN), a, WIN_Z, 3.9, 5.6, frame_dark) for a in WINDOWS]
+    carve(o, tools() + [prism('Port cut', circle(PORT[2], 48), -.3, .8, frame_dark, place=on_wall(*PORT[:2])), lathe('Way down cut', [(.56, -.6), (.56, .2)], frame_dark, 64, caps=True)])
     f = lathe('Main floor', [(.56, 0), (IN, 0), (IN, -.32), (.56, -.32)], floor_dark, 128, closed=True); g = lathe('Floor ring', [(.56, .012), (1.62, .012), (1.62, -.01), (.56, -.01)], floor_mid, 128, closed=True)
     if cut:
-        for x in (o, f, g, band): carve(x, [block('Cut', (12, 12, 12), hull_edge, at=cut)])
-    for a in WINDOWS: x = prism('Window glass', round_rect(WIN[0] + .02, WIN[1] + .02, WIN[2], 8), .26, .265, glass_, place=on_wall(a, WIN_Z)); x.visible_shadow = False
+        for x in (o, f, g): carve(x, [block('Cut', (12, 12, 12), hull_edge, at=cut)])
+    for a in WINDOWS: x = sector('Window glass', 4.66, 4.665, a - HALF_WIN - .2, a + HALF_WIN + .2, WIN_Z - WIN[1] / 2 - .01, WIN_Z + WIN[1] / 2 + .01, glass_); x.visible_shadow = False
 glass_ = paint('window glass', '#ffffff', .02, edge=0); shader(glass_, 'BSDF_PRINCIPLED').inputs['Transmission Weight'].default_value = 1.; shader(glass_, 'BSDF_PRINCIPLED').inputs['IOR'].default_value = 1.03
 piece('hull'); hull()
 piece('hull cut side'); hull((6.9, 0, 3))
 piece('hull cut low'); hull((0, 0, 8.35))
 piece('hull cut high'); hull((0, 0, 11.15))
 
+piece('window frames')
+for a in WINDOWS: window_frame(a)
 piece('lights')
 bar('Cove light', arc(0, 360, 4.33, 5.155, 128)[:-1], .03, .05, glow, True); lathe('Cove lip', [(4.30, 5.06), (4.24, 5.06), (4.24, 5.10), (4.30, 5.10)], frame_dark, 160, closed=True)
 bar('Dome light', arc(0, 360, 1.62, 7.165, 96)[:-1], .035, .03, glow, True); lathe('Dome hatch', [(.86, 7.20), (.84, 7.10), (.70, 7.08), (.62, 7.16), (.30, 7.18), (.26, 7.12), (.0005, 7.12)], metal, 96)

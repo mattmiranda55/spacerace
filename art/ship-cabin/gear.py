@@ -21,7 +21,12 @@ bar('Wall ring', arc(-1, 181, IN - .045, 2.62, 90), .08, .09, case_)
 piece('insulation')
 for a in range(0, 180, 15): pad_on(a + 1, a + 14, 2.72, 4.60)
 for a in (180, 195, 330, 345): pad_on(a + 1, a + 14, DECK + .15, 4.60)
-for a in range(-150, -30, 15): pad_on(a + .5, a + 14.5, DECK + .10, WIN_Z - .90)
+for a in range(-150, -30, 15): pad_on(a + .5, a + 14.5, DECK + .10, WIN_Z - WIN[1] / 2 - .16)
+ends = [-150] + [x for a in WINDOWS for x in (a - HALF_WIN, a + HALF_WIN)] + [-30]
+for a0, a1 in zip(ends[::2], ends[1::2]):  # Beside the windows, and between them.
+    a0, a1 = a0 + (2 if a0 > -150 else .5), a1 - (2 if a1 < -30 else .5)
+    if a1 - a0 > 3: pad_on(a0, a1, WIN_Z - WIN[1] / 2 - .12, 4.98)
+    elif a1 > a0: bar('Window post', [at((a0 + a1) / 2, IN - .03, WIN_Z - WIN[1] / 2 - .12), at((a0 + a1) / 2, IN - .03, 5.0)], max(.05, math.radians(a1 - a0) * IN), .06, frame_dark)
 for a in (0, 165): pad_on(a + 1, a + 14, .12, 2.52)
 
 piece('ducts')
