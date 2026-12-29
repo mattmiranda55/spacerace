@@ -22,16 +22,16 @@ lift_down, lift_brake = lifter_booster('lifter booster', 0), lifter_booster('lif
 WINDOWS, BIG = ((-90, 22.9),), [(a, 25.6) for a in (-129.375, -90, -50.625)]  # A round one on the main floor, and three big ones at the seats on the deck above it. art/ship-cabin/room.py has the same.
 CREW_DOOR = (-24.375, 22.32, 1.10, 1.96, .30, 4.42)  # The crew's way in, on the main floor: its angle, its height, how wide, tall and round it is, and the radius its width is measured at. room.py has the same.
 JETS = [(a, 32.2) for a in (-146.25, -33.75, 33.75, 146.25)] + [(a, 4.9) for a in (-110.625, -69.375, 48.75, 131.25)]  # Where the steering jets sit. Angles fall on the skin's own lines.
-DOOR = (-127.5, -52.5, 6.0, 17.0)
-line = [(4.8, 0), (4.8, 28)] + smooth_line([(4.8, 28.8), (4.57, 32.5), (3.58, 36.6), (1.98, 39.1), (.1, 40)]); line = lined(line, *DOOR[2:], *[z + e for z in (32.2, 4.9) for e in (-.5, .5)], *window_gap(0, 25.6, 1.42)[2:], *door_gap(0, CREW_DOOR[1], CREW_DOOR[3])[2:]); f = wide_at(line); skin_ = wall_of(line); R = 4.8
+DOOR = (-127.5, -52.5, 6.0, 17.0); SLOTS = [(-166.875, -13.125, 5.82, 6.0), (-166.875, -13.125, 17.0, 17.18)]  # The door's two halves slide in a slot along its lower and upper edge. bay.py builds them.
+line = [(4.8, 0), (4.8, 28)] + smooth_line([(4.8, 28.8), (4.57, 32.5), (3.58, 36.6), (1.98, 39.1), (.1, 40)]); line = lined(line, *DOOR[2:], 5.82, 17.18, *[z + e for z in (32.2, 4.9) for e in (-.5, .5)], *window_gap(0, 25.6, 1.42)[2:], *door_gap(0, CREW_DOOR[1], CREW_DOOR[3])[2:]); f = wide_at(line); skin_ = wall_of(line); R = 4.8
 ship_wing, ship_nose_fin = steer_fin('ship wing', f, 11.4, 17.5, 5.4, .5, 1.9), steer_fin('ship nose fin', f, 7.4, 35.4, 32.6, 29.4, 1.0)  # The door is at -90, on the ship's back, and its belly is at 90.
-lift_ship = library('lifter ship'); ship_skin([(2.6, plain_steel), (18.6, cream), (20.8, poppy), (39.95, cream)], [DOOR] + [jet_gap(*j) for j in JETS] + [window_gap(a, z, 1.42) for a, z in BIG] + [door_gap(*CREW_DOOR[:2], CREW_DOOR[3])]); tail(4.8, 3.5, 4, 2.45, .95)
+lift_ship = library('lifter ship'); ship_skin([(2.6, plain_steel), (18.6, cream), (20.8, poppy), (39.95, cream)], [DOOR] + SLOTS + [jet_gap(*j) for j in JETS] + [window_gap(a, z, 1.42) for a, z in BIG] + [door_gap(*CREW_DOOR[:2], CREW_DOOR[3])]); tail(4.8, 3.5, 4, 2.45, .95)
 for z in (2.6, 18.6, 24.25, 30.6): joint(skin_, f, z, 120)
 for a in SIDES: copy(ship_wing, turned('Z', a)); copy(ship_nose_fin, turned('Z', a))
 for a, z in WINDOWS: portholes(skin_, z, [a], .62)
 for a, z in BIG: crew_window(f, a, z, 2.30, 1.42, .30, 4.42)
 crew_window(f, *CREW_DOOR, door=True)
-thrusters(f, skin_, JETS); channel(-30, 4.4, 17.8, skin_, .45, .2); channel(-150, 4.4, 17.8, skin_, .45, .2)
+thrusters(f, skin_, JETS); channel(-9.6, 4.4, 17.8, skin_, .36, .2); channel(-170.4, 4.4, 17.8, skin_, .36, .2)
 for a, z, w, h in ((20, 10, .9, 1.3), (160, 10, .9, 1.3), (-90, 34.6, .8, .8)): hatch(a, z, w, h, skin_)
 lathe('Nose cap', [(.62, 39.6), (.65, 39.85), (.38, 40.1), (.0005, 40.2)], plain_steel, 40)
 lift_door, place_lift_door = cargo_door('lifter door', line, *DOOR, 118); emblem(-90, 11.5, 3.1, letter, cream, lifted(skin_))
