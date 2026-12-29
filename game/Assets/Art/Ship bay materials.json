@@ -1,0 +1,259 @@
+[
+ {
+  "name": "Bay bag lit",
+  "a": "#d9d3c4",
+  "b": "#d9d3c4",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay dark lit",
+  "a": "#24262a",
+  "b": "#24262a",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay dark steel lit",
+  "a": "#55585c",
+  "b": "#55585c",
+  "rough": 0.45,
+  "metal": 0.7,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay floor lit",
+  "a": "#4d5155",
+  "b": "#4d5155",
+  "rough": 0.7,
+  "metal": 0.2,
+  "glow": 0,
+  "scale": 60,
+  "bump": 0.01,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay hold lit",
+  "a": "#d9481f",
+  "b": "#d9481f",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay light lit",
+  "a": "#fff1dc",
+  "b": "#fff1dc",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.4,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Bay lining",
+  "a": "#dedbd2",
+  "b": "#dedbd2",
+  "rough": 0.55,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Bay lining lit",
+  "a": "#dedbd2",
+  "b": "#dedbd2",
+  "rough": 0.55,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay quilt lit",
+  "a": "#cfc8b8",
+  "b": "#cfc8b8",
+  "rough": 0.85,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 80,
+  "bump": 0.012,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay rib lit",
+  "a": "#b4b7b6",
+  "b": "#b4b7b6",
+  "rough": 0.42,
+  "metal": 0.35,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay steel lit",
+  "a": "#b7babd",
+  "b": "#b7babd",
+  "rough": 0.34,
+  "metal": 0.86,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay strap lit",
+  "a": "#26282b",
+  "b": "#26282b",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship bay lamps"
+ },
+ {
+  "name": "Bay way light lit",
+  "a": "#fff1dc",
+  "b": "#fff1dc",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 1.8,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ }
+]

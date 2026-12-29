@@ -73,6 +73,49 @@ namespace SpaceRace.Building
             }
         }
 
+        private CargoBay? _cargo;
+        private PartModel? _betweenBayAndCabin;
+        private bool _within;
+
+        /// <summary>The cargo bay's model. Null without one.</summary>
+        public CargoBayModel? Bay => _cargo == null ? null : _shared.Parts[_cargo.Part].Bay;
+
+        /// <summary>Someone floats around in the cabin and the cargo bay, so there's nothing in the way between them.</summary>
+        public bool Within
+        {
+            get => _within;
+            set
+            {
+                if (_within == value) return;
+                _within = value;
+                _betweenBayAndCabin?.OnlyShadow(value);
+            }
+        }
+
+        /// <summary>Puts in the cargo bay's inside, and shows what goes on there from now on.</summary>
+        public void Carry(BuiltRocket rocket, CargoBay? cargo, Paints paints)
+        {
+            _cargo = cargo;
+            if (cargo == null || Bay!.Inner != null) return;
+            _betweenBayAndCabin = Between(rocket, cargo.Part);
+            Bay.Fill(paints, _betweenBayAndCabin != null);
+            if (Bay.WayUp) Cabin!.Value.cabin.CutLid();
+        }
+
+        /// <summary>The part between the bay and the cabin, if there's just one that the way up is made for.</summary>
+        private PartModel? Between(BuiltRocket rocket, int bay)
+        {
+            if (!(Cabin is var (_, cabin))) return null;
+            CraftPart low = rocket.Parts[bay], high = rocket.Parts[cabin];
+            double gap = low.Spec.Length + WayUpThrough;
+            if ((low.Pose.Turn.InverseRotate(high.Pose.At - low.Pose.At) - Vec3d.UnitY * gap).Length > 0.02 || Vec3d.Dot(low.Pose.Turn.Rotate(Vec3d.UnitX), high.Pose.Turn.Rotate(Vec3d.UnitX)) < 0.999) return null;
+            int between = Enumerable.Range(0, rocket.Parts.Count).ToList().FindIndex(i => (rocket.Parts[i].Pose.At - low.Pose.Point(Vec3d.UnitY * low.Spec.Length)).Length < 0.02);
+            return between < 0 ? null : _shared.Parts[between];
+        }
+
+        /// <summary>How long the way up from the bay's roof to the crew section is, in meters.</summary>
+        private const double WayUpThrough = 2.2;
+
         public override double Widest(Flight.Flight flight)
         {
             var built = (BuiltFlight)flight;
@@ -114,6 +157,7 @@ namespace SpaceRace.Building
                     part.Fold(built.Built.Parts[i].Pose, _folds[i]);
                 }
                 // The check is only for engines with nothing under them.
+                if (_cargo != null && i == _cargo.Part) part.Bay!.Show(_cargo, now.Time, _within);
                 part.Engines?.Swing(built.Built.Parts[i].Pose.Turn.InverseRotate(built.SwingOf(i)), built.IsFree(i) ? ToGo : null, seconds);
                 _shared.Flames[i]?.Show(_shared.Engines[i], part.Engines, burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds, built.BurnsInRing(i));
             }
@@ -128,6 +172,7 @@ namespace SpaceRace.Building
         public BuiltView(BuiltClock clock, FlyingModel[] models, Scenery scenery) : base(scenery, models)
         {
             _clock = clock;
+            ((BuiltModel)models[0]).Carry(clock.Launch.Rocket.Built, clock.Launch.Cargo, scenery.Paints);
             Crewed = scenery.HeavyPad.Crew.Reaches(clock.Launch.Rocket.Built);
         }
 
@@ -158,5 +203,10 @@ namespace SpaceRace.Building
 
         public override Placement NowOf(int rocket) => _clock.Of(rocket);
         protected override void Advance(double seconds) => _clock.Advance(seconds);
+
+        protected override void DrawOthers()
+        {
+            if (_clock.Launch.Cargo is CargoBay cargo) ((BuiltModel)Rockets[0]).Bay!.ShowLoad(cargo, Now.Time, Chase.Position, Placed);
+        }
     }
 }

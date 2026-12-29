@@ -22,6 +22,71 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Bay bag lit
+    second: {fileID: 2100000, guid: 47fc0f3676df04f099a712d12e01e55d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay dark lit
+    second: {fileID: 2100000, guid: 1e3122cff999c43b29163a322538d363, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay dark steel lit
+    second: {fileID: 2100000, guid: 8b874e62e7a4c467aba308008a235b81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay floor lit
+    second: {fileID: 2100000, guid: 0019631f5d20944d0bb2047dfc4d5d37, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay hold lit
+    second: {fileID: 2100000, guid: d19ef47631b0a4c4993d203d825e9ec6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay light lit
+    second: {fileID: 2100000, guid: a9aeb556373d8460592cf284e0e45e1b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay lining
+    second: {fileID: 2100000, guid: d61db7f26ba8545fa98deb3b847a4645, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay lining lit
+    second: {fileID: 2100000, guid: ca1651c8b140b47e59a7d03ed5428156, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay quilt lit
+    second: {fileID: 2100000, guid: ccb7696fc3281452688d541d771dad79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay rib lit
+    second: {fileID: 2100000, guid: 3add4a5bb49f2418c8385bf4587646b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay steel lit
+    second: {fileID: 2100000, guid: ec0654fe5691b414dae71c61dc7c0f19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay strap lit
+    second: {fileID: 2100000, guid: 83f6303fd68f9493b9f65aa21a1023b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay way light lit
+    second: {fileID: 2100000, guid: 32ec7b90b49f1471f87428b0f3c1c927, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Bell
     second: {fileID: 2100000, guid: c9cd72d82de2e465bbb4d13ae1c0be58, type: 2}
   - first:
@@ -654,6 +719,56 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Sand
     second: {fileID: 2100000, guid: ce1183d82799c48ecae7fac9ab1fdf1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite aluminum
+    second: {fileID: 2100000, guid: 8dbcbb9d442d44a8c9f009ac6f25148c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite back
+    second: {fileID: 2100000, guid: 73252bd4a73694cbf96b95e268f81d2a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite black
+    second: {fileID: 2100000, guid: 62492e85a814a475f967d616f72aca60, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite cells
+    second: {fileID: 2100000, guid: 0630bca78e98a4d3a9821548a7514ed9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite gold
+    second: {fileID: 2100000, guid: 79e8c31db46a14e4da2d05783b862969, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite gray
+    second: {fileID: 2100000, guid: d3e725388e2284547a52f1501cfce9da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite hull
+    second: {fileID: 2100000, guid: 5c6e84303b1a74743a626b771034d6f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite red
+    second: {fileID: 2100000, guid: 39e48fc1d99d94cc3ac747b50c4f04fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite silver
+    second: {fileID: 2100000, guid: 6bc3125e5143743d5bd803b5c94816aa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite white
+    second: {fileID: 2100000, guid: 053eb8528fd2e45d886d7544a8704035, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

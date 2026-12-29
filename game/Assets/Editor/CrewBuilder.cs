@@ -9,10 +9,10 @@ using Object = UnityEngine.Object;
 
 namespace SpaceRace.Editor
 {
-    /// <summary>Turns what art/crew-tower, art/crew-cabin, art/ship-cabin and art/tower saved into towers and cabins the game can show.</summary>
+    /// <summary>Turns what art/crew-tower, art/crew-cabin, art/ship-cabin, art/ship-bay and art/tower saved into towers and cabins the game can show.</summary>
     public static class CrewBuilder
     {
-        internal static readonly string[] Models = { "Crew tower", "Crew capsule", "Ship cabin", "Ship walkway" };
+        internal static readonly string[] Models = { "Crew tower", "Crew capsule", "Ship cabin", "Ship walkway", "Ship bay", "Satellites" };
         private static readonly string[] Screens = { "attitude", "orbit", "cabin", "tablet", "timeline", "deck", "standby" };
         private const float LampPower = 1.25f, ScreenPower = 1.1f;
         /// <summary>How much of the picture's height the outside fills when the lighter model takes over, and where it's gone. The rooms inside go first.</summary>
@@ -44,6 +44,8 @@ namespace SpaceRace.Editor
             // Its lift and landing aren't rooms, because they show from the ground on their way up a tower with open sides.
             paints.ShipWalkway = Ready(ArtBuilder.ImportModel("Ship walkway.fbx", all, readable: true), "Ship walkway", new[] { "Arm inside" }, 45, all["Crew dark glass"]);
             paints.ShipCabin = Ready(ArtBuilder.ImportModel("Ship cabin.fbx", all, readable: true), "Ship cabin", Array.Empty<string>(), 0, null, at: 0.5f, turn: 180, hidden: new[] { "Cabin", "Screens", "Hatch", "Solid" });
+            paints.ShipBay = Ready(ArtBuilder.ImportModel("Ship bay.fbx", all, readable: true), "Ship bay", Array.Empty<string>(), 0, null, turn: 180, hidden: new[] { "Solid", "Tray solid", "Cork solid", "Way solid" });
+            paints.Satellites = ArtBuilder.ImportModel("Satellites.fbx", all);
         }
 
         internal static void Light(Material material, string lamps)
@@ -73,7 +75,7 @@ namespace SpaceRace.Editor
             MeshRenderer[] inside = all.Where(one => rooms.Any(room => one.name.StartsWith(room))).ToArray();
             LODGroup levels = thing.TryGetComponent(out LODGroup had) ? had : thing.AddComponent<LODGroup>();
             Renderer[] far = all.Where(one => one.name.EndsWith("_LOD1")).ToArray<Renderer>(), near = all.Except(inside).Except(far).ToArray<Renderer>();
-            levels.SetLODs(new[] { new LOD(OutsideFar * bias, near), new LOD(OutsideGone * bias, far) });
+            levels.SetLODs(far.Length == 0 ? new[] { new LOD(OutsideGone * bias, near) } : new[] { new LOD(OutsideFar * bias, near), new LOD(OutsideGone * bias, far) });
             levels.RecalculateBounds();
             if (inside.Length > 0)
             {

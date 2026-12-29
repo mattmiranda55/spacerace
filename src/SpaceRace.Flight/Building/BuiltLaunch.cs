@@ -31,11 +31,15 @@ namespace SpaceRace.Flight
         /// <summary>Catches the first piece that has pins and no legs, and then the ship if it's the same.</summary>
         public readonly CatchTower Tower;
 
+        /// <summary>Null for a rocket without one.</summary>
+        public readonly CargoBay? Cargo;
+
         /// <param name="landing">Where the first booster comes back to.</param>
         public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite landing, bool assist = true, bool landingAssist = true)
         {
             Pad = LaunchPad.For(rocket);
             Rocket = new BuiltFlight(rocket, body, Pad.Site);
+            Cargo = CargoBay.Of(Rocket);
             _landing = landing;
             Tower = new CatchTower(body);
             RocketAssist = assist;
@@ -125,6 +129,7 @@ namespace SpaceRace.Flight
         public void Step()
         {
             StepOne(0);
+            Cargo?.Step(Home == null);
             // Pieces it let go of just now are still where they were before this step, so they need it too.
             Planned();
             for (int craft = 1; craft <= Pieces.Count; craft++)

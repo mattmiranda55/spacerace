@@ -165,6 +165,14 @@ namespace SpaceRace.Flight
                 _dry = _dry.Plus(MassProperties.Cylinder(spec.Mass, spec.MeanWidth / 2, spec.Length, part.Middle, part.Up));
                 if (state.Shells[i])
                     _dry = _dry.Plus(MassProperties.Tube(spec.Shell!.Mass, (spec.Shell.Jaws?.Diameter ?? spec.Diameter) / 2, spec.Shell.Length, part.Pose.Point(new Vec3d(0, spec.Length + spec.Shell.Length / 2, 0)), part.Up));
+                // What the bay weighs counts everything that was in it.
+                for (int item = 0; i == rocket.CargoPart && item < state.Unloaded.Length; item++)
+                {
+                    if (!state.Unloaded[item]) continue;
+                    CargoHold.Item gone = CargoHold.Load[item];
+                    SatelliteSpec its = SatelliteSpec.Of(gone.Kind);
+                    _dry = _dry.Plus(MassProperties.Cylinder(-its.Mass, its.Radius, its.Tall, part.Pose.Point(gone.Place + Vec3d.UnitY * its.Center), part.Up));
+                }
                 if (spec.Propellant > 0) tanks.Add((rocket.TankOf(i), new Tank(part)));
                 if (spec.Engine != null)
                 {

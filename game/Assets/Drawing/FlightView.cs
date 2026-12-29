@@ -57,6 +57,8 @@ namespace SpaceRace.Drawing
         public abstract Flight.Flight? FlightOf(int rocket);
         public abstract Placement NowOf(int rocket);
         protected abstract void Advance(double seconds);
+        /// <summary>Draws what flies and isn't a rocket.</summary>
+        protected virtual void DrawOthers() { }
         /// <summary>Its launch pad has hold of the first rocket.</summary>
         protected abstract bool HeldByPad { get; }
 
@@ -87,6 +89,7 @@ namespace SpaceRace.Drawing
 
             bool glows = Effects?.Burning ?? false;
             for (int i = 0; i < Rockets.Count; i++) glows |= DrawRocket(i, seconds);
+            DrawOthers();
             // The glow stops at whatever is in front of it, so it has to know how far away everything is.
             Lens.GetUniversalAdditionalCameraData().requiresDepthTexture = glows;
             Effects?.Draw(Chase.Position, Now.Time);

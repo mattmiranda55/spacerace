@@ -19,6 +19,8 @@ namespace SpaceRace.Flight
         internal readonly IReadOnlyList<int> Rings;
         /// <summary>The section that flies on when the rest let go.</summary>
         internal readonly int Last;
+        /// <summary>The first cargo bay, by its number in <see cref="Parts"/>. Null without one.</summary>
+        public readonly int? CargoPart;
         /// <summary>The top of the rocket, in meters above the ground.</summary>
         public readonly double Height;
         private readonly double[] _tanks;
@@ -43,6 +45,7 @@ namespace SpaceRace.Flight
             Stages = staging.Stages.Select(stage => (IReadOnlyList<int>)stage.SelectMany(item => item.Parts).Select(part => numbers[part.Id]).ToList()).ToList();
             Last = Sections.Last(Parts);
             Rings = Enumerable.Range(0, Parts.Count).Where(i => Parts[i].Spec.HotStaging).ToList();
+            CargoPart = Enumerable.Range(0, Parts.Count).Where(i => Parts[i].Spec.Id == CargoHold.Part).Select(i => (int?)i).FirstOrDefault();
             _solids = Enumerable.Range(0, Parts.Count).Where(i => Parts[i].Spec.Engine?.Solid == true).ToList();
             _tanks = new double[Sections.Count + _solids.Count];
             for (int i = 0; i < Parts.Count; i++) _tanks[TankOf(i)] += Parts[i].Spec.Propellant;
@@ -58,7 +61,7 @@ namespace SpaceRace.Flight
         internal FlightState OnPad(GroundSite site, double time) => new FlightState
         {
             Time = time, Spot = site, Heading = LaunchPad.HeadingAt(site), Propellant = (double[])_tanks.Clone(), Attached = Enumerable.Repeat(true, Sections.Count).ToArray(),
-            Shells = Parts.Select(part => part.Spec.Shell != null).ToArray(), Asked = new bool[Parts.Count], Folds = new double[Parts.Count],
+            Shells = Parts.Select(part => part.Spec.Shell != null).ToArray(), Asked = new bool[Parts.Count], Folds = new double[Parts.Count], Unloaded = new bool[CargoPart == null ? 0 : CargoHold.Load.Count],
         };
     }
 }

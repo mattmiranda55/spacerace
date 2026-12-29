@@ -4,6 +4,7 @@ using System.Linq;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Pose = SpaceRace.Flight.Pose;
 
 namespace SpaceRace.Building
@@ -22,6 +23,8 @@ namespace SpaceRace.Building
         public readonly Engines? Engines;
         /// <summary>The cabin, only in a crew section.</summary>
         public readonly CrewDeckModel? Deck;
+        /// <summary>The cargo bay's door and what's behind it, only in a cargo bay.</summary>
+        public readonly CargoBayModel? Bay;
         private readonly Transform? _capped, _open;
         private readonly FoldingLeg? _leg;
         private readonly GridFin? _fin;
@@ -46,7 +49,8 @@ namespace SpaceRace.Building
             main.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             Engines = Engines.Hang(spec, copy, main);
             if (spec.Id == CrewDeckModel.Part) Deck = new CrewDeckModel(main, copy, paints);
-            if (spec.Kind == PartKind.Tank)
+            if (spec.Id == CargoBayModel.Part) Bay = new CargoBayModel(main, copy);
+            else if (spec.Kind == PartKind.Tank)
             {
                 _open = main;
                 _capped = copy(spec.Id + " top", Root);
@@ -84,6 +88,12 @@ namespace SpaceRace.Building
         }
 
         public void Place(Pose pose) => Root.SetLocalPositionAndRotation(ToUnity.Vector(pose.At), ToUnity.Rotation(pose.Turn));
+
+        /// <summary>Leaves only its shadow, for someone who looks through it from inside the ship.</summary>
+        public void OnlyShadow(bool only)
+        {
+            foreach (Renderer renderer in _renderers) renderer.shadowCastingMode = only ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        }
 
         /// <summary>A tank shows its rounded top unless another tank stands on it.</summary>
         public void Cap(bool capped)

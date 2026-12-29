@@ -174,16 +174,13 @@ LODGroup:
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.6
+  - screenRelativeHeight: 0.004
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 776583535267171439}
     - renderer: {fileID: 3669451592620372627}
     - renderer: {fileID: 7019175796375489964}
     - renderer: {fileID: 4733276014145799584}
-  - screenRelativeHeight: 0.004
-    fadeTransitionWidth: 0
-    renderers: []
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
 --- !u!4 &6878026669811646298 stripped

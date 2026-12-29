@@ -54,6 +54,7 @@ namespace SpaceRace.Flying
         protected abstract void Press(Keyboard keys);
         /// <summary>Draws signs that follow things in the picture. Runs every frame.</summary>
         protected virtual void DrawMarks() { }
+        private bool _marked = true;
         /// <summary>What it's called on the overlay.</summary>
         protected abstract string Title { get; }
         /// <summary>Puts the latest on the overlay. It stays up until the next time, a few frames later.</summary>
@@ -146,7 +147,7 @@ namespace SpaceRace.Flying
         public void WriteTextNow() => _drawOverlayAt = 0;
 
         /// <summary>For measuring runs.</summary>
-        public void ShowOverlay(bool on) => Overlay.Visible = on;
+        public void ShowOverlay(bool on) => Overlay.Visible = _marked = on;
 
         private void DrawOverlay()
         {
@@ -214,11 +215,14 @@ namespace SpaceRace.Flying
             if (keys.Pressed(Act.TryAgain)) StartOver();
             Press(keys);
             if (Countdown.Advance(Time.deltaTime)) Launch();
-            Pilot.Right = keys.Between(Act.Left, Act.Right);
-            Pilot.Forward = keys.Between(Act.Back, Act.Forward);
-            Pilot.Climb = Climb(keys);
+            Pilot.Right = AtTheStick ? keys.Between(Act.Left, Act.Right) : 0;
+            Pilot.Forward = AtTheStick ? keys.Between(Act.Back, Act.Forward) : 0;
+            Pilot.Climb = AtTheStick ? Climb(keys) : 0;
             Pilot.Yaw = View.Chase.Yaw;
         }
+
+        /// <summary>Whether the keys that steer do that, or move someone who's out of their seat.</summary>
+        protected virtual bool AtTheStick => true;
 
         /// <summary>The countdown got to zero.</summary>
         protected virtual void Launch() { }
@@ -227,7 +231,7 @@ namespace SpaceRace.Flying
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || LoadingScreen.Covering || _pause != null) return;
-            if (_view != null) DrawMarks();
+            if (_view != null && _marked) DrawMarks();
         }
     }
 }

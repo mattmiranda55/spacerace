@@ -9,22 +9,29 @@ namespace SpaceRace.Flying
     public sealed class BoosterPlayer
     {
         private readonly GroundSite _pad;
-        private bool _burning;
+        private readonly bool _tower;
+        private bool _burning, _down;
+        private int _taps;
 
-        public BoosterPlayer(GroundSite? pad = null) { _pad = pad ?? GroundSite.LandingPad; }
+        public BoosterPlayer(GroundSite? pad = null) { _pad = pad ?? GroundSite.LandingPad; _tower = _pad.Equals(LaunchPad.Raised.Site); }
 
         public Key[] Keys(Flight.Flight f, BoosterHandPilot pilot, double yaw)
         {
             Vec3d position = f.State.Position, up = CelestialBody.Up(position), want = pilot.Miss(f);
-            double close = 40;
+            // Over a tower it taps the keys as it gets close. Held down, they swing a booster past it.
+            double close = _tower ? 3 + 30 * (_taps++ * 3 % 8 + 0.5) / 8 : 40;
             if (!pilot.ComingDown) _burning = want.Length > 2_000;
             else
             {
+                // It lets go of the burn home, or that would go on until the tanks are dry.
+                if (!_down) _burning = false;
+                _down = true;
                 if (!f.State.EngineOn) _burning = f.Altitude < 10_000 && f.HeightLeft < pilot.BurnHeight(f) * 1.1;
                 if (_burning)
                 {
                     want = ToPad(f, _pad) - f.SurfaceVelocity.Without(up) * 2;
-                    close = 4;
+                    // The landing assist lines it up with a tower by itself, but only while nobody steers.
+                    close = _tower ? 30 : 4;
                 }
             }
             var keys = new List<Key> { _burning ? Key.Space : Key.T };

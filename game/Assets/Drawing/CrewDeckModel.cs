@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SpaceRace.Flight;
 using UnityEngine;
 
@@ -28,6 +29,11 @@ namespace SpaceRace.Drawing
         private readonly GameObject[] _inside;
         private readonly Renderer _panes;
         private readonly Material _dark, _clear;
+        /// <summary>Covers the way down to the cargo bay for anyone who sees the ship from below.</summary>
+        private readonly GameObject _plug;
+        /// <summary>The lid in the floor. It's inside this circle and between these heights in the cabin's model, and it's hinged at one side.</summary>
+        private Transform? _lid;
+        private const float LidRadius = 0.557f, LidLow = -0.06f, LidHigh = 0.075f, LidHinge = 0.56f, LidOpens = 95;
 
         /// <param name="part">The crew section's own part of a rocket's model.</param>
         /// <param name="copy">Makes a copy of something else that's modeled for it.</param>
@@ -39,6 +45,7 @@ namespace SpaceRace.Drawing
             Solid = Child("Solid");
             _panes = Attached(" panes").GetComponentInChildren<Renderer>();
             _door = Attached(" door");
+            _plug = Attached(" plug").gameObject;
             (_dark, _clear) = (_panes.sharedMaterial, paints.CapsuleWindowClear);
             Inside(false);
             Open(0);
@@ -66,7 +73,49 @@ namespace SpaceRace.Drawing
         {
             foreach (GameObject thing in _inside) thing.SetActive(shows);
             _panes.sharedMaterial = shows ? _clear : _dark;
+            _plug.SetActive(!shows);
         }
+
+        /// <summary>Cuts the lid out of the cabin's model, so it can open.</summary>
+        public void CutLid()
+        {
+            if (_lid != null) return;
+            Transform cabin = _inside[0].transform;
+            MeshFilter filter = cabin.GetComponent<MeshFilter>();
+            var renderer = cabin.GetComponent<MeshRenderer>();
+            Mesh floor = UnityEngine.Object.Instantiate(filter.sharedMesh), lid = UnityEngine.Object.Instantiate(filter.sharedMesh);
+            Vector3[] points = floor.vertices;
+            var isLid = new bool[points.Length];
+            for (int i = 0; i < points.Length; i++) isLid[i] = points[i].y > LidLow && points[i].y < LidHigh && new Vector2(points[i].x, points[i].z).magnitude < LidRadius;
+            var stays = new List<int>();
+            var opens = new List<int>();
+            for (int part = 0; part < floor.subMeshCount; part++)
+            {
+                stays.Clear();
+                opens.Clear();
+                int[] corners = floor.GetTriangles(part);
+                for (int i = 0; i < corners.Length; i += 3)
+                {
+                    List<int> to = isLid[corners[i]] && isLid[corners[i + 1]] && isLid[corners[i + 2]] ? opens : stays;
+                    for (int k = 0; k < 3; k++) to.Add(corners[i + k]);
+                }
+                floor.SetTriangles(stays, part, false);
+                lid.SetTriangles(opens, part, false);
+            }
+            lid.bounds = new Bounds(Vector3.zero, new Vector3(2 * LidRadius, LidHigh - LidLow, 2 * LidRadius));
+            filter.sharedMesh = floor;
+            _lid = new GameObject("Lid").transform;
+            _lid.SetParent(cabin, false);
+            var own = new GameObject("Lid");
+            own.transform.SetParent(_lid, false);
+            own.transform.localPosition = Vector3.left * LidHinge;
+            own.AddComponent<MeshFilter>().sharedMesh = lid;
+            own.AddComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
+            OpenLid(0);
+        }
+
+        /// <param name="open">From 0 for shut to 1.</param>
+        public void OpenLid(float open) => _lid!.SetLocalPositionAndRotation(Vector3.right * LidHinge, Quaternion.Euler(0, 0, -LidOpens * Mathf.SmoothStep(0, 1, open)));
 
         /// <param name="open">From 0 for shut to 1, both doors.</param>
         public void Open(float open)

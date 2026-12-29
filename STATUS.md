@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.37`, where you can go up to the large ship, walk through it, sit down and fly it (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: the ship's cargo door, adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.38`, where the large ship's cargo door opens in orbit, its satellites leave and you can float down into the bay (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -173,10 +173,27 @@ The heavy lifter's ship has a real inside, and Explore has a way up to it from t
 - **The flight** is the heavy lifter's own, seen from the seat, with the same keys as from the VAB. V switches between inside and outside. Any rocket from the VAB with a heavy crew deck has the seat too, and starts outside.
 - **The walkway swings away during the countdown,** 120 degrees round, which takes 23 s. Space or X starts the countdown, and nothing else lights the engines on the pad. The walkway only comes to a rocket whose crew deck is right at its end and turned the right way. For any other it's already out of the way.
 - **The ship stands with its heat shield toward the tower** on the raised pad (`LaunchPad.HeadingAt`), so its door is on the walkway's side.
-- **Missing:** only the player's seat can be used. The screens show painted pictures and the sticks do nothing. Climbing the ladder is a glide without hands or feet. The hatch in the floor down to the cargo bay has a lid on it.
+- **Missing:** only the player's seat can be used. The screens show painted pictures and the sticks do nothing. Climbing the ladder is a glide without hands or feet.
 - `art/ship-cabin/export.py` and `art/tower/export_walkway.py` make both for the game, on the Mac mini, and the ship's outside with its windows and door is in `art/outer-banks/heavy_parts.py`. `Solid` in the cabin's file is what people bump into, and is never drawn. `fit.py` and `walkway_fit.py` list what crosses.
 - `CrewTower` holds the numbers of both ways up, `CrewWay` makes one solid on the site, and `CrewDeckModel` has the cabin, its doors and its windows.
 - `-crewship -measure` goes all the way up, sits down and lifts off. On 2026-12-29 it passed on the MacBook Air at a steady 60 fps at the tower, in the cabin and in the seat, with the graphics chip busy for about 13.5 ms a frame.
+
+## The large ship's cargo bay
+
+Look approved by Matt on 2026-12-29, in the game since `0.6.0-alpha.38`.
+
+- **The door** is two halves that pop out and slide apart round the ship, on arms that run in slots recessed in the hull. C opens and shuts it, and that takes 14 s. It only opens in orbit with the engines off, and shuts by itself 90 s before the ship falls into the air or when it heads home.
+- **Three trays** slide out one at a time with X, and X again lets go of what's on the one that's out. The top and bottom ones carry a stack of ten flat satellites each, which leave one after another, and the middle one carries two survey satellites that go one at a time. They unfold their panels 25 to 45 s later and fly on by themselves. What has left no longer weighs the ship down.
+- **Floating:** E in orbit gets you out of the seat. WASD, Space and Ctrl move you through the cabin, down the ladder's shaft and into the bay, and E at the seat sits you down again. Lighting the engines puts you back in the seat.
+- **Missing:** you don't see your own body or hands, and an invisible wall keeps you from leaving through the open door until there are spacewalks. The load is always the same one.
+- `CargoBay` has the door, trays and satellites as times, so nothing is stored per frame. `Floater` moves a person without weight. `art/ship-bay/export.py` makes the bay and satellites for the game on the Mac mini, and `art/outer-banks/heavy_parts.py` has the outside of the door.
+- `-cargo -measure` opens the door, lets go of eleven satellites, floats down into the bay and back, sits down and shuts the door. On 2026-12-29 it passed on the MacBook Air at a steady 60 fps, with the graphics chip busy for 12 ms a frame in the bay and 7 ms outside.
+
+## Flickering
+
+- Matt saw things flicker where parts of the rocket meet, on 2026-12-29. The shading in corners (ambient occlusion) used a noise that Unity changes every frame, which only works with a blur over time that we don't have. It now uses a pattern that stands still. With a still camera the rocket and its tower hardly change from one frame to the next now. What does is mostly the grass and the sea (`-flicker -measure`).
+- Three places also had two surfaces in the same spot: the steering jets' covers on the large ship's nose, the ring between the small rocket's stages, and the end of the large ship's walkway.
+- **Still there:** very thin things far away, like the towers' struts and the trees, shimmer a little while the camera moves.
 
 ## Heavy lifter
 
@@ -187,6 +204,7 @@ The large rocket is in the game as a stock design, `OR-3`: 101.6 m tall, 581 t, 
 - On autopilot, staged with a quarter of the booster's propellant left, it reaches a 100 km orbit.
 - **The tower catches the booster.** It burns back, falls engines first on its brake panels, folds them, and comes down between the open arms at 2 m/s. They close, it settles on its two pins and swings a little, and the carriage lowers it onto its clamps. That works on autopilot, and by hand with the landing assist after a swap (Tab).
 - The booster needs about a quarter of its propellant left when the stages part. In the tests the autopilot was caught with 25 to 45% left and simulated key presses with 27 to 45%. With 23% or less it ran dry on the way.
+- **By hand the catch is easy to miss.** The arms only close on a booster that's within 2.5 m sideways and 4 m toward the tower in the last seconds. Simulated players who held the steering keys down all the way missed in about a third of 27 slightly different flights, and ones who tapped them and let go for the last 30 m were caught in all 27.
 - The arms take up to 4 m/s down, 1.5 m/s sideways, 5 degrees of lean and 10 of turn, within 2.5 m to the east or west and 4 m to the north or south. A booster outside that falls past them and crashes.
 - Closer than 40 m to the middle, the assist lines the booster up by itself while the steering keys are let go. Matt hasn't tried it yet. With the assist off, nobody has flown a catch.
 - **It has its own raised pad and red tower,** 260 m south of the first pad on a new road. Water sprays in under the engines for the last 3 seconds of the countdown, and the fire comes out of both ends of the tunnel. Eight clamps let go and the fuel arm swings away as the engines light.
@@ -195,7 +213,7 @@ The large rocket is in the game as a stock design, `OR-3`: 101.6 m tall, 581 t, 
 - Falling back onto the pad ends on its deck or its slopes. The camera can go inside the pad.
 - The altitude starts at zero on the pad, 12.6 m above the ground, so it jumps by that much when the rocket leaves the space over the pad.
 - A 9.6 m rocket without the big engine cluster, or with something beside it that reaches down to the deck, still launches from the first pad and stands on its engines.
-- The cargo bay is empty and its door doesn't open. The rudders on the wings and fins don't move.
+- The rudders on the wings and fins don't move.
 - **The ship flies home** since `0.6.0-alpha.29`, once the booster is off. P (`HomePilot`) finds the pass and the burn, keeps 11 t for a landing, turns the belly to the wind and steers for where it's going to land. P again hands it over. F turns the belly to the wind by hand, and WASD leans it. With the keys let go, the assist heads for the pad.
 - It steers with its wings alone while it falls: they fold back up to 70 degrees, 40 degrees a second. 14 t of propellant stay in the nose and 2 t in the tail, or it would balance too far back for the wings to hold it.
 - In the test flight it pulled 1.8 g at most, glowed 0.66 out of 1 and hit the ground 221 m from the spot, at 60 fps with no slow frames. That run put the ship in orbit after staging instead of flying the climb. The climb was only flown in the simulation.

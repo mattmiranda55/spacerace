@@ -570,3 +570,15 @@ Matt picked the three windows and the fighter jet style seats, with rounder cush
 ![The walkway to the ship's door, 91 m up](devlog/0.6.0-alpha.37-landing.jpg)
 ![The upper deck](devlog/0.6.0-alpha.37-upper.jpg)
 ![The walkway swinging away during the countdown](devlog/0.6.0-alpha.37-swinging.jpg)
+
+## 0.6.0-alpha.38: the cargo door (2026-12-29)
+
+The large ship's cargo door works in orbit. Its two halves pop out and slide apart round the hull, on arms that run in slots in the ship's skin. Three trays slide out from behind it, two with a stack of ten flat satellites and one with two bigger ones, and they leave and unfold on their own. You can also get out of the seat and float down through the ship into the bay.
+
+Matt chose the sliding halves and had the idea of the recessed rails: "that's pretty much exactly what I was thinking."
+
+Matt also saw things flicker where parts of the rocket meet. The shading in corners was made with noise that changed every frame. It stands still now.
+
+![The door open](devlog/0.6.0-alpha.38-door.jpg)
+![Ten satellites leaving](devlog/0.6.0-alpha.38-leaving.jpg)
+![Floating in the bay](devlog/0.6.0-alpha.38-bay.jpg)

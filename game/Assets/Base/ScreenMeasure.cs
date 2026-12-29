@@ -32,6 +32,8 @@ namespace SpaceRace.Base
                 : args.Contains("-wide") ? thing.AddComponent<WideRocketMeasure>()
                 : args.Contains("-reentry") ? thing.AddComponent<ReentryMeasure>()
                 : args.Contains("-shiplanding") ? thing.AddComponent<LandingMeasure>()
+                : args.Contains("-cargo") ? thing.AddComponent<CargoMeasure>()
+                : args.Contains("-flicker") ? thing.AddComponent<FlickerMeasure>()
                 : args.Contains("-crash") ? thing.AddComponent<CrashMeasure>()
                 : args.Contains("-swing") ? thing.AddComponent<SwingMeasure>()
                 : args.Contains("-exhaust") ? thing.AddComponent<ExhaustMeasure>()

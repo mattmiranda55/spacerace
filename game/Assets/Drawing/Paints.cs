@@ -26,6 +26,8 @@ namespace SpaceRace.Drawing
         public Material CapsuleWindowDark = null!, CapsuleWindowClear = null!;
         /// <summary>The inside of the large ship's crew section, and the walkway to it from the heavy pad's tower.</summary>
         public GameObject ShipCabin = null!, ShipWalkway = null!;
+        /// <summary>The inside of its cargo bay, and the pieces of the satellites in there.</summary>
+        public GameObject ShipBay = null!, Satellites = null!;
         public Suit LaunchSuit = null!, SpacewalkSuit = null!;
     }
 

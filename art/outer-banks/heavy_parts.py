@@ -34,11 +34,15 @@ def duct(b, f, z0, z1, a, w=.55, h=.24, ends=(True, True)):
     for k in range(count): z = z0 + (z1 - z0) * (k + .5) / count; b.hull([at(x, z + y, up) for up in (-.02, h + .02) for x, y in ((-w * .6, -.05), (w * .6, -.05), (w * .6, .05), (-w * .6, .05))], [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], plain_steel)
     for z, there in zip((z0, z1), ends):
         if there: p = at_96(a, z, f); i = len(b.v); rings = 5; b.v += [p(w * .66 * math.cos(t) * math.cos(u), w * 1.05 * math.sin(t) * math.cos(u), -.03 + (h * 1.25 + .03) * math.sin(u)) for u in (math.pi / 2 * j / rings for j in range(rings)) for t in (2 * math.pi * k / 16 for k in range(16))] + [p(0, 0, h * 1.25)]; [b.face((i + 16 * j + k, i + 16 * j + (k + 1) % 16, i + 16 * j + 16 + (k + 1) % 16, i + 16 * j + 16 + k), plain_steel, True) for j in range(rings - 1) for k in range(16)]; [b.face((i + 16 * rings - 16 + k, i + 16 * rings - 16 + (k + 1) % 16, i + 16 * rings), plain_steel, True) for k in range(16)]
-def hatch_96(b, f, a, z, w, h): p = at_96(a, z, f); plate(b, p, w + .07, h + .07, .006, dark_steel, .1); plate(b, p, w, h, .03, lift_cream, .1); [stud(b, p, x * (w / 2 - .09), y * (h / 2 - .09), .03, .045, plain_steel, 5) for x in (-1, 0, 1) for y in (-1, 1)]
+def clear_96(f, a, z, h):
+    """at_96 for a flat cover h tall, moved out as far as the skin bulges between its top and bottom, so the skin doesn't cut through it."""
+    p = at_96(a, z, f); low, high = f(z - h / 2), f(z + h / 2); out = max(0, *(f(q) - low - (high - low) * (q - z + h / 2) / h for q in f.at if abs(q - z) < h / 2), 0)
+    return lambda x, y, up: p(x, y, up + out)
+def hatch_96(b, f, a, z, w, h): p = clear_96(f, a, z, h + .07); plate(b, p, w + .07, h + .07, .006, dark_steel, .1); plate(b, p, w, h, .03, lift_cream, .1); [stud(b, p, x * (w / 2 - .09), y * (h / 2 - .09), .03, .045, plain_steel, 5) for x in (-1, 0, 1) for y in (-1, 1)]
 def jets(b, f, spots):
     """Clusters of four small steering jets, flush with the skin."""
     for a, z in spots:
-        p = at_96(a, z, f); plate(b, p, 1.24, 1.0, .010, dark_steel, .02); plate(b, p, 1.12, .88, .014, black, .02)
+        p = clear_96(f, a, z, 1.0); plate(b, p, 1.24, 1.0, .010, dark_steel, .02); plate(b, p, 1.12, .88, .014, black, .02)
         for x in (-.32, .32):
             for y in (-.24, .24): i = len(b.v); b.v += [p(x + r * math.cos(t), y + r * math.sin(t), up) for r, up in ((.16, .020), (.13, .022), (.12, .017)) for t in (2 * math.pi * k / 14 for k in range(14))]; [b.face((i + 14 * j + k, i + 14 * j + (k + 1) % 14, i + 14 * j + 14 + (k + 1) % 14, i + 14 * j + 14 + k), big_bell) for j in range(2) for k in range(14)]; b.face(tuple(range(i + 28, i + 42)), inside)
 def porthole(b, f, a, z, r): p = at_96(a, z, f); stud(b, p, 0, 0, r * 1.4, .07, plain_steel, 28); stud(b, p, 0, 0, r * 1.12, .095, dark_steel, 28); stud(b, p, 0, 0, r * 1.2, .105, ship_glass, 28)
@@ -118,15 +122,58 @@ def engine_vac_96(b, L):
     b.lathe([(R96, GAP), (w - .06, GAP), (w - .06, .12), (w, .12), (w, deep), (.001, deep)][::-1], HS, dark_steel, cap=False, sure=True, smooth=False)
     for k in range(48): a = 2 * math.pi * k / 48; b.beam(((w - .03) * math.cos(a), (w - .03) * math.sin(a), .15), ((w - .03) * math.cos(a), (w - .03) * math.sin(a), deep), .07, dark_steel, 4)
     for z in (1.0, 2.3): b.lathe([(w, z - .05), (w - .16, z - .04), (w - .16, z + .04), (w, z + .05)], 96, dark_steel, cap=False)
-    jets(b, f, [(a, 4.9) for a in (-110.625, -69.375, 69.375, 110.625)]); duct(b, f, 4.4, L - GAP, -26, .45, .2, (True, False)); duct(b, f, 4.4, L - GAP, -154, .45, .2, (True, False))
+    jets(b, f, [(a, 4.9) for a in (-110.625, -69.375, 69.375, 110.625)]); duct(b, f, 4.4, L - GAP, -9.6, .36, .2, (True, False)); duct(b, f, 4.4, L - GAP, -170.4, .36, .2, (True, False))
+BAY_DOOR, BAY_SLOTS = (-127.5, -52.5, .2, 11.2), [(-166.875, -13.125, .02, .2), (-166.875, -13.125, 11.2, 11.38)]  # Two angles and two heights each. art/rockets/large/lifter.py has the same, 5.8 m higher.
+WAY_DOWN = .60  # How wide the way from the cabin to the cargo bay is, as a radius.
+def arc_96(b, a0, a1, r0, r1, z0, z1, m, e=.012):
+    """A bar bent round the ship, between two angles in degrees, two radii and two heights, with its long corners cut."""
+    a0, a1 = turned(a0), turned(a1); n = max(1, round((a1 - a0) / turned(2.0))); e = min(e, (r1 - r0) / 3, (z1 - z0) / 3); first = len(b.f); ring = [(r0 + e, z0), (r1 - e, z0), (r1, z0 + e), (r1, z1 - e), (r1 - e, z1), (r0 + e, z1), (r0, z1 - e), (r0, z0 + e)]
+    for p, q in zip(ring, ring[1:] + ring[:1]):  # Each side has corners of its own, so they stay sharp.
+        i = len(b.v); b.v += [(r * math.cos(t), r * math.sin(t), z) for r, z in (p, q) for t in (a0 + (a1 - a0) * k / n for k in range(n + 1))]
+        for k in range(n): b.face((i + k, i + k + 1, i + n + k + 2, i + n + k + 1), m, True)
+    for t, way in ((a0, 1), (a1, -1)): i = len(b.v); b.v += [(r * math.cos(t), r * math.sin(t), z) for r, z in ring]; b.face(tuple(range(i, i + 8))[::way], m)
+    b.sure.update(range(first, len(b.f)))
 def cargo_bay_96(b, L):
-    f = shape_of('cargo_bay_96'); shell_96(b, f, L, [(L, lift_cream)], (L - .06,)); z0, z1 = .2, 11.2
-    for a in (-127.5, -52.5): p = at_96(a, (z0 + z1) / 2, f); plate(b, p, .10, z1 - z0 + .1, .012, plain_steel, .01); plate(b, p, .03, z1 - z0, .016, inside, .005)
-    for z in (z0, z1):
-        for k in range(5): p = at_96(-120 + 15 * k, z, f); plate(b, p, turned(15) * R96 + .01, .10, .012, plain_steel, .001); plate(b, p, turned(15) * R96 + .01, .03, .016, inside, .001)
-    saturn(b, at_96(-90, 5.7, f), 3.1)
-    for a in (-26, -154): duct(b, f, GAP, 12.0, a, .45, .2, (False, True))
+    f = shape_of('cargo_bay_96'); a0, a1, z0, z1 = BAY_DOOR; skin_96(b, f, L, lift_cream, (L - .06,), [(turned(p), turned(q), low, high) for p, q, low, high in [BAY_DOOR] + BAY_SLOTS])
+    b.lathe([(.001, GAP), (R96, GAP)][::-1], HS, dark_steel, cap=False, sure=True, smooth=False); b.lathe([(R96, L - GAP), (WAY_DOWN, L - GAP)], HS, dark_steel, cap=False, sure=True, smooth=False)
+    # A channel above the door and one below, with the rail that its arms ride on. They're open toward the door.
+    for (s0, s1, low, high), far, near in zip(BAY_SLOTS, (0, 1), (1, 0)):
+        wall = [(low, low + .014), (high - .014, high)]; mid = (low + high) / 2; arc_96(b, s0, s1, 4.635, 4.655, low, high, dark_steel); arc_96(b, s0, s1, 4.65, 4.695, mid - .03, mid + .03, plain_steel)
+        for p, q, side_ in ((s0, s1, far), (s0, a0, near), (a1, s1, near)): arc_96(b, p, q, 4.65, R96 + .008, *wall[side_], plain_steel, .004)
+        for a in (s0, s1): arc_96(b, a - .2, a + .2, 4.65, R96 + .008, low, high, plain_steel, .004)
+    # What the door shuts against.
+    for a, way in ((a0, -1), (a1, 1)): arc_96(b, min(a, a + way * 1.0), max(a, a + way * 1.0), 4.60, R96 + .008, z0, z1, plain_steel); arc_96(b, min(a, a - way * 1.4), max(a, a - way * 1.4), 4.56, 4.62, z0 - .1, z1 + .1, black)
+    for z in (z0, z1): arc_96(b, a0, a1, 4.52, 4.62, z - .13, z + .13, black)
+    for a in (-9.6, -170.4): duct(b, f, GAP, 12.0, a, .36, .2, (False, True))
     for a in (20, 160): hatch_96(b, f, a, 4.2, .9, 1.3)
+DOOR_HOLDS, IN_SLOT = (8.0, 24.5), 4.725  # Where a half's arms hold it, in degrees from the middle of the door, and how far out they are.
+def half_door_96(side_):
+    """One half of the cargo door, shut. Side -1 is toward the left wing, 1 toward the right one."""
+    def make(b, L):
+        f = shape_of('cargo_bay_96'); a0, a1, z0, z1 = BAY_DOOR; z0, z1 = z0 + .03, z1 - .03; inner, outer = -90 + side_ * .22, (a1 if side_ > 0 else a0) - side_ * .30; low, high = min(inner, outer), max(inner, outer); arc_96(b, low + .5, high - .5, 4.70, R96, z0 + .06, z1 - .06, lift_cream)
+        for z in (z0, z1 - .10): arc_96(b, low, high, 4.665, R96 + .010, z, z + .10, plain_steel)
+        for a, wide in ((inner, 1.1), (outer, 1.3)): e = a + (1 if a == low else -1) * wide; arc_96(b, min(a, e), max(a, e), 4.665, R96 + .010, z0 + .10, z1 - .10, plain_steel)
+        arc_96(b, min(-90 + side_ * .02, inner), max(-90 + side_ * .02, inner), 4.66, R96 - .02, z0, z1, black, .004)
+        for h in DOOR_HOLDS:
+            a = -90 + side_ * h
+            for z, way in ((z0, -1), (z1, 1)): arc_96(b, a - 1.2, a + 1.2, 4.69, 4.785, min(z, z + way * .05), max(z, z + way * .05), plain_steel); p = (IN_SLOT * math.cos(turned(a)), IN_SLOT * math.sin(turned(a))); b.beam((*p, z), (*p, z + way * .15), .03, dark_steel, 10)
+        first = len(b.f); saturn(b, at_96(-90, 5.7, f), 3.1); own = slice(first, len(b.f)); faces, mats, smooth = b.f[own], b.m[own], b.smooth[own]; del b.f[own], b.m[own], b.smooth[own]
+        b.sure -= set(range(first, first + len(faces)))
+        for face, m, q in zip(faces, mats, smooth):  # Each half takes its own side of the mark.
+            pts = [b.v[i] for i in face]; kept = []; free = lambda p: p[0] * side_ - .075
+            for p, n in zip(pts, pts[1:] + pts[:1]):
+                if free(p) >= 0: kept.append(p)
+                if free(p) * free(n) < 0: t = free(p) / (free(p) - free(n)); kept.append(tuple(x + (y - x) * t for x, y in zip(p, n)))
+            if len(kept) > 2: i = len(b.v); b.v += kept; b.sure.add(len(b.f)); b.f.append(tuple(range(i, i + len(kept)))); b.m.append(m); b.smooth.append(q)
+    return make
+def door_arm_96(b, L):
+    """One arm of the cargo door, with the car it hangs from at 0. It points away from the rocket."""
+    b.beam((0, 0, 0), (0, -.42, 0), .032, plain_steel, 12)
+    for y in (0, -.42): b.beam((0, y, -.05), (0, y, .05), .052, dark_steel, 14)
+def door_car_96(b, L): b.hull([(x, y, z) for z in (-.055, .055) for x, y in ((-.12, -.035), (.12, -.035), (.12, .045), (-.12, .045))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], dark_steel)
+def plug_96(z, way):
+    """Shuts the way between the cabin and the cargo bay for anyone who sees the part by itself."""
+    return lambda b, L: b.lathe([(WAY_DOWN + .01, z), (.001, z)][::way], 48, dark_steel, cap=False, sure=True, smooth=False)
 def tank_short_96(b, L): f = shape_of('tank_short_96'); shell_96(b, f, L, [(L, poppy)], ()); seam_96(b, f, .08)
 def tank_medium_96(b, L):
     f = shape_of('tank_medium_96'); shell_96(b, f, L, [(L, lift_cream)], (L / 2,)); seam_96(b, f, L / 2); hoop_96(b, f, .02, .10, .014, plain_steel)
@@ -149,14 +196,17 @@ def opening_96(b, f, a, z, w, h, r, wide=.21):
     for x, y in round_edge(w, h, r, .10, 3): stud(b, lambda u, v, up: at(x + u, y + v, up + .035), 0, 0, .022, .012, plain_steel, 5)
 def pierced_96(b, f, L, m, seams, holes):
     """The skin with a hole behind each frame."""
-    gaps = [(turned(a) - (w / 2 + .03) / CREW_IN, turned(a) + (w / 2 + .03) / CREW_IN, z - h / 2 - .03, z + h / 2 + .03) for a, z, w, h, r in holes]; dirt = grimy(*seams); zs = sorted({GAP, L - GAP, *[z for s in seams for z in (s - .3, s, s + .05)], *[z for g in gaps for z in g[2:]]})
+    skin_96(b, f, L, m, seams, [(turned(a) - (w / 2 + .03) / CREW_IN, turned(a) + (w / 2 + .03) / CREW_IN, z - h / 2 - .03, z + h / 2 + .03) for a, z, w, h, r in holes])
+    b.lathe([(WAY_DOWN, GAP), (f(GAP), GAP)][::-1], HS, dark_steel, cap=False, sure=True, smooth=False); b.lathe([(f(L), L - GAP), (.001, L - GAP)], HS, dark_steel, cap=False, sure=True, smooth=False)
+def skin_96(b, f, L, m, seams, gaps):
+    """The skin without some stretches of it: two angles and two heights each."""
+    dirt = grimy(*seams); zs = sorted({GAP, L - GAP, *[z for s in seams for z in (s - .3, s, s + .05) if GAP < z < L - GAP], *[z for g in gaps for z in g[2:]]})
     turns = sorted({round(2 * math.pi * k / HS - math.pi, 6) for k in range(HS)} | {round(t, 6) for g in gaps for t in g[:2]}); n = len(turns); i, first = len(b.v), len(b.f); b.v += [(f(z) * math.cos(t), f(z) * math.sin(t), z) for z in zs for t in turns]; b.grime.update({i + j * n + k: dirt(z) for j, z in enumerate(zs) for k in range(n)})
     for j, (z0, z1) in enumerate(zip(zs, zs[1:])):
         for k in range(n):
             t = (turns[k] + (turns[k + 1] if k + 1 < n else turns[0] + 2 * math.pi)) / 2; q = (k + 1) % n
             if not any(g[0] < t < g[1] and g[2] < (z0 + z1) / 2 < g[3] for g in gaps): b.face((i + j * n + k, i + j * n + q, i + (j + 1) * n + q, i + (j + 1) * n + k), m, True)
     b.sure.update(range(first, len(b.f)))
-    b.lathe([(.001, GAP), (f(GAP), GAP)][::-1], HS, dark_steel, cap=False, sure=True, smooth=False); b.lathe([(f(L), L - GAP), (.001, L - GAP)], HS, dark_steel, cap=False, sure=True, smooth=False)
 def crew_deck_96(b, L):
     f = shape_of('crew_deck_96'); pierced_96(b, f, L, lift_cream, (4.0,), SHIP_WINDOWS + [SHIP_PORT, SHIP_DOOR])
     for w in SHIP_WINDOWS + [SHIP_DOOR]: opening_96(b, f, *w)
@@ -198,4 +248,5 @@ def steer_96(name, thick, flap):
     return make
 
 HEAVY = {'cluster_sl_96': cluster_96, 'tank_booster_96': tank_booster_96, 'tank_shoulder_96': tank_shoulder_96, 'booster_head_96': booster_head_96, 'hot_ring_96': hot_ring_96, 'engine_vac_96': engine_vac_96, 'cargo_bay_96': cargo_bay_96, 'tank_short_96': tank_short_96, 'tank_medium_96': tank_medium_96, 'crew_deck_96': crew_deck_96, 'nose_96': nose_96, 'folding_leg_96': folding_leg_96, 'fin_96': steer_96('fin_96', .52, 1.5), 'wing_96': steer_96('wing_96', .52, 1.9), 'nose_fin_96': steer_96('nose_fin_96', .52, 1.0)}
-HEAVY_EXTRAS = [('crew_deck_96 panes', crew_panes_96, 8), ('crew_deck_96 door', crew_door_96, 8), ('booster_head_96 petal', petal, 0), ('folding_leg_96 foot', foot_46, 0), ('folding_leg_96 strut', strut_46, 1)]
+HEAVY_EXTRAS = [('cargo_bay_96 half -1', half_door_96(-1), 0), ('cargo_bay_96 half 1', half_door_96(1), 0), ('cargo_bay_96 arm', door_arm_96, 0), ('cargo_bay_96 car', door_car_96, 0), ('cargo_bay_96 plug', plug_96(SIZES['cargo_bay_96']['length'] - GAP, 1), 0), ('crew_deck_96 plug', plug_96(GAP, -1), 0),
+    ('crew_deck_96 panes', crew_panes_96, 8), ('crew_deck_96 door', crew_door_96, 8), ('booster_head_96 petal', petal, 0), ('folding_leg_96 foot', foot_46, 0), ('folding_leg_96 strut', strut_46, 1)]

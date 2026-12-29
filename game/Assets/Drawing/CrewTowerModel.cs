@@ -27,6 +27,7 @@ namespace SpaceRace.Drawing
         private readonly Transform[] _cabDoors, _stopHands;
         /// <summary>For each stop from the top down.</summary>
         private readonly Transform[][] _shaftDoors;
+        private const float LiningBack = 0.003f;
         private readonly Vector3 _hinge, _cabAt;
         /// <summary>How the lift is turned from one with its doors toward the rocket.</summary>
         private readonly Quaternion _faces;
@@ -50,6 +51,8 @@ namespace SpaceRace.Drawing
             while (Root.Find("Stop hand " + stops) != null) stops++;
             Transform inside = Child("Arm inside_LOD0");
             foreach (Transform part in new[] { inside, Child("Arm_LOD1"), _hood }) part.SetParent(_arm, true);
+            // The walkway's lining ends exactly where its outside does, and the two would flicker.
+            if (!tower.FacesRocket) inside.localPosition += Vector3.left * LiningBack;
             // It folds along its own x, whichever way the door is.
             _hood.localRotation = Quaternion.Euler(0, -(float)tower.DoorTurn, 0);
             _cabDoors = Halves("Cab door");

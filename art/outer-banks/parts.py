@@ -208,7 +208,7 @@ def shell(b, L):
     b.lathe([(R + .015, .1), (R + .022, .105), (R + .022, .19), (R + .015, .195)], 96, black, cap=False, sure=True); weld_at = prof[3][1]; b.lathe([(R + .012, weld_at - .02), (R + .02, weld_at - .008), (R + .02, weld_at + .008), (R + .01, weld_at + .02)], 96, cream, cap=False, sure=True); b.lathe([(.03, L - .22), (.01, L - GAP)], 12, brass)
 def release_ring(b, L):
     b.lathe([(.62, GAP), (.62, L - GAP)], 64, black); b.lathe([(.62, L / 2 - .025), (.645, L / 2 - .02), (.645, L / 2 + .02), (.62, L / 2 + .025)], 64, brass, cap=False)
-    for z in (GAP, L - .04): b.lathe([(.62, z), (.65, z), (.65, z + .03), (.62, z + .03)], 64, metal)
+    for z in (GAP, L - .04): b.lathe([(.62, z), (.65, z), (.65, z + .03), (.62, z + .03)], 64, metal, cap=False)
     for k in range(6): plate(b, on(k * math.pi / 3 + .3, L / 2, .645), .09, .1, .03, metal, .015)
 
 def bus(b, L, w=.94, panels=True):
@@ -320,5 +320,5 @@ def make_parts(scene):
     """Every part at the middle of the scene, one on top of the other. They're only for exporting."""
     def one(name, make, L): b = Build(scene, name); make(b, L); return b.done()
     made = [one(k, make, SIZES[k]['length']) for k, make in MAKERS.items()]
-    made += [one(k + ' top', {**WIDE, **HEAVY}.get(k, cream_tank), SIZES[k]['length']) for k in SIZES if SIZES[k]['kind'] == 'tank']
+    made += [one(k + ' top', {**WIDE, **HEAVY}.get(k, cream_tank), SIZES[k]['length']) for k in SIZES if SIZES[k]['kind'] == 'tank' and k != 'cargo_bay_96']
     return made + [one('fairing_16 shell', shell, SIZES['fairing_16']['shell']['length']), one('folding_leg_16 foot', foot, 0)] + [one(*extra) for extra in WIDE_EXTRAS + HEAVY_EXTRAS + BELLS]

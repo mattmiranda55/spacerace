@@ -97,6 +97,8 @@ namespace SpaceRace.Flight
         public bool[] Shells = System.Array.Empty<bool>(), Asked = System.Array.Empty<bool>();
         /// <summary>For each part: how far a wing is folded back, in radians.</summary>
         public double[] Folds = System.Array.Empty<double>();
+        /// <summary>For each thing in <see cref="CargoHold.Load"/>: it has left the cargo bay.</summary>
+        public bool[] Unloaded = System.Array.Empty<bool>();
 
         public FlightState Copy()
         {
@@ -106,6 +108,7 @@ namespace SpaceRace.Flight
             copy.Shells = (bool[])Shells.Clone();
             copy.Asked = (bool[])Asked.Clone();
             copy.Folds = (double[])Folds.Clone();
+            copy.Unloaded = (bool[])Unloaded.Clone();
             copy.Worn = (double[])Worn.Clone();
             return copy;
         }

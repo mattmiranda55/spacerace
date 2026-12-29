@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace SpaceRace.Menus
 {
     /// <summary>What a key can do in flight.</summary>
-    public enum Act { Forward, Back, Left, Right, Run, Up, Down, LetGo, Swap, Autopilot, Assist, Faster, Engines, Legs, Fins, TryAgain, Sound, Leave, View }
+    public enum Act { Forward, Back, Left, Right, Run, Up, Down, LetGo, Swap, Autopilot, Assist, Faster, Engines, Legs, Fins, TryAgain, Sound, Leave, View, Cargo }
 
     /// <summary>Which key does what. No two acts share a key.</summary>
     public static class Controls
@@ -23,18 +23,19 @@ namespace SpaceRace.Menus
             (Act.Run, "Run", Key.LeftShift),
             (Act.Up, "Throttle up, jump", Key.Space),
             (Act.Down, "Throttle down", Key.LeftCtrl),
-            (Act.LetGo, "Let the next stage go", Key.X),
+            (Act.LetGo, "Let the next stage or cargo go", Key.X),
             (Act.Swap, "Swap halves", Key.Tab),
             (Act.Autopilot, "Autopilot", Key.P),
             (Act.Assist, "Assist", Key.H),
             (Act.Faster, "Go faster", Key.T),
-            (Act.Engines, "Nine engines or one, get in", Key.E),
+            (Act.Engines, "Nine engines or one, get in or up", Key.E),
             (Act.Legs, "Legs down", Key.G),
             (Act.Fins, "Fins out", Key.F),
             (Act.TryAgain, "Try again", Key.R),
             (Act.Sound, "Sound on or off", Key.M),
             (Act.Leave, "Leave the flight", Key.B),
             (Act.View, "Inside or outside", Key.V),
+            (Act.Cargo, "Cargo door", Key.C),
         };
 
         private static readonly Dictionary<Act, Setting> Bound = All.ToDictionary(a => a.act, a => new Setting("Key " + a.act, (int)a.normal));

@@ -38,7 +38,9 @@ namespace SpaceRace.Building
         private static readonly (Act act, string does)[] RocketKeys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
             PartKeys = { (Act.Engines, "Engines"), (Act.Legs, "Legs"), (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
             HomeKeys = { (Act.Autopilot, "Fly home"), (Act.Fins, "Belly first") }, TakeOver = { (Act.Autopilot, "Take over") },
-            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again") }, ToVab = { (Act.Leave, "Back to the VAB") }, ToTitle = { (Act.Leave, "Back to title") }, ToPad = { (Act.Leave, "Back to the pad") }, ViewKey = { (Act.View, "Inside or outside") };
+            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again") }, ToVab = { (Act.Leave, "Back to the VAB") }, ToTitle = { (Act.Leave, "Back to title") }, ToPad = { (Act.Leave, "Back to the pad") }, ViewKey = { (Act.View, "Inside or outside") },
+            ThrottleKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, GetUpKey = { (Act.Engines, "Get up") }, SitKey = { (Act.Engines, "Sit down") },
+            OpenKey = { (Act.Cargo, "Cargo door") }, ShutKey = { (Act.Cargo, "Shut the door") }, TrayKey = { (Act.LetGo, "Next tray") }, LetGoKey = { (Act.LetGo, "Let go") };
 
         private BuiltRocket _rocket = null!;
         private FlyingModel[] _models = null!;
@@ -86,6 +88,27 @@ namespace SpaceRace.Building
         /// <summary>The crew only sees the ship's own flight from their seats.</summary>
         private bool Seated => Cockpit != null && Cockpit.Inside && Built.Flown == 0;
 
+        /// <summary>Out of the seat, so the keys that fly the ship move them instead.</summary>
+        private bool Floating => Seated && Cockpit!.Afloat != null;
+        protected override bool AtTheStick => !Floating;
+        /// <summary>The cargo bay of the ship the player is with.</summary>
+        private CargoBay? Cargo => Built.Flown == 0 ? Built.Cargo : null;
+
+        /// <summary>Gets the player out of their seat and back, and moves them in between.</summary>
+        private void FloatAround(Keyboard keys)
+        {
+            if (Cockpit == null) return;
+            // Someone has to sit down before the engines or the air push on the ship.
+            if (!Built.Rocket.Coasts) Cockpit.SitDown(slowly: false);
+            else if (Seated && keys.Pressed(Act.Engines))
+            {
+                if (Cockpit.Afloat == null) Cockpit.GetUp(((BuiltModel)_models[0]).Bay is { WayUp: true } bay ? bay : null);
+                else if (Cockpit.AtSeat) Cockpit.SitDown(slowly: true);
+            }
+            ((BuiltModel)_models[0]).Within = Floating;
+            if (Floating) Cockpit.Afloat!.Move(Built.Cargo, View.Now.Time, new Vector3((float)keys.Between(Act.Left, Act.Right), (float)keys.Between(Act.Down, Act.Up), (float)keys.Between(Act.Back, Act.Forward)), Time.deltaTime);
+        }
+
         protected override void Look(Mouse mouse)
         {
             if (Seated) Cockpit!.Look(MouseLook.Read(mouse));
@@ -110,6 +133,7 @@ namespace SpaceRace.Building
             _timeline = new Timeline(Array.Empty<Milestone>());
             _booster.Restart(GroundSite.LandingPad);
             _cantSwapUntil = 0;
+            Cockpit?.SitDown(slowly: false);
             Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
             return new BuiltView(new BuiltClock(Built), _models, Scenery);
         }
@@ -133,14 +157,20 @@ namespace SpaceRace.Building
                 if (keys.Pressed(Act.Down)) Countdown.Stop();
                 else if (keys.Pressed(Act.LetGo) || keys.Pressed(Act.Up)) Countdown.Start();
             }
-            else if (keys.Pressed(Act.LetGo) && Built.Flown == 0) rocket.NextStage();
+            else if (keys.Pressed(Act.LetGo) && Built.Flown == 0)
+            {
+                if (Cargo is { Opens: true } bay) bay.Go();
+                else if (!Floating) rocket.NextStage();
+            }
+            if (keys.Pressed(Act.Cargo)) Cargo?.OpenDoor(!Cargo.Opens);
             if (keys.Pressed(Act.Assist)) Built.Assist = !Built.Assist;
-            bool ship = Built.Flown == 0 && Built.CanComeHome;
+            bool ship = Built.Flown == 0 && Built.CanComeHome && !Floating;
             if (ship && keys.Pressed(Act.Autopilot)) Built.ComeHome(Built.Home == null);
             if (ship && keys.Pressed(Act.Fins)) Built.TurnBelly();
-            else if (!(Pilot is BoosterHandPilot { LandingAssist: true })) BoosterFlight.PressBoosterKeys(keys, Built.Current);
+            else if (!(Pilot is BoosterHandPilot { LandingAssist: true }) && !(Seated && rocket.Coasts)) BoosterFlight.PressBoosterKeys(keys, Built.Current);
             // From the seat there's no camera to steer by, so forward is the way it's going.
             if (Seated && ship && rocket.State.BellyFirst) Face(rocket.SurfaceVelocity);
+            FloatAround(keys);
             Sit(keys);
             _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo;
             View.Chase.Focus += (Built.Current.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
@@ -212,8 +242,15 @@ namespace SpaceRace.Building
             if (beside == 0) Overlay.Path.Show(rocket);
             Overlay.Timeline.Show(_timeline.Read(rocket, now), now, !_fast ? "" : Waiting ? "50x" : FastText);
             bool lands = Pilot is BoosterHandPilot;
-            Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, lands ? Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys : RocketKeys,
-                lands ? Nothing : Built.Home != null && Built.Flown == 0 ? TakeOver : Built.Flown == 0 && Built.CanComeHome ? HomeKeys : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, Cockpit != null && Built.Flown == 0 ? ViewKey : Nothing, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : Home == CareerGame.SiteScene ? ToPad : ToTitle));
+            (Act, string)[] cargo = !(Cargo is CargoBay bay) || !bay.Opens && !bay.CanOpen ? Nothing : bay.Opens ? ShutKey : OpenKey, load = Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing };
+            if (Floating)
+            {
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, Cockpit!.AtSeat ? SitKey : Nothing, cargo, load, ViewKey));
+                Overlay.Message(Message(Built.Current));
+                return;
+            }
+            Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, lands ? Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys : Cargo is { Opens: true } ? ThrottleKeys : RocketKeys,
+                lands ? Nothing : Built.Home != null && Built.Flown == 0 ? TakeOver : Built.Flown == 0 && Built.CanComeHome ? HomeKeys : PartKeys, Seated && rocket.Coasts ? GetUpKey : Nothing, cargo, load, Built.Next == Built.Flown ? Nothing : SwapKey, Cockpit != null && Built.Flown == 0 ? ViewKey : Nothing, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : Home == CareerGame.SiteScene ? ToPad : ToTitle));
             Overlay.Message(Message(Built.Current));
         }
 

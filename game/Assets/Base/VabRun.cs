@@ -5,8 +5,10 @@ using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
+using SpaceRace.Measuring;
 using SpaceRace.Menus;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace SpaceRace.Base
 {
@@ -64,6 +66,29 @@ namespace SpaceRace.Base
 
         private const float Pace = 1 / 30f;
 
+        /// <summary>Films to show people have twice the pictures.</summary>
+        protected static bool ToShow => Array.IndexOf(Environment.GetCommandLineArgs(), "-film") >= 0;
+
+        /// <summary>Looks from round the rocket until the next picture.</summary>
+        protected void Aim(double distance, double pitch, double height, double turn)
+        {
+            ChaseCamera chase = Flight!.View.Chase;
+            chase.Stand = null;
+            (chase.Distance, chase.Pitch, chase.Focus, chase.Yaw) = (distance, pitch, height, turn * Constants.Degree);
+        }
+
+        /// <summary>Looks from a place on the ground by a pad, so many meters away and above it. The height is what it looks at on the rocket.</summary>
+        protected void AimFromGround(GroundSite pad, double away, double turn, double above, double height)
+        {
+            ChaseCamera chase = Flight!.View.Chase;
+            chase.Focus = height;
+            chase.Stand = time =>
+            {
+                Vec3d middle = CelestialBody.Earth.PointAbove(pad, above, time);
+                return middle + (CelestialBody.Upright(middle) * Quatd.FromAxisAngle(Vec3d.UnitY, turn * Constants.Degree)).Rotate(new Vec3d(0, 0, away));
+            };
+        }
+
         /// <param name="times">How many times faster than real it goes.</param>
         protected IEnumerator Film(string name, float times, Func<bool> on, Action aim)
         {
@@ -73,9 +98,9 @@ namespace SpaceRace.Base
             aim();
             yield return null;
             // One frame can't be longer than a third of a second, so the fastest films leave frames out.
-            int each = Mathf.CeilToInt(times / 9);
-            Time.captureDeltaTime = Pace * times / each;
-            for (int i = 0; on() && i < 1500; i++)
+            int each = Mathf.CeilToInt(times / 9), finer = ToShow ? 2 : 1;
+            Time.captureDeltaTime = Pace * times / each / finer;
+            for (int i = 0; on() && i < 1500 * finer; i++)
             {
                 for (int k = 1; k < each; k++)
                 {
@@ -101,6 +126,42 @@ namespace SpaceRace.Base
             state.Velocity = CelestialBody.East(state.Position) * CelestialBody.Earth.CircularSpeed(99_500);
             state.TurnRate = Vec3d.Zero;
             state.Propellant[^1] = 29_000;
+        }
+
+        /// <summary>Flies a rocket from the pad until its booster is off, and puts the ship in orbit.</summary>
+        protected IEnumerator ToOrbit(string design)
+        {
+            RealTime(false);
+            yield return ClickWithMouse("Practice");
+            yield return ClickWithMouse("Whole launch");
+            yield return ClickWithMouse(CareerGame.Parts.Design(design).Name);
+            yield return Until("the pad", () => Flight != null && Flight.Built != null && !LoadingScreen.Covering);
+            yield return Frames(20);
+            yield return Press(Key.X);
+            while (Flight!.Countdown.Running) yield return null;
+            yield return FlyTo(12);
+            Rocket.State.Propellant[0] = Rocket.Built.FullTank(0) * 0.3;
+            yield return Press(Key.X);
+            while (Built.Pieces.Count == 0) yield return null;
+            yield return FlyTo(Built.Time + 6);
+            yield return Press(Key.LeftCtrl);
+            Rocket.CutOff();
+            Orbit();
+        }
+
+        /// <summary>Counts frames for three seconds at the pace of the screen.</summary>
+        protected IEnumerator TimeFrames(Action<FrameTimer.Speed> done)
+        {
+            RealTime(true);
+            yield return Frames(3);
+            var timer = new FrameTimer();
+            while (timer.Seconds < 3)
+            {
+                yield return null;
+                timer.Tick();
+            }
+            done(timer.Read());
+            RealTime(false);
         }
 
         protected static IEnumerator Frames(int count)

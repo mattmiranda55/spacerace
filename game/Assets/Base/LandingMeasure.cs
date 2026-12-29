@@ -48,7 +48,7 @@ namespace SpaceRace.Base
             _results.Caught = Rocket.State.Caught;
             _results.Catch = Rocket.Events[Rocket.Events.Count - 1].Detail;
             yield return From("1 pin on the rail", 24, 0.2, Rocket.Middle, -95);
-            yield return Timed(timed => _results.Hanging = timed);
+            yield return TimeFrames(timed => _results.Hanging = timed);
             BuiltFlight booster = Built.Pieces[0];
             _results.BoosterFromPad = (CelestialBody.Earth.PointAbove(GroundSite.LandingPad, 0, booster.State.Time) - booster.State.Position).Without(CelestialBody.Up(booster.State.Position)).Length;
             yield return From("2 booster on the landing pad", 560, 0.12, 20, 170);
@@ -73,7 +73,7 @@ namespace SpaceRace.Base
                 if (!(Built.ComesDown?.FlipHeight(Rocket) is double flip) || Rocket.HeightLeft > flip) return;
                 Hold(Key.Space);
             });
-            yield return Timed(timed => _results.OnTheEngines = timed);
+            yield return TimeFrames(timed => _results.OnTheEngines = timed);
             until = double.PositiveInfinity;
             yield return Film("film c legs", 1, () =>
             {
@@ -98,26 +98,6 @@ namespace SpaceRace.Base
             Application.Quit(_results.Passed ? 0 : 1);
         }
 
-        private IEnumerator ToOrbit(string design)
-        {
-            RealTime(false);
-            yield return ClickWithMouse("Practice");
-            yield return ClickWithMouse("Whole launch");
-            yield return ClickWithMouse(CareerGame.Parts.Design(design).Name);
-            yield return Until("the pad", () => Flight != null && Flight.Built != null && !LoadingScreen.Covering);
-            yield return Frames(20);
-            yield return Press(Key.X);
-            while (Flight!.Countdown.Running) yield return null;
-            yield return FlyTo(12);
-            Rocket.State.Propellant[0] = Rocket.Built.FullTank(0) * 0.3;
-            yield return Press(Key.X);
-            while (Built.Pieces.Count == 0) yield return null;
-            yield return FlyTo(Built.Time + 6);
-            yield return Press(Key.LeftCtrl);
-            Rocket.CutOff();
-            Orbit();
-        }
-
         /// <summary>Lets it fly itself home, down to some meters above where it's going.</summary>
         private IEnumerator Back(double height)
         {
@@ -139,20 +119,6 @@ namespace SpaceRace.Base
             chase.Distance = near + Math.Clamp(height, 0, 500) * 0.12;
             chase.Pitch = 0.1;
             chase.Yaw = turn * Constants.Degree;
-        }
-
-        private IEnumerator Timed(Action<FrameTimer.Speed> done)
-        {
-            RealTime(true);
-            yield return Frames(3);
-            var timer = new FrameTimer();
-            while (timer.Seconds < 3)
-            {
-                yield return null;
-                timer.Tick();
-            }
-            done(timer.Read());
-            RealTime(false);
         }
     }
 }

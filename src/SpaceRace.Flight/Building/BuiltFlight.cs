@@ -125,6 +125,9 @@ namespace SpaceRace.Flight
         /// <summary>A stage has been set off, but it hasn't let go yet.</summary>
         private bool LettingGo => !double.IsInfinity(State.LetsGoAt);
         /// <summary>The nose is opening, or a stage that has just let go isn't clear yet, so nothing may light.</summary>
+        /// <summary>It floats along above the air with nothing pushing it, so whoever is inside floats too.</summary>
+        public bool Coasts => State.Phase == FlightPhase.Flying && !Burning && !Parting && !State.BellyFirst && Altitude > Body.Air.Top;
+
         public override bool Parting => LettingGo && !HotStaging || !double.IsInfinity(State.LightsAt);
 
         private bool HoldsBack(in BuiltPiece.Motor motor) => HotStaging && !motor.InRing && !motor.Spec.Solid;
@@ -784,6 +787,23 @@ namespace SpaceRace.Flight
         }
 
         private HashSet<int> CanBurnNow() => new HashSet<int>(_now.Motors.Where(motor => CanBurn(motor)).Select(motor => motor.Part));
+
+        /// <summary>Pushes something out of the cargo bay, and gets pushed back.</summary>
+        /// <param name="at">Its center of mass, on the rocket.</param>
+        /// <param name="away">How fast it leaves, seen from the rocket and in its axes.</param>
+        /// <returns>Where it is then, how fast it goes and how it turns, in world axes.</returns>
+        internal (Vec3d position, Vec3d velocity, Vec3d spin) Unload(int item, Vec3d at, Vec3d away)
+        {
+            double its = SatelliteSpec.Of(CargoHold.Load[item].Kind).Mass;
+            Vec3d before = Mass.Balance, arm = at - before;
+            Vec3d position = State.Position + State.Attitude.Rotate(arm), velocity = State.Velocity + State.Attitude.Rotate(Vec3d.Cross(State.TurnRate, arm)), spin = State.Attitude.Rotate(State.TurnRate);
+            State.Unloaded[item] = true;
+            _now = new BuiltPiece(Built, State);
+            MoveCenter(before);
+            Vec3d push = away * (its * Mass.Mass / (its + Mass.Mass));
+            Knock(at, -push);
+            return (position, velocity + State.Attitude.Rotate(push / its), spin);
+        }
 
         private void Open(int part)
         {
