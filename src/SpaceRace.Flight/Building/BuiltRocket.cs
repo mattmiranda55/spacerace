@@ -57,7 +57,7 @@ namespace SpaceRace.Flight
 
         internal FlightState OnPad(GroundSite site, double time) => new FlightState
         {
-            Time = time, Spot = site, Propellant = (double[])_tanks.Clone(), Attached = Enumerable.Repeat(true, Sections.Count).ToArray(),
+            Time = time, Spot = site, Heading = LaunchPad.HeadingAt(site), Propellant = (double[])_tanks.Clone(), Attached = Enumerable.Repeat(true, Sections.Count).ToArray(),
             Shells = Parts.Select(part => part.Spec.Shell != null).ToArray(), Asked = new bool[Parts.Count], Folds = new double[Parts.Count],
         };
     }

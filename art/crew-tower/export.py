@@ -3,11 +3,7 @@ Each piece that moves is an object of its own, with its middle where it turns. L
 if 'SIZE' not in globals(): SIZE, BAKES = 4096, 512
 exec(compile(open(ROOT + 'art/crew-tower/build.py').read(), 'build.py', 'exec'), globals()); exec(compile(open(ROOT + 'art/game/lighter.py').read(), 'lighter.py', 'exec'), globals())
 C = KIND; GLASS = {'Cabin window glass': 'Crew window'}
-PAINTS = Paints('Crew', {
-    'cream': (dict(b='#ddd2ba', rough=.4, streak=.12, scale=1.1), C + 'cream'), 'red': (dict(b='#b23417', rough=.45, streak=.16), C + 'poppy'), 'navy': ({}, C + 'navy'), 'brass': (dict(b='#a67a34'), C + 'brass'), 'chrome': (dict(rough=.24), C + 'chrome'),
-    'white': ({}, C + 'panel white'), 'black': ({}, C + 'window black', C + 'joint'), 'floor': (dict(bump=.01, scale=60), C + 'floor rubber', C + 'rubber'), 'cushion': (dict(bump=.02, scale=90), C + 'cushion'), 'orange': ({}, C + 'orange'),
-    'gray': (dict(streak=.12), C + 'mount gray', C + 'deck grating'), 'concrete': (dict(b='#a09d95', scale=.35, bump=.06), C + 'pale concrete'), 'light': (dict(glow=3.2), C + 'light strip', C + 'light disc'), 'amber': (dict(glow=2.2), C + 'lit amber'),
-    'dial': ({}, C + 'dial'), 'holes': (dict(holes=[.022, .0062]), C + 'ceiling holes'), 'grille': (dict(holes=[.013, .0042]), C + 'wall grille'), 'dark glass': ({}, C + 'saucer glass'), 'warm': (dict(glow=1.4), C + 'warm window'), 'lamp red': (dict(glow=3.), C + 'warning lamp'), 'pipe': ({}, C + 'water pipe')})
+exec(compile(open(ROOT + 'art/crew-tower/lighter_tower.py').read(), 'lighter_tower.py', 'exec'), globals()); PAINTS = tower_paints('Crew')
 
 HINGE = V((15.95, -2.62, 0)); STOPS = [0, -3 * BAY, -6 * BAY, -10 * BAY]; at_cab = V((CX, 0, 0)); front_y = {'a': -1, 'b': 1}
 all_tower = [q for q in things(C + 'tower')]
@@ -17,7 +13,6 @@ names = {q[0].name for q in arm_bits}; own = {o.name for o in bpy.data.collectio
 inst = lambda lib, at: things(C + lib, T(at))
 fronts = {o.name for o, _ in things(C + 'lift front')} | {o.name for o, _ in things(C + 'lift cab')}
 LANDING = ('Landing floor', 'Landing inlay', 'Canopy', 'Canopy band', 'Canopy lamp', 'Canopy lamp rim')
-MOVES = ('Shaft door', 'Shaft door pane', 'Shaft door rim', 'Shaft door stripe', 'Cab door', 'Cab door pane', 'Cab door rim', 'Cab door stripe', 'Dial hand', 'Dial hub')
 still = [q for q in all_tower if q[0].name not in names and q[0].name not in fronts and named(q[0]) not in LANDING + ('Swing ram', 'Swing ram body')]
 stands = [q for z in STOPS for q in drop(inst('lift front', (CX, 0, z)), *MOVES)]
 def doors(lib, name, side_, at):
@@ -34,10 +29,6 @@ PIECES = {
     **{f'Cab door {s}': (doors('lift cab', 'Cab door', s, (CX, 0, 0)), at_cab, 0) for s in 'ab'},
     **{f'Shaft door {s} {i}': (doors('lift front', 'Shaft door', s, (CX, 0, z)), V((CX, 0, z)), 0) for i, z in enumerate(STOPS) for s in 'ab'}, **{f'Stop hand {i}': (pick(inst('lift front', (CX, 0, z)), 'Dial hand', 'Dial hub'), V((CX + FX - .05, 0, z + 2.30)), 0) for i, z in enumerate(STOPS)},
 }
-RATIOS = {'Window seal': .10, 'Window rim': .08, 'Window frame': .12, 'Grille edge': .10, 'Door frame': .3, 'Way in frame': .3, 'Air vent': .4, 'Rib': .6, 'Rail bracket': .4, 'Rail foot': .4, 'Joint plate': .06, 'Hood lip': .3, 'Hood collar': .3, 'Cab door rim': .08, 'Shaft door rim': .08, 'Side frame': .15, 'View frame': .15, 'Cab floor light': .4, 'Cab kick': .4, 'Cab rail': .5, 'Cab bead': .4, 'View bead': .3, 'Mark': .35,
-    'Cab lamp rim': .5, 'Floor inlay': .6, 'Front frame': .4, 'Dial hub': .4, 'Call ring': .4, 'Call button': .4, 'Port frame': .3, 'Port ring': .25, 'Port rim': .25, 'Port stud': .3, 'Port bolt': .4, 'Pod shell': 1, 'Pod roof': .6, 'Pod stripe': .5, 'Pod belt': .4, 'Floor ring': .35, 'Mask strap': .15, 'Piping': .35, 'Ceiling vent': .35, 'Ceiling dish': .6, 'Hatch way frame': .35, 'Hall way frame': .35, 'Handset': .25, 'Mask': .4, 'Mask eye': .4, 'Filter': .4, 'Extinguisher': .4, 'Hose': .3, 'Grab bar': .35,
-    'Gallery rail': .25, 'Gallery': .5, 'Gallery band': .5, 'Canopy band': .3, 'Canopy lamp rim': .4, 'Hinge ring': .4, 'Hinge lug': .4, 'Bridge side': .2, 'Ball': .3, 'Warm window': .4, 'Saucer roof': .7, 'Telephone cord': .5, 'Air unit': .3, 'Outside rib': .7, 'Trigger': .2, 'Clasp': .2, 'Splice': 1, 'Tower base': .3, 'Lit sign': .2, 'Lit sign glass': .2, 'Sill': .2, 'Telephone': .3, 'Cab beam': .2}
-SMALL = ('Steps', 'Stair rail', 'Splice', 'Joint plate', 'Landing', 'Gallery post', 'Mark', 'Port stud', 'Port bolt', 'Port ring', 'Call ring', 'Call button', 'Call plate', 'Dial line', 'Dial back', 'Dial face', 'Roof post', 'Air unit slat', 'Window seal', 'Front frame', 'Sill', 'Hinge ring', 'Way floor', 'Bridge edge')
 AXES = {'Arm inside_LOD0': None, 'Arm_LOD0': None, 'Arm_LOD1': None}  # Panes keep the side that faces away from the hall, or from the middle of what they're in.
 def in_arm(c):
     """In the round room or on the walkway."""

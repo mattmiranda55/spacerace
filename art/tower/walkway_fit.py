@@ -23,3 +23,10 @@ for by in (0, 5, 15, 40, 70, AWAY):
         hits = tree_.overlap(mine); names = ''
         if hits: p = pts[af[hits[0][1]][0]]; names = f'at {p.x:.2f} {p.y:.2f} {p.z - CREW:.2f}'
         d = min((h[3] for h in (tree_.find_nearest(p, 8) for p in pts[::7]) if h[0]), default=8); print('FIT', f'walkway at {by} degrees and {n}:', f'CROSS, {len(hits)} faces {names}' if hits else f'{d * 100:.0f} cm apart', flush=True)
+# The catch arms and their carriage climb past the landing, with the walkway swung away.
+whole_ = ((-99, -99, -99), (99, 99, 200)); moving = {'carriage': gather(carriage_, UP, whole_), **{f'catch arm at {by}': gather(catch_arm_, T((PIVOT, -APART, 0)) @ turned('Z', by), whole_) for by in (66, 40, 0)}}
+away_pts = [swung(AWAY) @ p for p in av]; still_ = {'landing': gather(stays, T((0, 0, CREW)), ((-99, -99, CREW - 9), (99, 99, 200))), 'walkway swung away': (away_pts, af)}
+for m, (sv, sf) in still_.items():
+    tree_ = BVHTree.FromPolygons(sv, sf)
+    for n, (v, f) in moving.items():
+        hits = [z for z in range(58, 93) if tree_.overlap(BVHTree.FromPolygons([p + Vector((0, 0, z)) for p in v], f))]; print('FIT', n, 'climbing past the', m + ':', f'CROSS with the rails at {hits[0]} to {hits[-1]} m' if hits else 'clear', flush=True)

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SpaceRace.Drawing
 {
     /// <summary>The crew capsule on top of a rocket, from art/crew-cabin. The cabin is only drawn for someone who can see into it.</summary>
-    public sealed class CapsuleModel
+    public sealed class CapsuleModel : ICabin
     {
         public const string Part = "crew_capsule_46", Trunk = "crew_trunk_46";
         /// <summary>Where the capsule's own part starts, above the foot of its trunk. They're one model.</summary>
@@ -13,9 +13,9 @@ namespace SpaceRace.Drawing
         private const float HatchOpens = 93;
 
         /// <summary>X to the left of someone in a seat, Y up from the cabin's floor and Z toward their heads. The hatch is at -Z.</summary>
-        public readonly Transform Cabin;
+        public Transform Cabin { get; }
         /// <summary>The player's seat: the left one in the middle, seen from the hatch.</summary>
-        public static readonly Vector3 Seat = new Vector3(-0.36f, 0.74f, 0.24f);
+        public Seat Seat { get; } = new Seat(new Vector3(-0.36f, 0.74f, 0.24f), Quaternion.Euler(0, 180, 0));
         /// <summary>Where someone on foot has to stop to see the hatch in front of them.</summary>
         public static readonly Vector3 Doorstep = new Vector3(0, 1.3f, -2.7f);
 
@@ -70,7 +70,6 @@ namespace SpaceRace.Drawing
             return loose;
         }
 
-        /// <summary>Whether the cabin shows. From farther away its windows are dark.</summary>
         public void Inside(bool shows)
         {
             foreach (GameObject thing in _inside) thing.SetActive(shows);

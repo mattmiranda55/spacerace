@@ -9,10 +9,10 @@ using Object = UnityEngine.Object;
 
 namespace SpaceRace.Editor
 {
-    /// <summary>Turns what art/crew-tower/export.py and art/crew-cabin/export.py saved into a tower and a capsule the game can show.</summary>
+    /// <summary>Turns what art/crew-tower, art/crew-cabin, art/ship-cabin and art/tower saved into towers and cabins the game can show.</summary>
     public static class CrewBuilder
     {
-        internal static readonly string[] Models = { "Crew tower", "Crew capsule" };
+        internal static readonly string[] Models = { "Crew tower", "Crew capsule", "Ship cabin", "Ship walkway" };
         private static readonly string[] Screens = { "attitude", "orbit", "cabin", "tablet", "timeline", "deck", "standby" };
         private const float LampPower = 1.25f, ScreenPower = 1.1f;
         /// <summary>How much of the picture's height the outside fills when the lighter model takes over, and where it's gone. The rooms inside go first.</summary>
@@ -38,8 +38,12 @@ namespace SpaceRace.Editor
                 material.EnableKeyword("_SCREEN");
                 all["Screen " + screen] = material;
             }
+            all["Ship solid"] = made["Ship floor lit"];
             paints.CrewTower = Ready(ArtBuilder.ImportModel("Crew tower.fbx", all, readable: true), "Crew tower", new[] { "Arm inside", "Cab", "Landing", "Stop hand" }, 45, all["Crew dark glass"]);
             paints.Capsule = Ready(ArtBuilder.ImportModel("Crew capsule.fbx", all, readable: true), "Crew capsule", Array.Empty<string>(), 0, null, at: 4.55f, turn: 155, hidden: new[] { "Cabin", "Screens" });
+            // Its lift and landing aren't rooms, because they show from the ground on their way up a tower with open sides.
+            paints.ShipWalkway = Ready(ArtBuilder.ImportModel("Ship walkway.fbx", all, readable: true), "Ship walkway", new[] { "Arm inside" }, 45, all["Crew dark glass"]);
+            paints.ShipCabin = Ready(ArtBuilder.ImportModel("Ship cabin.fbx", all, readable: true), "Ship cabin", Array.Empty<string>(), 0, null, at: 0.5f, turn: 180, hidden: new[] { "Cabin", "Screens", "Hatch", "Solid" });
         }
 
         internal static void Light(Material material, string lamps)

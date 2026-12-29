@@ -1,6 +1,7 @@
 """The red tower. It stands on the +x side of the pad, X out from the middle."""
 X, HALF, BAY, FOOT = 23.5, 4.5, 8.0, GROUND + 20; TOP = FOOT + 12 * BAY
 CREW = 79.3; CREW_BAY = int((CREW - FOOT) // BAY)  # The floor of the crew's walkway, level with the ship's main floor, and the stretch of the tower it leaves from.
+LOW_STOP = -12.2  # Where the lift starts. The pad's slope covers the foot of its shaft.
 def bay(name, low, high, tall, col, m, stairs=True, way=None):
     """One stretch of the tower between four corners below and four above, with a plate at every joint. way is a side left open to walk through, 2 for -y."""
     c = library(name)
@@ -27,8 +28,8 @@ tower = library('tower'); here = lambda z: T((X, 0, z)); copy(foot_low, here(GRO
 for k in range(12): copy(crew_section if k == CREW_BAY else section, here(FOOT + BAY * k))
 for x, y in splay: high = GROUND + (7.6 if x < 0 else 1.3); lathe('Footing', [(2.6, GROUND), (2.6, high - .8), (2.0, high - .1), (.0005, high - .1)], pale, 4, place=T((X + x, y, 0)) @ turned('Z', 45), smooth=20); block('Foot plate', (2.1, 2.1, .16), plain_steel, at=(X + x, y, high), r=.03); heads([(i * .8, j * .8) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j], T((X + x, y, high + .08)), .11)
 shaft = (X - .9, 0)
-for z0, z1 in ((GROUND, CREW - .10), (CREW + 3.0, TOP - 1)): block('Lift shaft', (2.9, 2.9, z1 - z0), cream, at=(shaft[0], 0, (z0 + z1) / 2), r=.06)  # In between, walkway.py puts the lift's top stop.
-for z in [GROUND + 4 + 4 * k for k in range(27)]: CREW - .1 < z < CREW + 3 or block('Shaft band', (3.0, 3.0, .14), mount_gray, at=(shaft[0], 0, z))
+for z0, z1 in ((GROUND, LOW_STOP - .10), (LOW_STOP + 3.0, CREW - .10), (CREW + 3.0, TOP - 1)): block('Lift shaft', (2.9, 2.9, z1 - z0), cream, at=(shaft[0], 0, (z0 + z1) / 2), r=.06)  # In between, walkway.py puts the lift's stops.
+for z in [GROUND + 4 + 4 * k for k in range(27)]: any(e - .1 < z < e + 3 for e in (LOW_STOP, CREW)) or block('Shaft band', (3.0, 3.0, .14), mount_gray, at=(shaft[0], 0, z))
 for s in (-1, 1): boxes('Shaft window', [(shaft[0], s * 1.46, FOOT + 4 + 8 * k, .9, .05, 1.7) for k in range(12) if s > 0 or k != CREW_BAY], glass)
 def floor_at(z):
     """A walkway on the sides and back. The front stays clear for the carriage."""

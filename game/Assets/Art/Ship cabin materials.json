@@ -1,0 +1,520 @@
+[
+ {
+  "name": "Ship bag lit",
+  "a": "#d9d3c4",
+  "b": "#d9d3c4",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship bedding lit",
+  "a": "#b9b2a4",
+  "b": "#b9b2a4",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship bottle lit",
+  "a": "#b3271c",
+  "b": "#b3271c",
+  "rough": 0.35,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship cable lit",
+  "a": "#2b2d30",
+  "b": "#2b2d30",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship cushion lit",
+  "a": "#6b7177",
+  "b": "#6b7177",
+  "rough": 0.95,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship dark cloth lit",
+  "a": "#33363b",
+  "b": "#33363b",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship dark lit",
+  "a": "#3d4248",
+  "b": "#3d4248",
+  "rough": 0.45,
+  "metal": 0.2,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship dark metal lit",
+  "a": "#565b62",
+  "b": "#565b62",
+  "rough": 0.45,
+  "metal": 0.7,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship duct lit",
+  "a": "#b9bab6",
+  "b": "#b9bab6",
+  "rough": 0.55,
+  "metal": 0.2,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship floor lit",
+  "a": "#565a5e",
+  "b": "#565a5e",
+  "rough": 0.7,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 60,
+  "bump": 0.01,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship floor ring lit",
+  "a": "#83857f",
+  "b": "#83857f",
+  "rough": 0.65,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 60,
+  "bump": 0.01,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship frame lit",
+  "a": "#1d1f23",
+  "b": "#1d1f23",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship gray bag lit",
+  "a": "#7f858a",
+  "b": "#7f858a",
+  "rough": 0.9,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship label lit",
+  "a": "#d8d5c8",
+  "b": "#d8d5c8",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship light cable lit",
+  "a": "#c9c5ba",
+  "b": "#c9c5ba",
+  "rough": 0.6,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship light lit",
+  "a": "#fffaf2",
+  "b": "#fffaf2",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.4,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Ship low light lit",
+  "a": "#fff1de",
+  "b": "#fff1de",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 2.2,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Ship metal lit",
+  "a": "#a9a59d",
+  "b": "#a9a59d",
+  "rough": 0.32,
+  "metal": 0.9,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship poppy lit",
+  "a": "#d9481f",
+  "b": "#d9481f",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship quilt lit",
+  "a": "#cfc8b8",
+  "b": "#cfc8b8",
+  "rough": 0.85,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 80,
+  "bump": 0.012,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship rack lit",
+  "a": "#b4b7b6",
+  "b": "#b4b7b6",
+  "rough": 0.42,
+  "metal": 0.35,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship slate lit",
+  "a": "#4d5258",
+  "b": "#4d5258",
+  "rough": 0.92,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship strap lit",
+  "a": "#1b1c1f",
+  "b": "#1b1c1f",
+  "rough": 0.75,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship webbing lit",
+  "a": "#26282b",
+  "b": "#26282b",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship white lit",
+  "a": "#e6e4de",
+  "b": "#e6e4de",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ },
+ {
+  "name": "Ship worktop lit",
+  "a": "#8f938c",
+  "b": "#8f938c",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship cabin lamps"
+ }
+]

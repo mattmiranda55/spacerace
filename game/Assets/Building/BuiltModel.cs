@@ -63,6 +63,16 @@ namespace SpaceRace.Building
 
         public override double Middle(Flight.Flight flight) => ((BuiltFlight)flight).Middle;
 
+        /// <summary>The first crew section's cabin, and which part it's in. Null without one.</summary>
+        public (CrewDeckModel cabin, int part)? Cabin
+        {
+            get
+            {
+                int part = Array.FindIndex(_shared.Parts, one => one.Deck != null);
+                return part < 0 ? ((CrewDeckModel, int)?)null : (_shared.Parts[part].Deck!, part);
+            }
+        }
+
         public override double Widest(Flight.Flight flight)
         {
             var built = (BuiltFlight)flight;
@@ -115,7 +125,14 @@ namespace SpaceRace.Building
     {
         private readonly BuiltClock _clock;
 
-        public BuiltView(BuiltClock clock, FlyingModel[] models, Scenery scenery) : base(scenery, models) { _clock = clock; }
+        public BuiltView(BuiltClock clock, FlyingModel[] models, Scenery scenery) : base(scenery, models)
+        {
+            _clock = clock;
+            Crewed = scenery.HeavyPad.Crew.Reaches(clock.Launch.Rocket.Built);
+        }
+
+        /// <summary>The heavy pad's walkway goes to its door.</summary>
+        protected override bool Crewed { get; }
 
         public override LaunchPad StartedFrom => _clock.Launch.Pad;
         protected override CatchTower.Pose Arms => _clock.Arms;

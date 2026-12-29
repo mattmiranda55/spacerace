@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
@@ -9,7 +10,7 @@ using UnityEngine.InputSystem;
 
 namespace SpaceRace.Walking
 {
-    /// <summary>Walking around the launch site in the launch suit, seen through the astronaut's eyes. The kei truck is there to drive, and the crew tower goes up to a capsule to fly.</summary>
+    /// <summary>Walking around the launch site in the launch suit, seen through the astronaut's eyes. The kei truck is there to drive, and lifts go up to a capsule and a large ship to fly.</summary>
     public sealed class OnFoot : MonoBehaviour
     {
         public const string Scene = "On foot";
@@ -35,6 +36,7 @@ namespace SpaceRace.Walking
         public Stride Stride { get; private set; } = null!;
         public Driving Driving { get; private set; } = null!;
         public Boarding Boarding { get; private set; } = null!;
+        public Site Site => _site;
         /// <summary>How far up they look, in radians.</summary>
         public double Pitch;
         /// <summary>For measuring runs: where to watch the astronaut from instead, seen from their feet.</summary>
@@ -113,14 +115,21 @@ namespace SpaceRace.Walking
             Draw();
         }
 
-        /// <summary>Into the capsule, and off to the launch.</summary>
+        /// <summary>Up or down the ship's ladder, or into a seat and off to the launch.</summary>
         private void Climb(Vector2 looked)
         {
             _hint.Show(null);
-            Boarding.Climb(Time.deltaTime, looked);
+            if (Boarding.OnLadder) Pitch = Math.Clamp(Pitch + looked.y, -MostDown, MostUp);
+            Boarding.Climb(Time.deltaTime, looked, Walker);
             _sounds.Blow(0);
             Draw();
             if (!Boarding.Ready) return;
+            if (Boarding.InShip)
+            {
+                VabFlight.Aboard = true;
+                VabFlight.Go(new BuiltRocket(SavedRockets.OpenStock(RocketPlan.Heavy)), Scene);
+                return;
+            }
             LaunchFlight.Design = RocketPlan.Crew;
             LaunchFlight.Aboard = true;
             CareerGame.Home = Scene;
@@ -155,7 +164,10 @@ namespace SpaceRace.Walking
                 Drive();
                 return;
             }
-            if (!Boarding.Busy) _body.Show(Stride, (float)aside, (float)Pitch);
+            bool sits = Boarding.Busy && !Boarding.OnLadder;
+            if (!sits) _body.Show(Stride, (float)aside, (float)Pitch);
+            // There's no animation for hands and feet on a ladder.
+            if (!sits) _body.Model.Root.gameObject.SetActive(!Boarding.OnLadder);
 
             Vec3d feet = Walker.Feet + Vec3d.UnitY * Walker.Smoothing;
             Quaternion hips = Quaternion.Euler(0, (float)(Stride.Facing / Constants.Degree), 0);
@@ -172,10 +184,10 @@ namespace SpaceRace.Walking
                 Vector3 eyes = hips * _body.Neck + Quaternion.Euler(0, (float)(Walker.Turn / Constants.Degree), 0) * AstronautMover.EyesFromNeck((float)Pitch);
                 camera = feet + new Vec3d(eyes.x, eyes.y, eyes.z);
             }
-            if (Boarding.Busy) (camera, look) = Boarding.Eyes((camera, look));
+            if (sits) (camera, look) = Boarding.Eyes((camera, look));
             _site.Show(camera, look, feet);
             Driving.Draw(_site, camera);
-            if (!Boarding.Busy) _body.Model.Root.SetPositionAndRotation(_site.Drawn(feet, camera), _site.Turned(hips));
+            if (!sits) _body.Model.Root.SetPositionAndRotation(_site.Drawn(feet, camera), _site.Turned(hips));
         }
 
         private void Drive()

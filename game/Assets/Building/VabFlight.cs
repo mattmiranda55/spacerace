@@ -29,17 +29,24 @@ namespace SpaceRace.Building
             LoadingScreen.Go(Scene);
         }
 
+        /// <summary>The player has just taken their seat in the ship, so the flight starts there.</summary>
+        public static bool Aboard;
+
         /// <summary>Seconds that a reason for not swapping stays up.</summary>
         private const float SayFor = 3;
 
         private static readonly (Act act, string does)[] RocketKeys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
             PartKeys = { (Act.Engines, "Engines"), (Act.Legs, "Legs"), (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
             HomeKeys = { (Act.Autopilot, "Fly home"), (Act.Fins, "Belly first") }, TakeOver = { (Act.Autopilot, "Take over") },
-            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again") }, ToVab = { (Act.Leave, "Back to the VAB") }, ToTitle = { (Act.Leave, "Back to title") };
+            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again") }, ToVab = { (Act.Leave, "Back to the VAB") }, ToTitle = { (Act.Leave, "Back to title") }, ToPad = { (Act.Leave, "Back to the pad") }, ViewKey = { (Act.View, "Inside or outside") };
 
         private BuiltRocket _rocket = null!;
         private FlyingModel[] _models = null!;
         private BoosterPanel _booster = null!;
+        /// <summary>Only for a rocket with a crew section.</summary>
+        public Cockpit? Cockpit { get; private set; }
+        /// <summary>The part that the cabin is in.</summary>
+        private int _cabinIn;
         private bool _fast;
         private float _cantSwapUntil;
         private Timeline _timeline = null!;
@@ -62,8 +69,40 @@ namespace SpaceRace.Building
             _rocket = _next ?? throw new InvalidOperationException("There's no rocket to fly. Launch one from the VAB.");
             _booster = new BoosterPanel(GroundSite.LandingPad);
             _models = BuiltModel.Of(_rocket, new PartShelf(Paints), Paints);
+            if (((BuiltModel)_models[0]).Cabin is var (cabin, part))
+            {
+                _cabinIn = part;
+                Cockpit = new Cockpit(_models[0], cabin, Paints) { Inside = Aboard };
+            }
+            Aboard = false;
+            CrewTower walkway = CrewTower.Heavy();
+            if (walkway.Reaches(_rocket)) Countdown = new Countdown(Math.Max(walkway.CountFrom, SteeringCheck.Starts));
             Begin(Math.Clamp(_rocket.Height * 2.2, 20, 190));
             if (Built.Pad == LaunchPad.Raised) View.Chase.Yaw = PastTheTower;
+        }
+
+        private void OnDestroy() => Cockpit?.Dispose();
+
+        /// <summary>The crew only sees the ship's own flight from their seats.</summary>
+        private bool Seated => Cockpit != null && Cockpit.Inside && Built.Flown == 0;
+
+        protected override void Look(Mouse mouse)
+        {
+            if (Seated) Cockpit!.Look(MouseLook.Read(mouse));
+            else base.Look(mouse);
+        }
+
+        /// <summary>Which eyes to see through. After this the camera follows whatever it's on.</summary>
+        private void Sit(Keyboard keys)
+        {
+            if (Cockpit == null) return;
+            BuiltFlight ship = Built.Rocket;
+            // After a blast there's nothing left to sit in.
+            if (Built.Flown != 0 || ship.State.Exploded || !ship.Has(_cabinIn)) Cockpit.Inside = false;
+            else if (keys.Pressed(Act.View)) Cockpit.Inside = !Cockpit.Inside;
+            Overlay.Busy = Cockpit.Inside;
+            Readings felt = ship.Read();
+            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, ship.Nose), Time.deltaTime);
         }
 
         protected override FlightView NewView()
@@ -89,18 +128,20 @@ namespace SpaceRace.Building
         {
             BuiltFlight rocket = Built.Rocket;
             if (keys.Pressed(Act.Swap)) Swap();
-            bool waiting = rocket.State.NextStage == 0 && rocket.State.Phase == FlightPhase.Grounded;
-            if (waiting && keys.Pressed(Act.Down)) Countdown.Stop();
-            if (keys.Pressed(Act.LetGo) && Built.Flown == 0)
+            if (OnThePad)
             {
-                if (waiting) Countdown.Start();
-                else rocket.NextStage();
+                if (keys.Pressed(Act.Down)) Countdown.Stop();
+                else if (keys.Pressed(Act.LetGo) || keys.Pressed(Act.Up)) Countdown.Start();
             }
+            else if (keys.Pressed(Act.LetGo) && Built.Flown == 0) rocket.NextStage();
             if (keys.Pressed(Act.Assist)) Built.Assist = !Built.Assist;
             bool ship = Built.Flown == 0 && Built.CanComeHome;
             if (ship && keys.Pressed(Act.Autopilot)) Built.ComeHome(Built.Home == null);
             if (ship && keys.Pressed(Act.Fins)) Built.TurnBelly();
             else if (!(Pilot is BoosterHandPilot { LandingAssist: true })) BoosterFlight.PressBoosterKeys(keys, Built.Current);
+            // From the seat there's no camera to steer by, so forward is the way it's going.
+            if (Seated && ship && rocket.State.BellyFirst) Face(rocket.SurfaceVelocity);
+            Sit(keys);
             _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo;
             View.Chase.Focus += (Built.Current.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
         }
@@ -135,6 +176,12 @@ namespace SpaceRace.Building
 
         protected override void Launch() => Built.Rocket.NextStage();
 
+        /// <summary>Nothing has been lit yet.</summary>
+        private bool OnThePad => Built.Rocket.State.NextStage == 0 && Built.Rocket.State.Phase == FlightPhase.Grounded;
+
+        /// <summary>On the pad only the countdown lights the engines, so the walkway is out of the way by then.</summary>
+        protected override double Climb(Keyboard keys) => OnThePad ? 0 : base.Climb(keys);
+
         protected override void DrawMarks()
         {
             if (Pilot is BoosterHandPilot) _booster.DrawMarks(View);
@@ -166,7 +213,7 @@ namespace SpaceRace.Building
             Overlay.Timeline.Show(_timeline.Read(rocket, now), now, !_fast ? "" : Waiting ? "50x" : FastText);
             bool lands = Pilot is BoosterHandPilot;
             Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, lands ? Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys : RocketKeys,
-                lands ? Nothing : Built.Home != null && Built.Flown == 0 ? TakeOver : Built.Flown == 0 && Built.CanComeHome ? HomeKeys : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : ToTitle));
+                lands ? Nothing : Built.Home != null && Built.Flown == 0 ? TakeOver : Built.Flown == 0 && Built.CanComeHome ? HomeKeys : PartKeys, Built.Next == Built.Flown ? Nothing : SwapKey, Cockpit != null && Built.Flown == 0 ? ViewKey : Nothing, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : Home == CareerGame.SiteScene ? ToPad : ToTitle));
             Overlay.Message(Message(Built.Current));
         }
 

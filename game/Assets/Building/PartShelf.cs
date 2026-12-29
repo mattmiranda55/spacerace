@@ -20,6 +20,8 @@ namespace SpaceRace.Building
         public readonly PartSpec Spec;
         /// <summary>Null unless it has engines that can swing.</summary>
         public readonly Engines? Engines;
+        /// <summary>The cabin, only in a crew section.</summary>
+        public readonly CrewDeckModel? Deck;
         private readonly Transform? _capped, _open;
         private readonly FoldingLeg? _leg;
         private readonly GridFin? _fin;
@@ -28,7 +30,7 @@ namespace SpaceRace.Building
         private readonly Renderer[] _renderers;
         private Color _glow = Color.black;
 
-        public PartModel(PartSpec spec, Func<string, Transform, Transform> copy, Transform parent)
+        public PartModel(PartSpec spec, Func<string, Transform, Transform> copy, Transform parent, Paints paints)
         {
             Spec = spec;
             Root = new GameObject(spec.Id).transform;
@@ -43,6 +45,7 @@ namespace SpaceRace.Building
             Transform main = copy(spec.Id, Root);
             main.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             Engines = Engines.Hang(spec, copy, main);
+            if (spec.Id == CrewDeckModel.Part) Deck = new CrewDeckModel(main, copy, paints);
             if (spec.Kind == PartKind.Tank)
             {
                 _open = main;
@@ -107,7 +110,7 @@ namespace SpaceRace.Building
 
         public PartShelf(Paints paints) { _paints = paints; }
 
-        public PartModel Make(PartSpec spec, Transform parent) => new PartModel(spec, Copy, parent);
+        public PartModel Make(PartSpec spec, Transform parent) => new PartModel(spec, Copy, parent, _paints);
 
         public Outline Outline(PartSpec spec)
         {

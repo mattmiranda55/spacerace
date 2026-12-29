@@ -63,8 +63,8 @@ namespace SpaceRace.Flying
             if (_rocket.Crewed)
             {
                 _trunk = new RocketModel(_rocket.Alone(_rocket.PayloadStage), Paints);
-                Cockpit = new Cockpit(_upper, Paints) { Inside = Aboard };
-                Countdown = new Countdown(Math.Max(CrewTower.CountFrom, SteeringCheck.Starts));
+                Cockpit = new Cockpit(_upper, _upper.Capsule!, Paints) { Inside = Aboard };
+                Countdown = new Countdown(Math.Max(CrewTower.Small().CountFrom, SteeringCheck.Starts));
             }
             Aboard = false;
             _panel = new LaunchPanel(GroundSite.LandingPad, _contract);

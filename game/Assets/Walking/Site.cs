@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
@@ -9,7 +8,7 @@ using UnityEngine;
 namespace SpaceRace.Walking
 {
     /// <summary>
-    /// The launch site to walk around on, with a rocket on each pad, and a crew capsule on the first one. Time stands still for the planet, so only the truck and the crew's lift move.
+    /// The launch site to walk around on, with a rocket on each pad, and a way up to each for its crew. Time stands still for the planet, so only the truck and the crews' lifts move.
     /// Places on it are X east, Y up and Z north of the first pad's middle.
     /// </summary>
     public sealed class Site
@@ -22,13 +21,12 @@ namespace SpaceRace.Walking
 
         public readonly SiteSolids Solids;
         public readonly TruckModel Truck;
-        /// <summary>The way up to the capsule on the first pad's rocket.</summary>
-        public CrewTower Tower => _scenery.Pad.Crew;
+        /// <summary>The ways up to the capsule on the first pad's rocket, and to the large ship.</summary>
+        public readonly CrewWay ToCapsule, ToShip;
         public readonly CapsuleModel Capsule;
-        /// <summary>Where the capsule's cabin is on the site.</summary>
-        public readonly Matrix4x4 Cabin;
-        /// <summary>The lift and its doors, and what's solid about each.</summary>
-        private readonly (Transform drawn, Transform solid)[] _moving;
+        public readonly CrewDeckModel Ship;
+        /// <summary>Where the capsule's cabin and the ship's are on the site.</summary>
+        public readonly Matrix4x4 InCapsule, InShip;
 
         public Site(Scenery scenery, Paints paints)
         {
@@ -40,42 +38,37 @@ namespace SpaceRace.Walking
             var smallModel = new RocketModel(small, paints);
             Placement smallAt = Stand(smallModel, new Flight.Flight(small, CelestialBody.Earth, LaunchPad.Trench.Site));
             var large = new BuiltRocket(SavedRockets.OpenStock(RocketPlan.Heavy));
-            FlyingModel largeModel = BuiltModel.Of(large, new PartShelf(paints), paints)[0];
+            var largeModel = (BuiltModel)BuiltModel.Of(large, new PartShelf(paints), paints)[0];
             Placement largeAt = Stand(largeModel, new BuiltFlight(large, CelestialBody.Earth, LaunchPad.Raised.Site));
             scenery.Pad.Settle(smallModel.Height, smallModel.Width, crewed: true);
             Capsule = smallModel.Capsule!;
             Capsule.Open(1);
-            scenery.HeavyPad.Settle(true);
+            Ship = largeModel.Cabin!.Value.cabin;
+            Ship.Open(1);
+            scenery.HeavyPad.Settle(true, crewed: true);
+            Placement heavyAt = scenery.HeavyPad.At(0);
 
             Truck = scenery.Truck;
             Truck.Root.SetParent(null);
             scenery.Pad.Grass.Under = Truck.Root;
-            _still = new[] { (scenery.Pad.Root, _pad), (scenery.HeavyPad.Root, scenery.HeavyPad.At(0)), (smallModel.Root, smallAt), (largeModel.Root, largeAt) };
+            _still = new[] { (scenery.Pad.Root, _pad), (scenery.HeavyPad.Root, heavyAt), (smallModel.Root, smallAt), (largeModel.Root, largeAt) };
             Solids = new SiteSolids(GroundModel.HeightAt, PadModel.Covers);
-            CrewTowerModel tower = scenery.Pad.CrewTower;
-            foreach (var (thing, at) in _still) Solids.Add(thing, OnSite(at), tower.Root);
-            foreach (Transform piece in tower.Still) Solids.AddOne(piece, OnPad(piece));
-            _moving = tower.Moving.Select(piece => (piece, Solids.AddOne(piece, OnPad(piece)))).ToArray();
-            Cabin = OnSite(smallAt) * smallModel.Root.worldToLocalMatrix * Capsule.Cabin.localToWorldMatrix;
+            foreach (var (thing, at) in _still) Solids.Add(thing, OnSite(at), thing == scenery.Pad.Root ? scenery.Pad.CrewTower.Root : thing == scenery.HeavyPad.Root ? scenery.HeavyPad.CrewTower.Root : null);
+            ToCapsule = new CrewWay(scenery.Pad.Crew, scenery.Pad.CrewTower, Solids, piece => PlaceOf(piece, scenery.Pad.Root, _pad));
+            Vector3 middle = OnSite(heavyAt).GetPosition();
+            scenery.HeavyPad.Crew.Middle = new Vec3d(middle.x, middle.y, middle.z);
+            ToShip = new CrewWay(scenery.HeavyPad.Crew, scenery.HeavyPad.CrewTower, Solids, piece => PlaceOf(piece, scenery.HeavyPad.Root, heavyAt));
+            InCapsule = PlaceOf(Capsule.Cabin, smallModel.Root, smallAt);
+            InShip = PlaceOf(Ship.Cabin, largeModel.Root, largeAt);
+            // People walk into the ship, so its floors and walls are solid too.
+            foreach (Transform piece in new[] { Ship.Solid, Ship.Hatch }) Solids.AddOne(piece, PlaceOf(piece, largeModel.Root, largeAt));
             // The way in is through the hatch, but not on foot.
-            Solids.Block(Cabin * Matrix4x4.Translate(CapsuleModel.Doorstep), new Vector3(1.6f, 2.6f, 0.1f));
+            Solids.Block(InCapsule * Matrix4x4.Translate(CapsuleModel.Doorstep), new Vector3(1.6f, 2.6f, 0.1f));
             Physics.SyncTransforms();
         }
 
-        /// <summary>Where a piece of the first pad is on the site.</summary>
-        private Matrix4x4 OnPad(Transform piece) => _scenery.Pad.Root.worldToLocalMatrix * piece.localToWorldMatrix;
-
-        /// <summary>Shows the crew tower as it is now, and makes it solid there.</summary>
-        public void MoveTower()
-        {
-            _scenery.Pad.CrewTower.Show(Tower);
-            foreach (var (drawn, solid) in _moving)
-            {
-                Matrix4x4 at = OnPad(drawn);
-                solid.SetPositionAndRotation(at.GetPosition(), at.rotation);
-            }
-            Physics.SyncTransforms();
-        }
+        /// <summary>Where a piece of something is on the site.</summary>
+        private Matrix4x4 PlaceOf(Transform piece, Transform thing, Placement at) => OnSite(at) * thing.worldToLocalMatrix * piece.localToWorldMatrix;
 
         private static Placement Stand(FlyingModel model, Flight.Flight flight)
         {

@@ -13,6 +13,7 @@ namespace SpaceRace.Drawing
         public readonly IReadOnlyList<FlyingModel> Rockets;
         private readonly Scenery _scenery;
         public PadModel Pad => _scenery.Pad;
+        public HeavyPadModel HeavyPad => _scenery.HeavyPad;
         /// <summary>Where the first rocket stood before it flew.</summary>
         public virtual LaunchPad StartedFrom => LaunchPad.Trench;
         /// <summary>Where the catch tower's arms are.</summary>
@@ -114,16 +115,16 @@ namespace SpaceRace.Drawing
             bool raised = StartedFrom == LaunchPad.Raised;
             if (!_padSettled)
             {
-                Pad.Settle(HeldByPad && !raised ? Rockets[0].Height : 0, Rockets[0].Width, HeldByPad && Crewed);
-                heavy.Settle(HeldByPad && raised);
+                Pad.Settle(HeldByPad && !raised ? Rockets[0].Height : 0, Rockets[0].Width, HeldByPad && !raised && Crewed);
+                heavy.Settle(HeldByPad && raised, HeldByPad && raised && Crewed);
             }
             else if (!HeldByPad)
             {
                 Pad.Release(seconds);
                 heavy.Release(seconds);
-                if (Crewed) Pad.SwingCrewArm(seconds, true);
+                if (Crewed) SwingCrewArm(true);
             }
-            else if (Crewed) Pad.SwingCrewArm(seconds, _counting);
+            else if (Crewed) SwingCrewArm(_counting);
             _padSettled = true;
             heavy.Swing(Arms);
             heavy.Hold(BackOnPad, seconds);
@@ -132,6 +133,12 @@ namespace SpaceRace.Drawing
             Place(Pad.Root, Pad.At(Now.Time));
             Pad.Grass.Draw(Lens);
             Place(heavy.Root, heavy.At(Now.Time));
+
+            void SwingCrewArm(bool away)
+            {
+                if (raised) heavy.SwingCrewArm(seconds, away);
+                else Pad.SwingCrewArm(seconds, away);
+            }
         }
 
         private void ReadNews()
@@ -162,7 +169,7 @@ namespace SpaceRace.Drawing
             _scorch[i].Show(flight, Rockets[i].Widest(flight), air.Heat, seconds);
             foreach (var (which, spot) in _scorch[i].Shed) Effects.Shed(this, i, which, spot);
             if (_plasma[i] == null && (i == 0 || air.Glow > 0)) _plasma[i] = new Plasma(Rockets[i].Root, _scenery.Paints);
-            return _plasma[i]?.Show(air, ToUnity.Vector(flight.SurfaceVelocity), Rockets[i].Widest(flight), NowOf(i).Time, Inside && Crewed) ?? false;
+            return _plasma[i]?.Show(air, ToUnity.Vector(flight.SurfaceVelocity), Rockets[i].Widest(flight), NowOf(i).Time, Inside) ?? false;
         }
 
         private void Place(Transform thing, Placement pose) =>

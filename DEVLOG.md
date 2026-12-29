@@ -560,3 +560,13 @@ Nothing is drawn by chance or made up ahead of time, which is Matt's rule for th
 Matt likes the craters, but doesn't want them to touch the buildings, and wants the landing zones to take less. So a hole stops short of a building and leaves it clean, and it stops at the edge of a landing pad. A crash right on the concrete makes a hole less than half as wide as the same crash in the sand.
 
 ![The hole ends where the landing pad starts](devlog/0.6.0-alpha.36-pad.jpg)
+
+## 0.6.0-alpha.37: into the large ship (2026-12-29)
+
+The large ship has an inside now, and you get there on foot. A lift goes up the side of the red tower, a walkway leads to the ship's door, and a ladder goes from the main floor up to four seats at three big windows. Sit down in the pilot's seat and you fly it from there. The walkway swings away during the countdown, and nothing lights the engines before it's clear.
+
+Matt picked the three windows and the fighter jet style seats, with rounder cushions: "make them a little bit more cushy and I think we should be good."
+
+![The walkway to the ship's door, 91 m up](devlog/0.6.0-alpha.37-landing.jpg)
+![The upper deck](devlog/0.6.0-alpha.37-upper.jpg)
+![The walkway swinging away during the countdown](devlog/0.6.0-alpha.37-swinging.jpg)

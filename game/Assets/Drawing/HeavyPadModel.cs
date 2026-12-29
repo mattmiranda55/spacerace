@@ -30,6 +30,9 @@ namespace SpaceRace.Drawing
 
         public readonly Transform Root;
         public readonly WaterModel Water;
+        /// <summary>The way up for the large ship's crew, and how it moves.</summary>
+        public readonly CrewTowerModel CrewTower;
+        public readonly CrewTower Crew = Flight.CrewTower.Heavy();
         private readonly CelestialBody _body;
         private readonly Transform _model;
         private readonly Transform[] _clamps = new Transform[Clamps];
@@ -51,6 +54,7 @@ namespace SpaceRace.Drawing
             _fuelArm = Child("Fuel arm");
             _fuelArm.localPosition = Place(FuelHinge);
             HangArms();
+            CrewTower = new CrewTowerModel(Crew, paints.ShipWalkway, Root);
             Swing(CatchTower.Waiting);
             Settle(false);
         }
@@ -100,11 +104,22 @@ namespace SpaceRace.Drawing
         }
 
         /// <summary>Puts everything that moves straight where it belongs.</summary>
-        public void Settle(bool held)
+        /// <param name="crewed">Whether the crew's walkway goes to the ship.</param>
+        public void Settle(bool held, bool crewed = false)
         {
+            Crew.Put(!crewed);
+            CrewTower.Show(Crew);
             _since = held ? 0 : FuelTime;
             _back = 0;
             Pose();
+        }
+
+        /// <summary>Swings the crew's walkway away from the ship or back to it, a little more each frame.</summary>
+        public void SwingCrewArm(double seconds, bool away)
+        {
+            if (away ? Crew.Away == 1 : Crew.Docked) return;
+            Crew.MoveArm(seconds, away);
+            CrewTower.Show(Crew);
         }
 
         /// <summary>Lets go of the rocket, a little more each frame.</summary>

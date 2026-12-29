@@ -31,7 +31,7 @@ namespace SpaceRace.Drawing
         public readonly Grass Grass;
         /// <summary>The tower that crews go up, and how it moves.</summary>
         public readonly CrewTowerModel CrewTower;
-        public readonly CrewTower Crew = new CrewTower();
+        public readonly CrewTower Crew = Flight.CrewTower.Small();
         private readonly CelestialBody _body;
         private readonly GroundSite _site;
         private readonly Transform[] _arms;
@@ -50,7 +50,7 @@ namespace SpaceRace.Drawing
             model.SetLocalPositionAndRotation(new Vector3(0, -Top, 0), Quaternion.Euler(0, Turn, 0));
             Water = new WaterModel(Root, LaunchPad.Trench, paints);
             Grass = Grass.On(model, paints);
-            CrewTower = new CrewTowerModel(Root, paints);
+            CrewTower = new CrewTowerModel(Crew, paints.CrewTower, Root);
             _arms = new[] { Child("Arm low"), Child("Arm high") };
             _armsAt = Array.ConvertAll(_arms, arm => arm.localPosition);
             _smallPosts = Child("Posts");
@@ -110,6 +110,7 @@ namespace SpaceRace.Drawing
         /// <summary>Swings the crew's arm away from the rocket or back to it, a little more each frame.</summary>
         public void SwingCrewArm(double seconds, bool away)
         {
+            if (away ? Crew.Away == 1 : Crew.Docked) return;
             Crew.MoveArm(seconds, away);
             CrewTower.Show(Crew);
         }

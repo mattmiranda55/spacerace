@@ -1,0 +1,594 @@
+[
+ {
+  "name": "Walkway amber",
+  "a": "#ffb347",
+  "b": "#ffb347",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 2.2,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Walkway amber lit",
+  "a": "#ffb347",
+  "b": "#ffb347",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 2.2,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Walkway black",
+  "a": "#101113",
+  "b": "#101113",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway black lit",
+  "a": "#101113",
+  "b": "#101113",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway brass",
+  "a": "#b58a46",
+  "b": "#a67a34",
+  "rough": 0.28,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway brass lit",
+  "a": "#b58a46",
+  "b": "#a67a34",
+  "rough": 0.28,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway chrome",
+  "a": "#c9ccd0",
+  "b": "#c9ccd0",
+  "rough": 0.24,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway chrome lit",
+  "a": "#c9ccd0",
+  "b": "#c9ccd0",
+  "rough": 0.24,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway cream",
+  "a": "#e9dfc8",
+  "b": "#ddd2ba",
+  "rough": 0.4,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.1,
+  "bump": 0,
+  "streak": 0.12,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway cream lit",
+  "a": "#e9dfc8",
+  "b": "#ddd2ba",
+  "rough": 0.4,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.1,
+  "bump": 0,
+  "streak": 0.12,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway cushion lit",
+  "a": "#24272c",
+  "b": "#24272c",
+  "rough": 0.7,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 90,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway dial",
+  "a": "#f2ead8",
+  "b": "#f2ead8",
+  "rough": 0.4,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway dial lit",
+  "a": "#f2ead8",
+  "b": "#f2ead8",
+  "rough": 0.4,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway floor",
+  "a": "#1b1c1e",
+  "b": "#1b1c1e",
+  "rough": 0.72,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 60,
+  "bump": 0.01,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway floor lit",
+  "a": "#1b1c1e",
+  "b": "#1b1c1e",
+  "rough": 0.72,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 60,
+  "bump": 0.01,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway gray",
+  "a": "#7a7f84",
+  "b": "#7a7f84",
+  "rough": 0.5,
+  "metal": 0.3,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0.12,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway gray lit",
+  "a": "#7a7f84",
+  "b": "#7a7f84",
+  "rough": 0.5,
+  "metal": 0.3,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0.12,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway grille lit",
+  "a": "#cfd0d1",
+  "b": "#cfd0d1",
+  "rough": 0.5,
+  "metal": 0.1,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "holes": [
+   0.013,
+   0.0042
+  ],
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway holes lit",
+  "a": "#c6c8ca",
+  "b": "#c6c8ca",
+  "rough": 0.5,
+  "metal": 0.1,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "holes": [
+   0.022,
+   0.0062
+  ],
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway light",
+  "a": "#fff4e2",
+  "b": "#fff4e2",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.2,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Walkway light lit",
+  "a": "#fff4e2",
+  "b": "#fff4e2",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.2,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Walkway navy",
+  "a": "#1a2747",
+  "b": "#1a2747",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway navy lit",
+  "a": "#1a2747",
+  "b": "#1a2747",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway orange",
+  "a": "#d4501c",
+  "b": "#d4501c",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway orange lit",
+  "a": "#d4501c",
+  "b": "#d4501c",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway pipe",
+  "a": "#4d7f96",
+  "b": "#4d7f96",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway red",
+  "a": "#c23a1c",
+  "b": "#b23417",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0.16,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway red lit",
+  "a": "#c23a1c",
+  "b": "#b23417",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0.16,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ },
+ {
+  "name": "Walkway white",
+  "a": "#dedfe0",
+  "b": "#dedfe0",
+  "rough": 0.38,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Walkway white lit",
+  "a": "#dedfe0",
+  "b": "#dedfe0",
+  "rough": 0.38,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Ship walkway lamps"
+ }
+]

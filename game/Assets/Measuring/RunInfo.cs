@@ -39,7 +39,8 @@ namespace SpaceRace.Measuring
         public static void RunFlatOut()
         {
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
+            // More than this only makes the laptop hot.
+            Application.targetFrameRate = 60;
             Screen.SetResolution(1920, 1080, FullScreenMode.Windowed);
         }
     }

@@ -15,7 +15,7 @@ for k in (-1, 1): a = HATCH[0] + k * 11.6; q = on_wall(a, 1.25); sweep('Way in h
 hatch_door = library('hatch door'); a, z, e_ = *HATCH[:2], math.degrees(1 / IN)  # A thick door that opens inward, so the air in the cabin pushes it shut.
 bent_prism('Door', grown(.045), a, z, IN - .16, IN - .05, warm_white); bent_prism('Door seal', grown(.055), a, z, IN - .075, IN - .047, frame_dark); bent_prism('Door panel', grown(-.10), a, z, IN - .185, IN - .15, metal); bent_prism('Door face', grown(-.02), a, z, IN - .06, IN + .02, warm_white)
 q = on_wall(a, z + .52, IN) @ turned('X', 90); lathe('Door port', [(.15, .205), (.21, .205), (.21, .18), (.21, -.03), (.15, -.03)], frame_dark, 48, place=q, closed=True)
-lathe('Door glass', [(.155, .10), (.0005, .10)], glass_, 48, place=q)
+lathe('Door port back', [(.155, .188), (.0005, .188)], black_, 48, place=q); lathe('Door glass', [(.155, .196), (.0005, .196)], glass_, 48, place=q)
 q = on_wall(a, z - .06, IN - .185) @ turned('X', 90); lathe('Door hub', [(.09, 0), (.085, .03), (.035, .04), (.03, .12), (.0005, .125)], dark_metal, 40, place=q); sweep('Door wheel', [q @ V((.17 * math.cos(math.pi * k / 24), .17 * math.sin(math.pi * k / 24), .10)) for k in range(48)], circle(.016, 14), poppy, up=at(a, 1), closed=True)
 for k in range(3): c = 2 * math.pi * k / 3 + math.pi / 2; rod('Door spoke', q @ V((0, 0, .10)), q @ V((.17 * math.cos(c), .17 * math.sin(c), .10)), .011, dark_metal)
 for y in (-.62, -.06, .30):  # Bolts that the wheel pushes into the frame.

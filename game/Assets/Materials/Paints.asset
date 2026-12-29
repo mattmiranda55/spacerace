@@ -22,11 +22,11 @@ MonoBehaviour:
   Plasma: {fileID: 2100000, guid: f2832dfad4ac4f729225f9f32da3ed19, type: 2}
   Blast: {fileID: 2100000, guid: a8e352e9ef4d4dc9af82685a31df5bab, type: 2}
   Streak: {fileID: 2100000, guid: dc64dff8733047df880e44568fbfad76, type: 2}
-  BlastMaths: {fileID: 7200000, guid: 14a338807cf54d7a914e6b09aae83558, type: 3}
   Smoke: {fileID: 2100000, guid: 4384a666522b740b5a94cd4688b7d371, type: 2}
   Water: {fileID: 2100000, guid: d520ec222f2b74c9cab9ca865993fe6a, type: 2}
   Grass: {fileID: 2100000, guid: a07651cc495be4d83ac5eca149886460, type: 2}
   Cloth: {fileID: 2100000, guid: e84c47d8ca7b44908871ae9e2ef58ce8, type: 2}
+  BlastMaths: {fileID: 7200000, guid: 14a338807cf54d7a914e6b09aae83558, type: 3}
   SkyPicture: {fileID: 2800000, guid: d80d5d16390f84c7aa446933eb8fdc00, type: 3}
   ClearSky: {fileID: 2800000, guid: e83e76e6ae238409f893f2b237eed4ec, type: 3}
   SkyLight: {fileID: 2800000, guid: d811f566ca136443aa2ce0216bd38b4f, type: 3}
@@ -38,43 +38,45 @@ MonoBehaviour:
   Capsule: {fileID: 8969181011292120999, guid: 3e20346e444524e1fb4287ebe082a96b, type: 3}
   CapsuleWindowDark: {fileID: 2100000, guid: bcef73e51652e457ea2e5e27ebd0ae59, type: 2}
   CapsuleWindowClear: {fileID: 2100000, guid: c21256c5c503244afbcc8ab6be4f88cd, type: 2}
+  ShipCabin: {fileID: 4204457562703420318, guid: 1651d2079ae4644caa4e9b39ef9e1831, type: 3}
+  ShipWalkway: {fileID: 9152223193188486863, guid: be0765706ecbd45c98096626720ccd7c, type: 3}
   LaunchSuit:
     Model: {fileID: 7051942286495844761, guid: b9c73248cee904f039655f1e5d1e23ec, type: 3}
     Poses:
     - {fileID: 4747724769925114420, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
+    - {fileID: -4463865392658087901, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
     - {fileID: -6006941870758431103, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
     - {fileID: 2099582845365870472, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
-    - {fileID: -4463865392658087901, guid: 1a86d173caf98463080c8d6fd5524f71, type: 3}
     Moves:
     - {fileID: 1964093403036608863, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: 6775741041145723760, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
-    - {fileID: 870185486923974927, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
-    - {fileID: 4941359207708927083, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
-    - {fileID: 1510343158857339219, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: 3067942611300647797, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
-    - {fileID: 4747724769925114420, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
-    - {fileID: 4165914016519425728, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
-    - {fileID: -7820832964463187624, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: -429861982492901938, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
-    - {fileID: -8254761505284740914, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: 6344518283310058806, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: 1510343158857339219, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: 4941359207708927083, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: 4165914016519425728, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: 870185486923974927, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: -8254761505284740914, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: -7820832964463187624, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: 4747724769925114420, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
   SpacewalkSuit:
     Model: {fileID: 753447348701645627, guid: a1c4c025d2dae4ba8b6cb91f6cb89d8d, type: 3}
     Poses:
-    - {fileID: 5616966396089106249, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
     - {fileID: -4323183784080846432, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
-    - {fileID: 3977537471094626176, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
     - {fileID: -5841633903071174535, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
     - {fileID: -6116050457509838938, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
+    - {fileID: 3977537471094626176, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
+    - {fileID: 5616966396089106249, guid: 2b481aa3ee42e4c76b490279e641dfdc, type: 3}
     Moves:
-    - {fileID: 1816235704037759522, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: 1625951319087910767, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: 7105979037904018979, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: -3656876304197492663, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: 5616966396089106249, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: -3072679121086096139, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
     - {fileID: -3909787680047520280, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: 4701059346798887282, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: -7780746397061777733, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
-    - {fileID: -4155384153875201468, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: 1816235704037759522, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: -3656876304197492663, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: 1625951319087910767, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: -3072679121086096139, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
     - {fileID: 2184015679901346237, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: 5616966396089106249, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: -4155384153875201468, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: -7780746397061777733, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: 7105979037904018979, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: 4701059346798887282, guid: b790c0aea6f5a4272904fe072183506e, type: 3}

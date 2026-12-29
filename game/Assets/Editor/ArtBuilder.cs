@@ -112,7 +112,15 @@ namespace SpaceRace.Editor
         {
             importer.maxTextureSize = size;
             importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = size, format = format });
-            importer.SaveAndReimport();
+            Reimport(importer);
+        }
+
+        /// <summary>Imports it again if its settings changed. A changed file was already imported when Unity started, and big pictures take minutes.</summary>
+        internal static void Reimport(AssetImporter importer)
+        {
+            string settings = importer.assetPath + ".meta", before = File.ReadAllText(settings);
+            AssetDatabase.WriteImportSettingsIfDirty(importer.assetPath);
+            if (File.ReadAllText(settings) != before) AssetDatabase.ImportAsset(importer.assetPath, ImportAssetOptions.ForceUpdate);
         }
 
         private static Dictionary<string, Material> MakeSurfaces(List<Paint> list, Texture noise)
@@ -186,7 +194,7 @@ namespace SpaceRace.Editor
             importer.isReadable = readable;
             foreach (KeyValuePair<string, Material> paint in paints)
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), paint.Key), paint.Value);
-            importer.SaveAndReimport();
+            Reimport(importer);
             return Load<GameObject>(Folder + file);
         }
 

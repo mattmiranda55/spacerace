@@ -12,7 +12,7 @@ public class CrewTests
         Rocket rocket = Stock.Build(RocketPlan.Crew);
         Rocket.PlacedPart capsule = rocket.Parts.Single(p => p.Spec.Seats > 0);
         // The cabin's floor is this far up the part in art/crew-cabin.
-        Near(CrewTower.Floor - CrewTower.StepDown, capsule.Bottom + 0.45, 0.001);
+        Near(CrewTower.Small().Floor - CrewTower.StepDown, capsule.Bottom + 0.45, 0.001);
         Assert.True(rocket.Crewed);
         Assert.False(Stock.Build(RocketPlan.Medium).Crewed);
     }
@@ -96,7 +96,7 @@ public class CrewTests
     [Fact]
     public void TheHoodFoldsBeforeTheArmMovesAndBothAreDoneBeforeLiftoff()
     {
-        var tower = new CrewTower();
+        var tower = CrewTower.Small();
         Assert.True(tower.Docked);
         double seconds = 0;
         while (tower.Away < 1)
@@ -105,7 +105,7 @@ public class CrewTests
             seconds += 0.05;
             if (tower.Away > 0) Near(1, tower.Folded, 1e-9);
         }
-        Assert.True(seconds < CrewTower.CountFrom - 1);
+        Assert.True(seconds < tower.CountFrom - 1);
         while (!tower.Docked) tower.MoveArm(0.05, false);
         Near(0, tower.Away, 1e-9);
     }
@@ -113,25 +113,53 @@ public class CrewTests
     [Fact]
     public void KnowsWhereSomeoneOnTheTowerStands()
     {
-        var tower = new CrewTower();
-        var (along, up, aside) = CrewTower.Seen(CrewTower.OnSite(12, 3, -2));
+        var tower = CrewTower.Small();
+        var (along, up, aside) = tower.Seen(tower.OnSite(12, 3, -2));
         Near(12, along, 1e-9);
         Near(3, up, 1e-9);
         Near(-2, aside, 1e-9);
         // North and a little west of the rocket.
-        Vec3d foot = CrewTower.OnSite(20, 0, 0);
+        Vec3d foot = tower.OnSite(20, 0, 0);
         Assert.True(foot.Z > 15 && foot.X < 0);
 
-        Vec3d cab = CrewTower.OnSite(CrewTower.LiftAt, 0, 0);
+        Vec3d cab = tower.OnSite(tower.LiftAlong, 0, 0);
         Assert.True(tower.InCab(cab));
-        Assert.False(tower.InCab(cab + Vec3d.UnitY * CrewTower.Floor));
-        Assert.False(CrewTower.AtDoors(CrewTower.OnSite(17.8, 0, 0)));
-        Assert.True(CrewTower.AtDoors(CrewTower.OnSite(17.8, CrewTower.Floor, 0)));
-        Assert.Null(CrewTower.AtDoors(CrewTower.OnSite(12, CrewTower.Floor, 0)));
-        Assert.True(tower.AtHatch(CrewTower.OnSite(3, CrewTower.Floor, 0)));
-        Assert.False(tower.AtHatch(CrewTower.OnSite(8, CrewTower.Floor, 0)));
+        Assert.False(tower.InCab(cab + Vec3d.UnitY * tower.Floor));
+        Assert.False(tower.AtDoors(tower.OnSite(17.8, 0, 0)));
+        Assert.True(tower.AtDoors(tower.OnSite(17.8, tower.Floor, 0)));
+        Assert.Null(tower.AtDoors(tower.OnSite(12, tower.Floor, 0)));
+        Assert.True(tower.AtHatch(tower.OnSite(3, tower.Floor, 0)));
+        Assert.False(tower.AtHatch(tower.OnSite(8, tower.Floor, 0)));
         tower.Put(true);
-        Assert.False(tower.AtHatch(CrewTower.OnSite(3, CrewTower.Floor, 0)));
+        Assert.False(tower.AtHatch(tower.OnSite(3, tower.Floor, 0)));
+    }
+
+    [Fact]
+    public void TheHeavyPadsWalkwayEndsAtTheLargeShipsDoor()
+    {
+        var tower = CrewTower.Heavy();
+        var rocket = new BuiltRocket(CraftFile.FromDesign(Stock.Design(RocketPlan.Heavy), Stock, 3));
+        Assert.True(tower.Reaches(rocket));
+        Assert.False(CrewTower.Small().Reaches(rocket));
+        // The door is this way in the part's model, and the end of the walkway is this way from the rocket.
+        double door = -24.375 * Constants.Degree, way = tower.DoorTurn * Constants.Degree;
+        var flight = new BuiltFlight(rocket, CelestialBody.Earth, LaunchPad.Raised.Site);
+        Vec3d faces = flight.State.Attitude.Rotate(new Vec3d(-Math.Cos(door), 0, Math.Sin(door)));
+        Vec3d end = tower.OnSite(Math.Cos(way), 0, Math.Sin(way)), at = flight.State.Position;
+        Near(end.X, Vec3d.Dot(faces, CelestialBody.East(at)), 0.001);
+        Near(end.Z, Vec3d.Dot(faces, CelestialBody.North(at)), 0.001);
+    }
+
+    [Fact]
+    public void TheHeavyPadsLiftOpensToOneSide()
+    {
+        var tower = CrewTower.Heavy();
+        Assert.True(tower.InCab(tower.OnSite(tower.LiftAlong, tower.LowStop, tower.LiftAside)));
+        Assert.False(tower.AtDoors(tower.OnSite(tower.LiftAlong, tower.LowStop, -2.9)));
+        Assert.True(tower.AtDoors(tower.OnSite(tower.LiftAlong, tower.Floor, -2.9)));
+        Assert.Null(tower.AtDoors(tower.OnSite(tower.LiftAlong, tower.Floor, 2.9)));
+        Vec3d ahead = new Vec3d(Math.Sin(tower.IntoLift), 0, Math.Cos(tower.IntoLift));
+        Assert.True(Vec3d.Dot(ahead, tower.AtLift(1, 0, 0) - tower.AtLift(0, 0, 0)) > 0.99);
     }
 
     [Fact]

@@ -3,6 +3,7 @@ z = 0 is where the booster's skirt rests, the tower stands on the +x side, and t
 GROUND, DECK_Z, HOLE_R = -16.0, -.7, 8.2; LIP_Z, FLAT = GROUND + 1.2, math.cos(math.radians(22.5)); LOW, HIGH = 25.0 * FLAT, 13.0 * FLAT  # How far out the middle of a side is, at its foot and its top.
 TUNNEL, ROOF_Z = 6.7, GROUND + 10.3  # Half as wide as the tunnel, and how high it is.
 X_T, HALF_T, BAY, FOOT_Z = 23.5, 4.5, 8.0, GROUND + 20; TOP_Z = FOOT_Z + 12 * BAY
+CREW_Z, LOW_Z = 79.3, -12.2; CREW_K = int((CREW_Z - FOOT_Z) // BAY)  # Where the crew's lift stops, and the stretch of the tower that the walkway to the ship leaves from. art/tower/walkway.py has what's there.
 ARM_LONG, PIVOT, APART, FUEL_REACH = 21.0, 16.0, 6.0, 18.6
 pale = mottle(mat('Pale concrete', '#B9B5AA', .85), '#ABA79B', '#C5C1B7', .3, 12, .10); mount_gray = mottle(mat('Mount gray', '#7A7F84', .5, .3), '#70757A', '#858A8F', 1.2, 8, .02); grating = mottle(mat('Deck grating', '#5A5F64', .6, .4), '#4F5458', '#666B70', 4, 6, .08)
 MADE['Pale concrete'].update(stone=(.3, 1, .5, 0))
@@ -13,6 +14,11 @@ def bar(b, p, q, w, m, h=None):
     p, q = Vector(p), Vector(q); d = (q - p).normalized(); u = d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((1, 0, 0))).normalized() * w / 2; v = u.cross(d).normalized() * (h or w) / 2
     b.hull([e + i * u + j * v for e in (p, q) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m)
 def brick_at(b, x, y, z, w, d, h, m): b.box((x, y, z - h / 2), (w, d, h), m)  # The middle and the size.
+def sleeve(b, x, y, z0, z1, wide, gap, m):
+    """A square tube with both ends open, for the lift to go through. It's only seen from outside."""
+    i, first = len(b.v), len(b.f); b.v += [(x + sx * w, y + sy * w, z) for w in (wide / 2, gap / 2) for z in (z0, z1) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for k in range(4): q = (k + 1) % 4; b.face((i + k, i + q, i + 4 + q, i + 4 + k), m); b.face((i + 4 + k, i + 4 + q, i + 12 + q, i + 12 + k), m); b.face((i + 8 + k, i + 8 + q, i + q, i + k), m)
+    b.sure.update(range(first, len(b.f)))
 def prism(b, outline, t0, t1, m, place):
     """A flat shape given thickness. place takes x, y and how far through it is."""
     n = len(outline); b.hull([place(x, y, t) for t in (t0, t1) for x, y in outline], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)], m)
@@ -86,11 +92,16 @@ def raised_pad(b):
     saturn(b, on_pad_side(3, -6.2), 5.0); words(b, 'SPACE RACE', 0, 0, 1.9, navy, at=on_pad_side(3, -11.9), step=5)
 
 def corners(x0, x1, y): return [(x1, y), (x0, y), (x0, -y), (x1, -y)]
-def bay(b, low, high, z0, z1, w, stairs=True):
-    """One stretch of the tower between four corners below and four above, with a plate at every joint."""
+def bay(b, low, high, z0, z1, w, stairs=True, way=None):
+    """One stretch of the tower between four corners below and four above, with a plate at every joint. way is a side left open to walk through, 2 for -y."""
     m = poppy
     for k in range(4):
-        p, r, p1, r1 = (Vector((X_T + x, y, z)) for (x, y), z in ((low[k], z0), (low[(k + 1) % 4], z0), (high[k], z1), (high[(k + 1) % 4], z1))); bar(b, p, p1, w, m); bar(b, p1, r1, w * .62, m); bar(b, p, r1, w * .36, m); bar(b, r, p1, w * .36, m)
+        p, r, p1, r1 = (Vector((X_T + x, y, z)) for (x, y), z in ((low[k], z0), (low[(k + 1) % 4], z0), (high[k], z1), (high[(k + 1) % 4], z1))); bar(b, p, p1, w, m); bar(b, p1, r1, w * .62, m)
+        if k == way:  # Braces under the floor and in the top corners.
+            up = Vector((0, 0, CREW_Z - z0 - .35)); low_ = (p + r) / 2 + up; bar(b, p + up, r + up, w * .45, m); bar(b, p, low_, w * .36, m); bar(b, r, low_, w * .36, m); brick_at(b, *p, w * 1.28, w * 1.28, 1.0, m)
+            for u, v, e in ((p, p1, r1), (r, r1, p1)): bar(b, u.lerp(v, .55), v.lerp(e, .20), w * .36, m)
+            continue
+        bar(b, p, r1, w * .36, m); bar(b, r, p1, w * .36, m)
         out = Vector((0, 0, 1)).cross(r - p).normalized() * -1; along = (r - p).normalized(); mid = p.lerp(r1, (r - p).length / ((r - p).length + (r1 - p1).length)); put = lambda c, s: lambda x, z, t: c + along * (x * s) + out * t + Vector((0, 0, z))
         prism(b, [(-.62, -.42), (-.42, -.62), (.42, -.62), (.62, -.42), (.62, .42), (.42, .62), (-.42, .62), (-.62, .42)], -w * .25, w * .25, m, put(mid, 1)); brick_at(b, *p, w * 1.28, w * 1.28, 1.0, m)
         for c, s in ((p1, 1), (r1, -1)): prism(b, [(0, .1), (s * 1.7, .1), (s * 1.7, -.35), (s * .5, -1.7), (0, -1.7)], -w * .34, w * .34, m, put(c, 1))
@@ -103,12 +114,14 @@ def bay(b, low, high, z0, z1, w, stairs=True):
 def gantry(b):
     square, knee, splay = corners(-HALF_T, HALF_T, HALF_T), corners(-HALF_T, 6.4, 6.0), corners(-HALF_T, 9.0, 8.2)
     bay(b, splay, knee, GROUND, GROUND + 10, .92, False); bay(b, knee, square, GROUND + 10, FOOT_Z, .82, False)
-    for k in range(12): bay(b, square, square, FOOT_Z + BAY * k, FOOT_Z + BAY * (k + 1), .72)
+    for k in range(12): bay(b, square, square, FOOT_Z + BAY * k, FOOT_Z + BAY * (k + 1), .72, way=2 if k == CREW_K else None)
     for x, y in splay: high = GROUND + (7.6 if x < 0 else 1.3); b.lathe([(2.6, GROUND - 1), (2.6, high - .8), (2.0, high - .1)], 4, pale, (X_T + x, y, 0), False, math.pi / 4); brick_at(b, X_T + x, y, high, 2.1, 2.1, .2, plain_steel)
-    sx = X_T - .9; brick_at(b, sx, 0, (TOP_Z + GROUND - 1) / 2, 2.9, 2.9, TOP_Z - GROUND - 1, lift_cream)
-    for k in range(27): brick_at(b, sx, 0, GROUND + 4 + 4 * k, 3.0, 3.0, .14, mount_gray)
+    sx = X_T - .9
+    sleeve(b, sx, 0, LOW_Z + 3.0, CREW_Z - .10, 2.9, 2.75, lift_cream)
+    for z0, z1 in ((GROUND - 1, LOW_Z - .10), (CREW_Z + 3.0, TOP_Z)): brick_at(b, sx, 0, (z0 + z1) / 2, 2.9, 2.9, z1 - z0, lift_cream)
+    for z in [GROUND + 4 + 4 * k for k in range(27)]: any(e - .1 < z < e + 3 for e in (LOW_Z, CREW_Z)) or sleeve(b, sx, 0, z - .07, z + .07, 3.0, 2.88, mount_gray)
     for s in (-1, 1):
-        for k in range(12): brick_at(b, sx, s * 1.46, FOOT_Z + 4 + 8 * k, .9, .05, 1.7, shaft_glass)
+        for k in [k for k in range(12) if s > 0 or k != CREW_K]: brick_at(b, sx, s * 1.46, FOOT_Z + 4 + 8 * k, .9, .05, 1.7, shaft_glass)
     for z in (FOOT_Z, FOOT_Z + 24, FOOT_Z + 48, FOOT_Z + 72):  # A walkway on the sides and back. The front stays clear for the carriage.
         e, w = HALF_T + 1.9, HALF_T + .35; back = X_T + (w + e) / 2
         for s in (-1, 1): brick_at(b, X_T + .9, s * (w + e) / 2, z, 2 * e - 1.8, e - w, .14, grating); brick_at(b, X_T + .9, s * e, z + .05, 2 * e - 1.8, .10, .34, poppy)

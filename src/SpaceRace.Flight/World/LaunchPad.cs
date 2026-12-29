@@ -77,6 +77,9 @@ namespace SpaceRace.Flight
         public static LaunchPad For(BuiltRocket rocket) =>
             rocket.Parts[0].Spec.Diameter > FillsHole && rocket.Parts.All(part => part.Pose.At.Y > ClearsDeck || new Vec3d(part.Pose.At.X, 0, part.Pose.At.Z).Length < 0.1) ? Raised : Trench;
 
+        /// <summary>How a rocket is turned on a pad, in radians. The large ship's door has to be on the side its walkway comes to.</summary>
+        internal static double HeadingAt(GroundSite site) => site.Equals(Raised.Site) ? Math.PI : 0;
+
         /// <summary>The middle of the pad, level with the flat ground around it, in the world.</summary>
         public Vec3d Middle(CelestialBody body, double time) => body.PointAbove(Site, -Site.Height, time);
 

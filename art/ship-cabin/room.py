@@ -21,7 +21,12 @@ HALF_WIN = math.degrees(WIN[0] / 2 / IN)
 def bent(outline, a, z, r): return [at(a + math.degrees(x / IN), r, z + y) for x, y in outline]
 def bent_prism(name, outline, a, z, r0, r1, m):
     """An outline wrapped round the wall, from one radius to another."""
-    n = len(outline); return facing(thing(name, bent(outline, a, z, r0) + bent(outline, a, z, r1), [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)], m, smooth=40))
+    n = len(outline); columns = {}
+    for k, (x, y) in enumerate(outline): columns.setdefault(round(x, 4), []).append(k)
+    ks = [sorted(columns[x], key=lambda k: outline[k][1]) for x in sorted(columns)]; cap = [tuple(range(n))]
+    # Upright strips follow the wall. One big face would cut through what's behind it.
+    if len(ks) > 2 and all(len(c) > 1 for c in ks): cap = [tuple(c + d[::-1]) for c, d in zip([c if i == 0 else [c[0], c[-1]] for i, c in enumerate(ks[:-1])], [[c[0], c[-1]] for c in ks[1:-1]] + [ks[-1]])]
+    return facing(thing(name, bent(outline, a, z, r0) + bent(outline, a, z, r1), cap + [tuple(k + n for k in reversed(f)) for f in cap] + [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)], m, smooth=40))
 def fine(w, h, r):
     """A rounded outline with points along its long sides, so it bends with the wall."""
     p = round_rect(w, h, r, 8); out = []

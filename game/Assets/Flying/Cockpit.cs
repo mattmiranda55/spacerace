@@ -11,21 +11,22 @@ namespace SpaceRace.Flying
         /// <summary>How far the head gives way, in meters for each m/s², how far at most, and how quickly.</summary>
         private const float Gives = 0.0008f, GivesAtMost = 0.03f, GivesIn = 5;
 
-        private readonly RocketModel _rocket;
+        private readonly FlyingModel _rocket;
+        private readonly ICabin _cabin;
         private readonly AstronautMover _body;
         private readonly SeatedCrew _crew;
         private Vector3 _head;
         private bool _inside;
         private CloseShadows? _shadows;
 
-        public Cockpit(RocketModel rocket, Paints paints)
+        public Cockpit(FlyingModel rocket, ICabin cabin, Paints paints)
         {
-            _rocket = rocket;
+            (_rocket, _cabin) = (rocket, cabin);
             _body = new AstronautMover(new AstronautModel(paints.LaunchSuit), paints.LaunchSuit);
             _body.Model.Visor(0);
             _body.SeenFromInside(true);
             _crew = new SeatedCrew(_body);
-            _crew.Sit(rocket.Capsule!);
+            _crew.Sit(cabin);
             _body.Model.Root.gameObject.SetActive(false);
         }
 
@@ -40,9 +41,9 @@ namespace SpaceRace.Flying
             {
                 if (_inside == value) return;
                 _inside = value;
-                _rocket.Capsule!.Inside(value);
+                _cabin.Inside(value);
                 _body.Model.Root.gameObject.SetActive(value);
-                if (value) _crew.Sit(_rocket.Capsule);
+                if (value) _crew.Sit(_cabin);
                 // For the sunlight that comes in through the windows.
                 _shadows?.Dispose();
                 _shadows = value ? new CloseShadows() : null;
@@ -64,7 +65,7 @@ namespace SpaceRace.Flying
             Vector3 goal = Vector3.down * Mathf.Clamp((float)pushed * Gives, -GivesAtMost, GivesAtMost);
             _head = Vector3.Lerp(_head, goal, 1 - Mathf.Exp(-GivesIn * seconds));
             var (at, look) = _crew.Eyes();
-            Transform cabin = _rocket.Capsule!.Cabin, root = _rocket.Root;
+            Transform cabin = _cabin.Cabin, root = _rocket.Root;
             Quaternion turned = Quaternion.Inverse(root.rotation) * cabin.rotation;
             chase.Eyes = (ToUnity.Back(root.InverseTransformPoint(cabin.TransformPoint(at + _head))), ToUnity.Back(turned * look));
         }

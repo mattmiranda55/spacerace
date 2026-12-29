@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Diagnostics;
 using System.Linq;
+using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
@@ -14,7 +15,7 @@ using Debug = UnityEngine.Debug;
 
 namespace SpaceRace.Base
 {
-    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. With -crewdown it skips the climb and falls back from orbit, engine first. Saves pictures and quits.</summary>
+    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. With -crewship it goes up to the large ship, through its cabin and into a seat, and lifts off. With -crewdown it skips the climb and falls back from orbit, engine first. Saves pictures and quits.</summary>
     public sealed class CrewMeasure : ScreenMeasure
     {
         private sealed class Boarded : RunInfo
@@ -30,7 +31,16 @@ namespace SpaceRace.Base
             public bool ArmAway, InOrbit, Passed;
         }
 
+        private sealed class ShipBoarded : RunInfo
+        {
+            public FrameTimer.Speed AtTheTower = new FrameTimer.Speed(), InTheCabin = new FrameTimer.Speed(), InTheSeat = new FrameTimer.Speed();
+            public double Rode, Height;
+            public bool InTheLift, AtTheTop, UpTheLadder, AtTheSeat, Aboard, Docked, ArmAway, Passed;
+        }
+
         private OnFoot _on = null!;
+        /// <summary>The way up that this run takes.</summary>
+        private CrewTower _tower = CrewTower.Small();
         private LaunchFlight _flight = null!;
         private Walker Walker => _on.Walker;
         private Cockpit Seat => _flight.Cockpit!;
@@ -39,7 +49,7 @@ namespace SpaceRace.Base
         {
             RunInfo.RunFlatOut();
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
-            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Environment.GetCommandLineArgs().Contains("-crewhome") ? ComeHome() : Board();
+            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Environment.GetCommandLineArgs().Contains("-crewhome") ? ComeHome() : Environment.GetCommandLineArgs().Contains("-crewship") ? BoardShip() : Board();
         }
 
         private IEnumerator Board()
@@ -48,11 +58,12 @@ namespace SpaceRace.Base
             var clock = Stopwatch.StartNew();
             yield return ClickWithMouse("Explore");
             yield return Until("the site", () => (_on = FindAnyObjectByType<OnFoot>()) != null && _on.Walker != null && !LoadingScreen.Covering);
+            _tower = _on.Site.ToCapsule.Tower;
             results.Loading = clock.Elapsed.TotalSeconds;
             yield return Frames(20);
             yield return Look("01 first look", 15);
             At(8, 0.4, -30);
-            Walker.Turn = CrewTower.Outward - 1.2;
+            Walker.Turn = _tower.Outward - 1.2;
             yield return Frames(10);
             yield return Look("02 tower from below", 40);
 
@@ -65,17 +76,17 @@ namespace SpaceRace.Base
             Hold();
             yield return Until("standing still", () => Walker.Velocity.Length < 0.05);
             results.InTheLift = _on.Boarding.InReach(Walker) && Walker.OnGround;
-            Walker.Turn = CrewTower.Outward + Math.PI;
+            Walker.Turn = _tower.Outward + Math.PI;
             yield return Look("04 in the lift", 5);
             yield return Press(Key.E);
             double from = Walker.Feet.Y;
             yield return Wait(0.8);
             yield return Look("05 doors shutting", 0);
-            yield return Until("half way up", () => _on.Boarding.Lift.Height > 30);
+            yield return Until("half way up", () => _tower.Lift.Height > 30);
             yield return Look("06 riding", -5);
-            yield return Until("the top", () => _on.Boarding.Lift.Waiting && _on.Boarding.Lift.Up, 120);
+            yield return Until("the top", () => _tower.Lift.Waiting && _tower.Lift.Up, 120);
             results.Rode = Walker.Feet.Y - from;
-            results.AtTheTop = Math.Abs(results.Rode - CrewTower.Floor) < 0.1 && Walker.OnGround;
+            results.AtTheTop = Math.Abs(results.Rode - _tower.Floor) < 0.1 && Walker.OnGround;
             yield return Look("07 doors open at the top", 0);
 
             yield return Go(3, Key.W);
@@ -92,11 +103,11 @@ namespace SpaceRace.Base
             yield return Go(2, Key.W);
             Hold();
             yield return Until("standing still", () => Walker.Velocity.Length < 0.05);
-            results.Crossed = CrewTower.Seen(Walker.Feet).along;
+            results.Crossed = _tower.Seen(Walker.Feet).along;
             results.AtTheHatch = _on.Boarding.InReach(Walker);
             yield return Look("09 at the hatch", -10);
-            if (!results.AtTheHatch) At(3.1, CrewTower.Floor + 0.05, 0);
-            Walker.Turn = CrewTower.Outward + Math.PI;
+            if (!results.AtTheHatch) At(3.1, _tower.Floor + 0.05, 0);
+            Walker.Turn = _tower.Outward + Math.PI;
             _on.Pitch = 0;
             yield return Frames(5);
 
@@ -114,6 +125,156 @@ namespace SpaceRace.Base
             yield return Picture("11 aboard");
             results.Passed = results.InTheLift && results.AtTheTop && results.AtTheHatch && results.Aboard;
             Finish(results, results.Passed);
+        }
+
+        private IEnumerator BoardShip()
+        {
+            var results = new ShipBoarded();
+            yield return ClickWithMouse("Explore");
+            yield return Until("the site", () => (_on = FindAnyObjectByType<OnFoot>()) != null && _on.Walker != null && !LoadingScreen.Covering);
+            _tower = _on.Site.ToShip.Tower;
+            RealTime(false);
+            At(60, 0.5, -45);
+            Walker.Turn = _tower.Outward + Math.PI + 0.62;
+            yield return Frames(20);
+            yield return Look("20 tower from the ground", 28);
+            At(25.3, 0.4, -12.5);
+            Walker.Turn = _tower.IntoLift;
+            yield return Frames(20);
+            yield return Look("21 stairs to the lift", 5);
+            RealTime(true);
+            yield return Timed(1.5, timer => results.AtTheTower = timer);
+            RealTime(false);
+            yield return WalkTo(25.3, -2.9);
+            yield return WalkTo(22.6, -2.9);
+            Walker.Turn = _tower.IntoLift;
+            yield return Look("22 lift doors", 0);
+            yield return WalkTo(22.6, -0.2);
+            results.InTheLift = _on.Boarding.InReach(Walker) && Walker.OnGround;
+            Walker.Turn = _tower.IntoLift + Math.PI;
+            double from = Walker.Feet.Y;
+            yield return Press(Key.E);
+            yield return Until("half way up", () => _tower.Lift.Height > 45);
+            yield return Look("23 riding", -5);
+            yield return Until("the top", () => _tower.Lift.Waiting && _tower.Lift.Up, 120);
+            results.Rode = Walker.Feet.Y - from;
+            results.AtTheTop = Math.Abs(results.Rode - _tower.Lift.Rise) < 0.1 && Walker.OnGround;
+            Must(results.AtTheTop, FormattableString.Invariant($"ride up, they went {results.Rode:F1} m"));
+            yield return Look("24 doors open at the top", 0);
+            yield return WalkTo(22.8, -4);
+            yield return WalkTo(22.8, -6.65);
+            Walker.Turn = _tower.Outward + Math.PI;
+            yield return Look("25 landing", 0);
+            yield return WalkTo(12, -6.65);
+            yield return Look("26 walkway", 0);
+            yield return WalkTo(-2.6, -6.5);
+            Walker.Turn = _tower.Outward + 0.42;
+            yield return Look("27 round room and the ship's door", -5);
+            yield return WalkTo(-2.31, -5.10);
+            yield return WalkTo(-1.40, -3.10);
+            // From here on places are the ones in the ship's own model.
+            yield return LookIn("28 main floor", -1, 0.6, 5);
+            yield return InShip(2.0, 1.0);
+            yield return LookIn("29 to the ladder", -1, -0.3, 10);
+            RealTime(true);
+            yield return Timed(2, timer => results.InTheCabin = timer);
+            RealTime(false);
+            yield return InShip(0, 1.7);
+            yield return InShip(-2.4, 1.5);
+            yield return LookIn("30 at the ladder", -0.3, -1, 25);
+            yield return Press(Key.E);
+            yield return Wait(2.2);
+            yield return Picture("31 on the ladder");
+            yield return Until("the deck", () => !_on.Boarding.Busy, 20);
+            results.UpTheLadder = Math.Abs(Walker.Feet.Y - _tower.Floor - CrewDeckModel.Deck) < 0.15;
+            Must(results.UpTheLadder, "climb the ladder");
+            yield return LookIn("32 upper deck", 1, -0.6, 0);
+            yield return InShip(-1.74, -0.81);
+            yield return InShip(-1.26, -1.45);
+            yield return InShip(-0.62, -1.82);
+            yield return LookIn("33 behind the seat", 0.05, -1, -8);
+            results.AtTheSeat = _on.Boarding.InReach(Walker);
+            Must(results.AtTheSeat, "reach the seat");
+            yield return Press(Key.E);
+            for (int i = 0; i < 7; i++)
+            {
+                yield return Wait(0.45);
+                yield return Picture($"34 sitting down {i:00}");
+            }
+            VabFlight flight = null!;
+            yield return Until("the flight", () => (flight = FindAnyObjectByType<VabFlight>()) != null && flight.Built != null && !LoadingScreen.Covering);
+            yield return Frames(20);
+            results.Aboard = flight.Cockpit != null && flight.Cockpit.Inside;
+            Cockpit seat = flight.Cockpit!;
+            foreach (var (name, up, aside) in new[] { ("ahead", 0, 0), ("left", 0, -80), ("right", 0, 80), ("up", 45, 0), ("down", -50, 0) })
+            {
+                seat.Looks = (up * Constants.Degree, aside * Constants.Degree);
+                yield return Frames(2);
+                yield return Picture("35 seat, " + name);
+            }
+            seat.Looks = (0, 0);
+            RealTime(true);
+            yield return Timed(3, timer => results.InTheSeat = timer);
+            RealTime(false);
+            CrewTower crew = flight.View.HeavyPad.Crew;
+            results.Docked = crew.Docked;
+            seat.Inside = false;
+            flight.View.Chase.Distance = 60;
+            flight.View.Chase.Focus = 90;
+            yield return Press(Key.Space);
+            yield return Wait(1);
+            yield return Picture("36 walkway from outside");
+            yield return Until("the walkway half way", () => crew.Away > 0.5, 60);
+            yield return Picture("37 walkway swinging");
+            yield return Until("liftoff", () => flight.Built.Rocket.State.Phase == FlightPhase.Flying, 60);
+            results.ArmAway = crew.Away == 1;
+            seat.Inside = true;
+            yield return Wait(4);
+            yield return Picture("38 lifting off, from the seat");
+            yield return Wait(14);
+            yield return Picture("39 climbing, from the seat");
+            seat.Inside = false;
+            yield return Frames(3);
+            yield return Picture("40 climbing, from outside");
+            results.Height = flight.Built.Rocket.Altitude;
+            results.Passed = results.InTheLift && results.AtTheTop && results.UpTheLadder && results.AtTheSeat && results.Aboard && results.Docked && results.ArmAway && results.Height > 500;
+            Finish(results, results.Passed);
+        }
+
+        /// <summary>Stops the run right away, because everything after this would be wrong too.</summary>
+        private void Must(bool worked, string what)
+        {
+            if (worked) return;
+            var (along, up, aside) = _tower.Seen(Walker.Feet);
+            throw new InvalidOperationException(FormattableString.Invariant($"Couldn't {what}. They're at {along:F2}, {up:F2}, {aside:F2} on the tower."));
+        }
+
+        /// <summary>Walks straight to a spot on the tower, seen as in <see cref="CrewTower"/>, and stops the run if something is in the way.</summary>
+        private IEnumerator WalkTo(double along, double aside)
+        {
+            float started = Time.time;
+            Vec3d spot = _tower.OnSite(along, 0, aside);
+            double far;
+            _on.Pitch = 0;
+            while ((far = Math.Sqrt(Math.Pow(spot.X - Walker.Feet.X, 2) + Math.Pow(spot.Z - Walker.Feet.Z, 2))) > 0.12 && Time.time - started < 15)
+            {
+                Walker.Turn = Math.Atan2(spot.X - Walker.Feet.X, spot.Z - Walker.Feet.Z);
+                Hold(Key.W);
+                yield return null;
+            }
+            Hold();
+            Must(far <= 0.12, FormattableString.Invariant($"walk to {along:F2}, {aside:F2}"));
+            yield return Until("standing still", () => Walker.Velocity.Length < 0.05);
+        }
+
+        /// <summary>The same for a spot in the ship's model.</summary>
+        private IEnumerator InShip(double x, double y) => WalkTo(y, -x);
+
+        private IEnumerator LookIn(string name, double x, double y, double up)
+        {
+            Vec3d way = _tower.OnSite(y, 0, -x) - _tower.OnSite(0, 0, 0);
+            Walker.Turn = Math.Atan2(way.X, way.Z);
+            return Look(name, up);
         }
 
         private IEnumerator Fly()
@@ -383,7 +544,7 @@ namespace SpaceRace.Base
         }
 
         /// <summary>Stands somewhere on the crew tower's own line, looking at the tower.</summary>
-        private void At(double along, double up, double aside) => _on.Put(CrewTower.OnSite(along, up, aside), CrewTower.Outward);
+        private void At(double along, double up, double aside) => _on.Put(_tower.OnSite(along, up, aside), _tower.Outward);
 
         private IEnumerator Go(double seconds, params Key[] keys)
         {

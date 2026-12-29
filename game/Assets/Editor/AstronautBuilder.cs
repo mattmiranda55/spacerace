@@ -69,7 +69,7 @@ namespace SpaceRace.Editor
             ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
             foreach (ModelImporterClipAnimation clip in clips) clip.name = clip.name.Split('|').Last();
             importer.clipAnimations = clips;
-            importer.SaveAndReimport();
+            ArtBuilder.Reimport(importer);
 
             AnimationClip[] poses = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().Where(clip => !clip.name.StartsWith("__")).ToArray();
             string kind = name.Split(' ')[0];
@@ -95,7 +95,7 @@ namespace SpaceRace.Editor
                 clip.loopTime = clip.name != "Jump" && clip.name != "Land";
             }
             importer.clipAnimations = clips;
-            importer.SaveAndReimport();
+            ArtBuilder.Reimport(importer);
             return AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().Where(clip => !clip.name.StartsWith("__")).ToArray();
         }
 

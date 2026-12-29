@@ -707,6 +707,141 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Ship bag lit
+    second: {fileID: 2100000, guid: c7e84486abd704800b97d15d3b235ae1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship bedding lit
+    second: {fileID: 2100000, guid: 421e7982b0f5c404d8886dc681b0b038, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship bottle lit
+    second: {fileID: 2100000, guid: 8ec885b7e5e9e4f1d85939d2a0311cd7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship cable lit
+    second: {fileID: 2100000, guid: cca34d4146f0749d18f523e4d1523a1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship cushion lit
+    second: {fileID: 2100000, guid: 2e2669fb687724431bfeda3d10fcf21d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship dark cloth lit
+    second: {fileID: 2100000, guid: 19fbaf6f0b99846009b775c7d2e51eda, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship dark lit
+    second: {fileID: 2100000, guid: f027a9c70008647a1b8cb0844d528d57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship dark metal lit
+    second: {fileID: 2100000, guid: 3a4f01f3a2726489d9fa21bf10a4c1a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship duct lit
+    second: {fileID: 2100000, guid: ec33e98dc47cd4cc4a6464b90f9da136, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship floor lit
+    second: {fileID: 2100000, guid: 1916f5da1c7b34489a9aa999d201fd85, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship floor ring lit
+    second: {fileID: 2100000, guid: 9ff6a889fb81d468d936e71f5afa5dcd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship frame lit
+    second: {fileID: 2100000, guid: d50c50eceffa44d84b497633342f56b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship gray bag lit
+    second: {fileID: 2100000, guid: 89456b80e065b4f758e2e457563b5414, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship label lit
+    second: {fileID: 2100000, guid: 5b1df7054a24446de86579d9909d4f30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship light cable lit
+    second: {fileID: 2100000, guid: 9e710d5b60c8248268ed9db6d13ef374, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship light lit
+    second: {fileID: 2100000, guid: 98dc5fb47c21b4579a7941c0d0d86b36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship low light lit
+    second: {fileID: 2100000, guid: a4803d49d92014ab5a8eab4b636deaeb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship metal lit
+    second: {fileID: 2100000, guid: e94bf2c80df854bea8c9fe0adda554af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship poppy lit
+    second: {fileID: 2100000, guid: 41fdb125573df46529ccdbbdc9b906af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship quilt lit
+    second: {fileID: 2100000, guid: 99e2835490f454eb899f9c4f7f4cef0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship rack lit
+    second: {fileID: 2100000, guid: 5f870af02a6964fffb5e11d99b991887, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship slate lit
+    second: {fileID: 2100000, guid: c08d50ad64da0452e9ccc94a198acd7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship solid
+    second: {fileID: 2100000, guid: 1916f5da1c7b34489a9aa999d201fd85, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship strap lit
+    second: {fileID: 2100000, guid: ef31f31a52afe430f8f0a8ce31cd5d66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship webbing lit
+    second: {fileID: 2100000, guid: 2aec5555e6a46475d827e53de8b3dedc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship white lit
+    second: {fileID: 2100000, guid: 176d2391701d9447db12da6c5dada05a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship worktop lit
+    second: {fileID: 2100000, guid: 4dc8fa9b80238441c901047a0dc63aa3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Silver pipe
     second: {fileID: 2100000, guid: 3aa134508cd1f4888bf82a3314b767e3, type: 2}
   - first:
@@ -854,6 +989,156 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Truck white
     second: {fileID: 2100000, guid: be57021b8afe44f78ab6513f3512dc07, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway amber
+    second: {fileID: 2100000, guid: 2686e37206f70496da88993affd7358d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway amber lit
+    second: {fileID: 2100000, guid: e55091c078af34940816c41cca3e4ef3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway black
+    second: {fileID: 2100000, guid: a815ff0c772db414ca72b537ecc654e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway black lit
+    second: {fileID: 2100000, guid: 69ec86ba4be2b4bb3a4e50a1ff716765, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway brass
+    second: {fileID: 2100000, guid: 02bb1d276e21946a6be013199b904de5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway brass lit
+    second: {fileID: 2100000, guid: 5714beb8231df4021991fd4f50a1ab0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway chrome
+    second: {fileID: 2100000, guid: 2e8cb5dc8c75e47648b8e78bc3dbe3e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway chrome lit
+    second: {fileID: 2100000, guid: 15a2e96b8dd784ab480de7e9a4eae57f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway cream
+    second: {fileID: 2100000, guid: 7c3eece07b70b447893d88c95675ad28, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway cream lit
+    second: {fileID: 2100000, guid: adafd2f05767e4e2e9a09fecf12869e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway cushion lit
+    second: {fileID: 2100000, guid: e25508714e659447a8fd55655603088f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway dial
+    second: {fileID: 2100000, guid: eb0cddc15892041e599f2cd9325a9ec0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway dial lit
+    second: {fileID: 2100000, guid: f30e54347cf584a8e8c6d1d3f5064e75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway floor
+    second: {fileID: 2100000, guid: 16eec29d811874f48b180051aa825409, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway floor lit
+    second: {fileID: 2100000, guid: eff654e5f129a44b6b6de6c0f16ae5b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway gray
+    second: {fileID: 2100000, guid: 01fdb66d31149432faabf21b4dade56d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway gray lit
+    second: {fileID: 2100000, guid: 285e42d6ac4e14781b9467e39093974a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway grille lit
+    second: {fileID: 2100000, guid: cf9b58a8133cf44c5a44787b08f0bc31, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway holes lit
+    second: {fileID: 2100000, guid: 562f62ae2f40e4f72a01fbc8b967bcba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway light
+    second: {fileID: 2100000, guid: 571c2d2ad20de496a9afd5e12544581b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway light lit
+    second: {fileID: 2100000, guid: 5d045707decc844cd999ecaef9fce0f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway navy
+    second: {fileID: 2100000, guid: c0311c888ae484eb5a291e5c9354c445, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway navy lit
+    second: {fileID: 2100000, guid: ae853025bda0e4497b701de8a489f90e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway orange
+    second: {fileID: 2100000, guid: 4e669fbe9d2dd4ec996a964227cba9b2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway orange lit
+    second: {fileID: 2100000, guid: bd03ae7e5bfa945c2910cf06da85a44d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway pipe
+    second: {fileID: 2100000, guid: 166ad7e514d3c4ad99ccfc86996ca8ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway red
+    second: {fileID: 2100000, guid: 803865c40a3fb40f5a85dd54d1ac9abc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway red lit
+    second: {fileID: 2100000, guid: da5729f0935204a1da449b85c5fa5472, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway white
+    second: {fileID: 2100000, guid: 09463c4218e474f0a86b6cc788fc8d5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway white lit
+    second: {fileID: 2100000, guid: 3b74c080984414e999452e488cabe484, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

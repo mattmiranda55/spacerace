@@ -115,7 +115,8 @@ namespace SpaceRace.Drawing
             float low = float.PositiveInfinity, high = float.NegativeInfinity;
             foreach (MeshRenderer part in _found)
             {
-                if (part.sharedMaterial == null || part.sharedMaterial.shader != _surface) continue;
+                // What the lamps in a cabin shine on is inside, where nothing burns.
+                if (part.sharedMaterial == null || part.sharedMaterial.shader != _surface || part.sharedMaterial.IsKeywordEnabled("_LAMPS")) continue;
                 if (!_parts.TryGetValue(part, out Matrix4x4 own)) _parts.Add(part, own = _root.worldToLocalMatrix * part.transform.localToWorldMatrix);
                 Bounds bounds = part.localBounds;
                 float middle = own.MultiplyPoint3x4(bounds.center).y, reach = Mathf.Abs(own.m10) * bounds.extents.x + Mathf.Abs(own.m11) * bounds.extents.y + Mathf.Abs(own.m12) * bounds.extents.z;
