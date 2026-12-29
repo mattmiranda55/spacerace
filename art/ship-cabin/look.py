@@ -9,9 +9,12 @@ VIEWS = {
     'cut': ((20.9, 0, 3.45), (0, 0, 3.45), 68, 1.0, (16, 12), 'hull cut side', 19.99, 0), 'main floor': ((0, 0, 20), (0, 0, 0), 50, 1.0, (1, 1), 'hull cut low', 17.64, 9.9), 'upper deck': ((0, 0, 20), (0, 0, 0), 50, .8, (1, 1), 'hull cut high', 14.84, 9.9),
     'from the dome': ((.5, 1.9, 6.75), (-.1, -1.0, 1.6), 15, 1.25, (16, 10), 'hull', .02, 0), 'seats': ((2.0, .35, 4.75), (-.75, -3.5, 3.75), 19, 1.25, (16, 10), 'hull', .02, 0), 'main': ((1.7, 3.35, 1.68), (-1.0, -1.2, 2.25), 14, 1.25, (16, 10), 'hull', .02, 0),
     'rack': ((1.2, .95, 1.66), (4.0, 1.25, 1.35), 17, 1.25, (16, 10), 'hull', .02, 0),
+    'ceiling': ((-1.2, 2.9, 1.66), (.7, -.9, 6.2), 14, 1.1, (16, 10), 'hull', .02, 0), 'under the dome': ((-2.2, -1.1, DECK + 1.66), (1.9, 1.6, 6.0), 14, 1.1, (16, 10), 'hull', .02, 0),
     'table': ((1.55, -.75, 1.68), (-.5, 3.5, 1.15), 17, 1.25, (16, 10), 'hull', .02, 0), 'beds': ((-1.9, -1.35, 1.66), (-3.6, -2.7, 1.1), 14,1.0, (16, 10), 'hull', .02, 0), 'pilot': ((0, -2.05, DECK + 1.66), (0, -4.4, DECK + 1.36), 17, 1.25, (16, 10), 'hull', .02, 0),
 }
 def shoot(view, wide=1200, samples=48):
+    global s
+    s = s_  # What camera() works in.
     os.makedirs(ROOT + 'out/ship-cabin', exist_ok=True); eye, to, lens_, bright, (a, b), shell_, near, across = VIEWS[view]; o = s_.camera = camera(view, eye, to, lens_); o.data.clip_start = near; o.data.type = 'ORTHO' if across else 'PERSP'
     if across: o.data.ortho_scale = across; o.rotation_euler = (0, 0, 0)
     for n in SHELLS: bpy.data.collections[KIND + n].hide_render = n != shell_

@@ -7,4 +7,4 @@ def run_all(steps):
 SCENE, KIND, STEPS = 'Crew cabin', 'Cabin ', ['kit', 'shell', 'niche', 'seats', 'crew', 'place_seats', 'cargo', 'screens']; run_all([CABIN + 'build'])  # The seats, the people in them and the flight panel come from the small capsule.
 PANEL_AT = MID.copy()
 SMALL = [Matrix.Translation((x, y, .74)) @ Matrix.Rotation(math.radians(-t), 4, 'Z') for x, y, t, _ in SEATS]
-SCENE, KIND = 'Ship cabin', 'Ship '; run_all([CABIN + 'kit', CABIN + 'space', SHIP_DIR + 'people', SHIP_DIR + 'room', SHIP_DIR + 'deck', SHIP_DIR + 'below', SHIP_DIR + 'gear', SHIP_DIR + 'look'])
+SCENE, KIND = 'Ship cabin', 'Ship '; run_all([CABIN + 'kit', CABIN + 'space', SHIP_DIR + 'people', SHIP_DIR + 'room', SHIP_DIR + 'deck', SHIP_DIR + 'below', SHIP_DIR + 'ceiling', SHIP_DIR + 'gear', SHIP_DIR + 'look'])

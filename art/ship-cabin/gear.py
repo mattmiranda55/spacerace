@@ -15,8 +15,6 @@ OPEN = [a for a in range(0, 181, 15)]; UPPER = [195, 210, 330, 345]
 for a in OPEN + UPPER:
     z0 = .02 if a <= 180 else DECK; bar('Rib', [at(a, IN - .035, z0), at(a, IN - .035, 5.04)], .05, .07, case_)
     for k in range(int((5.0 - z0) / .21)): lathe('Rib bolt', [(.011, 0), (.011, .006), (.0005, .007)], dark_metal, 8, place=on_wall(a + .001, z0 + .12 + .21 * k, IN - .070) @ turned('X', 90))
-for a in range(0, 360, 15): bar('Dome rib', [at(a, r - .02, z - .03) for r, z in DOME[2:-10]], .045, .06, case_)
-for i in (13, 24): r, z = DOME[i]; bar('Dome ring', arc(0, 360, r - .02, z - .035, 144)[:-1], .05, .06, case_, closed=True)
 bar('Wall ring', arc(-1, 181, IN - .045, 2.62, 90), .08, .09, case_)
 piece('insulation')
 for a in range(0, 180, 15): pad_on(a + 1, a + 14, 2.72, 4.60)
@@ -45,7 +43,7 @@ for j, (m, z, th) in enumerate(((wire_, 2.50, .017), (wire2, 2.455, .013), (wire
     sweep('Cable run', [at(a, IN - .05 - .012 * (j % 2), z + .006 * math.sin(a * 1.7 + j)) for a in range(2, 179, 2)], circle(th, 8), m)
 for a in (52, 128):
     for j in range(3): sweep('Cable drop', [at(a + j * .45, IN - .05, z) for z in (2.45, 2.0, 1.6)] + [at(a + j * .45, IN - .07, 1.5)], circle(.011, 8), (wire_, wire2, poppy)[j], up=(1, 0, 0))
-for k, a in enumerate((100, 101.6, 103)): sweep('Pipe', [at(a, r - .075, z - .03) for r, z in ([(IN, z) for z in (2.7, 3.4, 4.2, 5.1)] + DOME[4:-14:2])], circle((.022, .016, .016)[k], 12), (metal, poppy, metal)[k], up=at(a + 90, 1))
+for k, a in enumerate((100, 101.6, 103)): sweep('Pipe', [at(a, r - (.075 if z < 5.05 else 0), z) for r, z in ([(IN, z) for z in (2.7, 3.4, 4.2, 5.0)] + [over(s, .09) for s in range(3, 38, 2)])], circle((.022, .016, .016)[k], 12), (metal, poppy, metal)[k], up=at(a + 90, 1))
 
 piece('racks')
 def rack(a0, a1, seed):

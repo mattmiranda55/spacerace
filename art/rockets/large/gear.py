@@ -52,6 +52,20 @@ def tail(r, deep, count, at, scale):
     for z in (1.0, 2.1): lathe('Tail hoop', [(r - .15, z - .05), (r - .30, z - .04), (r - .30, z + .04), (r - .15, z + .05)], dark_steel, 128)
     for k in range(count): copy(space_engine, turned('Z', 360 / count * k + 45) @ T((at, 0, deep)) @ Matrix.Scale(scale, 4))
 def jet_gap(a, z): return (a - 7.5, a + 7.5, z - .5, z + .5)
+def window_gap(a, z, h): return (a - 15, a + 15, z - h / 2 - .03, z + h / 2 + .03)
+def crew_window(f, a, z, w, h, r, inner):
+    """A big window that follows the hull, in a riveted frame. The skin needs a window_gap there. w is measured on the crew section's inside wall, at the radius inner."""
+    def edge(e):
+        p = round_rect(w + 2 * e, h + 2 * e, r + e, 8); out = []
+        for c, d in zip(p, p[1:] + p[:1]): k = max(1, int(math.dist(c, d) / .08)) if math.dist(c, d) > .3 else 1; out += [(c[0] + (d[0] - c[0]) * i / k, c[1] + (d[1] - c[1]) * i / k) for i in range(k)]
+        return out
+    def at(x, y, lift): t = math.radians(a) + x / inner; q = f(z + y) + lift; return V((q * math.cos(t), q * math.sin(t), z + y))
+    base = edge(0); grow = lambda e: [(x * (1 + 2 * e / w), y * (1 + 2 * e / h)) for x, y in base]; n = len(base)
+    rings = [[at(x, y, lift) for x, y in grow(e)] for e, lift in ((0, -.16), (0, .025), (.02, .035), (.18, .035), (.21, -.01))]
+    o = thing('Window frame', [p for q in rings for p in q], [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(4) for k in range(n)], dark_steel, smooth=40)
+    if o.data.polygons[2 * n].normal.dot(at(0, 0, 0) - V((0, 0, z))) < 0: o.data.flip_normals()
+    m = 40; cols = [(w + .1) * (k / m - .5) for k in range(m + 1)]; thing('Window glass', [at(x, y, -.13) for x in cols for y in (-h / 2 - .05, h / 2 + .05)], [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(m)], glass, smooth=60)
+    for x, y in grow(.10)[::2]: lathe('Window rivet', [(.022, 0), (.020, .010), (.0005, .014)], plain_steel, 8, place=frame(at(x, y, .035), at(x, y, 0) - V((0, 0, z + y))) @ LAID)
 def thrusters(f, on, spots):
     """Clusters of small steering jets, sunk into the skin so nothing sticks out. The skin needs a jet_gap at each spot."""
     deep = .44

@@ -16,9 +16,7 @@ def arc(a0, a1, r, z, n=40): return [at(a0 + (a1 - a0) * k / n, r, z) for k in r
 def bar(name, path, w, h, m, closed=False): return sweep(name, path, round_rect(w, h, min(w, h) * .3, 3), m, closed=closed)
 
 DOME = [tuple(p) for p in curve([(4.40, 5.22), (4.20, 5.85), (3.62, 6.50), (2.70, 6.98), (1.55, 7.20), (.0005, HIGH)], 10)]
-CHOICES = {'row': ([-90 + 17 * k for k in range(-3, 4)], (.96, 1.22, .20)), 'three': ([-130, -90, -50], (2.30, 1.42, .30)), 'two': ([-117, -63], (3.25, 1.42, .34))}  # Where the windows are, and how wide, how tall and how round.
-if 'CHOICE' not in globals(): CHOICE = 'row'
-(WINDOWS, WIN), WIN_Z = CHOICES[CHOICE], DECK + 1.60
+WINDOWS, WIN, WIN_Z = [-129.375, -90, -50.625], (2.30, 1.42, .30), DECK + 1.60  # Where the three big windows are, and how wide, how tall and how round. Matt picked them on 2026-12-28. lifter.py has them too, on the outside.
 HALF_WIN = math.degrees(WIN[0] / 2 / IN)
 def bent(outline, a, z, r): return [at(a + math.degrees(x / IN), r, z + y) for x, y in outline]
 def bent_prism(name, outline, a, z, r0, r1, m):
