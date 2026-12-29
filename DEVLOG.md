@@ -582,3 +582,15 @@ Matt also saw things flicker where parts of the rocket meet. The shading in corn
 ![The door open](devlog/0.6.0-alpha.38-door.jpg)
 ![Ten satellites leaving](devlog/0.6.0-alpha.38-leaving.jpg)
 ![Floating in the bay](devlog/0.6.0-alpha.38-bay.jpg)
+
+## 0.6.0-alpha.39: four easy wins (2026-12-29)
+
+Matt picked four small things to finish first: "let's knock these easy wins out just to get some... Easy, Hey, we did something."
+
+Every key is on a Controls page in the pause menu now, so the screen in flight only lists the ones that do something at that moment. The painted clouds used to stop at a straight edge, and now they go all the way round. Two adapters join the three widths of rocket in the VAB.
+
+And P flies whatever you built to orbit. It works the whole launch out for your rocket first. If the rocket can't get there, it stays on the pad and says what's wrong with it.
+
+![The Controls page](devlog/0.6.0-alpha.39-controls.jpg)
+![A rocket with both adapters](devlog/0.6.0-alpha.39-adapters.jpg)
+![The sky before, on top, and now](devlog/0.6.0-alpha.39-sky.jpg)

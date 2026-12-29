@@ -54,6 +54,8 @@
     { "id": "engine_vac_46", "name": "Wide vacuum engine", "kind": "engine", "diameter": 4.6, "length": 6.75, "mass": 700, "price": 45000,
       "engine": { "thrust": 300000, "ratedAt": "vacuum", "ispSeaLevel": 192, "ispVacuum": 320, "minThrottle": 0.4, "gimbal": 6,
         "mouth": 0.95, "mouthUp": 1.88, "joint": 5, "rings": [{ "count": 1, "out": 0 }] } },
+    { "id": "adapter_46_16", "name": "Wide to narrow adapter", "kind": "adapter", "diameter": 4.6, "length": 3.4, "shape": [[0, 4.6], [0.3, 4.6], [3.15, 1.6], [3.4, 1.6]], "mass": 520, "price": 7000 },
+    { "id": "adapter_96_46", "name": "Heavy to wide adapter", "kind": "adapter", "diameter": 9.6, "length": 5.6, "shape": [[0, 9.6], [0.45, 9.6], [5.2, 4.6], [5.6, 4.6]], "mass": 2300, "price": 26000 },
     { "id": "tank_short_46", "name": "Wide short tank", "kind": "tank", "diameter": 4.6, "length": 5.8, "mass": 980, "price": 9000, "propellant": 8840 },
     { "id": "tank_medium_46", "name": "Wide medium tank", "kind": "tank", "diameter": 4.6, "length": 11.6, "mass": 1960, "price": 17000, "propellant": 17680 },
     { "id": "tank_long_46", "name": "Wide long tank", "kind": "tank", "diameter": 4.6, "length": 23.2, "mass": 3920, "price": 32000, "propellant": 35360 },

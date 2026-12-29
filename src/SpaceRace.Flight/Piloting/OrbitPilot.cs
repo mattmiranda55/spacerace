@@ -87,6 +87,13 @@ namespace SpaceRace.Flight
             }
             if (apoapsis >= _altitude)
             {
+                // Only the engine holds some rockets straight in thick air, so it stays on low until they can do without.
+                if (flight is BuiltFlight { HoldsWithoutEngines: false } && s.EngineOn)
+                {
+                    s.NoseTarget = flight.SurfaceVelocity;
+                    s.Throttle = 0;
+                    return;
+                }
                 flight.CutOff();
                 Now = Step.Coast;
                 return;

@@ -8,7 +8,7 @@ namespace SpaceRace.Flight
     /// </summary>
     public sealed class BuiltLaunch
     {
-        private const double OrbitAltitude = 100_000;
+        internal const double OrbitAltitude = 100_000;
 
         public readonly BuiltFlight Rocket;
         private readonly List<IPilot?> _pilots = new List<IPilot?> { null };
@@ -97,6 +97,26 @@ namespace SpaceRace.Flight
             return true;
         }
 
+        private ClimbPilot? _climb;
+        private double _reserve;
+        /// <summary>The autopilot is taking the rocket up, stages and all.</summary>
+        public bool Autopilot => _climb != null;
+
+        /// <summary>Hands the rocket to the autopilot until it's in orbit.</summary>
+        /// <param name="reserve">Share of its propellant that a stage keeps for landing.</param>
+        public void FlyUp(double reserve)
+        {
+            if (Home != null) return;
+            _climb = new ClimbPilot(OrbitAltitude, _reserve = reserve);
+        }
+
+        public void TakeOver()
+        {
+            if (_climb == null) return;
+            _climb = null;
+            if (Flown == 0) Hands = NewHands();
+        }
+
         /// <summary>The rocket is down to a ship with wings, so it can come back.</summary>
         public bool CanComeHome => Rocket.HasWings && Rocket.State.Phase == FlightPhase.Flying && !Rocket.Parting;
         /// <summary>Brings the ship home by itself. Null while the player flies it, or before that.</summary>
@@ -109,6 +129,7 @@ namespace SpaceRace.Flight
         public void ComeHome(bool on)
         {
             if (on == (Home != null) || on && !CanComeHome) return;
+            _climb = null;
             Home = on ? new HomePilot(HomeSpot()) : null;
             if (Flown == 0) Hands = NewHands();
         }
@@ -151,6 +172,12 @@ namespace SpaceRace.Flight
                 flight.Step(Home);
                 return;
             }
+            if (craft == 0 && _climb != null)
+            {
+                flight.Step(_climb);
+                if (_climb.Done) TakeOver();
+                return;
+            }
             if (craft == Flown)
             {
                 flight.Step(Hands);
@@ -168,7 +195,7 @@ namespace SpaceRace.Flight
                         flight.Step(Home);
                         return;
                     }
-                    _pilots[craft] = new Careful(OrbitPilot.ForBuilt(OrbitAltitude));
+                    _pilots[craft] = new ClimbPilot(OrbitAltitude, _reserve);
                 }
                 else if (SpotOf(craft) is GroundSite spot)
                 {

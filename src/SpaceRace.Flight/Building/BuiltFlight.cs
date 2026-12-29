@@ -56,6 +56,7 @@ namespace SpaceRace.Flight
         /// <summary>The belly of a ship with wings is its heat shield.</summary>
         private protected override Vec3d? Shield => _now.HasWings ? Belly : _now.Shielded ? -Vec3d.UnitY : (Vec3d?)null;
         private protected override string? Hits => CatchTower.Near(this) && CatchTower.Room(this) < 0 ? "Hit the tower" : null;
+        public bool HasGridFins => Built.Parts.Where((part, i) => part.Spec.GridFin != null && Has(i)).Any();
         public bool Has(int part) => State.Attached[Built.Sections.Of(Built.Parts[part])];
 
         public override MassProperties Mass => _now.Mass(State.Propellant);
@@ -784,6 +785,53 @@ namespace SpaceRace.Flight
                     Knock(top.At, State.Attitude.InverseRotate(way) * (thrust * radius * radius / (wide * wide) * StepLength));
                 }
             }
+        }
+
+        // --- What the autopilot looks at before it sets a stage off ---
+
+        /// <summary>The sections that stay when the next stage goes, and each piece that leaves.</summary>
+        internal (HashSet<int> kept, List<HashSet<int>> gone) NextLetsGo()
+        {
+            List<Sections.Cut> cuts = Built.Stages[State.NextStage].Where(part => Has(part) && Built.Parts[part].Spec.Kind == PartKind.Decoupler).SelectMany(CutsAt).ToList();
+            HashSet<int> kept = Joined(State.Attached[Built.Last] || cuts.Count == 0 ? Built.Last : cuts[0].Above, cuts);
+            var gone = new List<HashSet<int>>();
+            foreach (int start in cuts.SelectMany(cut => new[] { cut.Below, cut.Above }))
+                if (!kept.Contains(start) && !gone.Any(piece => piece.Contains(start))) gone.Add(Joined(start, cuts));
+            return (kept, gone);
+        }
+
+        /// <summary>The next stage only opens fairings.</summary>
+        internal bool NextOnlyOpens => Built.Stages[State.NextStage].All(part => Built.Parts[part].Spec.Engine == null && Built.Parts[part].Spec.Kind != PartKind.Decoupler);
+        /// <summary>The next stage lights an engine inside a hot staging ring.</summary>
+        internal bool NextIsHot => Built.Stages[State.NextStage].Any(part => Has(part) && Built.Parts[part].Spec.Kind == PartKind.Decoupler && LightsIn(part, Built.Stages[State.NextStage]));
+        /// <summary>It's a booster with everything it takes to come home, except maybe the propellant.</summary>
+        internal bool MadeToLand => Guided && HasEngines && (Legs != null || Pins != null);
+        internal bool HasEngines => _now.Motors.Length > 0;
+        /// <summary>An engine that's been told to light has something to burn.</summary>
+        internal bool CanPush() => AnyCanBurn;
+        /// <summary>There's an engine in some sections with something to burn, now or once it's its turn.</summary>
+        internal bool CanPush(HashSet<int> sections) => _now.Motors.Any(motor => sections.Contains(Built.Sections.Of(Built.Parts[motor.Part])) && State.Propellant[motor.Tank] > 0);
+
+        /// <summary>How full the tanks of some sections are.</summary>
+        internal double ShareLeft(HashSet<int> sections)
+        {
+            double left = 0, full = 0;
+            for (int i = 0; i < State.Propellant.Length; i++)
+            {
+                if (!sections.Contains(Built.SectionOf(i))) continue;
+                left += State.Propellant[i];
+                full += Built.FullTank(i);
+            }
+            return full > 0 ? left / full : 0;
+        }
+
+        /// <summary>Whether some sections could land by themselves if they were let go now.</summary>
+        internal bool CouldComeHome(HashSet<int> sections)
+        {
+            FlightState its = State.Copy();
+            for (int i = 0; i < its.Attached.Length; i++) its.Attached[i] = sections.Contains(i);
+            var piece = new BuiltFlight(Built, Body, its);
+            return piece.CanLand || piece.CanBeCaught;
         }
 
         private HashSet<int> CanBurnNow() => new HashSet<int>(_now.Motors.Where(motor => CanBurn(motor)).Select(motor => motor.Part));

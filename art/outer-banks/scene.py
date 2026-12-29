@@ -116,11 +116,15 @@ lh.done()
 cream = mottle(mat('Cream paint', '#E9DFC8', .36), '#DDD2BA', '#F0E8D5', 1.1, 8, .02, (1, 1, .25)); orange = mottle(mat('Orange paint', '#C8431C', .38), '#B23A17', '#D35227', 1.4, 8, .02, (1, 1, .3)); redlead = mottle(mat('Red lead', '#8F3018', .62), '#74250F', '#A83E22', 1.1, 10, .06); brass = mottle(mat('Brass', '#B98A3E', .3, 1), '#A67A34', '#CC9C4C', 3); steel = mottle(mat('Bare steel', '#C4BFB6', .4, 1), '#ADA9A2', '#DAD5CB', 2.2, 8, .02, (1, 1, .2)); teal = mottle(mat('Teal paint', '#1E5F61', .42), '#195254', '#256F70', 1.5, 8, .02); warm = mat('Lit window', '#FF9A3D', glow=1.5); ribbed = mottle(mat('Ribbed steel', '#8FA09B', .45, .6), '#7D8F8A', '#A2B1AC', .5, 8)
 
 def clouds(name, z, scale, lo, hi, color, power, stretch):
-    b = Build(s, name); b.v = [(-26000, -2000, z), (26000, -2000, z), (26000, 42000, z), (-26000, 42000, z)]; m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; n = t.nodes; n.clear()
+    """A sheet of cloud all the way round, that thins out in the distance so its edge is never seen."""
+    b = Build(s, name); b.v = [(-90000, -90000, z), (90000, -90000, z), (90000, 90000, z), (-90000, 90000, z)]; m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; n = t.nodes; n.clear()
     out, mix, clear, glow = (n.new(k) for k in ('ShaderNodeOutputMaterial', 'ShaderNodeMixShader', 'ShaderNodeBsdfTransparent', 'ShaderNodeEmission')); glow.inputs[0].default_value = linear(color); glow.inputs[1].default_value = power
     co, mp, tx, r = (n.new(k) for k in ('ShaderNodeTexCoord', 'ShaderNodeMapping', 'ShaderNodeTexNoise', 'ShaderNodeValToRGB')); mp.inputs['Scale'].default_value = stretch; tx.inputs['Scale'].default_value = scale; tx.inputs['Detail'].default_value = 12; tx.inputs['Roughness'].default_value = .62
     e = r.color_ramp.elements; e[0].position, e[1].position = lo, hi; e[0].color = (0, 0, 0, 1); e[1].color = (.8, .8, .8, 1)
-    for a, c in ((co.outputs['Object'], mp.inputs[0]), (mp.outputs[0], tx.inputs[0]), (tx.outputs[0], r.inputs[0]), (r.outputs[0], mix.inputs[0]), (clear.outputs[0], mix.inputs[1]), (glow.outputs[0], mix.inputs[2]), (mix.outputs[0], out.inputs[0])): t.links.new(a, c)
+    far, thin, some = n.new('ShaderNodeVectorMath'), n.new('ShaderNodeMapRange'), n.new('ShaderNodeMath'); far.operation, some.operation = 'LENGTH', 'MULTIPLY'; thin.interpolation_type = 'SMOOTHSTEP'
+    for k, v in zip(('From Min', 'From Max', 'To Min', 'To Max'), (30000, 85000, 1, 0)): thin.inputs[k].default_value = v
+    for a, c in ((co.outputs['Object'], far.inputs[0]), (far.outputs['Value'], thin.inputs['Value']), (r.outputs[0], some.inputs[0]), (thin.outputs['Result'], some.inputs[1]), (some.outputs[0], mix.inputs[0]),
+                 (co.outputs['Object'], mp.inputs[0]), (mp.outputs[0], tx.inputs[0]), (tx.outputs[0], r.inputs[0]), (clear.outputs[0], mix.inputs[1]), (glow.outputs[0], mix.inputs[2]), (mix.outputs[0], out.inputs[0])): t.links.new(a, c)
     m.surface_render_method = 'BLENDED'; b.face((0, 1, 2, 3), m); o = b.done(); o.visible_shadow = False
 clouds('High cloud', 3600, .00045, .5, .72, '#FFD9BC', .62, (1, 3.2, 1)); clouds('Low cloud', 1900, .0011, .56, .74, '#E9A98C', .5, (1, 2.6, 1))
 

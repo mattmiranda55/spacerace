@@ -43,7 +43,7 @@ namespace SpaceRace.Base
             _on.Pitch = 0;
             yield return Press(Key.Escape);
             yield return Picture("31 paused");
-            yield return ClickWithMouse("Keys");
+            yield return ClickWithMouse("Controls");
             yield return Picture("32 keys");
             yield return Press(Key.Escape);
             yield return Press(Key.Escape);

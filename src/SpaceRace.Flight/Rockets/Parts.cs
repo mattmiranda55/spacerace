@@ -7,7 +7,7 @@ using Newtonsoft.Json.Converters;
 namespace SpaceRace.Flight
 {
     [JsonConverter(typeof(StringEnumConverter))]
-    public enum PartKind { Engine, Tank, Decoupler, Guidance, Nose, Fairing, Leg, Fin, Thrusters, Satellite }
+    public enum PartKind { Engine, Tank, Decoupler, Guidance, Nose, Fairing, Leg, Fin, Thrusters, Satellite, Adapter }
 
     [JsonConverter(typeof(StringEnumConverter))]
     public enum RatedAt { SeaLevel, Vacuum }

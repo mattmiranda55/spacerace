@@ -19,7 +19,7 @@ namespace SpaceRace.Menus
             VisualElement choices = Widgets.Box("pause-choices", Widgets.Pill("Resume", "", resume, "pick"));
             if (startAgain is var (name, note, act)) choices.Add(Widgets.Pill(name, note, act, "plain"));
             choices.Add(Widgets.Pill("Settings", "", () => pages.Open(new SettingsPage(pages)), "plain"));
-            choices.Add(Widgets.Pill("Keys", "", () => pages.Open(new KeysPage(pages)), "plain"));
+            choices.Add(Widgets.Pill("Controls", "", () => pages.Open(new KeysPage(pages)), "plain"));
             foreach (var way in leaving) choices.Add(Widgets.Pill(way.name, way.note, way.act, "plain"));
             Add(choices);
         }

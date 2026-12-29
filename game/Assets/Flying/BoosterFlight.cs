@@ -15,7 +15,7 @@ namespace SpaceRace.Flying
         public const string Scene = "Booster";
 
         public static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Burn") };
-        public static readonly (Act act, string does)[] HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down"), (Act.Engines, "Nine engines or one"), (Act.Legs, "Legs"), (Act.Fins, "Fins") };
+        public static readonly (Act act, string does)[] HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down"), (Act.Engines, "Fewer engines"), (Act.Legs, "Legs"), (Act.Fins, "Fins") };
 
         // A whole launch has to be flown to get here, so it's done once and kept.
         private static Flight.Flight? _start;
@@ -77,11 +77,12 @@ namespace SpaceRace.Flying
 
         protected override double Pace => _fast ? FastPace : 1;
 
+        /// <summary>It only falls, with a long way to go.</summary>
+        private bool Idle => Flight.State.Phase == FlightPhase.Flying && !Flight.State.EngineOn && Flight.Altitude > BoosterPanel.LongFallAbove;
+
         protected override void Press(Keyboard keys)
         {
-            FlightState state = Flight.State;
-            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && state.Phase == FlightPhase.Flying && !state.EngineOn
-                && Flight.Altitude > BoosterPanel.LongFallAbove;
+            _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && Idle;
             if (keys.Pressed(Act.Assist)) _pilot!.LandingAssist = !_pilot.LandingAssist;
             if (!_pilot!.LandingAssist) PressBoosterKeys(keys, Flight);
         }
@@ -106,7 +107,7 @@ namespace SpaceRace.Flying
             _timeline.Watch(null, Flight);
             Overlay.Timeline.Show(_timeline.Read(null, Flight, Flight.State.Time), Flight.State.Time, _fast ? FastText : "");
             Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, pilot.LandingAssist ? AssistKeys : HandKeys,
-                new[] { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again"), (Act.Leave, "Leave") }));
+                Idle ? new[] { (Act.Faster, "Faster") } : new (Act, string)[] { }));
             Overlay.Message(_panel.Outcome(Flight) is string outcome ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : _panel.Hint(Flight, pilot));
         }
     }

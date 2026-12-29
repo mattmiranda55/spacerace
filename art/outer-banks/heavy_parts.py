@@ -247,6 +247,17 @@ def steer_96(name, thick, flap):
             for k in range(12): x = root + .7 + (span - 1.1) * k / 11; b.beam(side(Vector((x, y * (thick / 2 - .01), cut + .45))), side(Vector((x, y * (thick / 2 + .02), cut + .45))), .05, plain_steel, 5)
     return make
 
-HEAVY = {'cluster_sl_96': cluster_96, 'tank_booster_96': tank_booster_96, 'tank_shoulder_96': tank_shoulder_96, 'booster_head_96': booster_head_96, 'hot_ring_96': hot_ring_96, 'engine_vac_96': engine_vac_96, 'cargo_bay_96': cargo_bay_96, 'tank_short_96': tank_short_96, 'tank_medium_96': tank_medium_96, 'crew_deck_96': crew_deck_96, 'nose_96': nose_96, 'folding_leg_96': folding_leg_96, 'fin_96': steer_96('fin_96', .52, 1.5), 'wing_96': steer_96('wing_96', .52, 1.9), 'nose_fin_96': steer_96('nose_fin_96', .52, 1.0)}
+def adapter(id, sides, rims, rib, count, bolted):
+    """A hollow cone from one width to the next, stiff with ribs all round."""
+    def make(b, L):
+        f = shape_of(id); low, high = f.at[1], f.at[2]; w = .034 * f(0); shell_96(b, f, L, [(low, rims), (high, sides), (L, rims)], (low, high))
+        for z, tall in ((GAP, .07), (low - .09, .07), (high + .02, .07), (L - GAP - .07, .07)): hoop_96(b, f, z, tall, .016, rib)
+        for k in range(count):
+            p = at_96(360 * (k + .5) / count, 0, f); z0, z1 = low + .04, high - .04; ends = [(z0, -.01), (z0 + .12, .05 + w * .4), (z1 - .12, .05 + w * .4), (z1, -.01)]
+            b.hull([p(x * w * f(0) / f(z) * (.5 + .5 * f(z) / f(0)), z, up) for x in (-.5, .5) for z, up in ends], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)], rib)
+        for z, n in ((low / 2 + .02, bolted), ((high + L) / 2, max(16, bolted // 2))): bolts(b, z, n, .03, f(z))
+        for a in (-90, 90): h = (high - low) * .2; hatch_96(b, f, a, low + (high - low) * .36, h * .7, h)
+    return make
+HEAVY = {'adapter_46_16': adapter('adapter_46_16', rocket_white, composite, titanium, 16, 48), 'adapter_96_46': adapter('adapter_96_46', lift_cream, poppy, plain_steel, 24, 66), 'cluster_sl_96': cluster_96, 'tank_booster_96': tank_booster_96, 'tank_shoulder_96': tank_shoulder_96, 'booster_head_96': booster_head_96, 'hot_ring_96': hot_ring_96, 'engine_vac_96': engine_vac_96, 'cargo_bay_96': cargo_bay_96, 'tank_short_96': tank_short_96, 'tank_medium_96': tank_medium_96, 'crew_deck_96': crew_deck_96, 'nose_96': nose_96, 'folding_leg_96': folding_leg_96, 'fin_96': steer_96('fin_96', .52, 1.5), 'wing_96': steer_96('wing_96', .52, 1.9), 'nose_fin_96': steer_96('nose_fin_96', .52, 1.0)}
 HEAVY_EXTRAS = [('cargo_bay_96 half -1', half_door_96(-1), 0), ('cargo_bay_96 half 1', half_door_96(1), 0), ('cargo_bay_96 arm', door_arm_96, 0), ('cargo_bay_96 car', door_car_96, 0), ('cargo_bay_96 plug', plug_96(SIZES['cargo_bay_96']['length'] - GAP, 1), 0), ('crew_deck_96 plug', plug_96(GAP, -1), 0),
     ('crew_deck_96 panes', crew_panes_96, 8), ('crew_deck_96 door', crew_door_96, 8), ('booster_head_96 petal', petal, 0), ('folding_leg_96 foot', foot_46, 0), ('folding_leg_96 strut', strut_46, 1)]

@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using SpaceRace.Flying;
@@ -32,13 +34,13 @@ namespace SpaceRace.Building
         /// <summary>The player has just taken their seat in the ship, so the flight starts there.</summary>
         public static bool Aboard;
 
-        /// <summary>Seconds that a reason for not swapping stays up.</summary>
-        private const float SayFor = 3;
+        /// <summary>Seconds that a reason for not doing something stays up.</summary>
+        private const float SayFor = 5;
 
-        private static readonly (Act act, string does)[] RocketKeys = { (Act.LetGo, "Next stage"), (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
-            PartKeys = { (Act.Engines, "Engines"), (Act.Legs, "Legs"), (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
-            HomeKeys = { (Act.Autopilot, "Fly home"), (Act.Fins, "Belly first") }, TakeOver = { (Act.Autopilot, "Take over") },
-            OtherKeys = { (Act.Faster, "Faster"), (Act.Assist, "Assist"), (Act.TryAgain, "Try again") }, ToVab = { (Act.Leave, "Back to the VAB") }, ToTitle = { (Act.Leave, "Back to title") }, ToPad = { (Act.Leave, "Back to the pad") }, ViewKey = { (Act.View, "Inside or outside") },
+        private static readonly (Act act, string does)[] StageKey = { (Act.LetGo, "Next stage") },
+            EngineKey = { (Act.Engines, "Fewer engines") }, LegKey = { (Act.Legs, "Legs") }, FinKey = { (Act.Fins, "Fins") }, SwapKey = { (Act.Swap, "Swap") }, Nothing = { },
+            HomeKeys = { (Act.Autopilot, "Fly home"), (Act.Fins, "Belly first") }, TakeOver = { (Act.Autopilot, "Take over") }, UpKey = { (Act.Autopilot, "Autopilot") },
+            FasterKey = { (Act.Faster, "Faster") }, ViewKey = { (Act.View, "Inside or outside") },
             ThrottleKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, GetUpKey = { (Act.Engines, "Get up") }, SitKey = { (Act.Engines, "Sit down") },
             OpenKey = { (Act.Cargo, "Cargo door") }, ShutKey = { (Act.Cargo, "Shut the door") }, TrayKey = { (Act.LetGo, "Next tray") }, LetGoKey = { (Act.LetGo, "Let go") };
 
@@ -50,7 +52,15 @@ namespace SpaceRace.Building
         /// <summary>The part that the cabin is in.</summary>
         private int _cabinIn;
         private bool _fast;
-        private float _cantSwapUntil;
+        private string _said = "";
+        private float _saidUntil;
+        /// <summary>How the autopilot would fly this rocket from the pad, and whether it can. Null until that's worked out.</summary>
+        private ClimbPlan? _plan;
+        private Task<ClimbPlan>? _planning, _checking;
+        private readonly CancellationTokenSource _stopPlanning = new CancellationTokenSource();
+        private CancellationTokenSource _stopChecking = new CancellationTokenSource();
+        /// <summary>The player asked for the autopilot before that.</summary>
+        private bool _wantsAutopilot;
         private Timeline _timeline = null!;
 
         protected override string Title => _rocket.Name;
@@ -69,6 +79,9 @@ namespace SpaceRace.Building
         private void Start()
         {
             _rocket = _next ?? throw new InvalidOperationException("There's no rocket to fly. Launch one from the VAB.");
+            BuiltRocket rocket = _rocket;
+            CancellationToken stop = _stopPlanning.Token;
+            _planning = Task.Run(() => ClimbPlan.For(rocket, CelestialBody.Earth, GroundSite.LandingPad, stop), stop);
             _booster = new BoosterPanel(GroundSite.LandingPad);
             _models = BuiltModel.Of(_rocket, new PartShelf(Paints), Paints);
             if (((BuiltModel)_models[0]).Cabin is var (cabin, part))
@@ -83,7 +96,72 @@ namespace SpaceRace.Building
             if (Built.Pad == LaunchPad.Raised) View.Chase.Yaw = PastTheTower;
         }
 
-        private void OnDestroy() => Cockpit?.Dispose();
+        private void OnDestroy()
+        {
+            Cockpit?.Dispose();
+            _stopPlanning.Cancel();
+            _stopChecking.Cancel();
+        }
+
+        private void Say(string what)
+        {
+            _said = what;
+            _saidUntil = Time.unscaledTime + SayFor;
+            WriteTextNow();
+        }
+
+        /// <summary>The autopilot can take the rocket to orbit from here, as far as anyone knows.</summary>
+        private bool CanFlyUp => Built.Flown == 0 && !Floating && !Built.Autopilot && !Built.CanComeHome && Built.Home == null && Built.Rocket.State.Phase != FlightPhase.Crashed
+            && (OnThePad || Built.Rocket.State.Phase == FlightPhase.Flying && Built.Rocket.Guided && !Ascent.InOrbit(Built.Rocket));
+
+        /// <summary>Hands the rocket to the autopilot, or takes it back.</summary>
+        private void ToggleAutopilot()
+        {
+            if (Built.Autopilot || _wantsAutopilot)
+            {
+                _wantsAutopilot = false;
+                Built.TakeOver();
+                if (OnThePad) Countdown.Stop();
+            }
+            else if (!CanFlyUp) return;
+            else if (OnThePad) _wantsAutopilot = true;
+            else
+            {
+                // It takes over at once, and finds out on the way whether it gets there.
+                double reserve = _plan?.Reserve ?? 0;
+                Built.FlyUp(reserve);
+                _stopChecking.Cancel();
+                _stopChecking = new CancellationTokenSource();
+                CancellationToken stop = _stopChecking.Token;
+                var now = new BuiltFlight(_rocket, CelestialBody.Earth, Built.Rocket.State);
+                _checking = Task.Run(() => ClimbPlan.From(now, reserve, stop), stop);
+            }
+        }
+
+        /// <summary>Says so when the autopilot can't get the rocket to orbit.</summary>
+        private void HearFromAutopilot()
+        {
+            if (_planning is { IsCompleted: true })
+            {
+                _plan = _planning.GetAwaiter().GetResult();
+                _planning = null;
+            }
+            if (_wantsAutopilot && _plan != null)
+            {
+                _wantsAutopilot = false;
+                if (_plan.Problem != null) Say(Cant(_plan.Problem));
+                else if (OnThePad)
+                {
+                    Built.FlyUp(_plan.Reserve);
+                    Countdown.Start();
+                }
+            }
+            if (!(_checking is { IsCompleted: true })) return;
+            if (!_checking.IsCanceled && Built.Autopilot && _checking.GetAwaiter().GetResult().Problem is string problem) Say(Cant(problem));
+            _checking = null;
+        }
+
+        private static string Cant(string problem) => $"The autopilot can't get to orbit: {problem}.";
 
         /// <summary>The crew only sees the ship's own flight from their seats.</summary>
         private bool Seated => Cockpit != null && Cockpit.Inside && Built.Flown == 0;
@@ -132,7 +210,10 @@ namespace SpaceRace.Building
         {
             _timeline = new Timeline(Array.Empty<Milestone>());
             _booster.Restart(GroundSite.LandingPad);
-            _cantSwapUntil = 0;
+            _saidUntil = 0;
+            _wantsAutopilot = false;
+            _stopChecking.Cancel();
+            _checking = null;
             Cockpit?.SitDown(slowly: false);
             Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
             return new BuiltView(new BuiltClock(Built), _models, Scenery);
@@ -154,7 +235,12 @@ namespace SpaceRace.Building
             if (keys.Pressed(Act.Swap)) Swap();
             if (OnThePad)
             {
-                if (keys.Pressed(Act.Down)) Countdown.Stop();
+                if (keys.Pressed(Act.Down))
+                {
+                    _wantsAutopilot = false;
+                    Built.TakeOver();
+                    Countdown.Stop();
+                }
                 else if (keys.Pressed(Act.LetGo) || keys.Pressed(Act.Up)) Countdown.Start();
             }
             else if (keys.Pressed(Act.LetGo) && Built.Flown == 0)
@@ -165,7 +251,12 @@ namespace SpaceRace.Building
             if (keys.Pressed(Act.Cargo)) Cargo?.OpenDoor(!Cargo.Opens);
             if (keys.Pressed(Act.Assist)) Built.Assist = !Built.Assist;
             bool ship = Built.Flown == 0 && Built.CanComeHome && !Floating;
-            if (ship && keys.Pressed(Act.Autopilot)) Built.ComeHome(Built.Home == null);
+            if (keys.Pressed(Act.Autopilot))
+            {
+                if (ship && !Built.Autopilot) Built.ComeHome(Built.Home == null);
+                else if (Built.Flown == 0) ToggleAutopilot();
+            }
+            HearFromAutopilot();
             if (ship && keys.Pressed(Act.Fins)) Built.TurnBelly();
             else if (!(Pilot is BoosterHandPilot { LandingAssist: true }) && !(Seated && rocket.Coasts)) BoosterFlight.PressBoosterKeys(keys, Built.Current);
             // From the seat there's no camera to steer by, so forward is the way it's going.
@@ -193,8 +284,7 @@ namespace SpaceRace.Building
         {
             if (!Built.SwitchTo(Built.Next))
             {
-                if (Built.Pieces.Count > 0) _cantSwapUntil = Time.unscaledTime + SayFor;
-                WriteTextNow();
+                if (Built.Pieces.Count > 0) Say("Nothing aboard to steer it with.");
                 return;
             }
             GroundSite spot = Built.SpotOf(Built.Flown) ?? GroundSite.LandingPad;
@@ -249,16 +339,34 @@ namespace SpaceRace.Building
                 Overlay.Message(Message(Built.Current));
                 return;
             }
-            Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Steer") }, lands ? Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys : Cargo is { Opens: true } ? ThrottleKeys : RocketKeys,
-                lands ? Nothing : Built.Home != null && Built.Flown == 0 ? TakeOver : Built.Flown == 0 && Built.CanComeHome ? HomeKeys : PartKeys, Seated && rocket.Coasts ? GetUpKey : Nothing, cargo, load, Built.Next == Built.Flown ? Nothing : SwapKey, Cockpit != null && Built.Flown == 0 ? ViewKey : Nothing, OtherKeys, Home == CareerGame.WorkshopScene ? ToVab : Home == CareerGame.SiteScene ? ToPad : ToTitle));
+            Overlay.Keys(KeysNow(cargo, load));
             Overlay.Message(Message(Built.Current));
+        }
+
+        /// <summary>Only the keys that do something right now. The rest are on the controls page.</summary>
+        private (string, string)[] KeysNow((Act, string)[] cargo, (Act, string)[] load)
+        {
+            BuiltFlight flown = Built.Current;
+            FlightState s = flown.State;
+            bool flying = s.Phase == FlightPhase.Flying, alone = Built.Flown == 0 && (Built.Home != null || Built.Autopilot);
+            (Act, string)[] swap = Built.Next == Built.Flown ? Nothing : SwapKey, view = Cockpit != null && Built.Flown == 0 ? ViewKey : Nothing, faster = NothingToDo ? FasterKey : Nothing;
+            if (alone) return Controls.Caps(new (string, string)[] { }, TakeOver, cargo, load, swap, view, faster);
+            if (OnThePad) return Controls.Caps(new (string, string)[] { }, UpKey, view);
+            if (!flying) return Controls.Caps(new (string, string)[] { }, swap, view);
+            if (Pilot is BoosterHandPilot) return Controls.Caps(new[] { (Controls.Lean, "Steer") }, Built.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys, swap, faster);
+            bool ship = Built.Flown == 0 && Built.CanComeHome, falls = !ship && Vec3d.Dot(flown.SurfaceVelocity, CelestialBody.Up(s.Position)) < 0 && flown.Altitude < flown.Body.Air.Top;
+            return Controls.Caps(flown.Guided ? new[] { (Controls.Lean, "Steer") } : new (string, string)[] { },
+                flown.Engine == null ? Nothing : ThrottleKeys, Built.Flown == 0 && s.NextStage < _rocket.StageCount && !(Cargo is { Opens: true }) ? StageKey : Nothing,
+                ship ? HomeKeys : CanFlyUp ? UpKey : Nothing, falls && flown.Engine is { } engine && engine.LandingEngines < engine.Engines ? EngineKey : Nothing,
+                falls && flown.Legs?.UnfoldTime > 0 && !flown.LegsDown ? LegKey : Nothing, falls && flown.HasGridFins ? FinKey : Nothing,
+                Seated && flown.Coasts ? GetUpKey : Nothing, cargo, load, swap, view, faster);
         }
 
         private void WriteRocket(BuiltFlight rocket, CraftPanel panel)
         {
             bool flown = Built.Flown == 0, flying = rocket.State.Phase == FlightPhase.Flying;
             var (left, full) = rocket.Supply;
-            panel.Show(rocket, "ROCKET", !rocket.Guided ? "NO GUIDANCE" : !flown || Built.Home != null ? "AUTO" : Built.Assist ? "ASSIST" : "", flown);
+            panel.Show(rocket, "ROCKET", !rocket.Guided ? "NO GUIDANCE" : !flown || Built.Home != null || Built.Autopilot ? "AUTO" : Built.Assist ? "ASSIST" : "", flown);
             panel.Mark(rocket, Built.ComesDown?.FlipHeight(rocket) is double flip ? BoosterPanel.OnDial(rocket, flip) : (double?)null);
             double bottom = flying ? Ascent.Periapsis(rocket) : 0;
             // The big dials show these when it's alone.
@@ -295,7 +403,7 @@ namespace SpaceRace.Building
 
         private string Message(BuiltFlight flown)
         {
-            if (Time.unscaledTime < _cantSwapUntil) return "Nothing aboard to steer it with.";
+            if (Time.unscaledTime < _saidUntil) return _said;
             var landing = Pilot as BoosterHandPilot;
             if ((landing != null ? _booster.Outcome(flown) : Built.SpotOf(Built.Flown) is GroundSite spot ? BoosterPanel.Outcome(flown, spot) : Instruments.Outcome(flown)) is string outcome)
                 return Built.Next == Built.Flown ? $"{outcome} Press {Controls.Name(Act.TryAgain)} to try again." : $"{outcome} Press {Controls.Name(Act.Swap)} to swap.";

@@ -21,12 +21,17 @@ namespace SpaceRace.Flight
             /// <summary>Distance of side parts from the center line. 0 for a stack part.</summary>
             public readonly double Offset;
 
-            public PlacedPart(PartSpec spec, int stage, double bottom, int count, double offset)
+            /// <summary>It's upside down, which only matters for one that changes width.</summary>
+            public readonly bool Flipped;
+
+            public PlacedPart(PartSpec spec, int stage, double bottom, int count, double offset, bool flipped = false)
             {
-                Spec = spec; Stage = stage; Bottom = bottom; Count = count; Offset = offset;
+                Flipped = flipped; Spec = spec; Stage = stage; Bottom = bottom; Count = count; Offset = offset;
             }
 
             public double Top => Bottom + Spec.Length;
+            internal double WidthAtBottom => Spec.WidthAt(Flipped ? Spec.Length : 0);
+            internal double WidthAtTop => Spec.WidthAt(Flipped ? 0 : Spec.Length);
         }
 
         public sealed class Stage

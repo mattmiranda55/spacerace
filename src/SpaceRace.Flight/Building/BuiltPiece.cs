@@ -276,7 +276,7 @@ namespace SpaceRace.Flight
                     CraftPart part = parts[i];
                     double a = Vec3d.Dot(part.Pose.At - first.Pose.At, up), b = Vec3d.Dot(part.Pose.Point(new Vec3d(0, part.Spec.Length, 0)) - first.Pose.At, up);
                     double away = part.OnSide && i != own[0] ? Math.Max((part.Middle - first.Pose.At).Without(up).Length, SameHeight) : 0;
-                    placed.Add(new Rocket.PlacedPart(part.Spec, 0, Math.Min(a, b), 1, away));
+                    placed.Add(new Rocket.PlacedPart(part.Spec, 0, Math.Min(a, b), 1, away, b < a));
                     shell |= shells[i] && b > a;
                 }
                 yield return new Column(first.Pose.At, up, AeroShape.Of(placed, placed.Min(part => part.Bottom), shell, flatFins: false));

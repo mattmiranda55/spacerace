@@ -1,4 +1,4 @@
-"""Renders a design from data/designs.json with the game's own light models. DESIGN picks it, and VIEWS says from where: name, eye, look, lens. STAND = True puts it on the heavy lifter's pad."""
+"""Renders a design from data/designs.json with the game's own light models. DESIGN picks it, or is a design itself, and VIEWS says from where: name, eye, look, lens. STAND = True puts it on the heavy lifter's pad."""
 if 'STAND' not in globals(): STAND = False
 if 'DESIGN' not in globals(): DESIGN = 'OR-3'
 if 'VIEWS' not in globals(): VIEWS = [('whole', (-58, -190, 40), (0, 0, 49), 50), ('booster', (-24, -46, 12), (0, 0, 22), 30), ('ship', (-10, -58, 78), (0, 0, 80), 40), ('engines', (12, -20, -14), (0, 0, 3), 32), ('ring', (-16, -26, 62), (0, 0, 59), 36)]
@@ -7,7 +7,7 @@ exec(open(ROOT + 'art/outer-banks/parts.py').read())
 OUT = ROOT + 'out/parts/'; import os; os.makedirs(OUT, exist_ok=True)
 shelf = bpy.data.scenes.new('Shelf'); made = {o.name.split('.')[0]: o for o in make_parts(shelf)}; s = stage('Preview', 'AgX', VIEWS[0][2], VIEWS[0][1], VIEWS[0][3])
 sun(s, (-.45, -.6, .55), '#FFF1DC', 4); sky(s, [(0, '#8d9092'), (.5, '#c9ccce'), (1, '#9fb0c0')], .9)
-design = next(d for d in json.load(open(ROOT + 'data/designs.json'))['designs'] if d['id'] == DESIGN); z = 0; total = 0
+design = DESIGN if isinstance(DESIGN, dict) else next(d for d in json.load(open(ROOT + 'data/designs.json'))['designs'] if d['id'] == DESIGN); z = 0; total = 0
 def put(name, place): global total; o = bpy.data.objects.new(name, made[name].data); o.matrix_world = place; s.collection.objects.link(o); total += sum(len(f.vertices) - 2 for f in o.data.polygons)
 def wide(spec, h):
     p = spec.get('shape') or [[0, spec['diameter']], [spec['length'], spec['diameter']]]
@@ -39,4 +39,4 @@ if STAND:  # The way HeavyPadModel.cs puts it together.
 for name, o in sorted(made.items()):
     if '_96' in name or 'bell' in name or 'engine' in name or 'cluster' in name: print(name, sum(len(f.vertices) - 2 for f in o.data.polygons))
 for name, eye, look, lens in VIEWS:
-    c = s.camera; c.data.lens = lens; c.location = eye; c.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = (1000, 1500) if name in ('whole', 'ship') else (1600, 1000); shoot(s, DESIGN + ' ' + name)
+    c = s.camera; c.data.lens = lens; c.location = eye; c.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = (1000, 1500) if name in ('whole', 'ship') else (1600, 1000); shoot(s, design['id'] + ' ' + name)

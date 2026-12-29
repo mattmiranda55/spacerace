@@ -156,4 +156,37 @@ public class BuildingTests
         Near(Vec3d.UnitY, sums.PushedTo, 1e-9);
         Near(rocket.Shape(0, rocket.HasFairing).CenterOfPressure, sums.AirAt.Y - read.Rocket[0].Pose.At.Y, 0.02);
     }
+
+    [Theory]
+    [InlineData("adapter_46_16", "tank_short_46", "tank_short_16")]
+    [InlineData("adapter_96_46", "tank_short_96", "tank_short_46")]
+    public void AdaptersAreAsWideAsWhatTheyJoin(string adapter, string below, string above)
+    {
+        PartSpec spec = Stock.Part(adapter);
+        Assert.Equal(Stock.Part(below).Diameter, spec.WidthAt(0), 6);
+        Assert.Equal(Stock.Part(above).Diameter, spec.WidthAt(spec.Length), 6);
+    }
+
+    /// <summary>Getting wider toward the bottom pulls the air's push down there. Getting narrower does the opposite, so that rocket turns over sooner.</summary>
+    [Fact]
+    public void AnAdapterMovesWhereTheAirPushes()
+    {
+        Craft Built(params (string id, bool flipped)[] parts)
+        {
+            var made = new List<CraftPart>();
+            double at = 0;
+            foreach (var (id, flipped) in parts)
+            {
+                PartSpec spec = Stock.Part(id);
+                Pose pose = flipped ? new Pose(new Vec3d(0, at + spec.Length, 0), Quatd.FromAxisAngle(Vec3d.UnitX, Math.PI)) : new Pose(new Vec3d(0, at, 0), Quatd.Identity);
+                made.Add(new CraftPart(made.Count + 1, spec, made.Count == 0 ? null : made.Count, pose, Quatd.Identity, 0));
+                at += spec.Length;
+            }
+            return new Craft("Test", made);
+        }
+        var wideBelow = new CraftSums(Built(("tank_short_46", false), ("adapter_46_16", false), ("tank_short_16", false), ("nose_ogive_16", false)));
+        var wideAbove = new CraftSums(Built(("tank_short_16", false), ("adapter_46_16", true), ("tank_short_46", false)));
+        Assert.InRange(wideBelow.AirAt.Y, 5.8, 5.8 + 3.4);
+        Assert.True(wideAbove.AirAt.Y > wideAbove.Height, $"{wideAbove.AirAt.Y} of {wideAbove.Height}");
+    }
 }

@@ -103,7 +103,7 @@ namespace SpaceRace.Base
             yield return Picture("15 settings from pause");
             _results.SettingsFromPause = Settings.Hints.On;
             yield return ClickWithMouse("Done");
-            yield return ClickWithMouse("Keys");
+            yield return ClickWithMouse("Controls");
             yield return Wait(0.2f);
             yield return Picture("16 keys from pause");
             yield return Press(Key.Escape);

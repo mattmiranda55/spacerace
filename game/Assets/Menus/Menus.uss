@@ -90,10 +90,10 @@
 .setting .unity-base-slider__dragger { top: 5px; margin: 0; width: 34px; height: 34px; border-width: 0; border-radius: 17px; background-color: rgb(255, 255, 255); }
 .setting .unity-base-slider__dragger-border { display: none; }
 
-.page .help { position: absolute; left: 60px; top: 240px; font-size: 22px; color: rgb(191, 227, 226); }
-.keys { position: absolute; left: 60px; top: 284px; width: 900px; height: 486px; flex-wrap: wrap; align-content: flex-start; }
-.key-row { width: 405px; margin-right: 40px; height: 54px; flex-direction: row; align-items: center; justify-content: space-between; }
+.keys { position: absolute; left: 60px; top: 232px; width: 900px; height: 550px; flex-wrap: wrap; align-content: flex-start; }
+.key-row { width: 405px; margin-right: 40px; height: 49px; flex-direction: row; align-items: center; justify-content: space-between; }
 .page .key-does { font-size: 22px; }
+.page .key-fixed { min-width: 96px; font-size: 22px; -unity-text-align: middle-center; color: rgb(191, 227, 226); }
 .key, .key-row > .pick { min-width: 96px; height: 44px; padding: 0 12px; }
 
 .loading-foot {

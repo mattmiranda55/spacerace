@@ -86,11 +86,13 @@ namespace SpaceRace.Flight
             // Any closed nose: slope 2 per radian. An ogive's push acts 0.466 of its length behind the tip.
             // Falling, the bottom goes first, and that's only as wide as the body.
             double narrow = body * body / (diameter * diameter);
-            // Going up, a body that widens toward the bottom takes its share of the push where it widens.
-            double widens = tapered.Sum(p => 2 * Widening(p.Spec) / (diameter * diameter));
-            shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2 - widens, 2 * narrow));
+            // Going up, a body that widens toward the bottom takes its share of the push where it widens. One that gets narrower
+            // there loses some of it again, and takes it when it falls.
+            double Share(Rocket.PlacedPart p) => 2 * Widening(p) / (diameter * diameter);
+            double widens = tapered.Sum(p => Math.Max(Share(p), 0)), narrows = tapered.Sum(p => Math.Max(-Share(p), 0));
+            shape._lifters.Add(new Lifter(top - 0.466 * noseLength, 2 - widens, 2 * narrow - narrows));
             foreach (Rocket.PlacedPart p in tapered)
-                shape._lifters.Add(new Lifter(p.Bottom + p.Spec.Length / 3 * (1 + p.Spec.WidthAt(p.Spec.Length) / (p.Spec.Diameter + p.Spec.WidthAt(p.Spec.Length))), 2 * Widening(p.Spec) / (diameter * diameter), 0));
+                shape._lifters.Add(new Lifter(p.Bottom + p.Spec.Length / 3 * (1 + p.WidthAtTop / (p.WidthAtBottom + p.WidthAtTop)), Share(p), Math.Max(-Share(p), 0)));
             // Going up, the air closes in behind a wide nose. Falling, it meets a skirt there, which holds the rocket straight.
             if (jaws != null) shape._lifters.Add(new Lifter(shroud!.Top + (jaws.FlareBottom + jaws.FlareTop) / 2, -2 * (1 - narrow), 2 * (1 - narrow)));
             foreach (Rocket.PlacedPart p in stack.Where(p => p.Spec.Skirt != null))
@@ -101,7 +103,7 @@ namespace SpaceRace.Flight
             return shape;
         }
 
-        private static double Widening(PartSpec spec) => spec.Diameter * spec.Diameter - spec.WidthAt(spec.Length) * spec.WidthAt(spec.Length);
+        private static double Widening(Rocket.PlacedPart part) => part.WidthAtBottom * part.WidthAtBottom - part.WidthAtTop * part.WidthAtTop;
 
         /// <summary>Sideways push per radian of lean, for small angles.</summary>
         public double NormalSlope => _lifters.Sum(l => l.Slope);

@@ -21,22 +21,25 @@ namespace SpaceRace.Menus
             (Act.Left, "Left", Key.A),
             (Act.Right, "Right", Key.D),
             (Act.Run, "Run", Key.LeftShift),
-            (Act.Up, "Throttle up, jump", Key.Space),
+            (Act.Up, "Throttle up or jump", Key.Space),
             (Act.Down, "Throttle down", Key.LeftCtrl),
-            (Act.LetGo, "Let the next stage or cargo go", Key.X),
-            (Act.Swap, "Swap halves", Key.Tab),
+            (Act.LetGo, "Next stage or let go", Key.X),
             (Act.Autopilot, "Autopilot", Key.P),
             (Act.Assist, "Assist", Key.H),
             (Act.Faster, "Go faster", Key.T),
-            (Act.Engines, "Nine engines or one, get in or up", Key.E),
-            (Act.Legs, "Legs down", Key.G),
-            (Act.Fins, "Fins out", Key.F),
-            (Act.TryAgain, "Try again", Key.R),
-            (Act.Sound, "Sound on or off", Key.M),
-            (Act.Leave, "Leave the flight", Key.B),
-            (Act.View, "Inside or outside", Key.V),
+            (Act.Engines, "Get in or fewer engines", Key.E),
+            (Act.Legs, "Legs or parachutes", Key.G),
+            (Act.Fins, "Fins or belly first", Key.F),
             (Act.Cargo, "Cargo door", Key.C),
+            (Act.Swap, "Swap ship and booster", Key.Tab),
+            (Act.View, "Inside or outside", Key.V),
+            (Act.TryAgain, "Try again", Key.R),
+            (Act.Leave, "Leave", Key.B),
+            (Act.Sound, "Sound", Key.M),
         };
+
+        /// <summary>The ones that can't be changed.</summary>
+        public static readonly IReadOnlyList<(string does, string name)> Fixed = new[] { ("Look around", "Mouse"), ("Pause", "Esc") };
 
         private static readonly Dictionary<Act, Setting> Bound = All.ToDictionary(a => a.act, a => new Setting("Key " + a.act, (int)a.normal));
 

@@ -266,7 +266,7 @@ namespace SpaceRace.Flying
                 _timeline = new Timeline(_plan);
             }
             _timeline.Watch(Mission!.Upper, Mission.Booster);
-            _panel.Write(Mission, _timeline, Countdown.Left, Countdown.Running, Overlay, !_fast ? "" : Waiting ? "50x" : FastText, Question);
+            _panel.Write(Mission, _timeline, Countdown.Left, Countdown.Running, Overlay, !_fast ? "" : Waiting ? "50x" : FastText, NothingToDo(Mission), Question);
         }
     }
 }

@@ -17,7 +17,7 @@ namespace SpaceRace.Building
 
         private static readonly (string name, string picture, PartKind[] kinds)[] Groups =
         {
-            ("Tanks", "tank_medium_16", new[] { PartKind.Tank }), ("Engines", "engine_sl_16", new[] { PartKind.Engine }), ("Couplers", "decoupler_16", new[] { PartKind.Decoupler }),
+            ("Tanks", "tank_medium_16", new[] { PartKind.Tank }), ("Engines", "engine_sl_16", new[] { PartKind.Engine }), ("Couplers", "decoupler_16", new[] { PartKind.Decoupler, PartKind.Adapter }),
             ("Control", "guidance_16", new[] { PartKind.Guidance, PartKind.Thrusters }), ("Aero", "nose_blunt_16", new[] { PartKind.Nose, PartKind.Fin, PartKind.Fairing }),
             ("Landing", "folding_leg_16", new[] { PartKind.Leg }), ("Satellites", "camera_bus_16", new[] { PartKind.Satellite }),
         };

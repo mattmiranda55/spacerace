@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.38`, where the large ship's cargo door opens in orbit, its satellites leave and you can float down into the bay (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: adapters, a finished hall, an autopilot that says when it can't fly a rocket, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.39`, with a controls page in the pause menu, adapters between the three widths, an autopilot for rockets from the VAB, and clouds without a hard edge (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: working screens, your own body and hands, a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -38,7 +38,10 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - In the split view, boosters come off to the left and right. With three or more, some still stand behind each other.
 - The push for its weight isn't shown anymore, and neither is what a part weighs or costs on its own.
 - The hall is made of plain boxes in code. It gets modeled in Blender once Matt likes how it works.
-- Parts come in three widths, 1.6 m, 4.6 m and 9.6 m, and nothing joins them yet. Adapters are still to come, and so are parachutes for rockets built here.
+- Parts come in three widths, 1.6 m, 4.6 m and 9.6 m. Two adapters join them since `0.6.0-alpha.39`, 4.6 to 1.6 m and 9.6 to 4.6 m, under Couplers. They work either way up, and the air pushes on them by their shape. Parachutes for rockets built here are still to come.
+- **P flies a rocket from the VAB to orbit** since `0.6.0-alpha.39` (`ClimbPlan`, `ClimbPilot`). The whole launch is worked out in the background first, for that rocket. If it can't get there, it stays on the pad and says why: no engine, nothing to steer it, too heavy to lift off, too weak, out of fuel, or it would tip over. Boosters that can land keep the least propellant that gets them home, tried in steps. P on the way up takes over from there.
+- The four rockets that come with the game, a three stage one and one with an adapter all reach orbit that way in the unit tests. In Unity, a rocket with both adapters went from the VAB to a 220 by 221 km orbit, and one that was too heavy stayed on the pad and said so.
+- Rockets that only their engine keeps straight have to leave it on low until the air is thin, so they end up higher than the 100 km the autopilot aims for. An overpowered one went to 2,470 km in the simulation, which takes about an hour of flying.
 - Not checked by a person: how the mouse feels, and scrolling on a trackpad.
 - A test builds a rocket with a pretend mouse and checks every step. Looking round the satellite launcher and holding legs against it ran near 120 fps, with the slowest 1% of frames at 9.3 ms. Three of seven runs went over the 11.1 ms limit, up to 17 ms. The Unity editor was busy during at least one of those, but it isn't proven to be the cause.
 
@@ -272,7 +275,7 @@ Matt picked the travel poster look from two rounds of drawings: the title with a
 - Esc pauses. Leaving a flight says what it costs: nothing on the pad, the rocket once it's flying.
 - Settings: sound for everything, engines, wind and buttons, full screen, a frame limit, camera shake, mouse speed, keys, and separate switches for hints and assist. Matt wants to keep working on this screen.
 - It now starts in full screen. "Everything" starts at 80%, so the game is about 20% quieter than before.
-- Turning hints off hides the list of keys as well. The list in flight leaves out the mouse, Esc, sound and the 1, 2 and 3 keys.
+- Every key is on the Controls page, in the pause menu and in Settings. The list in flight shows only the ones that do something right then, and turning hints off hides it.
 - Keys 1, 2, 3 and Esc can't be changed.
 - The loading rocket flickered when frames came fast. Matt spotted it. Its shape was redrawn every frame and Unity sometimes showed a half-finished copy. The menu test now looks at every frame of three loads for that.
 
@@ -292,7 +295,7 @@ Every flight and the base screen now use the look Matt picked: a model for each 
 
 Not finished:
 
-- There are no clouds below you. The painted ones fade out by 3.5 km up.
+- There are no clouds below you. The painted ones fade out by 3.5 km up. Since `0.6.0-alpha.39` they reach all the way round, without a straight edge.
 - The sun follows the camera round the planet, so an orbit has no night.
 - Smoke, flames and the text on screen are the old ones with their brightness adjusted.
 - Land past about 400 km from the pad isn't on the map and shows as sea. The coast is drawn from about 100 points, so it's rough.
@@ -388,9 +391,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 - Failures that look like failures. Matt asked for them on 2026-12-28. Exploding crashes and craters are in.
 - More than five contracts, and anything to spend money on besides rockets.
 - Keeping a landed booster to fly again. It turns into money.
-- An autopilot that flies a rocket from the VAB off the pad and through its stages.
 - Wind.
-- A controls page in the pause menu, so the flight screen can show only the keys that matter right then. Matt asked on 2026-12-28, for later.
 
 ## Known limits
 

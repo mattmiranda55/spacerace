@@ -51,8 +51,7 @@ namespace SpaceRace.Flying
             Overlay.Left.Mark(Flight, null);
             Overlay.Left.Fuel(Flight.State.Propellant[0] / _rocket.Stages[0].Propellant, null);
             Overlay.Timeline.Show(_timeline.Read(Flight, null, now), now, "");
-            Overlay.Keys((Controls.Lean, "Move"), ($"{Controls.Name(Act.Up)}  {Controls.Name(Act.Down)}", "Up, down"),
-                (Controls.Name(Act.Assist), "Assist"), (Controls.Name(Act.TryAgain), "Try again"), (Controls.Name(Act.Leave), "Leave"));
+            Overlay.Keys((Controls.Lean, "Move"), ($"{Controls.Name(Act.Up)}  {Controls.Name(Act.Down)}", "Up, down"));
             Overlay.Message(Message(Flight.State.Phase));
         }
 
