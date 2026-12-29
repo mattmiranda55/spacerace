@@ -1,0 +1,220 @@
+// A fireball, worked out as a gas on a grid. Propellant burns and swells, hot gas rises, cools by shining and by mixing with air, and leaves soot.
+// The grid's box grows with the cloud: every step looks up where the gas came from in the box of the step before.
+// Meters, seconds and thousands of kelvin.
+#pragma kernel Start
+#pragma kernel Move
+#pragma kernel Push
+#pragma kernel Spread
+#pragma kernel Coarse
+#pragma kernel CoarseSolve
+#pragma kernel Fine
+#pragma kernel Solve
+#pragma kernel Settle
+#pragma kernel Shade
+
+#define AIR 0.29
+
+int3 _Size;             // cells
+int3 _SmallSize;        // of the coarse grid, a quarter as many each way
+float3 _Box, _BoxWas;   // meters. The middle of the bottom is at 0, or the middle of everything in the air
+float _Floor;           // 1 when the ground is the bottom
+float _Step, _Clock, _Lasts, _Wide, _Gravity;
+float3 _Wind, _Along;   // half of the line the propellant lies on
+float4 _Fuel;           // its radius, how much its volume grows, seconds it takes, how much of the fire goes on at the ground
+float _Dusty;           // whether there's loose sand
+float3 _Sunward;
+float _Thick;           // how much a meter of the thickest soot hides
+
+SamplerState sampler_linear_clamp;
+SamplerState sampler_linear_repeat;
+Texture3D<float> _Lumps;
+Texture3D<float4> _Speed, _Gas, _LitWas;
+Texture3D<float> _Pressure, _Swells;
+RWTexture3D<float4> _SpeedTo, _GasTo, _LitTo;
+RWTexture3D<float> _PressureTo, _SwellsTo;
+
+float3 Place(uint3 cell, float3 box) { return ((cell + 0.5) / _Size - float3(0.5, 0.5 - 0.5 * _Floor, 0.5)) * box; }
+float3 Spot(float3 at, float3 box) { return at / box + float3(0.5, 0.5 - 0.5 * _Floor, 0.5); }
+int3 In(int3 cell) { return clamp(cell, 0, _Size - 1); }
+bool Out(int3 cell) { return any(cell < 0) || any(cell >= _Size); }
+float Noise(float3 at) { return _Lumps.SampleLevel(sampler_linear_repeat, at, 0); }
+float3 Noise3(float3 at) { return float3(Noise(at), Noise(at + 0.37), Noise(at.zxy + 0.71)) - 0.5; }
+
+// The still air outside of the box comes in with the wind.
+float4 SpeedAt(float3 spot)
+{
+    float3 beyond = max(abs(spot - 0.5) - 0.5, 0);
+    if (_Floor > 0 && spot.y < 0) beyond.y = 0;
+    return lerp(_Speed.SampleLevel(sampler_linear_clamp, spot, 0), float4(_Wind, 0), saturate(dot(beyond, 1) * 40));
+}
+
+[numthreads(4, 4, 4)]
+void Start(uint3 cell : SV_DispatchThreadID)
+{
+    float3 at = Place(cell, _Box);
+    // A long tank burns along its length.
+    float along = clamp(dot(at, _Along) / max(dot(_Along, _Along), 1e-4), -1, 1);
+    float3 from = at - along * _Along;
+    if (_Floor > 0) from.y = max(from.y - 0.3 * _Fuel.x, 0);
+    float3 lumps = Noise3(at / _Fuel.x * 0.11 + 0.2) + 0.5 * Noise3(at / _Fuel.x * 0.31);
+    float away = length(from) / _Fuel.x + lumps.x * 1.5;
+    float fuel = smoothstep(1.12, 0.88, away);
+    _GasTo[cell] = float4(lerp(AIR, 2.0, fuel), 0.5 * fuel, fuel, 0);
+    _SpeedTo[cell] = float4(_Wind + lumps * fuel * _Fuel.x * 1.5 / _Fuel.z, 0);
+}
+
+// Looks back along the way the gas came.
+[numthreads(4, 4, 4)]
+void Move(uint3 cell : SV_DispatchThreadID)
+{
+    float3 at = Place(cell, _Box);
+    float3 half1 = at - SpeedAt(Spot(at, _BoxWas)).xyz * _Step * 0.5;
+    float3 from = Spot(at - SpeedAt(Spot(half1, _BoxWas)).xyz * _Step, _BoxWas);
+    float3 speed = SpeedAt(from).xyz;
+    float3 beyond = abs(from - 0.5) - 0.5;
+    if (_Floor > 0 && from.y < 0) beyond.y = 0;
+    float4 gas = any(beyond > 0) ? float4(AIR, 0, 0, 0) : _Gas.SampleLevel(sampler_linear_clamp, from, 0);
+
+    // What burns depends on how well it's mixed, which is different everywhere.
+    float mixed = 0.35 + 1.3 * Noise(at / _Wide * 1.3 + 0.13 * _Clock / _Fuel.z);
+    float burns = min(gas.z, _Step / _Fuel.z * mixed);
+    gas.z -= burns;
+    gas.x = lerp(gas.x, 1.95, saturate(burns * 6));
+    gas.y = min(gas.y + burns * 1.9, 2.2);
+
+    // The wreck goes on burning on the ground.
+    if (_Fuel.w > 0)
+    {
+        float3 near = at - clamp(dot(at, _Along) / max(dot(_Along, _Along), 1e-4), -1, 1) * _Along;
+        float licks = Noise(float3(at.x, at.y - _Clock * 6, at.z) / _Wide * 2.6 + 0.4);
+        float pool = smoothstep(1, 0.3, length(near * float3(1, 2.2, 1)) / (_Wide * 0.2)) * smoothstep(0.36, 0.56, licks) * _Fuel.w;
+        gas.x = lerp(gas.x, 1.75, saturate(pool * _Step * 14));
+        gas.y = min(gas.y + pool * _Step * 4.5, 1.8);
+    }
+
+    // Shines its heat away, with the fourth power, and mixes with what's around it.
+    float hot = gas.x;
+    hot = pow(pow(max(hot, 0.05), -3) + 3 * _Step * 0.2 / _Lasts, -1 / 3.0);
+    gas.x = max(AIR, lerp(hot, AIR, 1 - exp(-_Step * 0.35 / _Lasts)));
+    gas.yw *= exp(-_Step * float2(0.04, 0.9) / _Lasts);
+
+    // Sand is picked up where the gas rushes along the ground.
+    if (_Dusty > 0 && _Floor > 0 && cell.y < 3)
+    {
+        float rush = length(speed.xz - _Wind.xz);
+        gas.w = min(gas.w + _Dusty * saturate((rush - 5) / 25) * _Step * 3 * (0.3 + 1.4 * Noise(at / _Wide * 4)), 0.45);
+    }
+
+    speed.y += _Gravity * (gas.x - AIR) / gas.x * _Step;
+    speed.y -= _Gravity * 0.06 * gas.w * _Step;
+    // It tears into smaller and smaller swirls, more of them where it's hot.
+    float3 swirls = Noise3(at / _Wide * 2.3 + float3(0, -_Clock * 0.11, 0)) + 0.6 * Noise3(at / _Wide * 5.1 + 0.5 + _Clock * 0.07);
+    speed += swirls * saturate(gas.y + gas.w) * sqrt(_Gravity * _Wide) * 1.5 * _Step * saturate(gas.x);
+    _GasTo[cell] = gas;
+    _SpeedTo[cell] = float4(speed, burns / _Step);
+}
+
+float3 V(int3 cell) { return _Speed.Load(int4(In(cell), 0)).xyz; }
+float3 Curl(int3 c)
+{
+    float3 cells = _Box / _Size;
+    float3 x = (V(c + int3(1, 0, 0)) - V(c - int3(1, 0, 0))) / (2 * cells.x), y = (V(c + int3(0, 1, 0)) - V(c - int3(0, 1, 0))) / (2 * cells.y), z = (V(c + int3(0, 0, 1)) - V(c - int3(0, 0, 1))) / (2 * cells.z);
+    return float3(y.z - z.y, z.x - x.z, x.y - y.x);
+}
+
+// A grid smears out small swirls. This puts them back.
+[numthreads(4, 4, 4)]
+void Push(uint3 cell : SV_DispatchThreadID)
+{
+    int3 c = cell;
+    float4 speed = _Speed.Load(int4(c, 0));
+    float soot = _Gas.Load(int4(c, 0)).y;
+    if (soot > 0.01)
+    {
+        float3 slope = float3(length(Curl(c + int3(1, 0, 0))) - length(Curl(c - int3(1, 0, 0))), length(Curl(c + int3(0, 1, 0))) - length(Curl(c - int3(0, 1, 0))), length(Curl(c + int3(0, 0, 1))) - length(Curl(c - int3(0, 0, 1))));
+        float steep = length(slope);
+        if (steep > 1e-5) speed.xyz += cross(slope / steep, Curl(c)) * (_Box.x / _Size.x) * 0.35 * _Step * saturate(soot * 4) * 6;
+    }
+    _SpeedTo[cell] = speed;
+}
+
+// How much more goes out of each cell than should.
+[numthreads(4, 4, 4)]
+void Spread(uint3 cell : SV_DispatchThreadID)
+{
+    int3 c = cell;
+    float3 cells = _Box / _Size;
+    float below = _Floor > 0 && c.y == 0 ? -V(c).y : V(c - int3(0, 1, 0)).y;
+    float spreads = (V(c + int3(1, 0, 0)).x - V(c - int3(1, 0, 0)).x) / (2 * cells.x) + (V(c + int3(0, 1, 0)).y - below) / (2 * cells.y) + (V(c + int3(0, 0, 1)).z - V(c - int3(0, 0, 1)).z) / (2 * cells.z);
+    // Burning gas swells.
+    _SwellsTo[cell] = spreads - _Speed.Load(int4(c, 0)).w * _Fuel.y;
+}
+
+// Pressure from far away takes many rounds to get through a fine grid, so it's worked out on a coarse one first.
+[numthreads(4, 4, 4)]
+void Coarse(uint3 cell : SV_DispatchThreadID)
+{
+    float all = 0;
+    for (int i = 0; i < 8; i++) all += _Swells.SampleLevel(sampler_linear_clamp, (cell * 4 + 1 + 2 * uint3(i & 1, (i >> 1) & 1, i >> 2)) / (float3)_Size, 0);
+    _SwellsTo[cell] = all / 8;
+}
+
+float P(int3 cell, int3 size)
+{
+    if (_Floor > 0 && cell.y < 0) cell.y = 0;
+    return any(cell < 0) || any(cell >= size) ? 0 : _Pressure.Load(int4(cell, 0));
+}
+
+float Round(int3 c, int3 size)
+{
+    float3 cells = _Box / size, w = 1 / (cells * cells);
+    float around = (P(c + int3(1, 0, 0), size) + P(c - int3(1, 0, 0), size)) * w.x + (P(c + int3(0, 1, 0), size) + P(c - int3(0, 1, 0), size)) * w.y + (P(c + int3(0, 0, 1), size) + P(c - int3(0, 0, 1), size)) * w.z;
+    return (around - _Swells.Load(int4(c, 0))) / (2 * dot(w, 1));
+}
+
+[numthreads(4, 4, 4)]
+void CoarseSolve(uint3 cell : SV_DispatchThreadID) { _PressureTo[cell] = Round(cell, _SmallSize); }
+
+[numthreads(4, 4, 4)]
+void Fine(uint3 cell : SV_DispatchThreadID) { _PressureTo[cell] = _Pressure.SampleLevel(sampler_linear_clamp, (cell + 0.5) / _Size, 0); }
+
+[numthreads(4, 4, 4)]
+void Solve(uint3 cell : SV_DispatchThreadID) { _PressureTo[cell] = Round(cell, _Size); }
+
+[numthreads(4, 4, 4)]
+void Settle(uint3 cell : SV_DispatchThreadID)
+{
+    int3 c = cell;
+    float3 cells = _Box / _Size;
+    float3 slope = float3(P(c + int3(1, 0, 0), _Size) - P(c - int3(1, 0, 0), _Size), P(c + int3(0, 1, 0), _Size) - P(c - int3(0, 1, 0), _Size), P(c + int3(0, 0, 1), _Size) - P(c - int3(0, 0, 1), _Size)) / (2 * cells);
+    float3 speed = V(c) - slope;
+    if (_Floor > 0 && c.y == 0) speed.y = max(speed.y, 0);
+    _SpeedTo[cell] = float4(speed, 0);
+}
+
+// How much sun gets to a spot, and how much of the fire's own light, which soaks through the smoke from cell to cell.
+[numthreads(4, 4, 4)]
+void Shade(uint3 cell : SV_DispatchThreadID)
+{
+    float3 spot = (cell + 0.5) / _SmallSize, box = _Box;
+    float hides = 0, pace = 0.05 * box.x;
+    for (int i = 0; i < 14; i++)
+    {
+        float3 there = spot + _Sunward * (pace * (i + 0.6)) / box;
+        if (any(abs(there - 0.5) > 0.5)) break;
+        float4 gas = _Gas.SampleLevel(sampler_linear_clamp, there, 0);
+        hides += (gas.y + gas.w * 0.5) * pace;
+    }
+    float4 here = _Gas.SampleLevel(sampler_linear_clamp, spot, 0);
+    float shines = here.y * pow(saturate((here.x - 0.75) / 1.4), 2) * 5;
+    float3 one = 1.0 / _SmallSize;
+    float around = 0;
+    for (int k = 0; k < 6; k++)
+    {
+        float3 way = float3(k / 2 == 0, k / 2 == 1, k / 2 == 2) * ((k & 1) * 2.0 - 1);
+        float3 there = spot + way * one;
+        around += any(abs(there - 0.5) > 0.5) ? 0 : _LitWas.SampleLevel(sampler_linear_clamp, there, 0).g;
+    }
+    float glow = (around + shines) / (6.25 + 0.5 * here.y);
+    _LitTo[cell] = float4(exp(-hides * _Thick * 0.45), lerp(_LitWas.SampleLevel(sampler_linear_clamp, spot, 0).g, glow, 0.85), 0, 0);
+}

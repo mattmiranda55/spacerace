@@ -531,3 +531,16 @@ So it does that now. It flips higher up, gets carried over the top of the tower,
 
 ![Backing up above the tower](devlog/0.6.0-alpha.33-over.jpg)
 ![Coming down beside it](devlog/0.6.0-alpha.33-beside.jpg)
+
+## 0.6.0-alpha.34: heat, holes and explosions (2026-12-28)
+
+Coming home leaves marks now. The side that faces the wind gets soot, rust and char, and on the way down it glows red. How much and where comes from the heat the ship really takes, and every flight has a pattern of its own. Matt: "I want to make sure that the scorching is actually generated."
+
+The heat shield has weak spots, somewhere else each flight. The hotter the way down, the more pieces fly off and burn up behind the ship. That was Matt's idea too. Without the shield to the wind, the ship burns through and breaks up.
+
+A crash is a crash now. The fire and smoke are a gas that the graphics chip works out while you watch, torn pieces of the rocket fly out of it, and a tall one that lands without legs falls over first. The red tower is solid, so flying into it ends the same way.
+
+![Two ways home, two patterns](devlog/0.6.0-alpha.34-scorched.jpg)
+![Too fast](devlog/0.6.0-alpha.34-hard.jpg)
+![Falling over](devlog/0.6.0-alpha.34-over.jpg)
+![Burning up without the shield to the wind](devlog/0.6.0-alpha.34-burned-up.jpg)

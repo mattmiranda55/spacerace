@@ -50,6 +50,9 @@ namespace SpaceRace.Flying
         private readonly List<Voice?> _engines = new List<Voice?>();
         private Voice _wind = null!, _water = null!;
         private AudioSource _bangs = null!;
+        /// <summary>In m/s, and the meters after which a blast is half as loud.</summary>
+        private const double SpeedOfSound = 343, BlastHeard = 400;
+        private readonly List<(double wait, float loud)> _blasts = new List<(double, float)>();
         private AudioClip _engine = null!, _whoosh = null!, _clunk = null!, _thump = null!, _boom = null!;
 
         private void Awake()
@@ -104,7 +107,21 @@ namespace SpaceRace.Flying
             }
             _wind.Turn(wind * 0.4 * Settings.Wind.Strength, Math.Max(air, 0.1), 0.7 + 0.6 * wind, inside);
             _water.Turn((view.Effects!.Deluge.Front - view.Effects.Deluge.Tail) / Deluge.Fall * Effects.Near(view, view.StartedFrom.Middle(CelestialBody.Earth, view.Now.Time)) * 0.3 * Settings.Engines.Part, 1, 1, inside);
-            foreach (var (rocket, what) in view.News) Bang(what.Kind, (float)Effects.Near(view, rocket) * Settings.Engines.Part);
+            foreach (var (rocket, what) in view.News)
+            {
+                Bang(what.Kind, (float)Effects.Near(view, rocket) * Settings.Engines.Part);
+                if (what.Kind != FlightEventKind.Exploded) continue;
+                double away = (view.NowOf(rocket).Base - view.Chase.Position).Length, carries = Math.Min(CelestialBody.Earth.Air.Density(view.Flight.Altitude) / 1.2, 1);
+                _blasts.Add((away / SpeedOfSound, (float)(Math.Sqrt(carries) / (1 + away / BlastHeard)) * Settings.Engines.Part));
+            }
+            // A blast is seen first and heard later.
+            for (int i = _blasts.Count - 1; i >= 0; i--)
+            {
+                _blasts[i] = (_blasts[i].wait - Time.deltaTime, _blasts[i].loud);
+                if (_blasts[i].wait > 0) continue;
+                _bangs.PlayOneShot(_boom, _blasts[i].loud);
+                _blasts.RemoveAt(i);
+            }
         }
 
         private void Bang(FlightEventKind what, float near)
@@ -116,7 +133,7 @@ namespace SpaceRace.Flying
                 case FlightEventKind.DroguesOut: _bangs.PlayOneShot(_clunk, 0.7f * near); _bangs.PlayOneShot(_whoosh, 0.6f * near); break;
                 case FlightEventKind.MainsOut: _bangs.PlayOneShot(_whoosh, near); break;
                 case FlightEventKind.Landed: _bangs.PlayOneShot(_thump, 0.8f * near); break;
-                case FlightEventKind.Crashed: _bangs.PlayOneShot(_boom, near); break;
+                case FlightEventKind.Crashed: _bangs.PlayOneShot(_thump, near); break;
             }
         }
     }

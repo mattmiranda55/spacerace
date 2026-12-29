@@ -50,12 +50,18 @@ namespace SpaceRace.Flight
         internal double Low => _now.Low;
         internal double High => _now.High;
         /// <summary>Half as wide as its widest part, without fins and other things on its sides.</summary>
-        internal double HullRadius => Built.Parts.Where((part, i) => Has(i) && !part.OnSide && part.Spec.Fin == null).Max(part => part.Spec.Diameter) / 2;
+        internal double HullRadius => _now.Width / 2;
+        public override double Width => _now.Width;
+        public override double PropellantLeft => State.Propellant.Where((left, i) => State.Attached[Built.SectionOf(i)]).Sum();
+        /// <summary>The belly of a ship with wings is its heat shield.</summary>
+        private protected override Vec3d? Shield => _now.HasWings ? Belly : _now.Shielded ? -Vec3d.UnitY : (Vec3d?)null;
+        private protected override string? Hits => CatchTower.Near(this) && CatchTower.Room(this) < 0 ? "Hit the tower" : null;
         public bool Has(int part) => State.Attached[Built.Sections.Of(Built.Parts[part])];
 
         public override MassProperties Mass => _now.Mass(State.Propellant);
         public override LegSpec? Legs => _now.Legs;
-        private protected override double StandsAt => LegsDown && Legs!.UnfoldTime > 0 ? _now.Lowest(Vec3d.UnitY, true).Y : _now.Low;
+        private protected override double Highest => _now.High;
+        public override double StandsAt => LegsDown && Legs!.UnfoldTime > 0 ? _now.Lowest(Vec3d.UnitY, true).Y : _now.Low;
         private protected override Vec3d LowestPoint => State.Position
             + State.Attitude.Rotate(_now.Lowest(State.Attitude.InverseRotate(CelestialBody.Up(State.Position)), LegsDown) - Mass.Balance);
         private protected override int CurrentStage => Math.Max(State.NextStage, 1);

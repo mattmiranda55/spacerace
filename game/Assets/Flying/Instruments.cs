@@ -20,6 +20,7 @@ namespace SpaceRace.Flying
             var (down, drift, tilt) = flight.Touch;
             if (last.Kind == FlightEventKind.Landed) return FormattableString.Invariant($"{(flight.State.Caught ? "Caught" : "Landed")} at {Hour(down)} km/h.");
             if (last.Kind != FlightEventKind.Crashed) return null;
+            if (flight.Broke != null) return $"{flight.Broke}.";
             LegSpec? legs = flight.Legs;
             if (legs == null) return FormattableString.Invariant($"Crashed at {Hour(Math.Sqrt(down * down + drift * drift))} km/h.");
             if (!flight.LegsDown) return "Crashed: the legs weren't down.";

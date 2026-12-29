@@ -72,6 +72,7 @@ namespace SpaceRace.Building
             _booster.Restart(GroundSite.LandingPad);
             _cantSwapUntil = 0;
             Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
+            Built.Rocket.State.Luck = UnityEngine.Random.Range(1, int.MaxValue);
             return new BuiltView(new BuiltClock(Built), _models, Scenery);
         }
 

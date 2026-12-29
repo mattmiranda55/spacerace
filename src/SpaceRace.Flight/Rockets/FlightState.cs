@@ -2,6 +2,9 @@ namespace SpaceRace.Flight
 {
     public enum FlightPhase { Grounded, Flying, Crashed }
 
+    /// <summary>What a lost rocket is still doing.</summary>
+    public enum Ruin { None, Topples, Falls }
+
     /// <summary>
     /// Everything that changes in flight, and nothing else. Copy it to save a flight, and put the copy back
     /// to carry on from there exactly.
@@ -54,6 +57,23 @@ namespace SpaceRace.Flight
         public double Heading;
         /// <summary>How far it leans while it hangs from a tower's arms: a turn, with south along z and up along y.</summary>
         internal Vec3d Lean;
+        /// <summary>What it's still doing after it was lost.</summary>
+        public Ruin Ruin;
+        /// <summary>How fast it's falling over, in radians a second.</summary>
+        internal double TopplesAt;
+        /// <summary>There's nothing left of it but pieces.</summary>
+        public bool Exploded;
+        /// <summary>The heat its front has taken since it left the ground, in J/m^2, and the same pointing to where the wind came from, in its own axes. One that tumbled took it on every side.</summary>
+        public double Heated;
+        public Vec3d HeatedFrom;
+        /// <summary>How far the heat has eaten through it where there's no shield. It comes apart at 1.</summary>
+        public double BurntThrough;
+        /// <summary>The game draws a number for every flight, so no two that go the same way burn the same. Always 0 in tests and forecasts.</summary>
+        public int Luck;
+        /// <summary>Set by how it hit the air, the moment it starts to burn. Everything about the pattern of its burns comes from this. 0 before that.</summary>
+        public ulong BurnMark;
+        /// <summary>How far each weak spot of its heat shield has worn away. A piece flies off at 1.</summary>
+        public double[] Worn = new double[HeatShield.Weak];
         /// <summary>A tower caught it.</summary>
         public bool Caught;
 
@@ -83,6 +103,7 @@ namespace SpaceRace.Flight
             copy.Shells = (bool[])Shells.Clone();
             copy.Asked = (bool[])Asked.Clone();
             copy.Folds = (double[])Folds.Clone();
+            copy.Worn = (double[])Worn.Clone();
             return copy;
         }
     }

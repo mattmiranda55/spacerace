@@ -91,7 +91,7 @@ namespace SpaceRace.Flying
         public static string? Outcome(Flight.Flight flight, GroundSite pad)
         {
             string? outcome = Instruments.Outcome(flight);
-            if (outcome != null && flight.State.Caught) return outcome;
+            if (outcome != null && (flight.State.Caught || flight.Broke != null)) return outcome;
             string away = $"{Instruments.Distance(From(pad, flight))} from the middle of the pad.";
             return outcome == null ? null : flight.State.Phase == FlightPhase.Crashed ? $"{outcome} {away}" : $"{outcome.TrimEnd('.')}, {away}";
         }

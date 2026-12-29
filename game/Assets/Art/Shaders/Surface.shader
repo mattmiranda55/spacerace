@@ -22,6 +22,15 @@ Shader "Space Race/Surface"
         [NoScaleOffset] _Lamps ("Lamplight, or a screen's picture", 2D) = "black" {}
         _LampPower ("How bright that is", Float) = 1
 
+        // Set for each part of something that came home from orbit. See Scorch.hlsl.
+        [HideInInspector] _Burnt ("Where the wind came from, and how burnt it is", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _BurntShape ("Half its width, its bottom and its top in meters, and how hot it is in kelvin", Vector) = (1, 0, 1, 0)
+        [HideInInspector] _BurntMark ("Where in the noise this flight's own pattern is, and how much it tumbled", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _BurntBare ("The first hole in its heat shield, and how many", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _OnRocketX ("From the part's own axes to the rocket's", Vector) = (1, 0, 0, 0)
+        [HideInInspector] _OnRocketY ("Y", Vector) = (0, 1, 0, 0)
+        [HideInInspector] _OnRocketZ ("Z", Vector) = (0, 0, 1, 0)
+
         [Toggle(_DUNE)] _Dune ("Sand, scrub and wet sand by vertex color", Float) = 0
         _ScrubA ("Scrub A", Color) = (1, 1, 1, 1)
         _ScrubB ("Scrub B", Color) = (1, 1, 1, 1)
@@ -38,7 +47,7 @@ Shader "Space Race/Surface"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ColorB, _Glow, _ScrubA, _ScrubB, _WetA, _WetB, _Blown;
-            float4 _Lumps, _Mix, _Stone, _Holes;
+            float4 _Lumps, _Mix, _Stone, _Holes, _Burnt, _BurntShape, _BurntMark, _BurntBare, _OnRocketX, _OnRocketY, _OnRocketZ;
             half _Rough, _Metal, _Streak, _Shaded;
             float _Bump, _Cull, _Dune, _LampPower;
         CBUFFER_END
@@ -56,6 +65,7 @@ Shader "Space Race/Surface"
             half4 color : TEXCOORD2;
             float3 own : TEXCOORD3; // Where it is on the model, in meters
             float2 lit : TEXCOORD4;
+            float3 ownNormal : TEXCOORD5;
         };
 
         Point Place(Corner corner)
@@ -67,6 +77,7 @@ Shader "Space Race/Surface"
             p.color = corner.color;
             p.own = corner.place;
             p.lit = corner.lit;
+            p.ownNormal = corner.normal;
             return p;
         }
 
@@ -96,6 +107,7 @@ Shader "Space Race/Surface"
             #include "Air.hlsl"
             #include "Lit.hlsl"
             #include "Grain.hlsl"
+            #include "Scorch.hlsl"
 
             // The noise repeats every 8 lumps. The second, turned copy hides that and adds the fine grain.
             float Lumpy(float3 at)
@@ -119,7 +131,7 @@ Shader "Space Race/Surface"
             {
                 float lump = Lumpy(p.own * _Lumps.xyz);
                 half3 color = lerp(_ColorA.rgb, _ColorB.rgb, saturate((lump - _Mix.x) / (_Mix.y - _Mix.x)));
-                half rough = _Rough;
+                half rough = _Rough, metal = _Metal;
                 float height = lump * _Bump, away = length(p.world);
                 float3 tilt = 0;
                 #if _DUNE
@@ -144,6 +156,8 @@ Shader "Space Race/Surface"
                 if (_Bump > 0) normal = normalize(Bumped(normal, p.world, height) + TransformObjectToWorldDir(tilt, false));
 
                 half3 glow = _Glow.rgb;
+                half open = 1 - _Shaded * p.color.g;
+                if (_Burnt.w > 0) Scorch(p.own, p.ownNormal * (front || _Cull > 0.5 ? 1 : -1), color, rough, metal, open, glow);
                 #if _LAMPS
                     // The lamps are all around, so metal and the shine at a grazing angle just get their color back.
                     half3 lamps = SAMPLE_TEXTURE2D(_Lamps, sampler_Lamps, p.lit).rgb * _LampPower;
@@ -152,7 +166,7 @@ Shader "Space Race/Surface"
                 #elif _SCREEN
                     glow += SAMPLE_TEXTURE2D(_Lamps, sampler_Lamps, p.lit).rgb * _LampPower;
                 #endif
-                return Lit(p.clip, p.world, normal, color, _Metal, rough, 1 - _Shaded * p.color.g, glow);
+                return Lit(p.clip, p.world, normal, color, metal, rough, open, glow);
             }
             ENDHLSL
         }

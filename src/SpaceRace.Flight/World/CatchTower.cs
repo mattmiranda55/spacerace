@@ -85,6 +85,13 @@ namespace SpaceRace.Flight
             return least;
         }
 
+        /// <summary>Close enough that it's worth working out the room there is.</summary>
+        internal static bool Near(BuiltFlight rocket)
+        {
+            if (rocket.Altitude > Top + 200 || !ReferenceEquals(rocket.Body, CelestialBody.Earth)) return false;
+            return (rocket.State.Position - LaunchPad.Raised.Middle(rocket.Body, rocket.State.Time)).LengthSquared < 400 * 400;
+        }
+
         /// <summary>One step of time.</summary>
         /// <param name="booster">The one that's on its way here, if there is one.</param>
         public void Step(BuiltFlight? booster)

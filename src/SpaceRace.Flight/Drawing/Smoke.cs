@@ -28,6 +28,8 @@ namespace SpaceRace.Flight
             public bool Dust;
             /// <summary>White water or steam.</summary>
             public bool Steam;
+            /// <summary>Black, from something that burns.</summary>
+            public bool Soot;
             /// <summary>How far under the simulation's ground it can go, in meters. The trench is deeper than the rest.</summary>
             public double Depth;
             /// <summary>From 0 to 1, so no two look the same.</summary>
@@ -202,10 +204,10 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>The spray that's thrown up all round something that comes down in the sea.</summary>
-        public void Plunge(Vec3d where, double radius, double time)
+        public void Plunge(Vec3d where, double radius, double time, int puffs = 140)
         {
             Vec3d at = Ground(time).InverseRotate(where), up = CelestialBody.Up(at);
-            for (int i = 0; i < 140; i++)
+            for (int i = 0; i < puffs; i++)
             {
                 Vec3d away = Away(at, Between(0, 2 * Math.PI));
                 Add(new Puff
@@ -216,20 +218,24 @@ namespace SpaceRace.Flight
             }
         }
 
-        /// <summary>The cloud from a crash.</summary>
+        /// <summary>The sand that's thrown up where the pieces of something come down.</summary>
         public void Burst(Vec3d where, double time)
         {
             Vec3d at = Ground(time).InverseRotate(where), up = CelestialBody.Up(at);
             for (int i = 0; i < 70; i++)
-            {
-                bool fire = i % 2 == 0;
                 Add(new Puff
                 {
-                    At = at + Scatter(4), Thrown = Scatter(fire ? 12 : 20) + up * Between(4, 16), Slowing = 0.7, Life = Between(3, 8), FirstSize = 3,
-                    Growth = Between(3, 5), Thickness = 0.6, FirstHeat = fire ? 1 : 0, Cooling = Between(0.3, 0.8), Dust = !fire,
+                    At = at + Scatter(4), Thrown = Scatter(20) + up * Between(4, 16), Slowing = 0.7, Life = Between(3, 8), FirstSize = 3, Growth = Between(3, 5), Thickness = 0.6, Cooling = 1, Dust = true,
                 });
-            }
         }
+
+        /// <summary>A bit of the fire and smoke behind a burning piece.</summary>
+        /// <param name="at">Turning with the planet, like its speed.</param>
+        /// <param name="hot">From 1 for a bright flame to 0.</param>
+        public void Soot(Vec3d at, Vec3d speed, double size, double hot) => Add(new Puff
+        {
+            At = at, Thrown = speed * 0.25 + Scatter(1), Slowing = 0.4, Life = Between(1.2, 2.6), FirstSize = size, Growth = size * Between(0.8, 1.5), Thickness = 0.7 * Math.Sqrt(hot), FirstHeat = 1.6 * hot, Cooling = 0.22, Soot = true,
+        });
 
         private void Add(Puff puff)
         {

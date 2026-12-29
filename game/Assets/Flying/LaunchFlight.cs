@@ -86,6 +86,7 @@ namespace SpaceRace.Flying
             _timeline = new Timeline(_plan);
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
             Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
+            Mission.Upper.State.Luck = UnityEngine.Random.Range(1, int.MaxValue);
             return new MissionView(new MissionClock(Mission), _upper, _booster, _trunk, Scenery);
         }
 

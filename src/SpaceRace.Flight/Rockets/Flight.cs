@@ -29,7 +29,7 @@ namespace SpaceRace.Flight
     /// One rocket's flight. The rocket is a single rigid body. The same start and the same inputs always give
     /// exactly the same flight. Knows nothing about drawing, input or the career.
     /// </summary>
-    public class Flight
+    public partial class Flight
     {
         /// <summary>Seconds per step. Fixed, so a slow computer flies the same flight.</summary>
         public const double StepLength = 0.02;
@@ -105,7 +105,7 @@ namespace SpaceRace.Flight
         /// <summary>The first point to touch the ground, in the world.</summary>
         private protected virtual Vec3d LowestPoint => PointAt(StandsAt);
         /// <summary>The height on the rocket that's level with the ground when it stands.</summary>
-        private protected virtual double StandsAt => Rocket.Foot(_state.Stage, LegsDown);
+        public virtual double StandsAt => Rocket.Foot(_state.Stage, LegsDown);
         /// <summary>Null without enough of them to stand on.</summary>
         public virtual LegSpec? Legs => Rocket.Legs(_state.Stage);
 
@@ -321,7 +321,11 @@ namespace SpaceRace.Flight
 
         public void Step(IPilot? pilot = null)
         {
-            if (_state.Phase == FlightPhase.Crashed) return;
+            if (_state.Phase == FlightPhase.Crashed)
+            {
+                GoOnBreaking();
+                return;
+            }
             DoWhatsDue();
             pilot?.Fly(this);
             MoveWings();
@@ -346,7 +350,9 @@ namespace SpaceRace.Flight
             double airAfter = Altitude - Body.Air.Top;
             if (airBefore < 0 && airAfter >= 0) Record(FlightEventKind.ReachedSpace);
             if (airBefore >= 0 && airAfter < 0) Record(FlightEventKind.EnteredAir);
-            CheckGround();
+            SoakUpHeat();
+            if (_state.Phase == FlightPhase.Flying && Hits is string what) BreakUp(what, StoppedTo);
+            if (_state.Phase == FlightPhase.Flying) CheckGround();
         }
 
         /// <summary>
@@ -605,6 +611,7 @@ namespace SpaceRace.Flight
             double floats = 0;
             Vec3d leans = _state.Lean;
             if (!double.IsInfinity(_state.AfloatSince)) (floats, leans) = Floating.At(_state.Time - _state.AfloatSince, _state.FellIn, leans, Mass.Mass, Rocket.Parts[^1].Spec.Diameter);
+            if (_state.Ruin == Ruin.Topples) floats = Width / 2 * Math.Sin(leans.Length);
             Vec3d ground = Body.PointAbove(_state.Spot, floats, _state.Time);
             Quatd lean = leans.LengthSquared == 0 ? Quatd.Identity : Quatd.FromAxisAngle(leans.Normalized, leans.Length);
             _state.Attitude = (CelestialBody.Upright(ground) * lean * Quatd.FromAxisAngle(Vec3d.UnitY, _state.Heading)).Normalized;
@@ -641,8 +648,7 @@ namespace SpaceRace.Flight
             bool safe = legs != null && LegsDown && down <= legs.MaxDescentSpeed && drift <= MaxLandingDrift && tilt <= MaxLandingTilt;
             if (!safe)
             {
-                _state.Phase = FlightPhase.Crashed;
-                Record(FlightEventKind.Crashed, how);
+                Crash(how);
                 return;
             }
             Record(FlightEventKind.Landed, how);

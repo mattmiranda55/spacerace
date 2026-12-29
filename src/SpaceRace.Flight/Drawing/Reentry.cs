@@ -24,7 +24,13 @@ namespace SpaceRace.Flight
         /// <summary>How fast it would go on an Earth of the real size, in m/s.</summary>
         public readonly double Speed;
 
-        private Reentry(double heat, double glow, double speed) { Heat = heat; Glow = glow; Speed = speed; }
+        /// <summary>The share of the heating that air hot enough to shine gives, in W/m^2. The rest is over too soon to burn anything.</summary>
+        public readonly double Burns;
+
+        private Reentry(double heat, double glow, double speed, double burns) { Heat = heat; Glow = glow; Speed = speed; Burns = burns; }
+
+        /// <summary>Slower than this it never burns, in m/s round our small Earth.</summary>
+        public static readonly double SafeSpeed = ShinesFrom * Math.Sqrt(CelestialBody.Earth.Radius / RealEarth);
 
         /// <param name="width">How wide the thing is. A blunt front pushes the hot air farther ahead, and heats up less.</param>
         public static Reentry Of(Flight flight, double width) =>
@@ -40,7 +46,7 @@ namespace SpaceRace.Flight
             double hot = Math.Clamp((real - ShinesFrom) / (ShinesFully - ShinesFrom), 0, 1);
             // Our air ends all at once, so the glow starts from nothing there.
             double top = body.Air.Density(body.Air.Top * 0.999999), thick = density > top ? 1 - Math.Sqrt(top / density) : 0;
-            return new Reentry(heat, (1 - Math.Exp(-heat / Bright)) * hot * hot * (3 - 2 * hot) * thick, real);
+            return new Reentry(heat, (1 - Math.Exp(-heat / Bright)) * hot * hot * (3 - 2 * hot) * thick, real, heat * hot);
         }
     }
 }

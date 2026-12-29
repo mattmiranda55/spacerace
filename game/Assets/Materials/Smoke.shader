@@ -62,7 +62,8 @@ Shader "Space Race/Smoke"
                 float2 out2 = input.place.zw;
                 float3 bulge = float3(out2, sqrt(saturate(1 - dot(out2, out2))));
                 half3 light = (_MainLightColor.rgb * saturate(dot(bulge, input.sun) * 0.4 + 0.4) + half3(0.27, 0.31, 0.38) * _Height.w) * (0.65 + 0.7 * cloud.g);
-                half3 color = lerp(half3(0.8, 0.8, 0.82), input.look.z > 0 ? half3(0.6, 0.52, 0.42) : half3(0.97, 0.98, 1), abs(input.look.z)) * light;
+                half3 color = lerp(half3(0.8, 0.8, 0.82), input.look.z > 0 ? half3(0.6, 0.52, 0.42) : half3(0.97, 0.98, 1), min(abs(input.look.z), 1)) * light;
+                if (input.look.z > 1.5) color = half3(0.1, 0.092, 0.086) * light;
                 half3 fire = half3(4.5, 1.7, 0.35) * (0.5 + cloud.g);
                 color = lerp(color, fire, saturate(input.look.y));
                 return half4(color * alpha, alpha);

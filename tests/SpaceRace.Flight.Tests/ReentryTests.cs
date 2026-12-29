@@ -60,6 +60,8 @@ public class ReentryTests
         while (flight.State.Phase == FlightPhase.Flying && flight.State.Time < 4_000)
         {
             flight.Step();
+            // Without a shield to the wind it would burn up on the way.
+            flight.State.BurntThrough = 0;
             Reentry now = Reentry.Of(flight, width);
             heat = Math.Max(heat, now.Heat);
             down = Math.Max(down, now.Glow);

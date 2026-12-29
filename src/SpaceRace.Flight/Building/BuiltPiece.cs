@@ -142,6 +142,10 @@ namespace SpaceRace.Flight
         /// <summary>Without a guidance unit, a probe core or a satellite's own controls, nothing steers it.</summary>
         public readonly bool Guided;
         public readonly double Low, High;
+        /// <summary>How wide its widest part is, without fins and other things on its sides.</summary>
+        public readonly double Width;
+        /// <summary>It has a heat shield at the bottom, with nothing under it.</summary>
+        public readonly bool Shielded;
         public readonly LegSpec? Legs;
         /// <summary>How high on the rocket the undersides of its catch pins are.</summary>
         public readonly double? Pins;
@@ -182,6 +186,9 @@ namespace SpaceRace.Flight
             Pins = rocket.Parts.Where((part, i) => _on[i] && part.Spec.CatchPins != null && !part.OnSide && part.Up.Y > 0.99).Select(part => (double?)(part.Pose.At.Y + part.Spec.CatchPins!.Value)).LastOrDefault();
             _rims = rocket.Parts.SelectMany((part, i) => _on[i] ? Rim.Of(part, state.Shells[i]) : Enumerable.Empty<Rim>()).ToArray();
             (Low, High) = Reach(_rims);
+            var hull = rocket.Parts.Where((part, i) => _on[i] && !part.OnSide && part.Spec.Fin == null).ToList();
+            Width = hull.Count == 0 ? 0 : hull.Max(part => part.Spec.Diameter);
+            Shielded = hull.Count > 0 && hull.OrderBy(part => part.Pose.At.Y).First().Spec.Shield != null;
             HasWings = _wings.Select(wing => rocket.Parts[wing.Part].Middle.Y > (Low + High) / 2).GroupBy(high => high).Count(end => end.Count() >= 2) == 2;
         }
 
