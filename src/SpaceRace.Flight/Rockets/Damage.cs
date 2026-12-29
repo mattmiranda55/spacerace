@@ -140,13 +140,14 @@ namespace SpaceRace.Flight
             _state.Ruin = Ruin.Topples;
         }
 
-        /// <summary>Works out the hole it leaves, if it's on sand. The sea closes again, and the raised pad is thick concrete.</summary>
+        /// <summary>Works out the hole it leaves. The sea closes again, and the raised pad is too thick.</summary>
         private void Dig(double mass, double propellant, double length, Vec3d where)
         {
-            if (Body.SiteUnder(where, _state.Time).InSea || LaunchPad.GroundUnder(Body, where, _state.Time) > 0) return;
+            if (Body.SiteUnder(where, _state.Time).InSea) return;
             Quatd ground = Body.Turned(_state.Time);
             Vec3d at = ground.InverseRotate(where);
             at -= CelestialBody.Up(at) * Body.Altitude(at);
+            if (LaunchPad.AtRaised(at)) return;
             _state.Crater = Crater.Of(new Crater.Hit(mass, propellant, Width, length, ground.InverseRotate(SurfaceVelocity), ground.InverseRotate(Nose)), at, Body.Gravity(_state.Position).Length, Marks.Of(_state));
         }
 

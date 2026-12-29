@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace SpaceRace.Flight
 {
@@ -21,6 +22,10 @@ namespace SpaceRace.Flight
         /// mix all through. In the range NASA and the Air Force found in Project Pyro, but the curve is a guess.
         /// </summary>
         private const double LeastWorth = 0.03, MostWorth = 0.2, MixesAt = 60, MixesUpTo = 1e6;
+        /// <summary>A hole in thick concrete with steel in it is this wide next to one in sand. It's a guess.</summary>
+        private const double InConcrete = 0.4;
+        /// <summary>A hole in the sand is gone this close to concrete, in meters.</summary>
+        private const double Holds = 2.5;
         /// <summary>The smallest hole there is to see, in meters from its middle.</summary>
         private const double Smallest = 0.4;
         /// <summary>The rim is this high for the depth, and past this many times the hole's size the ground is as it was.</summary>
@@ -38,10 +43,12 @@ namespace SpaceRace.Flight
         public readonly double Skew;
         /// <summary>Its own shape comes from this.</summary>
         public readonly ulong Mark;
+        /// <summary>Slabs near a hole in the sand, which it stops at: their middles along it and across, and half their widths.</summary>
+        private readonly (double along, double across, double half)[] _slabs;
 
-        private Crater(Vec3d at, Vec3d along, double halfLong, double halfWide, double depth, double burnt, double skew, ulong mark)
+        private Crater(Vec3d at, Vec3d along, double halfLong, double halfWide, double depth, double burnt, double skew, ulong mark, (double, double, double)[] slabs)
         {
-            At = at; Along = along; HalfLong = halfLong; HalfWide = halfWide; Depth = depth; Burnt = burnt; Skew = skew; Mark = mark;
+            _slabs = slabs; At = at; Along = along; HalfLong = halfLong; HalfWide = halfWide; Depth = depth; Burnt = burnt; Skew = skew; Mark = mark;
         }
 
         /// <summary>What kind of thing it was that hit the ground.</summary>
@@ -72,18 +79,22 @@ namespace SpaceRace.Flight
             double worth = (LeastWorth + (MostWorth - LeastWorth) * (1 - Math.Exp(-speed * speed / (MixesAt * MixesAt)))) / Math.Sqrt(1 + hit.Propellant / MixesUpTo);
             double blown = Blown / 2 * Math.Cbrt(hit.Propellant * worth) / Wide;
             missing += blown * blown * blown;
-            double size = Wide * Math.Cbrt(missing);
+            bool concrete = LaunchPad.OnConcrete(at);
+            double gives = concrete ? InConcrete : 1, size = Wide * Math.Cbrt(missing) * gives;
             if (size < Smallest) return null;
 
             // Something long that lies down digs a long hole. Something that comes in at a low slant plows on.
             Vec3d nose = hit.Nose.Without(up), slides = hit.Speed.Without(up);
-            double lies = nose.Length * hit.Length * 0.3, flat = speed > 1 ? slides.Length / speed : 0, plows = size * 0.9 * Math.Max(flat - 0.5, 0) / 0.5;
+            double lies = nose.Length * hit.Length * 0.3 * gives, flat = speed > 1 ? slides.Length / speed : 0, plows = size * 0.9 * Math.Max(flat - 0.5, 0) / 0.5;
             Vec3d along = lies > plows ? nose : slides;
             along = along.Length > 1e-6 ? along.Normalized : CelestialBody.East(at);
             if (Vec3d.Dot(along, slides) < 0) along = -along;
             double longer = size + Math.Max(lies, plows), less = Math.Sqrt(size / longer);
             double forward = speed > 1 ? Vec3d.Dot(slides, along) / speed : 0;
-            return new Crater(at, along, longer, size * less, Deep / Wide * size * less, 0.35 * Fireball.Of(hit.Propellant, 1.225).Width, Math.Clamp(forward * 0.6, 0, 0.45), mark);
+            Vec3d across = Vec3d.Cross(up, along);
+            (double, double, double)[] slabs = concrete ? Array.Empty<(double, double, double)>() : LaunchPad.Slabs.Select(slab => (slab.at - at, slab.half))
+                .Where(slab => slab.Item1.Length < longer * Ends + slab.half + Holds).Select(slab => (Vec3d.Dot(slab.Item1, along), Vec3d.Dot(slab.Item1, across), slab.half)).ToArray();
+            return new Crater(at, along, longer, size * less, Deep / Wide * size * less, 0.35 * Fireball.Of(hit.Propellant, 1.225).Width, Math.Clamp(forward * 0.6, 0, 0.45), mark, slabs);
         }
 
         /// <summary>How much higher or lower than before the ground is at a spot, in meters.</summary>
@@ -92,6 +103,9 @@ namespace SpaceRace.Flight
         {
             double x = along / HalfLong, y = across / HalfWide, away = Math.Sqrt(x * x + y * y);
             if (away >= Ends) return 0;
+            double left = 1;
+            foreach (var slab in _slabs) left *= Smooth((Beside(slab, along, across) - 0.2) / Holds);
+            if (left <= 0) return 0;
             double from = From(x, y, away), rim = Depth * RimShare, over = Math.Clamp((away - 1.35) / (Ends - 1.35), 0, 1);
             double height = from < 1 ? -Depth + (Depth + rim) * Math.Pow(from, 2.3) : rim / (from * from * from);
             // Sand slides back in here and there, and big lumps lie about.
@@ -101,14 +115,24 @@ namespace SpaceRace.Flight
                 double way = 2 * Math.PI * Marks.Share(Mark, k + 40), fine = 2.2 * Math.Pow(1.6, k);
                 lumps += Math.Sin((x * Math.Cos(way) + y * Math.Sin(way)) * fine + 2 * Math.PI * Marks.Share(Mark, k + 60)) / (k + 1.5);
             }
-            return (height + lumps * Depth * 0.055) * (1 - over * over * (3 - 2 * over));
+            return (height + lumps * Depth * 0.055) * (1 - Smooth(over)) * left;
         }
 
         /// <summary>Whether something hard that lay here is gone. It breaks off a little past the rim.</summary>
         public bool Breaks(double along, double across)
         {
+            foreach (var slab in _slabs) if (Beside(slab, along, across) < 0.2) return false;
             double x = along / HalfLong, y = across / HalfWide, away = Math.Sqrt(x * x + y * y);
             return away < Ends && From(x, y, away) < 1.12;
+        }
+
+        private static double Beside((double along, double across, double half) slab, double along, double across) =>
+            Math.Sqrt((along - slab.along) * (along - slab.along) + (across - slab.across) * (across - slab.across)) - slab.half;
+
+        private static double Smooth(double x)
+        {
+            x = Math.Clamp(x, 0, 1);
+            return x * x * (3 - 2 * x);
         }
 
         /// <summary>How far out a spot is, with 1 at the rim. No hole in the ground is round: its edge goes in and out.</summary>

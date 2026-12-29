@@ -9,19 +9,22 @@ using UnityEngine.Rendering;
 namespace SpaceRace.Drawing
 {
     /// <summary>
-    /// The craters of this flight. On the launch site they're cut into the site's own sand, and anything hard that lay there breaks off. Anywhere else the round ground
+    /// The craters of this flight. On the launch site they're cut into the site's own sand, and anything hard that lay there breaks off. The ground under a building stays, and so does the building. Anywhere else the round ground
     /// leaves room for a patch with the hole in it. Each is made once, away from the main thread, and then costs no more than the ground did. Crater.hlsl colors them.
     /// </summary>
     public sealed class CraterModel
     {
         /// <summary>The same as in Crater.hlsl.</summary>
         private const int Most = 4;
-        private static readonly string[] Soft = { "Dunes", "Dunes near" }, Hard = { "Landing pad", "Landing pad 2", "Pad", "Pines", "Sand fence", "People", "Buildings" };
+        private static readonly string[] Soft = { "Dunes", "Dunes near" }, Hard = { "Landing pad", "Landing pad 2", "Pad", "Pines", "Sand fence", "People" },
+            Kept = { "Buildings", "Lighthouse", "Water tanks", "Water stacks", "Tower" };
         /// <summary>How many pieces of ground there are from a crater's middle to where it ends, and the smallest, in meters.</summary>
         private const int Fine = 36;
         private const float Finest = 0.05f;
         /// <summary>The pieces that concrete breaks into, next to those.</summary>
         private const float Coarse = 2;
+        /// <summary>What's higher than this doesn't stand on the ground right there, in meters.</summary>
+        private const float KeptBelow = 4;
         private static readonly int Count = Shader.PropertyToID("_Craters"), From = Shader.PropertyToID("_CraterFrom"), Size = Shader.PropertyToID("_CraterSize"),
             Own = Shader.PropertyToID("_CraterOwn"), OnMap = Shader.PropertyToID("_CraterMap"), AcrossMap = Shader.PropertyToID("_CraterAcross"), Dug = Shader.PropertyToID("_Dug");
 
@@ -76,18 +79,90 @@ namespace SpaceRace.Drawing
             public readonly Crater Crater;
             public readonly Vector2 At, Along, Across;
             public readonly float Reach;
+            private readonly Room _room;
 
-            public Here(Crater crater, Vector3 at, Vector3 along, Vector3 across)
+            public Here(Crater crater, Vector3 at, Vector3 along, Vector3 across, List<Vector3[]> kept)
             {
                 Crater = crater; At = new Vector2(at.x, at.z); Along = new Vector2(along.x, along.z).normalized; Across = new Vector2(across.x, across.z).normalized;
                 Reach = (float)(crater.HalfLong * Crater.Ends);
+                _room = new Room(kept, At, Reach);
             }
 
-            public float Height(float x, float z) => (float)Crater.HeightAt(Vector2.Dot(new Vector2(x, z) - At, Along), Vector2.Dot(new Vector2(x, z) - At, Across));
-            public bool Breaks(float x, float z) => Crater.Breaks(Vector2.Dot(new Vector2(x, z) - At, Along), Vector2.Dot(new Vector2(x, z) - At, Across));
+            public float Height(float x, float z)
+            {
+                float left = _room.At(x, z);
+                return left <= 0 ? 0 : left * (float)Crater.HeightAt(Vector2.Dot(new Vector2(x, z) - At, Along), Vector2.Dot(new Vector2(x, z) - At, Across));
+            }
+
+            public bool Breaks(float x, float z) => _room.At(x, z) > 0.3f && Crater.Breaks(Vector2.Dot(new Vector2(x, z) - At, Along), Vector2.Dot(new Vector2(x, z) - At, Across));
+        }
+
+        /// <summary>How much of a hole there's room for beside what's kept: 0 under a building, and 1 from a few meters away.</summary>
+        private readonly struct Room
+        {
+            private const float Cell = 0.5f, Clear = 0.6f, Whole = 5;
+            private readonly float[]? _away;
+            private readonly int _side;
+            private readonly Vector2 _corner;
+
+            public Room(List<Vector3[]> kept, Vector2 middle, float reach)
+            {
+                float half = reach + Whole;
+                _side = Mathf.CeilToInt(2 * half / Cell) + 1;
+                _corner = middle - Vector2.one * half;
+                _away = null;
+                var taken = new bool[_side * _side];
+                bool any = false;
+                foreach (Vector3[] corners in kept)
+                    for (int k = 0; k < corners.Length; k += 3)
+                    {
+                        Vector3 a = corners[k], b = corners[k + 1], c = corners[k + 2];
+                        if (!Touches(a, b, c, middle, half * 1.5f)) continue;
+                        int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max((a - b).magnitude, (b - c).magnitude, (c - a).magnitude) / Cell), 1, 200);
+                        for (int i = 0; i <= n; i++)
+                            for (int j = 0; j <= n - i; j++)
+                            {
+                                Vector3 at = a + (b - a) * (i / (float)n) + (c - a) * (j / (float)n);
+                                int x = Mathf.RoundToInt((at.x - _corner.x) / Cell), z = Mathf.RoundToInt((at.z - _corner.y) / Cell);
+                                if (x >= 0 && z >= 0 && x < _side && z < _side) any = taken[z * _side + x] = true;
+                            }
+                    }
+                if (!any) return;
+                // Twice over the grid, there and back, passing on the way to the nearest taken cell.
+                var away = new float[taken.Length];
+                for (int i = 0; i < taken.Length; i++) away[i] = taken[i] ? 0 : 1e6f;
+                _away = away;
+                int side = _side;
+                const float slant = Cell * 1.4142f;
+                for (int z = 0; z < _side; z++) for (int x = 0; x < _side; x++) Pass(x, z, -1);
+                for (int z = _side - 1; z >= 0; z--) for (int x = _side - 1; x >= 0; x--) Pass(x, z, 1);
+                void Pass(int x, int z, int way)
+                {
+                    From(x, z, x + way, z, Cell);
+                    From(x, z, x, z + way, Cell);
+                    From(x, z, x + way, z + way, slant);
+                    From(x, z, x - way, z + way, slant);
+                }
+                void From(int x, int z, int nextX, int nextZ, float step)
+                {
+                    if (nextX < 0 || nextZ < 0 || nextX >= side || nextZ >= side) return;
+                    away[z * side + x] = Mathf.Min(away[z * side + x], away[nextZ * side + nextX] + step);
+                }
+            }
+
+            public float At(float x, float z)
+            {
+                if (_away == null) return 1;
+                float across = Mathf.Clamp((x - _corner.x) / Cell, 0, _side - 1.001f), up = Mathf.Clamp((z - _corner.y) / Cell, 0, _side - 1.001f);
+                int i = (int)across, j = (int)up, k = j * _side + i;
+                float away = Mathf.Lerp(Mathf.Lerp(_away[k], _away[k + 1], across - i), Mathf.Lerp(_away[k + _side], _away[k + _side + 1], across - i), up - j);
+                return Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Clear, Whole, away));
+            }
         }
 
         private readonly CelestialBody _body;
+        /// <summary>The corners of everything that's kept and comes near the ground, on the site's model.</summary>
+        private readonly List<Vector3[]> _kept = new List<Vector3[]>();
         private readonly GroundModel _ground;
         private readonly Transform _site;
         private readonly Matrix4x4 _toSite;
@@ -129,6 +204,19 @@ namespace SpaceRace.Drawing
                 for (int i = 0; i < whole.subMeshCount; i++) whole.GetTriangles(shape.Corners[i] = new List<int>(), i);
                 Matrix4x4 to = _site.worldToLocalMatrix * thing.localToWorldMatrix;
                 _pieces.Add(new Piece { Filter = filter, Whole = whole, Paints = thing.GetComponent<MeshRenderer>().sharedMaterials, Soft = Array.IndexOf(Soft, name) >= 0, ToSite = to, Back = to.inverse, Shape = shape });
+            }
+            foreach (string name in Kept)
+            {
+                Transform thing = _site.Find(name);
+                if (thing == null || !thing.TryGetComponent(out MeshFilter filter)) continue;
+                Matrix4x4 to = _site.worldToLocalMatrix * thing.localToWorldMatrix;
+                Vector3[] points = Array.ConvertAll(filter.sharedMesh.vertices, to.MultiplyPoint3x4);
+                var low = new List<Vector3>();
+                int[] corners = filter.sharedMesh.triangles;
+                for (int k = 0; k < corners.Length; k += 3)
+                    if (Mathf.Min(points[corners[k]].y, points[corners[k + 1]].y, points[corners[k + 2]].y) < KeptBelow)
+                        for (int i = 0; i < 3; i++) low.Add(points[corners[k + i]]);
+                _kept.Add(low.ToArray());
             }
         }
 
@@ -185,7 +273,7 @@ namespace SpaceRace.Drawing
             Vec3d home = _body.PointAbove(_home, 0, 0);
             Quatd level = CelestialBody.Upright(home);
             Here[] here = craters.Select(crater => new Here(crater, _toSite.MultiplyPoint3x4(ToUnity.Vector(level.InverseRotate(crater.At - home))),
-                _toSite.MultiplyVector(ToUnity.Vector(level.InverseRotate(crater.Along))), _toSite.MultiplyVector(ToUnity.Vector(level.InverseRotate(crater.Across))))).ToArray();
+                _toSite.MultiplyVector(ToUnity.Vector(level.InverseRotate(crater.Along))), _toSite.MultiplyVector(ToUnity.Vector(level.InverseRotate(crater.Across))), _kept)).ToArray();
             // On the other side of the planet it isn't on the site, whatever its place says.
             here = here.Where(crater => (crater.Crater.At - home).Length < 2_000).ToArray();
             var cut = new List<(Piece piece, List<int>[] left, Shape added)>();

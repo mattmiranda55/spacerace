@@ -146,7 +146,11 @@ Shader "Space Race/Surface"
                 #endif
                 if (any(_Stone > 0)) GrainyStone(p.own, away, _Stone, _Blown.rgb, color, height, tilt);
                 half open = 1 - _Shaded * p.color.g;
-                if (_Craters > 0) Cratered(p.world, color, rough, open);
+                #if _DUNE
+                    if (_Craters > 0) Cratered(p.world, p.normal, false, color, rough, open);
+                #else
+                    if (_Craters > 0) Cratered(p.world, normalize(p.normal), true, color, rough, open);
+                #endif
                 if (_Streak > 0)
                 {
                     float run = SAMPLE_TEXTURE3D(_Noise, sampler_Noise, p.own * float3(1, 0.044, 1)).r;

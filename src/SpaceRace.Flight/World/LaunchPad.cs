@@ -58,6 +58,21 @@ namespace SpaceRace.Flight
             Site = site; Hole = hole; Mouths = mouths; Mouth = mouth; MouthWidth = mouthWidth; SmokeFrom = smokeFrom; SmokeTo = smokeTo; Puff = puff; PuffEvery = puffEvery;
         }
 
+        /// <summary>The concrete that lies flat on the ground: its middles in the planet's own frame, and half its widths. The trench pad, two landing pads, and what's round the raised pad.</summary>
+        internal static readonly (Vec3d at, double half)[] Slabs =
+        {
+            (OnGround(GroundSite.Homebase), 19), (OnGround(GroundSite.LandingPad), 26),
+            (OnGround(new GroundSite(GroundSite.LandingPad.Latitude + GroundSite.LandingPadsApart / CelestialBody.Earth.Radius, GroundSite.LandingPad.Longitude)), 26), (OnGround(GroundSite.HeavyPad), 43),
+        };
+
+        private static Vec3d OnGround(GroundSite site) => CelestialBody.Earth.PointAbove(new GroundSite(site.Latitude, site.Longitude), 0, 0);
+
+        /// <param name="at">In the planet's own frame.</param>
+        internal static bool OnConcrete(Vec3d at) => Slabs.Any(slab => (at - slab.at).Length < slab.half);
+
+        /// <summary>Whether a spot in the planet's own frame is on the thick concrete that holds the raised pad and its tower.</summary>
+        internal static bool AtRaised(Vec3d at) => (at - Slabs[^1].at).Length < Slabs[^1].half;
+
         /// <summary>The one a rocket from the VAB starts from.</summary>
         public static LaunchPad For(BuiltRocket rocket) =>
             rocket.Parts[0].Spec.Diameter > FillsHole && rocket.Parts.All(part => part.Pose.At.Y > ClearsDeck || new Vec3d(part.Pose.At.X, 0, part.Pose.At.Z).Length < 0.1) ? Raised : Trench;

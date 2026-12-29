@@ -554,3 +554,9 @@ Nothing is drawn by chance or made up ahead of time, which is Matt's rule for th
 ![A capsule, a ship and the whole large rocket, from equally far away](devlog/0.6.0-alpha.35-craters.jpg)
 ![After the whole large rocket came down](devlog/0.6.0-alpha.35-giant.jpg)
 ![A capsule through the landing pad](devlog/0.6.0-alpha.35-pad.jpg)
+
+## 0.6.0-alpha.36: craters leave buildings alone (2026-12-28)
+
+Matt likes the craters, but doesn't want them to touch the buildings, and wants the landing zones to take less. So a hole stops short of a building and leaves it clean, and it stops at the edge of a landing pad. A crash right on the concrete makes a hole less than half as wide as the same crash in the sand.
+
+![The hole ends where the landing pad starts](devlog/0.6.0-alpha.36-pad.jpg)

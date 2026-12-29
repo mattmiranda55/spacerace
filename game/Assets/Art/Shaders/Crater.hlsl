@@ -11,8 +11,8 @@ float4 _CraterOwn[MOST_CRATERS];     // Where in the noise its own pattern is, a
 // The noise, with only the detail that can be seen from this far away.
 float Speck(float3 at, float often, float away) { return SAMPLE_TEXTURE3D_LOD(_Noise, sampler_Noise, at, log2(max(often * away * 0.16, 1))).r; }
 
-// open is how much of the sky it still sees.
-void Cratered(float3 world, inout half3 color, inout half rough, inout half open)
+// open is how much of the sky it still sees. walls is for anything but bare ground.
+void Cratered(float3 world, float3 normal, bool walls, inout half3 color, inout half rough, inout half open)
 {
     float seen = length(world);
     [loop] for (int i = 0; i < (int)_Craters; i++)
@@ -22,6 +22,8 @@ void Cratered(float3 world, inout half3 color, inout half rough, inout half open
         float2 out1 = at.xz / size.xy;
         float away = length(out1), meters = length(at.xz);
         if (abs(at.y) > own.w + 3 || away > 9 && meters > size.z * 1.9) continue;
+        // Buildings stay clean: only what lies on the ground gets dirty, and slabs that the rim has lifted.
+        if (walls && at.y > 0.6 + (away < 1.9 ? own.w * 0.25 : 0)) continue;
         float2 way = out1 / max(away, 0.001);
         float coarse = Speck(float3(at.x, 0.3, at.z) * 0.09 + own.xyz, 0.09, seen) - 0.5, fine = Speck(float3(at.x, 0.7, at.z) * 0.62 + own.zxy, 0.62, seen) - 0.5;
 
@@ -32,13 +34,15 @@ void Cratered(float3 world, inout half3 color, inout half rough, inout half open
         half3 damp = half3(0.33, 0.25, 0.155) * (1 + fine * 0.9 + coarse * 0.5);
         // Lighter where it slid down from the rim.
         damp *= lerp(0.72, 1.1, smoothstep(0.15, 0.95, away + coarse * 0.5));
+        float lies = walls ? smoothstep(0.5, 0.8, dot(normal, _CraterFrom[i][1].xyz)) : 1;
+        thrown *= lies;
         color = lerp(color, damp, thrown);
         rough = lerp(rough, 0.92, thrown);
 
         // Soot, blown outward too.
         float burnt = 1 - smoothstep(0.15, 1, meters / size.z * (1.35 - 0.7 * rays) - coarse * 0.55 - fine * 0.2);
         // Most of what's in the hole was still under the ground when it burned.
-        burnt *= size.z > 0 ? lerp(0.45, 1, smoothstep(0.6, 1.1, away)) : 0;
+        burnt *= size.z > 0 ? lerp(0.45, 1, smoothstep(0.6, 1.1, away)) * lies : 0;
         color = lerp(color, half3(0.022, 0.019, 0.017) * (1 + fine), burnt * 0.88);
         rough = lerp(rough, 0.95, burnt);
 

@@ -126,7 +126,7 @@ Shader "Space Race/Planet"
                 float2 tilt = 0;
                 GrainyGround(p.meters, away, grown, shore.wet, land, height, tilt);
                 half rough1 = 1, open = 1;
-                if (_Craters > 0) Cratered(p.world, land, rough1, open);
+                if (_Craters > 0) Cratered(p.world, normal, false, land, rough1, open);
                 // The light is made for flat ground, so a slope is measured against that.
                 float3 plain = _Dug > 0 ? _CraterFrom[(int)_Dug - 1][1].xyz : normal;
                 float3 east = normalize(cross(normal, float3(0.31, 0.95, 0.02))), north = cross(east, normal);

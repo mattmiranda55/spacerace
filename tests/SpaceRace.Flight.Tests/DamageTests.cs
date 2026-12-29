@@ -160,17 +160,19 @@ public class DamageTests
     {
         BuiltFlight ship = Ship();
         ship.State.Propellant[^1] = fuel;
-        Put(ship, over ?? GroundSite.LandingPad, 100, new Vec3d(sideways, -down, 0), CelestialBody.Upright);
+        Put(ship, over ?? Sand, 100, new Vec3d(sideways, -down, 0), CelestialBody.Upright);
         while (ship.State.Phase == FlightPhase.Flying) ship.Step();
         while (ship.State.Ruin != Ruin.None) ship.Step();
         return ship;
     }
 
+    private static readonly GroundSite Sand = new(GroundSite.LandingPad.Latitude + 1_000 / CelestialBody.Earth.Radius, GroundSite.LandingPad.Longitude - 0.001);
+
     [Fact]
     public void A_crash_makes_its_own_crater()
     {
         Crater one = Smashed(80, 25_000).State.Crater!.Value, again = Smashed(80, 25_000).State.Crater!.Value, other = Smashed(80.001, 25_000).State.Crater!.Value;
-        Assert.Equal(one, again);
+        Assert.Equal((one.Mark, one.At, one.HalfLong, one.HeightAt(1, 2)), (again.Mark, again.At, again.HalfLong, again.HeightAt(1, 2)));
         Assert.NotEqual(one.Mark, other.Mark);
         Crater faster = Smashed(200, 25_000).State.Crater!.Value, fuller = Smashed(80, 200_000).State.Crater!.Value, slanted = Smashed(80, 25_000, 200).State.Crater!.Value;
         Assert.True(faster.Depth > one.Depth && fuller.Depth > one.Depth);
@@ -189,6 +191,18 @@ public class DamageTests
     {
         Assert.Null(Smashed(80, 25_000, 0, new GroundSite(GroundSite.Homebase.Latitude, GroundSite.Homebase.Longitude + 0.002)).State.Crater);
         Assert.Null(Smashed(80, 25_000, 0, LaunchPad.Raised.Site).State.Crater);
+    }
+
+    [Fact]
+    public void Concrete_takes_much_less_and_stops_a_hole_beside_it()
+    {
+        Crater sand = Smashed(80, 25_000).State.Crater!.Value, pad = Smashed(80, 25_000, 0, GroundSite.LandingPad).State.Crater!.Value;
+        Assert.InRange(pad.Depth / sand.Depth, 0.3, 0.5);
+        // Its middle is 30 m from the landing pad's, so it would reach under the edge.
+        Crater beside = Smashed(80, 200_000, 0, new GroundSite(GroundSite.LandingPad.Latitude - 32 / CelestialBody.Earth.Radius, GroundSite.LandingPad.Longitude)).State.Crater!.Value;
+        Vec3d Spot(double north) => CelestialBody.Earth.PointAbove(new GroundSite(GroundSite.LandingPad.Latitude + north / CelestialBody.Earth.Radius, GroundSite.LandingPad.Longitude), 0, 0);
+        Assert.True(beside.HeightAt(Spot(-32)) < -1);
+        for (double north = -25.5; north < 0; north++) Assert.Equal(0, beside.HeightAt(Spot(north)));
     }
 
     /// <summary>Kinney and Graham's rule is that a ton of TNT on the ground leaves a hole about 8 m wide.</summary>
