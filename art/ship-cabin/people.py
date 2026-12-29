@@ -1,4 +1,4 @@
-"""The small capsule's seats with the crew in them, without the struts that hold them to its walls, and people standing and climbing."""
+"""The crew from the small capsule's seats, and people standing and climbing."""
 UP = Matrix.Identity(4); T = Matrix.Translation
 def turned(axis, degrees): return Matrix.Rotation(math.radians(degrees), 4, axis)
 def library(name):
@@ -6,12 +6,7 @@ def library(name):
     c = bpy.data.collections.new(KIND + name); INTO = c; return c
 def copy(of, place):
     o = bpy.data.objects.new(of.name + ' copy', None); o.instance_type = 'COLLECTION'; o.instance_collection = of; INTO.objects.link(o); o.matrix_world = place; return o
-LOOSE = ('Strut', 'Strut foot', 'Strut sleeve', 'Strut joint', 'Strut pin', 'Bolt')
-bpy.data.scenes['Crew cabin'].view_layers[0].update()
-CREWED = []; crew_all = list(bpy.data.collections['Cabin crew'].objects); each = len(crew_all) // 4
-for i in range(4):
-    c = library(f'seat {i + 1}'); CREWED.append(c); back = SMALL[i].inverted()
-    for o in [o for o in bpy.data.collections[f'Cabin seat {i + 1}'].objects if o.name.split('.')[0] not in LOOSE] + crew_all[i * each:(i + 1) * each]: q = o.copy(); q.parent = None; c.objects.link(q); q.matrix_world = back @ o.matrix_world
+bpy.data.scenes['Crew cabin'].view_layers[0].update(); crew_all = list(bpy.data.collections['Cabin crew'].objects); each = len(crew_all) // 4
 
 STEP, RUN_, RISE = .27, .80, 2.70  # The ladder's steps are this far apart. It leans this much over its whole height.
 def climb():

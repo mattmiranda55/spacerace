@@ -4,9 +4,9 @@ import bpy, math, time
 CABIN, SHIP_DIR = ROOT + 'art/crew-cabin/', ROOT + 'art/ship-cabin/'
 def run_all(steps):
     for step in steps: began = time.time(); exec(compile(open(step + '.py').read(), step + '.py', 'exec'), globals()); print(step.split('/')[-1], 'built', round(time.time() - began, 1), flush=True)
-SCENE, KIND, STEPS = 'Crew cabin', 'Cabin ', ['kit', 'shell', 'niche', 'seats', 'crew', 'place_seats', 'cargo', 'screens']; run_all([CABIN + 'build'])  # The seats, the people in them and the flight panel come from the small capsule.
+SCENE, KIND, STEPS = 'Crew cabin', 'Cabin ', ['kit', 'shell', 'niche', 'seats', 'crew', 'place_seats', 'cargo', 'screens']; run_all([CABIN + 'build'])  # The people in the seats and the flight panel come from the small capsule.
 PANEL_AT = MID.copy()
 SMALL = [Matrix.Translation((x, y, .74)) @ Matrix.Rotation(math.radians(-t), 4, 'Z') for x, y, t, _ in SEATS]
 SCENE, KIND = 'Ship cabin', 'Ship '
-if 'PARTS' not in globals(): PARTS = ['people', 'room', 'deck', 'below', 'ceiling', 'gear', 'look']
+if 'PARTS' not in globals(): PARTS = ['people', 'room', 'seat', 'deck', 'below', 'ceiling', 'gear', 'look']
 run_all([CABIN + 'kit', CABIN + 'space'] + [SHIP_DIR + p for p in PARTS])
