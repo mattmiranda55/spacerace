@@ -19,6 +19,11 @@ namespace SpaceRace.Drawing
         /// <summary>The visor's hinge, seen from the bone it hangs on.</summary>
         private readonly Vector3 _hinge;
         private float _open;
+        private static readonly int Indoors = Shader.PropertyToID("_Indoors"), RoomUp = Shader.PropertyToID("_RoomUp");
+        /// <summary>About what the lamps in the cabins and the cargo bay give, which the rooms themselves have baked in.</summary>
+        private static readonly Vector4 LampLight = new Vector4(0.46f, 0.42f, 0.36f, 1);
+        private MaterialPropertyBlock? _light;
+        private Renderer[] _skins = { };
 
         public AstronautModel(Suit suit)
         {
@@ -40,6 +45,21 @@ namespace SpaceRace.Drawing
             graph.Evaluate();
             graph.Destroy();
             Visor(_open);
+        }
+
+        /// <summary>Lights the suit by the lamps of a room, or by the sky again.</summary>
+        /// <param name="up">Which way is up in the room, in the scene. Null outdoors.</param>
+        public void InRoom(Vector3? up)
+        {
+            if (_light == null)
+            {
+                if (up == null) return;
+                _light = new MaterialPropertyBlock();
+                _skins = Root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            }
+            _light.SetVector(Indoors, up == null ? Vector4.zero : LampLight);
+            _light.SetVector(RoomUp, up ?? Vector3.up);
+            foreach (Renderer skin in _skins) skin.SetPropertyBlock(_light);
         }
 
         /// <summary>Puts the visor back where it was, after the body moved.</summary>

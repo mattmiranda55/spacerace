@@ -18,6 +18,9 @@ namespace SpaceRace.Flight
         private bool _planned;
         /// <summary>The change in speed still to make.</summary>
         private Vec3d _burn;
+        public Vec3d Change => _burn;
+        /// <summary>About how long it takes to make it, in seconds.</summary>
+        public double BurnTakes(Flight flight) => _burn.Length / Math.Max(Strength(flight), 1e-3);
 
         private protected WayHome(GroundSite spot) { _spot = spot; }
 

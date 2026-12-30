@@ -38,6 +38,10 @@ namespace SpaceRace.Editor
                 material.EnableKeyword("_SCREEN");
                 all["Screen " + screen] = material;
             }
+            Texture Back(string name) => ArtBuilder.ImportFlat($"Displays/{name}.png", 2048, TextureImporterFormat.BC7, srgb: true, repeats: false);
+            (paints.AttitudeBack, paints.OrbitBack, paints.CabinBack, paints.CabinSeatedBack) = (Back("attitude-back"), Back("orbit-back"), Back("cabin-back"), Back("cabin-seated-back"));
+            paints.Globe = ArtBuilder.Make("Globe", "Space Race/Globe");
+            paints.Globe.SetTexture("_Land", ArtBuilder.ImportFlat("Displays/land.png", 2048, TextureImporterFormat.R8));
             all["Ship solid"] = made["Ship floor lit"];
             paints.CrewTower = Ready(ArtBuilder.ImportModel("Crew tower.fbx", all, readable: true), "Crew tower", new[] { "Arm inside", "Cab", "Landing", "Stop hand" }, 45, all["Crew dark glass"]);
             paints.Capsule = Ready(ArtBuilder.ImportModel("Crew capsule.fbx", all, readable: true), "Crew capsule", Array.Empty<string>(), 0, null, at: 4.55f, turn: 155, hidden: new[] { "Cabin", "Screens" });

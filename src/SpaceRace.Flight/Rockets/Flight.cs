@@ -134,6 +134,8 @@ namespace SpaceRace.Flight
         public virtual IReadOnlyList<Bell> Bells => Rocket.Bells(_state.Stage, _state.EngineOn, _state.LandingEngines);
         /// <summary>What it steered with in the last step.</summary>
         private protected Steering Steered { get; private set; }
+        /// <summary>How hard the thrusters turn it, in newton meters about its own axes.</summary>
+        public Vec3d Thrusters => _state.Phase == FlightPhase.Flying ? Steered.Thrusters : Vec3d.Zero;
 
         /// <summary>Which way an engine's bell is swung, in the rocket's axes: the sideways share of its push, so the sine of the angle. Zero when it isn't burning.</summary>
         /// <param name="part">Its number in the rocket's parts. It only matters for a rocket from the VAB.</param>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
 using UnityEngine;
@@ -15,6 +16,8 @@ namespace SpaceRace.Flying
         private readonly ICabin _cabin;
         private readonly AstronautMover _body;
         private readonly SeatedCrew _crew;
+        /// <summary>The working screens in front of them.</summary>
+        public readonly CrewScreens Screens;
         private Vector3 _head;
         private bool _inside;
         private CloseShadows? _shadows;
@@ -23,6 +26,10 @@ namespace SpaceRace.Flying
         /// <summary>Where they float when they've just got up, from where their eyes were.</summary>
         private static readonly Vector3 GetsUp = new Vector3(0, 0.45f, 0.35f);
         private Afloat? _afloat;
+        private FloatingBody? _floating;
+        /// <summary>The body isn't in their view while they're this much of the way in or out of the seat.</summary>
+        private const float Arrives = 0.85f;
+        private readonly PilotHands _hands;
         /// <summary>Where they looked from before they got in or out of the seat, and how long that has been.</summary>
         private (Vector3 at, Quaternion look) _before;
         private float _since = Gets;
@@ -36,6 +43,9 @@ namespace SpaceRace.Flying
             _crew = new SeatedCrew(_body);
             _crew.Sit(cabin);
             _body.Model.Root.gameObject.SetActive(false);
+            _hands = new PilotHands(_body, cabin);
+            _crew.Sit(cabin);
+            Screens = new CrewScreens(cabin, paints);
         }
 
         /// <summary>How far they look up and to the right, in radians.</summary>
@@ -50,8 +60,8 @@ namespace SpaceRace.Flying
                 if (_inside == value) return;
                 _inside = value;
                 _cabin.Inside(value);
-                _body.Model.Root.gameObject.SetActive(value && _afloat == null);
-                if (value) _crew.Sit(_cabin);
+                Screens.On = value;
+                _body.Model.Root.gameObject.SetActive(value);
                 // For the sunlight that comes in through the windows.
                 _shadows?.Dispose();
                 _shadows = value ? new CloseShadows() : null;
@@ -76,7 +86,8 @@ namespace SpaceRace.Flying
             _before = _crew.Eyes();
             _since = 0;
             _afloat = new Afloat(deck, bay, _before.at + GetsUp, _before.look * Vector3.forward);
-            _body.Model.Root.gameObject.SetActive(false);
+            _hands.LetGo();
+            _floating = new FloatingBody(_body, _cabin, _afloat);
         }
 
         /// <param name="slowly">False to be back in the seat right away.</param>
@@ -87,13 +98,30 @@ namespace SpaceRace.Flying
             _since = slowly ? 0 : Gets;
             _afloat.Dispose();
             _afloat = null;
+            _floating = null;
             _crew.Sit(_cabin);
-            _body.Model.Root.gameObject.SetActive(_inside);
+        }
+
+        /// <summary>Reaches for something on the panel. Whoever is out of the seat can't.</summary>
+        public void Press(PanelButton button)
+        {
+            if (_inside && _afloat == null) _hands.Press(button);
+        }
+
+        /// <summary>How many hands hold on to something, for someone afloat.</summary>
+        public int Holding => _floating?.Holding ?? 0;
+
+        /// <summary>Tells the screens what they can't see from the flight itself.</summary>
+        public void Tell(Aboard now, Func<IEnumerable<Milestone>> today)
+        {
+            now.Seated = _afloat == null;
+            Screens.Show(now, _rocket.Root, today);
         }
 
         /// <summary>Puts the camera in the seat, or gives it back.</summary>
         /// <param name="pushed">What the engines and the air do to the rocket, in m/s² along its nose.</param>
-        public void Follow(ChaseCamera chase, double pushed, float seconds)
+        /// <param name="steers">How far the player pushes the stick to the right and ahead, from -1 to 1.</param>
+        public void Follow(ChaseCamera chase, double pushed, Vector2 steers, float seconds)
         {
             if (!Inside)
             {
@@ -105,6 +133,14 @@ namespace SpaceRace.Flying
             _head = Vector3.Lerp(_head, goal, 1 - Mathf.Exp(-GivesIn * seconds));
             var (at, look) = _afloat == null ? _crew.Eyes() : (_afloat.At, _afloat.Looks);
             _since += seconds;
+            _body.Model.Root.gameObject.SetActive(_since > Arrives * Gets);
+            _body.Model.InRoom(_cabin.Cabin.up);
+            if (_floating != null) _floating.Show(seconds);
+            else
+            {
+                _crew.Sit(_cabin);
+                _hands.Show(steers, seconds);
+            }
             if (_since < Gets)
             {
                 float there = Mathf.SmoothStep(0, 1, _since / Gets);
@@ -119,6 +155,7 @@ namespace SpaceRace.Flying
         {
             _shadows?.Dispose();
             _afloat?.Dispose();
+            Screens.Dispose();
             _body.Dispose();
         }
     }

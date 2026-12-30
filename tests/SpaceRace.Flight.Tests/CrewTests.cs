@@ -254,6 +254,79 @@ public class CrewTests
         Assert.False(capsule.State.EngineOn);
     }
 
+    /// <summary>What the screens say has to be what happens.</summary>
+    [Fact]
+    public void TheScreensFollowTheFlightUpAndHome()
+    {
+        var m = new Mission(Stock.Build(RocketPlan.Crew), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = true };
+        var screens = new CrewReadout(m.Upper);
+        void Watch() => screens.Watch(new Aboard { Home = m.Home, Seated = true, Stowed = true });
+        Watch();
+        Assert.Equal("On the pad", screens.Phase);
+        Assert.Equal(1, screens.Felt);
+        Assert.Equal(new[] { true, true, true, false }, screens.Checklist.Take(4).Select(step => step.Done));
+        double most = 0;
+        while (!m.SatelliteInOrbit && m.Time < 900) { m.Step(); Watch(); most = Math.Max(most, screens.Felt); }
+        Assert.InRange(most, 3, 5);
+        Assert.Equal(("Orbit", "Going home"), (screens.Phase, screens.ListTitle));
+        Assert.InRange(screens.Felt, 0, 0.01);
+        Assert.Equal(3, screens.Checklist.Count(step => step.Done));
+
+        m.ComeHome(true);
+        Skip(m); Watch();
+        NextBurn burn = screens.Burn!.Value;
+        double? enters = new Route(m.Upper, burn).EntersAt;
+        Assert.NotNull(enters);
+        Assert.True(burn.Home && burn.At < enters);
+        int done = 0;
+        double entered = 0, lit = 0;
+        while (m.Upper.State.Phase == FlightPhase.Flying)
+        {
+            Skip(m); Watch();
+            if (lit == 0 && m.Upper.State.EngineOn) lit = m.Upper.State.Time;
+            if (entered == 0 && m.Upper.Altitude < m.Upper.Body.Air.Top) entered = m.Upper.State.Time;
+            var steps = screens.Checklist;
+            // They're ticked off from top to bottom.
+            Assert.Equal(steps.TakeWhile(step => step.Done).Count(), steps.Count(step => step.Done));
+            Assert.True(steps.Count(step => step.Done) >= done);
+            done = steps.Count(step => step.Done);
+        }
+        Watch();
+        Assert.InRange(lit, burn.At, burn.At + 3);
+        Assert.InRange(entered, enters.Value - 10, enters.Value + 10);
+        Assert.All(screens.Checklist, step => Assert.True(step.Done, step.Name));
+        Assert.Equal("Splashdown", screens.Phase);
+    }
+
+    /// <summary>A pilot who sits with their head to the west and flies east, level, and then rolls and climbs.</summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(20, 0)]
+    [InlineData(-35, 60)]
+    [InlineData(10, -120)]
+    public void TheHorizonIsWhereItIs(double up, double roll)
+    {
+        var flight = new Flight(Stock.Build(RocketPlan.Crew), CelestialBody.Earth, GroundSite.Homebase);
+        FlightState s = flight.State;
+        Vec3d east = CelestialBody.East(s.Position), zenith = CelestialBody.Up(s.Position), north = CelestialBody.North(s.Position), head = new Vec3d(0.6, 0.3, -0.8);
+        Vec3d nose = east * Math.Cos(up * Deg) + zenith * Math.Sin(up * Deg), top = zenith * Math.Cos(up * Deg) - east * Math.Sin(up * Deg);
+        // Rolled to the right, the head leans toward the south.
+        top = top * Math.Cos(roll * Deg) - north * Math.Sin(roll * Deg);
+        Quatd first = Quatd.Between(Vec3d.UnitY, nose);
+        Vec3d leans = first.Rotate(head.Without(Vec3d.UnitY).Normalized);
+        s.Attitude = Quatd.FromAxisAngle(nose, Math.Atan2(Vec3d.Dot(Vec3d.Cross(leans, top), nose), Vec3d.Dot(leans, top))) * first;
+        s.NoseTarget = nose * Math.Cos(5 * Deg) + top * Math.Sin(5 * Deg);
+        var seen = new Bearing(flight, head);
+        Assert.Equal(up, seen.Pitch / Deg, 6);
+        Assert.Equal(90, seen.Heading / Deg, 6);
+        Assert.Equal(roll, seen.Roll / Deg, 6);
+        Assert.Equal(5, seen.Off!.Value.X / Deg, 6);
+        Assert.Equal(0, seen.Off.Value.Y / Deg, 6);
+        s.TurnRate = s.Attitude.InverseRotate(Vec3d.Cross(nose, top));
+        // A turn about the way to the right brings the nose up.
+        Assert.Equal(1, new Bearing(flight, head).Turns.X, 6);
+    }
+
     /// <summary>The covers stay shut in wind that would tear the cloth, and where there's no air to fill it.</summary>
     [Fact]
     public void ParachutesOnlyOpenWhereTheyWork()

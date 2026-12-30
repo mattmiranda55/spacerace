@@ -112,8 +112,10 @@ public class HomeTests
         launch.SwitchTo(0);
         launch.ComeHome(true);
         Assert.True(ship.ForTower);
+        var screens = new CrewReadout(ship);
         while (ship.State.Phase == FlightPhase.Flying)
         {
+            screens.Watch(new Aboard { Home = launch.Home, Seated = true, Stowed = true });
             if (byHand && launch.Home != null && ship.State.BellyFirst && ship.Altitude < 20_000) launch.ComeHome(false);
             if (launch.Home == null) launch.Hands.Climb = launch.ComesDown?.FlipHeight(ship) is double flip && ship.HeightLeft > flip ? 0 : ship.HeightLeft < 3_000 ? 1 : 0;
             launch.Step();
@@ -122,6 +124,9 @@ public class HomeTests
         }
         Assert.True(ship.State.Caught, $"{ship.Events.Last().Kind}: {ship.Events.Last().Detail}, {From(ship, LaunchPad.Raised.Site):F1} m off");
         Assert.Same(ship, launch.Tower.Holds);
+        screens.Watch(new Aboard { Seated = true, Stowed = true });
+        Assert.All(screens.Checklist, step => Assert.True(step.Done, step.Name));
+        Assert.Equal("Caught", screens.Phase);
         if (booster.State.Phase == FlightPhase.Grounded) Assert.InRange(From(booster, GroundSite.LandingPad), 0, 1);
         for (int i = 0; i < 50 * 60; i++) launch.Step();
         // It can't stand on the pad, so it stays on the arms.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
@@ -48,11 +49,7 @@ namespace SpaceRace.Flying
                 WriteUpper(mission, overlay.Right, goingUp ? flying : "AUTO", goingUp);
             }
 
-            double? start = Timeline.Start(upper);
-            double now = start == null ? -left : mission.Time - start.Value;
-            bool coasting = upper.State.Stage == 1 && !upper.State.EngineOn && upper.State.Phase == FlightPhase.Flying
-                && HighEnough(mission, Ascent.Apoapsis(upper)) && !Ascent.InOrbit(upper);
-            overlay.Timeline.Show(timeline.Read(upper, mission.Booster, now, coasting ? Ascent.SecondsToRounding(upper) : (double?)null), now, fast);
+            overlay.Timeline.Show(Today(mission, timeline, left), Now(mission, left), fast);
 
             (Act, string)[] swap = mission.Booster == null ? Nothing : Swap, see = upper.Rocket.Crewed && goingUp ? See : Nothing, faster = idle ? FasterKey : Nothing;
             if (goingUp && mission.CanComeHome)
@@ -69,6 +66,19 @@ namespace SpaceRace.Flying
                 goingUp ? mission.Assist ? AssistKeys : HandKeys : mission.Assist ? BoosterFlight.AssistKeys : BoosterFlight.HandKeys,
                 goingUp ? LetGo : Nothing, AutopilotKey, swap, see, faster));
             overlay.Message(question != "" ? question : Message(mission, counting));
+        }
+
+        /// <summary>Seconds since the engines lit, or below zero before that.</summary>
+        private static double Now(Mission mission, double left) => mission.Time - Timeline.Start(mission.Upper) ?? -left;
+
+        /// <summary>Everything that has happened on this launch and that's still to come.</summary>
+        /// <param name="left">Seconds to go on the countdown.</param>
+        public static List<Milestone> Today(Mission mission, Timeline timeline, double left)
+        {
+            Flight.Flight upper = mission.Upper;
+            bool coasting = upper.State.Stage == 1 && !upper.State.EngineOn && upper.State.Phase == FlightPhase.Flying
+                && HighEnough(mission, Ascent.Apoapsis(upper)) && !Ascent.InOrbit(upper);
+            return timeline.Read(upper, mission.Booster, Now(mission, left), coasting ? Ascent.SecondsToRounding(upper) : (double?)null);
         }
 
         /// <summary>Before the booster is let go, it does the flying and the second stage waits.</summary>

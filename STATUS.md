@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.39`, with a controls page in the pause menu, adapters between the three widths, an autopilot for rockets from the VAB, and clouds without a hard edge (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: working screens, your own body and hands, a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.40`, with working screens in both cockpits, hands that move the stick, press the panel and climb the ladder, and your own body when you float (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: spacewalks, a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -85,7 +85,7 @@ Explore starts beside a rocket with a crew capsule on the first pad. Matt approv
 - **The flight** is a normal launch, seen from the seat. The mouse looks around, and V switches between inside and outside. Leaving goes back to the pad. It's also in Practice, under Whole launch, and starts outside there.
 - **The arm swings away during the countdown,** which takes 14.5 s for a crew instead of 8. The hood folds back first. Stopping the countdown brings the arm back. With any other rocket on the pad the arm is already out of the way.
 - **The rocket** is the medium launcher with the capsule in place of the satellite. It has grid fins, because there are no jaws. Its booster lands within 7 m in the tests. The capsule's weight and price are guesses.
-- **Missing:** the other three seats are empty. The screens show painted pictures, not the real flight, and the stick and buttons do nothing. Climbing in is a glide, without an animation. The masks, telephone and board in the round room are only there to look at.
+- **Missing:** the other three seats are empty. Climbing in is a glide, without an animation. The masks, telephone and board in the round room are only there to look at.
 - `src/SpaceRace.Flight/World/CrewTower.cs` and `Walking/Lift.cs` hold the arm's and lift's movements, with tests.
 - `art/crew-tower/build.py` and `art/crew-cabin/build.py` make them in Blender. `export.py` beside each makes the version for the game and bakes the lamps' light, on the Mac mini: `art/on-mini.sh art/crew-tower/export.py`. Then pick Space Race > Build art in Unity.
 - `-crew -measure` rides up and takes a seat. `-crewflight -measure` launches in the seat, up to 30 km in about a minute, or to orbit with `-orbit`.
@@ -103,7 +103,7 @@ One person, two suits, the same skeleton. The player wears the launch suit on fo
 - `art/astronaut/build.py` makes the launch suit and `art/astronaut/spacewalk/build.py` the spacewalk suit. Matt approved the look on 2026-12-26.
 - Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX with the poses, and textures, in `game/Assets/Art/Astronaut/`. Then pick Space Race > Build astronauts in Unity.
 - In the spacewalk suit the head turns inside a fixed helmet. It can tilt back about 18 degrees before the cap touches the helmet.
-- `AstronautModel` puts one in a scene, sets its pose and opens the visor. `AstronautMover` makes it walk, run, jump and look around. The moves for floating and for a jet pack exist, but nothing uses them yet.
+- `AstronautModel` puts one in a scene, sets its pose and opens the visor. `AstronautMover` makes it walk, run, jump and look around. `FloatingBody` uses the move for floating. The ones for a jet pack exist, but nothing uses them yet.
 - On the M5 MacBook Air, eight of them up close at 1920 × 1080 keep a steady 60 fps. The graphics chip takes 13.1 ms a frame, 9.7 ms with nobody there. Run `-astronauts -measure` to repeat it.
 - In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights glow. Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
 
@@ -153,7 +153,6 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 - **Still simple about them:** they're always whole, there's no wind to drift in, they cast no shadow, and only the sea east of the pad counts as sea. Anywhere else the capsule stands still where it came down.
 - Called on the first lap it's home in about 35 minutes. Later it can wait up to 6.5 hours for a pass it has the propellant for, about 8 minutes at 50 times speed.
 - The trunk is a part of its own, `crew_trunk_46`. Rockets saved in the VAB with the old capsule come up without one. A capsule from the VAB can't fly home yet.
-- The cabin's painted screens still say to burn first and drop the trunk after. The flight does it the other way round, like the real ones.
 - **Reentry plasma: look approved** by Matt on 2026-12-28, in since `0.6.0-alpha.28`. `Reentry` gives the heating at the front (Sutton and Graves) and how brightly the air shines. Speeds count √10 times as much, as if our Earth had its real size, so coming back from orbit peaks at 0.8 to 1.6 MW/m², about what real capsules get. Rockets heat up as much on the way up, so the glow also needs speed: none below 4.75 km/s on that scale, which every normal launch and falling booster stays under while the air is thick. A rocket that stages far too early and stays low does glow. Heat doesn't damage anything yet. The large ship is light and slows down high up, so it only gets about 0.4 MW/m². Since `0.6.0-alpha.29` the glow levels off with heat instead of growing in step with it, or the ship would hardly shine.
 - **How the glow is drawn:** `Plasma` makes a 256 point picture of the thing as the wind sees it, up to ten times a second. The shock off one point opens up behind it like a parabola, so the whole shock is the foremost of the parabolas off every spot, for any rocket at any angle. The shader then looks through that air in up to 44 steps. Sharp edges get hotter than round ones by the square root of the radius, as in the heating formula, so fin edges turn white first. The colors follow Matt's video: pink in the thinnest air, then violet, then orange as it slows. How thick and bright each layer is was matched by eye. On the M5 Air it holds 60 fps at the hottest point, with 14 ms of graphics time from the hull and 12 from outside. From the capsule's seat the windows glow a deep red and nothing leaks into the cabin, at 60 fps too (`-crewdown`). It's faint there, because the upper stage is still on and meets the wind first.
 - **Fixed after `0.6.0-alpha.28`:** letting go of the booster while its engines still burned crashed the drawing for a moment. The upper stage kept nine dying flames for one engine. It came in with the new engines.
@@ -176,10 +175,23 @@ The heavy lifter's ship has a real inside, and Explore has a way up to it from t
 - **The flight** is the heavy lifter's own, seen from the seat, with the same keys as from the VAB. V switches between inside and outside. Any rocket from the VAB with a heavy crew deck has the seat too, and starts outside.
 - **The walkway swings away during the countdown,** 120 degrees round, which takes 23 s. Space or X starts the countdown, and nothing else lights the engines on the pad. The walkway only comes to a rocket whose crew deck is right at its end and turned the right way. For any other it's already out of the way.
 - **The ship stands with its heat shield toward the tower** on the raised pad (`LaunchPad.HeadingAt`), so its door is on the walkway's side.
-- **Missing:** only the player's seat can be used. The screens show painted pictures and the sticks do nothing. Climbing the ladder is a glide without hands or feet.
+- **Missing:** only the player's seat can be used.
 - `art/ship-cabin/export.py` and `art/tower/export_walkway.py` make both for the game, on the Mac mini, and the ship's outside with its windows and door is in `art/outer-banks/heavy_parts.py`. `Solid` in the cabin's file is what people bump into, and is never drawn. `fit.py` and `walkway_fit.py` list what crosses.
 - `CrewTower` holds the numbers of both ways up, `CrewWay` makes one solid on the site, and `CrewDeckModel` has the cabin, its doors and its windows.
 - `-crewship -measure` goes all the way up, sits down and lifts off. On 2026-12-29 it passed on the MacBook Air at a steady 60 fps at the tower, in the cabin and in the seat, with the graphics chip busy for about 13.5 ms a frame.
+
+## Screens, hands and your own body
+
+In both cockpits since `0.6.0-alpha.40`. Matt approved the painted screens and asked for them as they were, changed only where the game needs it.
+
+- **The screens** show the flight itself: which way you point and how fast you turn, the orbit over a turning Earth, the next burn, a checklist that ticks itself off, the seats, and today's plan on the tablet. `CrewReadout`, `Route` and `Bearing` work out what they say, with unit tests, and the sheets in `Flying/Screens` draw it over the approved pictures.
+- **What changed from the pictures:** thruster gas is propellant, and power and water are the heat shield and the hull, because the game doesn't have the others. The signal bars are gone. "Seats back" is "Through the heat". The way up has its own checklist. A number nobody can know yet is a dash. The speed is over the ground, like on the flight screen.
+- **Only for show:** pressure, oxygen and warmth stay at 101 kPa, 21 % and 21 °C. The buttons drawn on the screens can't be clicked.
+- **Hands in the seat:** the right one holds the stick, which leans the way you steer. The left one reaches for the panel when you part stages, open parachutes, use the cargo door or hand over to the autopilot. There are no new keys.
+- **On the ladder** hands hold the rails and feet stand on the steps. **Afloat** your body trails behind your eyes and keeps its legs out of things, and your hands take hold of whatever you pull yourself along by.
+- The cabins' lamps light the suit now (`AstronautModel.InRoom`). Before, it was nearly black indoors.
+- **Known:** in the large ship the buttons are at the end of the arm's reach, so the sleeve hides most of the glove while it presses.
+- `Limbs` bends the arms and legs for all of this and for the kei truck. `-cargo -hands -film -measure` films it, and `-crewship -measure` has pictures of the ladder and of the capsule's seat. The large ship's seat, its cabin, the bay and the tower held a steady 60 fps on the MacBook Air on 2026-12-29, with the graphics chip busy for up to 13 ms a frame. The capsule wasn't timed.
 
 ## The large ship's cargo bay
 
@@ -188,7 +200,7 @@ Look approved by Matt on 2026-12-29, in the game since `0.6.0-alpha.38`.
 - **The door** is two halves that pop out and slide apart round the ship, on arms that run in slots recessed in the hull. C opens and shuts it, and that takes 14 s. It only opens in orbit with the engines off, and shuts by itself 90 s before the ship falls into the air or when it heads home.
 - **Three trays** slide out one at a time with X, and X again lets go of what's on the one that's out. The top and bottom ones carry a stack of ten flat satellites each, which leave one after another, and the middle one carries two survey satellites that go one at a time. They unfold their panels 25 to 45 s later and fly on by themselves. What has left no longer weighs the ship down.
 - **Floating:** E in orbit gets you out of the seat. WASD, Space and Ctrl move you through the cabin, down the ladder's shaft and into the bay, and E at the seat sits you down again. Lighting the engines puts you back in the seat.
-- **Missing:** you don't see your own body or hands, and an invisible wall keeps you from leaving through the open door until there are spacewalks. The load is always the same one.
+- **Missing:** an invisible wall keeps you from leaving through the open door until there are spacewalks. The load is always the same one.
 - `CargoBay` has the door, trays and satellites as times, so nothing is stored per frame. `Floater` moves a person without weight. `art/ship-bay/export.py` makes the bay and satellites for the game on the Mac mini, and `art/outer-banks/heavy_parts.py` has the outside of the door.
 - `-cargo -measure` opens the door, lets go of eleven satellites, floats down into the bay and back, sits down and shuts the door. On 2026-12-29 it passed on the MacBook Air at a steady 60 fps, with the graphics chip busy for 12 ms a frame in the bay and 7 ms outside.
 

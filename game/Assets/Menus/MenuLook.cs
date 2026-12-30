@@ -14,17 +14,31 @@ namespace SpaceRace.Menus
 
         private static MenuLook? _look;
 
+        private static MenuLook Look => _look != null ? _look : _look = Resources.Load<MenuLook>("Menu look");
+
         /// <summary>An empty screen on top of the scene. Higher orders go in front.</summary>
-        public static UIDocument NewScreen(string name, int order)
+        public static UIDocument NewScreen(string name, int order) => Open(name, order, Look.Panel);
+
+        /// <summary>An empty screen that's drawn into a picture, for something in the scene. Its panel settings are its own, and have to be destroyed with it.</summary>
+        /// <param name="scale">How many of the picture's pixels one of the screen's own is.</param>
+        public static UIDocument NewPicture(string name, RenderTexture picture, float scale)
         {
-            if (_look == null) _look = Resources.Load<MenuLook>("Menu look");
+            PanelSettings panel = Instantiate(Look.Panel);
+            panel.name = name;
+            (panel.targetTexture, panel.scaleMode, panel.scale) = (picture, PanelScaleMode.ConstantPixelSize, scale);
+            (panel.clearColor, panel.colorClearValue) = (true, Color.black);
+            return Open(name, 0, panel);
+        }
+
+        private static UIDocument Open(string name, int order, PanelSettings panel)
+        {
             var thing = new GameObject(name);
             thing.SetActive(false);
             var document = thing.AddComponent<UIDocument>();
-            document.panelSettings = _look.Panel;
+            document.panelSettings = panel;
             document.sortingOrder = order;
             thing.SetActive(true);
-            document.rootVisualElement.styleSheets.Add(_look.Style);
+            document.rootVisualElement.styleSheets.Add(Look.Style);
             return document;
         }
     }

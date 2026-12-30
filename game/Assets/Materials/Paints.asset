@@ -40,6 +40,11 @@ MonoBehaviour:
   CapsuleWindowClear: {fileID: 2100000, guid: c21256c5c503244afbcc8ab6be4f88cd, type: 2}
   ShipCabin: {fileID: 4204457562703420318, guid: 1651d2079ae4644caa4e9b39ef9e1831, type: 3}
   ShipWalkway: {fileID: 9152223193188486863, guid: be0765706ecbd45c98096626720ccd7c, type: 3}
+  AttitudeBack: {fileID: 2800000, guid: 0f562e9587943474c92ce618b1c097c5, type: 3}
+  OrbitBack: {fileID: 2800000, guid: 4b58b179575d04ce49884ac6ede95b8b, type: 3}
+  CabinBack: {fileID: 2800000, guid: c871e9f8bdb844ae98fbf73052fb39ca, type: 3}
+  CabinSeatedBack: {fileID: 2800000, guid: 5413165cf21e54626b0ba768db0dac68, type: 3}
+  Globe: {fileID: 2100000, guid: f990b3290515349eda2a9e388bc7b0a5, type: 2}
   ShipBay: {fileID: 4190850847353965366, guid: bd33c86d31c1e4a1ba500d9063255e64, type: 3}
   Satellites: {fileID: 919132149155446097, guid: 95b9761d0b27e4587ab5604a740ae45c, type: 3}
   LaunchSuit:
@@ -62,6 +67,7 @@ MonoBehaviour:
     - {fileID: 1964093403036608863, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: 3067942611300647797, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
     - {fileID: 6775741041145723760, guid: 50be711004a244097bec7e3d7831b57b, type: 3}
+    - {fileID: 5500553238127863347, guid: 939801560d38040c2b68065c072f8191, type: 3}
   SpacewalkSuit:
     Model: {fileID: 753447348701645627, guid: a1c4c025d2dae4ba8b6cb91f6cb89d8d, type: 3}
     Poses:
@@ -82,3 +88,11 @@ MonoBehaviour:
     - {fileID: -3656876304197492663, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
     - {fileID: 1816235704037759522, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
     - {fileID: -3909787680047520280, guid: b790c0aea6f5a4272904fe072183506e, type: 3}
+    - {fileID: 302424042706928389, guid: ff52d0c3270a642e89113645489d0669, type: 3}
+    - {fileID: 1246138515001883349, guid: ff52d0c3270a642e89113645489d0669, type: 3}
+    - {fileID: 3124038099378825273, guid: ff52d0c3270a642e89113645489d0669, type: 3}
+    - {fileID: 3520908628631832162, guid: ff52d0c3270a642e89113645489d0669, type: 3}
+    - {fileID: 6737822044487862114, guid: ff52d0c3270a642e89113645489d0669, type: 3}
+    - {fileID: 7790524854237232903, guid: ff52d0c3270a642e89113645489d0669, type: 3}
+    - {fileID: -6043663494556863010, guid: ff52d0c3270a642e89113645489d0669, type: 3}
+    - {fileID: 7872765694983162207, guid: ff52d0c3270a642e89113645489d0669, type: 3}

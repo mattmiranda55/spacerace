@@ -9,7 +9,7 @@ namespace SpaceRace.Flight
     public sealed class CapsulePilot : WayHome
     {
         /// <summary>Seconds before the burn that the trunk goes.</summary>
-        private const double TrunkGoes = 75;
+        public const double TrunkGoes = 75;
         private const double LooksEvery = 0.5;
         /// <summary>How fast the lift swings round, in radians a second.</summary>
         private const double RollRate = 9 * Constants.Degree;

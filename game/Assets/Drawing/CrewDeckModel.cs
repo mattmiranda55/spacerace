@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using SpaceRace.Flight;
 using UnityEngine;
 
@@ -15,13 +14,14 @@ namespace SpaceRace.Drawing
         /// <summary>The upper deck, where the seats are.</summary>
         public const float Deck = 2.70f;
         /// <summary>Where someone's feet are at the bottom of the ladder, on its lowest and highest steps, and once they're on the deck.</summary>
-        public static readonly Vector3 LadderFoot = new Vector3(-2.75f, 0, 1.25f), LadderLow = new Vector3(-2.75f, 0, 1.14f), LadderHigh = new Vector3(-2.75f, Deck + 0.03f, 0.34f), LadderTop = new Vector3(-2.75f, Deck, -0.62f);
+        public static readonly Vector3 LadderFoot = new Vector3(-2.75f, 0, 1.25f), LadderLow = new Vector3(-2.75f, 0, 0.94f), LadderHigh = new Vector3(-2.75f, Deck + 0.03f, 0.13f), LadderTop = new Vector3(-2.75f, Deck, -0.62f);
         /// <summary>The inner door swings in this far, and the outer one slides this far round the ship, in degrees.</summary>
         private const float HatchOpens = 96, DoorSlides = 15.4f;
         /// <summary>The outer one is all the way open when the inner one has only just begun.</summary>
         private const float DoorFirst = 0.45f;
 
         public Transform Cabin { get; }
+        public Renderer Screens { get; }
         /// <summary>The player's: the left one in the middle, for someone who sits in it.</summary>
         public Seat Seat { get; } = new Seat(new Vector3(-0.4227f, 3.46f, -2.8286f), Quaternion.Euler(0, 8.5f, 0) * Quaternion.Euler(-27, 0, 0) * Quaternion.Euler(0, 180, 0));
 
@@ -47,6 +47,7 @@ namespace SpaceRace.Drawing
             _door = Attached(" door");
             _plug = Attached(" plug").gameObject;
             (_dark, _clear) = (_panes.sharedMaterial, paints.CapsuleWindowClear);
+            Screens = Child("Screens").GetComponent<Renderer>();
             Inside(false);
             Open(0);
 
@@ -80,37 +81,7 @@ namespace SpaceRace.Drawing
         public void CutLid()
         {
             if (_lid != null) return;
-            Transform cabin = _inside[0].transform;
-            MeshFilter filter = cabin.GetComponent<MeshFilter>();
-            var renderer = cabin.GetComponent<MeshRenderer>();
-            Mesh floor = UnityEngine.Object.Instantiate(filter.sharedMesh), lid = UnityEngine.Object.Instantiate(filter.sharedMesh);
-            Vector3[] points = floor.vertices;
-            var isLid = new bool[points.Length];
-            for (int i = 0; i < points.Length; i++) isLid[i] = points[i].y > LidLow && points[i].y < LidHigh && new Vector2(points[i].x, points[i].z).magnitude < LidRadius;
-            var stays = new List<int>();
-            var opens = new List<int>();
-            for (int part = 0; part < floor.subMeshCount; part++)
-            {
-                stays.Clear();
-                opens.Clear();
-                int[] corners = floor.GetTriangles(part);
-                for (int i = 0; i < corners.Length; i += 3)
-                {
-                    List<int> to = isLid[corners[i]] && isLid[corners[i + 1]] && isLid[corners[i + 2]] ? opens : stays;
-                    for (int k = 0; k < 3; k++) to.Add(corners[i + k]);
-                }
-                floor.SetTriangles(stays, part, false);
-                lid.SetTriangles(opens, part, false);
-            }
-            lid.bounds = new Bounds(Vector3.zero, new Vector3(2 * LidRadius, LidHigh - LidLow, 2 * LidRadius));
-            filter.sharedMesh = floor;
-            _lid = new GameObject("Lid").transform;
-            _lid.SetParent(cabin, false);
-            var own = new GameObject("Lid");
-            own.transform.SetParent(_lid, false);
-            own.transform.localPosition = Vector3.left * LidHinge;
-            own.AddComponent<MeshFilter>().sharedMesh = lid;
-            own.AddComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
+            _lid = MeshCut.Take(_inside[0].transform, "Lid", at => at.y > LidLow && at.y < LidHigh && new Vector2(at.x, at.z).magnitude < LidRadius, Vector3.right * LidHinge);
             OpenLid(0);
         }
 

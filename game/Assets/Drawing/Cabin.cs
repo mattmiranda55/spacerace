@@ -16,6 +16,8 @@ namespace SpaceRace.Drawing
         /// <summary>Y is up from the floor.</summary>
         Transform Cabin { get; }
         Seat Seat { get; }
+        /// <summary>The panes of all its screens. What's on one is the picture of its material, "Screen" and a name.</summary>
+        Renderer Screens { get; }
         /// <summary>Whether it shows. From farther away its windows are dark.</summary>
         void Inside(bool shows);
     }

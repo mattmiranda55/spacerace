@@ -139,3 +139,9 @@
 .overlay-key { flex-direction: row; align-items: center; height: 29px; }
 .overlay .key-act { font-size: 17px; text-shadow: 0 1px 4px rgb(0, 0, 0); }
 .overlay .key-cap { min-width: 26px; height: 23px; margin-left: 9px; padding: 0 7px; border-radius: 5px; background-color: rgba(4, 12, 18, 0.7); font-size: 14px; }
+
+.sheet { position: absolute; left: 0; top: 0; -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-600-Semi.ttf"); }
+.sheet Label { margin: 0; padding: 0; white-space: nowrap; }
+.sheet .sheet-bold { -unity-font-definition: url("project://database/Assets/Menus/Fonts/Jost-700-Bold.ttf"); }
+.sheet .sheet-tag { text-shadow: 0 0 6px rgb(8, 15, 40); }
+.sheet-row { position: absolute; flex-direction: row; align-items: center; }

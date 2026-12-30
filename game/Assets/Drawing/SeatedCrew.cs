@@ -36,6 +36,9 @@ namespace SpaceRace.Drawing
             _body.Sit();
         }
 
+        /// <summary>The way the head of someone in a cabin's seat points, for whoever looks straight ahead.</summary>
+        public static Vector3 HeadUp(ICabin ship) => ship.Seat.Turn * Quaternion.Euler(-LeansBack, 0, 0) * Vector3.up;
+
         /// <summary>Where the eyes are in the cabin, and which way they look.</summary>
         public (Vector3 at, Quaternion look) Eyes()
         {

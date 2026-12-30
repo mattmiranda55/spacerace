@@ -86,6 +86,7 @@ namespace SpaceRace.Flying
             _timeline = new Timeline(_plan);
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
             Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
+            Cockpit?.Screens.Follow(Mission.Upper);
             return new MissionView(new MissionClock(Mission), _upper, _booster, _trunk, Scenery);
         }
 
@@ -168,7 +169,14 @@ namespace SpaceRace.Flying
             else if (keys.Pressed(Act.View)) Cockpit.Inside = !Cockpit.Inside;
             Overlay.Busy = Cockpit.Inside;
             Readings felt = Mission.Upper.Read();
-            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, Mission.Upper.Nose), Time.deltaTime);
+            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, Mission.Upper.Nose), Mission.Autopilot || Mission.Home != null ? Vector2.zero : new Vector2((float)Pilot.Right, (float)Pilot.Forward), Time.deltaTime);
+            FlightState s = Mission.Upper.State;
+            double full = Mission.Upper.Rocket.Stages[s.Stage].Propellant;
+            Cockpit.Tell(new Aboard
+            {
+                Home = Mission.Home, Stowed = true, Alone = Mission.Autopilot || Mission.Home != null, Countdown = Countdown.Running ? Countdown.Left : (double?)null,
+                Clock = SecondsIn ?? (Countdown.Running ? -Countdown.Left : (double?)null), Propellant = full > 0 ? s.Propellant[s.Stage] / full : -1,
+            }, () => LaunchPanel.Today(Mission, _timeline, Countdown.Left));
         }
 
         protected override void Press(Keyboard keys)
@@ -185,6 +193,7 @@ namespace SpaceRace.Flying
             if (capsule && keys.Pressed(Act.Legs) && mission.Home == null) mission.Upper.OpenParachutes();
             // From the seat there's no camera to steer by, so forward is the way it's going.
             if (Seated && Flight.State.BellyFirst) Face(Flight.SurfaceVelocity);
+            if (Seated) PressPanel(keys);
             if (OnThePad) Count(keys);
             else Countdown.Stop();
             if (keys.Pressed(Act.Assist)) mission.Assist = !mission.Assist;
@@ -199,6 +208,14 @@ namespace SpaceRace.Flying
             var (higher, back) = Chutes(mission);
             chase.Focus += (View.Rocket.Middle(Flight) + higher - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / (back > 0 ? ChuteLag : FocusLag)));
             if (back > chase.Distance || back > 0 && mission.CapsuleHome) chase.Distance += (back - chase.Distance) * (1 - Math.Exp(-Time.deltaTime / ChuteLag));
+        }
+
+        /// <summary>The pilot's hand goes to the panel for what the player just did.</summary>
+        private void PressPanel(Keyboard keys)
+        {
+            if (keys.Pressed(Act.LetGo)) Cockpit!.Press(PanelButton.Stage);
+            else if (keys.Pressed(Act.Legs) && Mission!.CanComeHome && Mission.Home == null) Cockpit!.Press(Mission.Upper.State.Time > Mission.Upper.State.DroguesOutAt ? PanelButton.MainChutes : PanelButton.SmallChutes);
+            else if (keys.Pressed(Act.Autopilot) || OnThePad && (keys.Pressed(Act.Up) || keys.Pressed(Act.Down))) Cockpit!.Press(PanelButton.Screen);
         }
 
         /// <summary>Seconds the camera takes to back off for the parachutes, and for how long. After that the player can go closer again.</summary>

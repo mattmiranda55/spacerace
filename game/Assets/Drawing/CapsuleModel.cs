@@ -14,6 +14,7 @@ namespace SpaceRace.Drawing
 
         /// <summary>X to the left of someone in a seat, Y up from the cabin's floor and Z toward their heads. The hatch is at -Z.</summary>
         public Transform Cabin { get; }
+        public Renderer Screens { get; }
         /// <summary>The player's seat: the left one in the middle, seen from the hatch.</summary>
         public Seat Seat { get; } = new Seat(new Vector3(-0.36f, 0.74f, 0.24f), Quaternion.Euler(0, 180, 0));
         /// <summary>Where someone on foot has to stop to see the hatch in front of them.</summary>
@@ -33,6 +34,7 @@ namespace SpaceRace.Drawing
             _inside = new[] { Child("Cabin").gameObject, Child("Screens").gameObject };
             _cover = new[] { Child("Cover_LOD0").gameObject, Child("Cover_LOD1").gameObject };
             _panes = Child("Panes").GetComponent<Renderer>();
+            Screens = Child("Screens").GetComponent<Renderer>();
             Inside(false);
             Open(0);
         }

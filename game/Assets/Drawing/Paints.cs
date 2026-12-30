@@ -26,6 +26,9 @@ namespace SpaceRace.Drawing
         public Material CapsuleWindowDark = null!, CapsuleWindowClear = null!;
         /// <summary>The inside of the large ship's crew section, and the walkway to it from the heavy pad's tower.</summary>
         public GameObject ShipCabin = null!, ShipWalkway = null!;
+        /// <summary>What never changes on the screens in front of a crew, and what draws the globe on one of them.</summary>
+        public Texture AttitudeBack = null!, OrbitBack = null!, CabinBack = null!, CabinSeatedBack = null!;
+        public Material Globe = null!;
         /// <summary>The inside of its cargo bay, and the pieces of the satellites in there.</summary>
         public GameObject ShipBay = null!, Satellites = null!;
         public Suit LaunchSuit = null!, SpacewalkSuit = null!;
@@ -38,7 +41,7 @@ namespace SpaceRace.Drawing
         public GameObject Model = null!;
         /// <summary>Each is a clip that holds still.</summary>
         public AnimationClip[] Poses = { };
-        /// <summary>Walking, running and jumping, one clip each.</summary>
+        /// <summary>Walking, running, jumping and floating, one clip each.</summary>
         public AnimationClip[] Moves = { };
     }
 }

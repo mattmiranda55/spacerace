@@ -44,6 +44,9 @@ namespace SpaceRace.Drawing
         /// <summary>In the capsule's seat. Only the launch suit has it, and it comes after the moves.</summary>
         private const string Seat = "Seat";
         private readonly bool _canSit;
+        /// <summary>At rest without weight. It comes after the seat.</summary>
+        private const string Drift = "Float";
+        private readonly AnimationClipPlayable _drift;
         private readonly Transform _spine, _chest, _neck, _head;
         private readonly (Transform shoulder, Transform elbow, Transform hand)[] _arms;
         private readonly LODGroup _levels;
@@ -59,7 +62,7 @@ namespace SpaceRace.Drawing
             Model = model;
             _graph = PlayableGraph.Create("On foot");
             _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-            _mixer = AnimationMixerPlayable.Create(_graph, Names.Length + 1);
+            _mixer = AnimationMixerPlayable.Create(_graph, Names.Length + 2);
             _moves = Array.ConvertAll(Names, name => AnimationClipPlayable.Create(_graph, suit.Moves.Single(clip => clip.name == name)));
             for (int i = 0; i < _moves.Length; i++)
             {
@@ -69,6 +72,8 @@ namespace SpaceRace.Drawing
             AnimationClip seat = Array.Find(suit.Moves, clip => clip.name == Seat);
             _canSit = seat != null;
             if (_canSit) _graph.Connect(AnimationClipPlayable.Create(_graph, seat), 0, _mixer, Names.Length);
+            _drift = AnimationClipPlayable.Create(_graph, suit.Moves.Single(clip => clip.name == Drift));
+            _graph.Connect(_drift, 0, _mixer, Names.Length + 1);
             AnimationPlayableOutput.Create(_graph, "Body", model.Animator).SetSourcePlayable(_mixer);
 
             Transform[] all = model.Root.GetComponentsInChildren<Transform>();
@@ -112,21 +117,33 @@ namespace SpaceRace.Drawing
         /// <summary>At ease, for someone else to pose from there.</summary>
         internal void StandStill()
         {
-            for (int i = 0; i < _moves.Length; i++) _mixer.SetInputWeight(i, i == (int)FootMove.Idle ? 1 : 0);
-            _mixer.SetInputWeight(_moves.Length, 0);
             _moves[(int)FootMove.Idle].SetTime(0);
-            _graph.Evaluate();
-            Model.Refresh();
+            Only((int)FootMove.Idle);
         }
 
         /// <summary>Sits in the capsule's seat, with the seat's place at the model's own.</summary>
         internal void Sit()
         {
             if (!_canSit) throw new InvalidOperationException("Nobody sits in the capsule in this suit.");
-            for (int i = 0; i <= _moves.Length; i++) _mixer.SetInputWeight(i, i == _moves.Length ? 1 : 0);
+            Only(_moves.Length);
+            SeatedNeck = Model.Root.InverseTransformPoint(_neck.position);
+        }
+
+        /// <summary>Hangs in the air, and never quite still.</summary>
+        /// <param name="seconds">How long they've been at it.</param>
+        /// <returns>The base of the neck, seen from the model's own place.</returns>
+        public Vector3 Float(double seconds)
+        {
+            _drift.SetTime(seconds);
+            Only(_moves.Length + 1);
+            return Model.Root.InverseTransformPoint(_neck.position);
+        }
+
+        private void Only(int input)
+        {
+            for (int i = 0; i < _mixer.GetInputCount(); i++) _mixer.SetInputWeight(i, i == input ? 1 : 0);
             _graph.Evaluate();
             Model.Refresh();
-            SeatedNeck = Model.Root.InverseTransformPoint(_neck.position);
         }
 
         /// <summary>The base of the neck in the seat.</summary>
@@ -141,7 +158,7 @@ namespace SpaceRace.Drawing
                 _moves[i].SetTime(stride.TimeIn((FootMove)i));
                 _mixer.SetInputWeight(i, (float)stride.Weight((FootMove)i));
             }
-            _mixer.SetInputWeight(_moves.Length, 0);
+            for (int i = _moves.Length; i < _mixer.GetInputCount(); i++) _mixer.SetInputWeight(i, 0);
             _graph.Evaluate();
             Model.Refresh();
 

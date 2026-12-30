@@ -7,6 +7,8 @@ Shader "Space Race/Suit"
         [NoScaleOffset] [Normal] _Normal ("Normal", 2D) = "bump" {}
         [NoScaleOffset] _Surface ("Metal, how open to the sky, glow, smoothness", 2D) = "black" {}
         _Glow ("How bright the lights are", Float) = 3
+        _Indoors ("The light of the lamps in a room, and 1 for being in one", Vector) = (0, 0, 0, 0)
+        _RoomUp ("Which way is up in there", Vector) = (0, 1, 0, 0)
     }
     SubShader
     {
@@ -17,6 +19,7 @@ Shader "Space Race/Suit"
 
         CBUFFER_START(UnityPerMaterial)
             float _Glow;
+            float4 _Indoors, _RoomUp;
         CBUFFER_END
         TEXTURE2D(_Color);
         TEXTURE2D(_Normal);
@@ -70,7 +73,10 @@ Shader "Space Race/Suit"
                 half3 bump = UnpackNormal(SAMPLE_TEXTURE2D(_Normal, sampler_Color, p.on));
                 float3 across = cross(p.normal, p.along.xyz) * p.along.w;
                 float3 normal = normalize(bump.x * p.along.xyz + bump.y * across + bump.z * p.normal);
-                return Lit(p.clip, p.world, normal, color, surface.r, 1 - surface.a, surface.g, color * surface.b * _Glow);
+                // A room keeps most of the sky out. Its lamps are all around, and more of them are overhead.
+                half3 lamps = _Indoors.rgb * surface.g * (0.68 + 0.32 * dot(normal, _RoomUp.xyz));
+                half graze = pow(1 - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(p.world))), 5) * surface.a * 0.4;
+                return Lit(p.clip, p.world, normal, color, surface.r, 1 - surface.a, surface.g * (1 - 0.75 * _Indoors.w), color * surface.b * _Glow + lamps * (color + graze));
             }
             ENDHLSL
         }

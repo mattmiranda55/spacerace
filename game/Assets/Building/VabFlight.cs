@@ -203,7 +203,14 @@ namespace SpaceRace.Building
             else if (keys.Pressed(Act.View)) Cockpit.Inside = !Cockpit.Inside;
             Overlay.Busy = Cockpit.Inside;
             Readings felt = ship.Read();
-            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, ship.Nose), Time.deltaTime);
+            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, ship.Nose), Built.Autopilot || Built.Home != null || Floating ? Vector2.zero : new Vector2((float)Pilot.Right, (float)Pilot.Forward), Time.deltaTime);
+            var (left, full) = ship.Supply;
+            double? clock = ship.State.Time - Timeline.Start(ship) ?? (Countdown.Running ? -Countdown.Left : (double?)null);
+            Cockpit.Tell(new Aboard
+            {
+                Home = Built.Home, Stowed = !(Built.Cargo is CargoBay bay) || !bay.Opens && bay.Door(ship.State.Time) == 0, Alone = Built.Autopilot || Built.Home != null, Countdown = Countdown.Running ? Countdown.Left : (double?)null,
+                Clock = clock, Propellant = full > 0 ? left / full : -1,
+            }, () => _timeline.Read(ship, clock ?? 0));
         }
 
         protected override FlightView NewView()
@@ -216,6 +223,7 @@ namespace SpaceRace.Building
             _checking = null;
             Cockpit?.SitDown(slowly: false);
             Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
+            Cockpit?.Screens.Follow(Built.Rocket);
             return new BuiltView(new BuiltClock(Built), _models, Scenery);
         }
 
@@ -233,6 +241,7 @@ namespace SpaceRace.Building
         {
             BuiltFlight rocket = Built.Rocket;
             if (keys.Pressed(Act.Swap)) Swap();
+            if (Seated) PressPanel(keys);
             if (OnThePad)
             {
                 if (keys.Pressed(Act.Down))
@@ -265,6 +274,14 @@ namespace SpaceRace.Building
             Sit(keys);
             _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo;
             View.Chase.Focus += (Built.Current.Middle - View.Chase.Focus) * (1 - Math.Exp(-Time.deltaTime / FocusLag));
+        }
+
+        /// <summary>The pilot's hand goes to the panel for what the player just did.</summary>
+        private void PressPanel(Keyboard keys)
+        {
+            if (keys.Pressed(Act.LetGo)) Cockpit!.Press(PanelButton.Stage);
+            else if (keys.Pressed(Act.Cargo) && Cargo != null) Cockpit!.Press(PanelButton.HatchLock);
+            else if (keys.Pressed(Act.Autopilot) || OnThePad && (keys.Pressed(Act.Up) || keys.Pressed(Act.Down))) Cockpit!.Press(PanelButton.Screen);
         }
 
         /// <summary>Nothing is burning, and nobody has to land soon.</summary>

@@ -11,7 +11,7 @@ namespace SpaceRace.Walking
     /// The launch site to walk around on, with a rocket on each pad, and a way up to each for its crew. Time stands still for the planet, so only the truck and the crews' lifts move.
     /// Places on it are X east, Y up and Z north of the first pad's middle.
     /// </summary>
-    public sealed class Site
+    public sealed class Site : IDisposable
     {
         private readonly Scenery _scenery;
         private readonly Placement _pad;
@@ -19,12 +19,16 @@ namespace SpaceRace.Walking
         /// <summary>Everything that stands still, with where it stands.</summary>
         private readonly (Transform thing, Placement at)[] _still;
 
+        private readonly Transform _smallRoot, _largeRoot;
+
         public readonly SiteSolids Solids;
         public readonly TruckModel Truck;
         /// <summary>The ways up to the capsule on the first pad's rocket, and to the large ship.</summary>
         public readonly CrewWay ToCapsule, ToShip;
         public readonly CapsuleModel Capsule;
         public readonly CrewDeckModel Ship;
+        /// <summary>What's on their screens while they stand on their pads.</summary>
+        public readonly CrewScreens CapsuleScreens, ShipScreens;
         /// <summary>Where the capsule's cabin and the ship's are on the site.</summary>
         public readonly Matrix4x4 InCapsule, InShip;
 
@@ -36,15 +40,22 @@ namespace SpaceRace.Walking
 
             Rocket small = CareerGame.Parts.Build(RocketPlan.Crew);
             var smallModel = new RocketModel(small, paints);
-            Placement smallAt = Stand(smallModel, new Flight.Flight(small, CelestialBody.Earth, LaunchPad.Trench.Site));
+            var smallFlight = new Flight.Flight(small, CelestialBody.Earth, LaunchPad.Trench.Site);
+            Placement smallAt = Stand(smallModel, smallFlight);
             var large = new BuiltRocket(SavedRockets.OpenStock(RocketPlan.Heavy));
             var largeModel = (BuiltModel)BuiltModel.Of(large, new PartShelf(paints), paints)[0];
-            Placement largeAt = Stand(largeModel, new BuiltFlight(large, CelestialBody.Earth, LaunchPad.Raised.Site));
+            var largeFlight = new BuiltFlight(large, CelestialBody.Earth, LaunchPad.Raised.Site);
+            Placement largeAt = Stand(largeModel, largeFlight);
             scenery.Pad.Settle(smallModel.Height, smallModel.Width, crewed: true);
             Capsule = smallModel.Capsule!;
             Capsule.Open(1);
             Ship = largeModel.Cabin!.Value.cabin;
             Ship.Open(1);
+            CapsuleScreens = new CrewScreens(Capsule, paints);
+            CapsuleScreens.Follow(smallFlight);
+            ShipScreens = new CrewScreens(Ship, paints);
+            ShipScreens.Follow(largeFlight);
+            (_smallRoot, _largeRoot) = (smallModel.Root, largeModel.Root);
             scenery.HeavyPad.Settle(true, crewed: true);
             Placement heavyAt = scenery.HeavyPad.At(0);
 
@@ -65,6 +76,23 @@ namespace SpaceRace.Walking
             // The way in is through the hatch, but not on foot.
             Solids.Block(InCapsule * Matrix4x4.Translate(CapsuleModel.Doorstep), new Vector3(1.6f, 2.6f, 0.1f));
             Physics.SyncTransforms();
+        }
+
+        /// <summary>Draws the screens that someone can see. Nothing has happened yet, so their timelines are empty.</summary>
+        /// <param name="seated">Someone sits in the seat in front of them.</param>
+        public void ShowScreens(bool inCapsule, bool inShip, bool seated)
+        {
+            CapsuleScreens.On = inCapsule;
+            ShipScreens.On = inShip;
+            var now = new Aboard { Seated = seated, Stowed = true, Propellant = 1 };
+            if (inCapsule) CapsuleScreens.Show(now, _smallRoot, Array.Empty<Milestone>);
+            if (inShip) ShipScreens.Show(now, _largeRoot, Array.Empty<Milestone>);
+        }
+
+        public void Dispose()
+        {
+            CapsuleScreens.Dispose();
+            ShipScreens.Dispose();
         }
 
         /// <summary>Where a piece of something is on the site.</summary>

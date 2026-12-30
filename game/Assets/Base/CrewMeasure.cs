@@ -185,6 +185,11 @@ namespace SpaceRace.Base
             yield return Press(Key.E);
             yield return Wait(2.2);
             yield return Picture("31 on the ladder");
+            for (int i = 0; i < 3; i++)
+            {
+                yield return Wait(0.3);
+                yield return Look($"31 on the ladder {i}", i == 1 ? -60 : -12);
+            }
             yield return Until("the deck", () => !_on.Boarding.Busy, 20);
             results.UpTheLadder = Math.Abs(Walker.Feet.Y - _tower.Floor - CrewDeckModel.Deck) < 0.15;
             Must(results.UpTheLadder, "climb the ladder");
@@ -237,8 +242,32 @@ namespace SpaceRace.Base
             yield return Frames(3);
             yield return Picture("40 climbing, from outside");
             results.Height = flight.Built.Rocket.Altitude;
+            yield return CapsuleSeat();
             results.Passed = results.InTheLift && results.AtTheTop && results.UpTheLadder && results.AtTheSeat && results.Aboard && results.Docked && results.ArmAway && results.Height > 500;
             Finish(results, results.Passed);
+        }
+
+        /// <summary>The small capsule's screens and hands, on the pad and on the way up.</summary>
+        private IEnumerator CapsuleSeat()
+        {
+            LaunchFlight.Design = RocketPlan.Crew;
+            LaunchFlight.Aboard = true;
+            LoadingScreen.Go(LaunchFlight.Scene);
+            yield return Until("the capsule", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
+            yield return Frames(20);
+            _flight.ShowOverlay(false);
+            Seat.Looks = (-24 * Constants.Degree, -36 * Constants.Degree);
+            yield return Frames(3);
+            yield return Picture("50 capsule, on the pad");
+            yield return Press(Key.P);
+            yield return Wait(0.3);
+            yield return Picture("51 capsule, touching the screen");
+            yield return Until("liftoff", () => _flight.Mission!.Upper.Altitude > 80, 120);
+            yield return Wait(20);
+            yield return Picture("52 capsule, climbing");
+            Seat.Looks = (-60 * Constants.Degree, 6 * Constants.Degree);
+            yield return Frames(3);
+            yield return Picture("53 capsule, hands");
         }
 
         /// <summary>Stops the run right away, because everything after this would be wrong too.</summary>

@@ -61,6 +61,7 @@ namespace SpaceRace.Walking
         private void OnDestroy()
         {
             _body?.Dispose();
+            _site?.Dispose();
             _shadows?.Dispose();
         }
 
@@ -166,11 +167,11 @@ namespace SpaceRace.Walking
             }
             bool sits = Boarding.Busy && !Boarding.OnLadder;
             if (!sits) _body.Show(Stride, (float)aside, (float)Pitch);
-            // There's no animation for hands and feet on a ladder.
-            if (!sits) _body.Model.Root.gameObject.SetActive(!Boarding.OnLadder);
+            if (!sits) _body.Model.Root.gameObject.SetActive(true);
+            _body.Model.InRoom(Boarding.RoomUp(Walker) is Vector3 up ? _site.Turned(Quaternion.identity) * up : (Vector3?)null);
 
             Vec3d feet = Walker.Feet + Vec3d.UnitY * Walker.Smoothing;
-            Quaternion hips = Quaternion.Euler(0, (float)(Stride.Facing / Constants.Degree), 0);
+            Quaternion hips = Quaternion.Euler(0, (float)((Boarding.OnLadder ? Walker.Turn : Stride.Facing) / Constants.Degree), 0);
             Quaternion look = Quaternion.Euler((float)(-Pitch / Constants.Degree), (float)(Walker.Turn / Constants.Degree), 0);
             Vec3d camera;
             if (Watch is Vec3d from)
@@ -188,6 +189,7 @@ namespace SpaceRace.Walking
             _site.Show(camera, look, feet);
             Driving.Draw(_site, camera);
             if (!sits) _body.Model.Root.SetPositionAndRotation(_site.Drawn(feet, camera), _site.Turned(hips));
+            if (Boarding.OnLadder) Boarding.OnRungs();
         }
 
         private void Drive()

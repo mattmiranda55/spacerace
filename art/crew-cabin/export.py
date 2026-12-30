@@ -72,5 +72,5 @@ bake(closed, shelf, 'Crew capsule lamps', SIZE, BAKES); made['Screens'] = screen
 write(shelf, list(made.values()), 'Crew capsule', PAINTS, 'Crew capsule lamps')
 import shutil
 os.makedirs(ART + 'Displays', exist_ok=True)
-for n in {n.name[len('Screen '):] for n in made['Screens'].data.materials}: shutil.copyfile(HERE + 'displays/' + n + '.png', ART + 'Displays/' + n + '.png')
+for n in {n.name[len('Screen '):] for n in made['Screens'].data.materials} | {'attitude-back', 'orbit-back', 'cabin-back', 'cabin-seated-back', 'land'}: shutil.copyfile(HERE + 'displays/' + n + '.png', ART + 'Displays/' + n + '.png')
 print('TRUNK TOP', max(v.co.z for v in made['Trunk_LOD0'].data.vertices), 'SHIELD', min(v.co.z for v in made['Outside_LOD0'].data.vertices)); print('TOP', max((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'BOTTOM', min((o.location.z + v.co.z) for o in made.values() for v in o.data.vertices), 'HINGE', tuple(HINGE)); print('SHAPE', [(round(z, 2), round(2 * radius(z), 2)) for z in (-.3, 0, .6, 1.2, 1.8, 2.4, 3.0, 3.4)])

@@ -594,3 +594,13 @@ And P flies whatever you built to orbit. It works the whole launch out for your 
 ![The Controls page](devlog/0.6.0-alpha.39-controls.jpg)
 ![A rocket with both adapters](devlog/0.6.0-alpha.39-adapters.jpg)
 ![The sky before, on top, and now](devlog/0.6.0-alpha.39-sky.jpg)
+
+## 0.6.0-alpha.40: working screens and your own hands (2026-12-29)
+
+The screens in both cockpits used to be painted pictures. Now they show the real flight: which way you point, your orbit over a turning Earth, the next burn, and a checklist that ticks itself off. Matt liked how they looked: "We don't need to change anything unless the game requires the change." So they look the same, and only things the game doesn't have are gone.
+
+You also have a body now. Your right hand moves the stick, your left one reaches for the panel, you climb the ladder with hands and feet, and when you float you pull yourself along by what's around you.
+
+![The screens in orbit](devlog/0.6.0-alpha.40-screens.jpg)
+![On the ladder](devlog/0.6.0-alpha.40-ladder.jpg)
+![Floating down to the cargo bay](devlog/0.6.0-alpha.40-floating.jpg)

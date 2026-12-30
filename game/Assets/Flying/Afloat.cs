@@ -127,6 +127,7 @@ namespace SpaceRace.Flying
                 _lid!.SetActive(_open < 0.9f);
                 Physics.SyncTransforms();
             }
+            Wanted = wanted;
             Vector3 way = Quaternion.Euler(0, Turn * Mathf.Rad2Deg, 0) * (Quaternion.Euler(-Up * Mathf.Rad2Deg, 0, 0) * Vector3.forward * wanted.z + Vector3.right * wanted.x) + Vector3.up * wanted.y;
             Floater.Advance(seconds, Of(Vector3.ClampMagnitude(way, 1)));
         }
@@ -138,7 +139,10 @@ namespace SpaceRace.Flying
             Up = Mathf.Clamp(Up + looked.y, -LooksUp, LooksUp);
         }
 
+        /// <summary>Where they're pulling themselves, the way it was asked for.</summary>
+        public Vector3 Wanted { get; private set; }
         public Vector3 At => Of(Floater.Middle);
+        public Vector3 Velocity => Of(Floater.Velocity);
         public Quaternion Looks => Quaternion.Euler(-Up * Mathf.Rad2Deg, Turn * Mathf.Rad2Deg, 0);
 
         public Touch? Sweep(Vec3d middle, Vec3d direction, double distance) =>
@@ -154,6 +158,18 @@ namespace SpaceRace.Flying
                 if (Physics.ComputePenetration(_person, Of(middle) + total, Quaternion.identity, _near[i], other.position, other.rotation, out Vector3 way, out float far)) total += way * far;
             }
             return Of(total);
+        }
+
+        /// <summary>How far something this thick gets from their eyes before it touches anything, up to a distance.</summary>
+        public float Room(Vector3 way, float radius, float far) => _physics.SphereCast(At, radius, way, out RaycastHit hit, far) ? hit.distance : far;
+
+        /// <summary>What a hand finds that way.</summary>
+        /// <param name="outward">The way its surface faces.</param>
+        public bool Feel(Vector3 from, Vector3 way, float far, out Vector3 at, out Vector3 outward)
+        {
+            bool found = _physics.Raycast(from, way, out RaycastHit hit, far);
+            (at, outward) = (hit.point, hit.normal);
+            return found;
         }
 
         public bool InReach(Vec3d middle, double reach) => _physics.OverlapSphere(Of(middle), (float)reach, _near, Physics.AllLayers, QueryTriggerInteraction.Ignore) > 0;

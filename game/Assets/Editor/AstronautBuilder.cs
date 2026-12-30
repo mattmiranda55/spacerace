@@ -73,10 +73,10 @@ namespace SpaceRace.Editor
 
             AnimationClip[] poses = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().Where(clip => !clip.name.StartsWith("__")).ToArray();
             string kind = name.Split(' ')[0];
-            return new Suit { Model = Ready(name, ArtBuilder.Load<GameObject>(file), poses.Single(pose => pose.name == "Stand")), Poses = poses, Moves = ImportMoves(kind + " moves") };
+            return new Suit { Model = Ready(name, ArtBuilder.Load<GameObject>(file), poses.Single(pose => pose.name == "Stand")), Poses = poses, Moves = ImportMoves(kind + " moves").Concat(ImportMoves(kind + " floats")).ToArray() };
         }
 
-        /// <summary>The clips that art/astronaut/moves.py made, which come without a body.</summary>
+        /// <summary>The clips that art/astronaut/moves.py and float.py made, which come without a body.</summary>
         private static AnimationClip[] ImportMoves(string name)
         {
             string file = Folder + name + ".fbx";

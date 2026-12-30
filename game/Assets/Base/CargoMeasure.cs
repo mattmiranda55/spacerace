@@ -18,12 +18,14 @@ namespace SpaceRace.Base
         private sealed class Results : RunInfo
         {
             public FrameTimer.Speed Outside = new FrameTimer.Speed(), InTheBay = new FrameTimer.Speed(), WithTheStack = new FrameTimer.Speed();
-            public int LetGo;
+            public int LetGo, MostHands;
             public double LowestInTheBay, SecondsDown, SecondsUp;
             public bool ReachedTheBay, BackInTheSeat, Shut, LostFocus, Passed;
         }
 
         private readonly Results _results = new Results();
+        private int _held;
+        private float _nextHeld;
         private CargoBay Bay => Built.Cargo!;
         private Cockpit Seat => Flight!.Cockpit!;
         private Vector3 At => Seat.Afloat!.At;
@@ -40,6 +42,14 @@ namespace SpaceRace.Base
             yield return Frames(60);
             Flight!.View.Chase.Bolted = true;
             double from = Built.Time;
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-hands") >= 0)
+            {
+                yield return FilmHands();
+                _results.Passed = _results.MostHands == 2;
+                _results.Save(SavePath);
+                Application.Quit(_results.Passed ? 0 : 1);
+                yield break;
+            }
             if (ToShow) yield return FilmDoor();
             else yield return Pictures();
             yield return FlyTo(Built.Time + 16);
@@ -87,6 +97,8 @@ namespace SpaceRace.Base
             yield return TimeFrames(timed => _results.InTheBay = timed);
             yield return Look("26 up to the way out", 180, 70);
             yield return Look("27 back wall", 0, -30);
+            for (float t = 0; t < 2.5f; t += Time.deltaTime) yield return null;
+            yield return Look("27 own body", 0, -70);
             yield return FloatTo(new Vector3(-3.4f, -8, 1.2f));
             yield return Look("28 across the bay", 120, 0);
             yield return FloatTo(new Vector3(-1, -5.2f, 1.6f));
@@ -135,6 +147,52 @@ namespace SpaceRace.Base
             yield return Outside("07 stack leaving", 26, 0.15, 60, -3);
         }
 
+        /// <summary>The pilot looks over the screens, moves the stick and reaches for the panel. Then they get up and pull themselves down into the bay.</summary>
+        private IEnumerator FilmHands()
+        {
+            yield return Press(Key.V);
+            Flight!.ShowOverlay(false);
+            yield return Frames(5);
+            // When, and how far up and to the right they look by then, in degrees.
+            var looks = new (float at, float up, float aside)[] { (0, -24, -38), (2.5f, -24, -38), (4, -30, 0), (5, -62, 8), (8, -62, 8), (9, -40, -38), (10.5f, -40, -38), (11.5f, -12, 0) };
+            float started = Time.time;
+            bool reached = false;
+            yield return Film("hands", 1, () => Time.time - started < 11.6f, () =>
+            {
+                float t = Time.time - started;
+                int k = 0;
+                while (k < looks.Length - 2 && t > looks[k + 1].at) k++;
+                float part = Mathf.SmoothStep(0, 1, (t - looks[k].at) / (looks[k + 1].at - looks[k].at));
+                Seat.Looks = (Mathf.Lerp(looks[k].up, looks[k + 1].up, part) * Constants.Degree, Mathf.Lerp(looks[k].aside, looks[k + 1].aside, part) * Constants.Degree);
+                if (t > 5.3f && t < 6) Hold(Key.D);
+                else if (t > 6.3f && t < 7) Hold(Key.A);
+                else if (t > 7.2f && t < 7.8f) Hold(Key.W);
+                else Hold();
+                if (reached || t < 9.4f) return;
+                reached = true;
+                Seat.Press(PanelButton.Stage);
+            });
+            yield return Press(Key.E);
+            var path = new[] { new Vector3(-1.2f, 4, 1.7f), new Vector3(-0.5f, 1.55f, 1.6f), new Vector3(0, 1.5f, 0), new Vector3(0, -1.5f, 0), new Vector3(0, -4, 0), new Vector3(-1, -5.2f, 0), new Vector3(-1, -5.2f, 1.6f) };
+            int next = 0;
+            float ended = 0;
+            yield return Film("floating", 1, () => next < path.Length || Time.time - ended < 3, () =>
+            {
+                _results.MostHands = Math.Max(_results.MostHands, Seat.Holding);
+                Vector3 way = next < path.Length ? path[next] - At : Vector3.back + Vector3.down * 0.4f;
+                if (next < path.Length && way.magnitude < 0.25f)
+                {
+                    ended = Time.time;
+                    next++;
+                }
+                float turn = new Vector2(way.x, way.z).magnitude < 0.1f ? Seat.Afloat!.Turn : Mathf.Atan2(way.x, way.z), up = Mathf.Asin(way.normalized.y), fast = 2.2f * Time.deltaTime;
+                Seat.Afloat!.Turn += Mathf.Clamp(Mathf.DeltaAngle(Seat.Afloat.Turn * Mathf.Rad2Deg, turn * Mathf.Rad2Deg) * Mathf.Deg2Rad, -fast, fast);
+                Seat.Afloat.Up = Mathf.MoveTowards(Seat.Afloat.Up, up, fast);
+                if (next < path.Length && Vector3.Angle(Seat.Afloat.Looks * Vector3.forward, way) < 40) Hold(Key.W);
+                else Hold();
+            });
+        }
+
         /// <summary>The door opening, the top tray sliding out, and its stack of satellites leaving.</summary>
         private IEnumerator FilmDoor()
         {
@@ -178,6 +236,12 @@ namespace SpaceRace.Base
                 (Seat.Afloat!.Turn, Seat.Afloat.Up) = (Mathf.Atan2(way.x, way.z), Mathf.Asin(way.y));
                 Hold(Key.W);
                 yield return null;
+                _results.MostHands = Math.Max(_results.MostHands, Seat.Holding);
+                if (Seat.Holding == 2 && _held < 6 && Time.time > _nextHeld)
+                {
+                    _nextHeld = Time.time + 2;
+                    yield return Picture($"40 pulling along {++_held}");
+                }
                 if (Time.time - started < 30) continue;
                 yield return Picture("99 stuck");
                 throw new InvalidOperationException($"They got stuck at {At:F2} on the way to {place:F2}.");
