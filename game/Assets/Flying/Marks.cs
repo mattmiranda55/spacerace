@@ -23,6 +23,9 @@ namespace SpaceRace.Flying
 
         public void Landing(Vec3d spot, FlightView view) => Draw(_cross, LandingColor, spot, view);
 
+        /// <summary>A station's port.</summary>
+        public void Port(Vec3d spot, FlightView view) => Draw(_ring, LandingColor, spot, view);
+
         private static void Draw(Texture2D sign, Color color, Vec3d spot, FlightView view)
         {
             Vector3 seen = view.Lens.transform.InverseTransformPoint(ToUnity.Position(spot, view.Chase.Position));

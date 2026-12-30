@@ -26,6 +26,7 @@ namespace SpaceRace.Drawing
         private readonly Parachutes? _parachutes;
         /// <summary>Where the crew sits, if there is one.</summary>
         public CapsuleModel? Capsule { get; private set; }
+        private readonly JetFlames? _jets;
 
         public RocketModel(Rocket rocket, Paints paints) : base(rocket.Id)
         {
@@ -63,6 +64,7 @@ namespace SpaceRace.Drawing
             int most = Math.Max(rocket.Stages.Max(stage => stage.Engine?.Engines ?? 0), 1);
             _engines = rocket.Stages.Select(stage => rocket.Parts.SingleOrDefault(part => part.Stage == stage.Index && part.Spec.Engine != null)).ToArray();
             _flames = new Flames(Root, most, paints);
+            if (Capsule != null && rocket.Jets != null) _jets = new JetFlames(Root, Capsule.Cabin, paints);
             if (Capsule != null && rocket.Parts.FirstOrDefault(part => part.Spec.Parachutes != null) is { } has) _parachutes = new Parachutes(Root, Capsule, has.Spec.Parachutes!, has.Bottom, paints);
         }
 
@@ -86,6 +88,7 @@ namespace SpaceRace.Drawing
             _finsOut = flight.State.GridFinsOut ? 1 : 0;
             _flames.PutOut();
             _parachutes?.Hide();
+            _jets?.PutOut();
             foreach (Engines? bells in _bells) bells?.Center();
         }
 
@@ -101,6 +104,7 @@ namespace SpaceRace.Drawing
             foreach (GridFin fin in _fins) fin.Swing(_finsOut);
             _parachutes?.Show(flight, now, seconds);
             _bells[state.Stage]?.Swing(flight.SwingOf(0), ToGo, seconds);
+            _jets?.Show(flight, time, seconds, burning);
             _flames.Show(_engines[state.Stage], _bells[state.Stage], burning ? Exhaust.Of(flight, now) : (Exhaust?)null, time, seconds);
         }
 

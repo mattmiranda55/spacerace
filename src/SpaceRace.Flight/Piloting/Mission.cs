@@ -31,6 +31,7 @@ namespace SpaceRace.Flight
             LandingAssist = landingAssist;
             Upper = new Flight(rocket, body, pad);
             Nose = rocket.Crewed ? new NoseHatch() : null;
+            if (Nose != null && rocket.Jets != null) Dock = new Dock(Station.Over(body, pad), Upper, Nose);
             TakeControls();
         }
 
@@ -78,12 +79,67 @@ namespace SpaceRace.Flight
         public JetPack SuitJets { get; } = JetPack.OnTheSuit();
         public Spacewalker? Outside { get; set; }
         Flight IMothership.Ship => Upper;
+        /// <summary>The station up there, and how the capsule is doing with it. Null without a crew.</summary>
+        public Dock? Dock { get; }
+        /// <summary>Takes the capsule to the station and docks, or backs it off. Null while nothing does.</summary>
+        public StationPilot? Meeting { get; private set; }
+        private bool Attached => Dock is { Free: false };
+        /// <summary>It can go to the station from here.</summary>
+        public bool CanMeet => CanComeHome && Home == null && !Exposed && Dock is { Free: true, Broken: false } && !Upper.State.BellyFirst && Ascent.InOrbit(Upper);
+        /// <summary>The keys move the capsule sideways instead of turning it.</summary>
+        public bool Moves => CanComeHome && Home == null && Meeting == null && CapsuleHandPilot.Moves(Upper, Dock);
+        /// <summary>It's at the station or close to it, so that's what everything goes by.</summary>
+        public bool Beside => CanComeHome && Home == null && Dock != null && Dock.Distance < CapsuleHandPilot.MovesWithin && !Upper.State.BellyFirst && !Upper.UnderParachutes;
+        /// <summary>It has been to the station, so what comes next is going home.</summary>
+        public bool Visited { get; private set; }
+        /// <summary>Something steers the capsule by itself.</summary>
+        public bool CapsuleAlone => Home != null || Meeting != null;
+        /// <summary>How far to go from the station before turning round for the way home, and how far it backs off by itself, in meters.</summary>
+        private const double ClearFrom = 120, BacksOff = 8;
+        /// <summary>The cap comes off the docking ring from this close, in meters.</summary>
+        private const double OpensWithin = 1_500;
+        private bool _homeNext;
+
+        public void Meet(bool on)
+        {
+            if (on == (Meeting != null) || on && !CanMeet) return;
+            Meeting = on ? new StationPilot(Dock!) : null;
+            _homeNext = false;
+            Autopilot = false;
+            TakeControls();
+        }
+
+        /// <summary>Lets go of the station. The capsule backs off a little by itself.</summary>
+        public bool Undock()
+        {
+            if (Dock == null || !Dock.LetGo()) return false;
+            Meeting = new StationPilot(Dock, BacksOff);
+            return true;
+        }
+
+        /// <summary>Which of the two it's time for, and the cap over the docking ring.</summary>
+        private void SeeToStation()
+        {
+            if (Dock == null || Nose == null) return;
+            Dock.Advance(Flight.StepLength);
+            Visited |= Dock.IsDocked;
+            Nose.Docks = CanComeHome && Home == null && !_homeNext && !Upper.State.BellyFirst && !Upper.UnderParachutes && Dock.Distance < OpensWithin;
+            if (Meeting != null && (!CanComeHome || Meeting.Now == StationPilot.Leg.Done || Dock.Step == DockStep.Docked))
+            {
+                Meeting = null;
+                if (Flown == MissionHalf.Upper) TakeControls();
+            }
+            if (!_homeNext || Meeting != null) return;
+            _homeNext = false;
+            ComeHome(true);
+        }
+
         /// <summary>The capsule goes round the planet and nothing pushes on it.</summary>
         public bool Coasts => CanComeHome && !Upper.State.EngineOn && !Upper.Parting && !Upper.State.BellyFirst && !Upper.UnderParachutes && Upper.Altitude > Upper.Body.Air.Top;
         /// <summary>Someone can go out, and stay out for a while.</summary>
-        public bool CanOpenNose => Coasts && Home == null && Ascent.InOrbit(Upper);
-        /// <summary>The nose is open or there's no air in the cabin, so the capsule has to stay where it is.</summary>
-        public bool Exposed => Nose is { IsShut: false } || Outside != null;
+        public bool CanOpenNose => Coasts && !CapsuleAlone && Ascent.InOrbit(Upper) && (Dock == null || Dock.IsDocked || Dock.Free && Dock.Distance > CapsuleHandPilot.MovesWithin);
+        /// <summary>The hatch is open or there's no air in the cabin, so the capsule has to stay where it is.</summary>
+        public bool Exposed => Nose is { Seals: false } || Outside != null;
 
         /// <summary>The capsule's trunk, once it's been let go.</summary>
         public Flight? Trunk { get; private set; }
@@ -97,7 +153,15 @@ namespace SpaceRace.Flight
 
         public void ComeHome(bool on)
         {
-            if (on == (Home != null) || on && (!CanComeHome || Exposed)) return;
+            if (on == (Home != null) || on && (!CanComeHome || Exposed || Attached && !Dock!.LetGo())) return;
+            if (on && Dock != null && Dock.Distance < ClearFrom && !Upper.State.BellyFirst && !Upper.UnderParachutes)
+            {
+                // It needs room to turn round.
+                Meeting = new StationPilot(Dock, ClearFrom);
+                _homeNext = true;
+                return;
+            }
+            Meeting = null;
             Home = on ? new CapsulePilot(GroundSite.Splashdown) : null;
             Autopilot = false;
             TakeControls();
@@ -106,7 +170,7 @@ namespace SpaceRace.Flight
         /// <summary>Turns the capsule's heat shield to the wind, or back.</summary>
         public void TurnShield()
         {
-            if (!CanComeHome || Home != null || !Upper.HasShield || Upper.UnderParachutes || Exposed) return;
+            if (!CanComeHome || CapsuleAlone || Attached || !Upper.HasShield || Upper.UnderParachutes || Exposed) return;
             Upper.State.BellyFirst = !Upper.State.BellyFirst;
             Upper.State.SideTarget = Vec3d.Zero;
             TakeControls();
@@ -141,7 +205,7 @@ namespace SpaceRace.Flight
         /// <summary>Lets the next stage of the upper half go: the booster first, and the satellite last.</summary>
         public bool Separate()
         {
-            if (Exposed) return false;
+            if (Exposed || Attached || Meeting != null) return false;
             Flight? dropped = Upper.Separate();
             Booster ??= dropped;
             NoteTrunk();
@@ -159,6 +223,7 @@ namespace SpaceRace.Flight
         public void Step()
         {
             Upper.Step(PilotOf(MissionHalf.Upper));
+            SeeToStation();
             Nose?.Step(Flight.StepLength);
             if (Outside == null) SuitJets.Refill(Flight.StepLength);
             else Outside.Step(Upper, Flight.StepLength);
@@ -173,12 +238,13 @@ namespace SpaceRace.Flight
         private IPilot? PilotOf(MissionHalf half)
         {
             // Nothing may light its engines in the sea.
-            if (half == MissionHalf.Upper && (CapsuleHome || CapsuleFree && Exposed)) return null;
+            if (half == MissionHalf.Upper && (CapsuleHome || CapsuleFree && (Exposed || Attached))) return null;
             if (half == MissionHalf.Upper && CanComeHome)
             {
                 // Left falling on its shield, it goes on home.
                 if (half != Flown && (Upper.State.BellyFirst || Upper.UnderParachutes)) Home ??= new CapsulePilot(GroundSite.Splashdown);
                 if (Home != null) return Home;
+                if (Meeting != null) return Meeting;
                 if (half == Flown) return Hands;
             }
             if (half == Flown && !Autopilot) return Hands;
@@ -189,7 +255,7 @@ namespace SpaceRace.Flight
 
         private void TakeControls()
         {
-            Hands = Flown == MissionHalf.Upper && CapsuleFree ? new CapsuleHandPilot(new CapsulePilot(GroundSite.Splashdown)) { Assist = AscentAssist }
+            Hands = Flown == MissionHalf.Upper && CapsuleFree ? new CapsuleHandPilot(new CapsulePilot(GroundSite.Splashdown), Dock) { Assist = AscentAssist }
                 : Flown == MissionHalf.Upper
                 ? (HandControls)new LaunchHandPilot(OrbitAltitude, BoosterReserve) { AscentAssist = AscentAssist }
                 : new BoosterHandPilot(_landing) { LandingAssist = LandingAssist };

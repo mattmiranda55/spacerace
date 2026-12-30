@@ -44,6 +44,26 @@ namespace SpaceRace.Flying
         public int Pack { get; private set; } = -1;
         /// <summary>Which way they look, in radians: to the right of the way from the windows into the cabin, and up.</summary>
         public float Turn, Up;
+        /// <summary>Which way they think is up, as a turn from the cabin's own. Another room can have another, and then they roll over to it.</summary>
+        public Quaternion Stands { get; private set; } = Quaternion.identity;
+        private Quaternion _upright = Quaternion.identity;
+        /// <summary>How far they still have to roll, in degrees, and how quickly they do.</summary>
+        private float _rolls;
+        private const float RollsOver = 2.2f;
+
+        /// <summary>Keeps their eyes on the same thing while up becomes another way.</summary>
+        private void StandBy(Quaternion upright, float seconds)
+        {
+            Quaternion Straight() => _upright * Quaternion.Euler(-Up * Mathf.Rad2Deg, Turn * Mathf.Rad2Deg, 0);
+            if (Quaternion.Angle(upright, _upright) > 1)
+            {
+                Vector3 over = Looks * Vector3.up, ahead = Quaternion.Inverse(upright) * (Looks * Vector3.forward);
+                (_upright, Turn, Up) = (upright, Mathf.Atan2(ahead.x, ahead.z), Mathf.Clamp(Mathf.Asin(Mathf.Clamp(ahead.y, -1, 1)), -LooksUp, LooksUp));
+                _rolls = Vector3.SignedAngle(Straight() * Vector3.up, over, Straight() * Vector3.forward);
+            }
+            _rolls = Mathf.Abs(_rolls) < 0.05f ? 0 : _rolls * Mathf.Exp(-RollsOver * seconds);
+            Stands = _rolls == 0 ? _upright : Quaternion.AngleAxis(_rolls, Straight() * Vector3.forward) * _upright;
+        }
 
         public Afloat(Rooms rooms, IMothership ship, Vector3 at, Vector3 looks)
         {
@@ -137,6 +157,7 @@ namespace SpaceRace.Flying
             if (Flies) ReadWalker(part);
             Out = Flies && (Out ? !Rooms.Returns(At) : Rooms.Leaves(At));
             Rooms.Follow(this, mayLeave);
+            StandBy(Rooms.Upright(At), seconds);
             if (Gliding)
             {
                 Wanted = Vector3.zero;
@@ -144,7 +165,7 @@ namespace SpaceRace.Flying
                 return;
             }
             Wanted = wanted;
-            Vector3 way = Quaternion.Euler(0, Turn * Mathf.Rad2Deg, 0) * (Quaternion.Euler(-Up * Mathf.Rad2Deg, 0, 0) * Vector3.forward * wanted.z + Vector3.right * wanted.x) + Vector3.up * wanted.y;
+            Vector3 way = Stands * (Quaternion.Euler(0, Turn * Mathf.Rad2Deg, 0) * (Quaternion.Euler(-Up * Mathf.Rad2Deg, 0, 0) * Vector3.forward * wanted.z + Vector3.right * wanted.x) + Vector3.up * wanted.y);
             way = Vector3.ClampMagnitude(way, 1);
             if (Flies)
             {
@@ -193,7 +214,7 @@ namespace SpaceRace.Flying
         public Vector3 Wanted { get; private set; }
         public Vector3 At => Flies ? _outAt : Rooms.Of(Floater.Middle);
         public Vector3 Velocity => Flies ? _outVelocity : Rooms.Of(Floater.Velocity);
-        public Quaternion Looks => Quaternion.Euler(-Up * Mathf.Rad2Deg, Turn * Mathf.Rad2Deg, 0);
+        public Quaternion Looks => Stands * Quaternion.Euler(-Up * Mathf.Rad2Deg, Turn * Mathf.Rad2Deg, 0);
 
         public void Dispose()
         {

@@ -33,6 +33,7 @@ namespace SpaceRace.Flying
         private Rocket _rocket = null!;
         private RocketModel _upper = null!, _booster = null!;
         private RocketModel? _trunk;
+        private StationModel? _station;
         protected override int MostRockets => 3;
         /// <summary>Only for a rocket with a crew.</summary>
         public Cockpit? Cockpit { get; private set; }
@@ -53,7 +54,8 @@ namespace SpaceRace.Flying
         protected override double Pace => !_fast ? 1 : Waiting ? WaitingPace : FastPace;
         /// <summary>How much faster it goes with nothing to do but wait in orbit for the moment to come home, and when it slows down again, in seconds before the burn.</summary>
         private const double WaitingPace = 50, SlowBeforeHome = 95;
-        private bool Waiting => Mission!.Home is { Now: WayHome.Step.Wait, BurnsAt: double at } && Mission.Upper.State.Time < at - SlowBeforeHome && Mission.Booster?.State.Phase != FlightPhase.Flying;
+        private bool Waiting => Mission!.Booster?.State.Phase != FlightPhase.Flying && (Mission.Meeting is { Quiet: true } || WaitsForHome);
+        private bool WaitsForHome => Mission!.Home is { Now: WayHome.Step.Wait, BurnsAt: double at } && Mission.Upper.State.Time < at - SlowBeforeHome;
 
         private void Start()
         {
@@ -64,6 +66,7 @@ namespace SpaceRace.Flying
             if (_rocket.Crewed)
             {
                 _trunk = new RocketModel(_rocket.Alone(_rocket.PayloadStage), Paints);
+                if (_rocket.Jets != null) _station = new StationModel(Paints);
                 Cockpit = new Cockpit(_upper, _upper.Capsule!, Paints) { Inside = Aboard };
                 Countdown = new Countdown(Math.Max(CrewTower.Small().CountFrom, SteeringCheck.Starts));
             }
@@ -90,7 +93,7 @@ namespace SpaceRace.Flying
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
             Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
             Cockpit?.Screens.Follow(Mission.Upper);
-            return new MissionView(_clock = new MissionClock(Mission), _upper, _booster, _trunk, Scenery);
+            return new MissionView(_clock = new MissionClock(Mission), _upper, _booster, _trunk, Scenery, _station);
         }
 
         /// <summary>On a contract that's another rocket to pay for, unless this one is still on the pad.</summary>
@@ -169,7 +172,7 @@ namespace SpaceRace.Flying
         protected override bool AtTheStick => !Floating;
 
         private static readonly (Act act, string does)[] Nothing = { }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, SitKey = { (Act.Engines, "Sit down") }, SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") },
-            OpenKey = { (Act.Cargo, "Open the nose") }, ShutKey = { (Act.Cargo, "Shut the nose") }, PackKey = { (Act.Assist, "Assist") }, ViewKey = { (Act.View, "Inside or outside") };
+            OpenHatchKey = { (Act.Cargo, "Open the hatch") }, ShutHatchKey = { (Act.Cargo, "Shut the hatch") }, OpenKey = { (Act.Cargo, "Open the nose") }, ShutKey = { (Act.Cargo, "Shut the nose") }, PackKey = { (Act.Assist, "Assist") }, ViewKey = { (Act.View, "Inside or outside") };
         /// <summary>Seconds that a reason for not doing something stays up.</summary>
         private const float SayFor = 5;
         private string _said = "";
@@ -192,8 +195,8 @@ namespace SpaceRace.Flying
             else if (Seated && keys.Pressed(Act.Engines))
             {
                 _saidUntil = 0;
-                bool shut = nose.IsShut;
-                if (Cockpit.Afloat == null) Cockpit.GetUp((_, root) => new CapsuleRooms(capsule, root, nose), Mission);
+                bool shut = nose.Breathes;
+                if (Cockpit.Afloat == null) Cockpit.GetUp((_, root) => new CapsuleRooms(capsule, root, nose, _station, Mission.Dock), Mission);
                 else if (Cockpit.Flies) { }
                 else if (Cockpit.Afloat.Suited && !shut) Say("Shut the nose and wait for the air first.");
                 else if (Cockpit.Afloat.AtLockers) Overlay.Blink(() => Cockpit.ChangeSuit(new[] { capsule.Skin }));
@@ -204,7 +207,7 @@ namespace SpaceRace.Flying
             {
                 _saidUntil = 0;
                 if (nose.Opens) nose.Opens = false;
-                else if (!Cockpit.Afloat!.Suited) Say("Put on the spacewalk suit first.");
+                else if (!Cockpit.Afloat!.Suited && !Docked) Say("Put on the spacewalk suit first.");
                 else if (Mission.CanOpenNose) nose.Opens = true;
             }
             capsule.OpenNose((float)nose.Cap, (float)nose.Hatch);
@@ -225,9 +228,9 @@ namespace SpaceRace.Flying
             }
             else
             {
-                bool shut = nose.IsShut;
+                bool shut = nose.Breathes;
                 (Act, string)[] here = me.Suited && !shut ? Nothing : me.AtLockers ? me.Suited ? UnsuitKey : SuitKey : Cockpit.AtSeat && !me.Suited ? SitKey : Nothing;
-                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, here, nose.Opens ? ShutKey : me.Suited && Mission.CanOpenNose ? OpenKey : Nothing, ViewKey));
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, here, nose.Opens ? Docked ? ShutHatchKey : ShutKey : !Mission.CanOpenNose ? Nothing : Docked ? OpenHatchKey : me.Suited ? OpenKey : Nothing, ViewKey));
             }
             string air = nose.Hatch > 0 || nose.Air.Pressure > AirRoom.Full - 1 || nose.Opens && nose.Air.Pressure < 500 ? "" : $"{(nose.Opens ? "Letting the air out" : "Letting the air in")}: {nose.Air.Pressure / 1000:F0} kPa";
             Overlay.Message(Time.unscaledTime < _saidUntil ? _said : air);
@@ -247,12 +250,12 @@ namespace SpaceRace.Flying
             else if (keys.Pressed(Act.View)) Cockpit.Inside = !Cockpit.Inside;
             Overlay.Busy = Cockpit.Inside && !Cockpit.Out;
             Readings felt = Mission.Upper.Read();
-            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, Mission.Upper.Nose), Mission.Autopilot || Mission.Home != null || Floating ? Vector2.zero : new Vector2((float)Pilot.Right, (float)Pilot.Forward), Time.deltaTime);
+            Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, Mission.Upper.Nose), Mission.Autopilot || Mission.CapsuleAlone || Floating ? Vector2.zero : new Vector2((float)Pilot.Right, (float)Pilot.Forward), Time.deltaTime);
             FlightState s = Mission.Upper.State;
             double full = Mission.Upper.Rocket.Stages[s.Stage].Propellant;
             Cockpit.Tell(new Aboard
             {
-                Home = Mission.Home, Stowed = !Mission.Exposed, Alone = Mission.Autopilot || Mission.Home != null, Countdown = Countdown.Running ? Countdown.Left : (double?)null,
+                Home = Mission.Home, Stowed = !Mission.Exposed, Alone = Mission.Autopilot || Mission.CapsuleAlone, Countdown = Countdown.Running ? Countdown.Left : (double?)null,
                 Clock = SecondsIn ?? (Countdown.Running ? -Countdown.Left : (double?)null), Propellant = full > 0 ? s.Propellant[s.Stage] / full : -1,
             }, () => LaunchPanel.Today(Mission, _timeline, Countdown.Left));
         }
@@ -264,7 +267,10 @@ namespace SpaceRace.Flying
             bool capsule = mission.Flown == MissionHalf.Upper && mission.CanComeHome;
             if (keys.Pressed(Act.Autopilot))
             {
-                if (capsule && mission.Exposed) Say("Shut the nose first.");
+                if (capsule && Docked && Floating) Say("Sit down first.");
+                else if (capsule && mission.Exposed) Say(Docked ? "Shut the hatch first." : "Shut the nose first.");
+                else if (capsule && mission.Meeting != null) mission.Meet(false);
+                else if (capsule && LaunchPanel.GoesToStation(mission)) mission.Meet(true);
                 else if (capsule) mission.ComeHome(mission.Home == null);
                 else mission.Autopilot = !mission.Autopilot;
             }
@@ -280,18 +286,41 @@ namespace SpaceRace.Flying
                 if (Outside) mission.Outside!.Assist = !mission.Outside.Assist;
                 else mission.Assist = !mission.Assist;
             }
-            if (keys.Pressed(Act.LetGo) && mission.Flown == MissionHalf.Upper && !Floating) mission.Separate();
+            if (keys.Pressed(Act.LetGo) && mission.Flown == MissionHalf.Upper && !Floating)
+            {
+                if (!Docked) { if (!mission.Beside) mission.Separate(); }
+                else if (!mission.Undock()) Say("Shut the hatch first.");
+            }
             FloatAround(keys);
             if (mission.Flown == MissionHalf.Booster && !mission.Assist && !mission.Autopilot) BoosterFlight.PressBoosterKeys(keys, mission.Current);
             _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo(mission);
 
             Sit(keys);
             ChaseCamera chase = View.Chase;
+            Bolt(chase, mission.Flown == MissionHalf.Upper && mission.Beside);
+            if (mission.Hands is CapsuleHandPilot by) by.Upward = Seated ? Dock.SeatUp : new Vec3d(Math.Sin(chase.Yaw), 0, Math.Cos(chase.Yaw));
             // Null once the player has left, which can be earlier in this same frame.
             if (CareerGame.Flying != null) CareerGame.Settle(mission);
             var (higher, back) = Chutes(mission);
             chase.Focus += (View.Rocket.Middle(Flight) + higher - chase.Focus) * (1 - Math.Exp(-Time.deltaTime / (back > 0 ? ChuteLag : FocusLag)));
             if (back > chase.Distance || back > 0 && mission.CapsuleHome) chase.Distance += (back - chase.Distance) * (1 - Math.Exp(-Time.deltaTime / ChuteLag));
+        }
+
+        private bool Docked => Mission!.Dock is { IsDocked: true };
+
+        /// <summary>From behind and a little above, in radians. That's how the capsule is seen next to the station, so the keys push it the way they say.</summary>
+        private const double SeenFrom = -1.05, SeenFromAway = 26;
+
+        private void Bolt(ChaseCamera chase, bool on)
+        {
+            if (on == chase.Bolted) return;
+            chase.Bolted = on;
+            if (on) (chase.Yaw, chase.Pitch, chase.Distance) = (Math.Atan2(Dock.SeatUp.X, Dock.SeatUp.Z), SeenFrom, SeenFromAway);
+            else
+            {
+                chase.Pitch = 0.2;
+                if (Mission!.Flown == MissionHalf.Upper) Face(Ascent.Ahead(Flight.State));
+            }
         }
 
         /// <summary>The pilot's hand goes to the panel for what the player just did.</summary>
@@ -356,7 +385,7 @@ namespace SpaceRace.Flying
             return boosterWaits && upperWaits;
         }
 
-        protected override void DrawMarks() => _panel.DrawMarks(View, Mission!);
+        protected override void DrawMarks() => _panel.DrawMarks(View, Mission!, _clock.Station);
 
         protected override void DrawInstruments()
         {

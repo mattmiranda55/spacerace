@@ -35,6 +35,8 @@ namespace SpaceRace.Flight
         public double ThrusterTorque { get; set; }
         /// <summary>Push of one jet on a block of thrusters on the side. How well it turns the rocket depends on where it sits.</summary>
         public double ThrusterForce { get; set; }
+        /// <summary>Small engines all round that push it any way without turning it.</summary>
+        public JetSpec? Jets { get; set; }
         /// <summary>Drag of a nose at low speed, on its own cross-section.</summary>
         public double? DragCoefficient { get; set; }
         /// <summary>A decoupler that goes on the side of something and holds a booster by its side.</summary>
@@ -67,6 +69,13 @@ namespace SpaceRace.Flight
 
         /// <summary>The diameter of a cylinder that holds as much.</summary>
         public double MeanWidth => Shape == null ? Diameter : Math.Sqrt((Diameter * Diameter + Diameter * WidthAt(Length) + WidthAt(Length) * WidthAt(Length)) / 3);
+    }
+
+    public sealed class JetSpec
+    {
+        /// <summary>What all that point one way push with, in newtons.</summary>
+        [JsonProperty(Required = Required.Always)] public double Push { get; set; }
+        [JsonProperty(Required = Required.Always)] public double Isp { get; set; }
     }
 
     public sealed class EngineSpec

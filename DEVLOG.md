@@ -628,3 +628,15 @@ The capsule has no room for an airlock, so the whole cabin lets its air out. The
 ![The jet pack](devlog/0.6.0-alpha.42-jetpack.jpg)
 ![In the airlock](devlog/0.6.0-alpha.42-airlock.jpg)
 ![Out through the capsule's nose](devlog/0.6.0-alpha.42-nose.jpg)
+
+## 0.6.0-alpha.43: docking (2026-12-29)
+
+Matt picked docking and a station. The flying comes first, so the station is still a plain white tube with two solar panels. It gets a real look once Matt has sent pictures.
+
+It goes round the planet by itself from the moment you lift off. In orbit, P works out when to leave and takes you there, or you do the last kilometer by hand: the keys push the capsule around with its small thrusters, and a dial shows whether you're lined up. The ring on the port catches you if you come in slowly and straight. If not, you bounce off, or worse.
+
+Then the hatch opens and you float in.
+
+![Coming in](devlog/0.6.0-alpha.43-coming-in.jpg)
+![Docked](devlog/0.6.0-alpha.43-docked.jpg)
+![Through the hatch](devlog/0.6.0-alpha.43-hatch.jpg)

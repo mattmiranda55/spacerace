@@ -67,7 +67,7 @@ namespace SpaceRace.Flying
         public void ShowHeight(double meters, double? mark)
         {
             bool near = meters < 9_999.5;
-            _value.Show(near ? meters.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)
+            _value.Show(near ? meters.ToString(_scales == Aways && meters < 9.95 ? "F1" : "N0", System.Globalization.CultureInfo.InvariantCulture)
                 : (meters / 1000).ToString(meters < 999_950 ? "F1" : "N0", System.Globalization.CultureInfo.InvariantCulture));
             string unit = near ? "M" : "KM";
             if (_unit.text != unit) _unit.text = unit;

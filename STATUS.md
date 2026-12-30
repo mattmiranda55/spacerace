@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.42`, with an airlock in the large ship, a nose and hatch that open on the small capsule, and our own jet pack (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.43`, with docking at a first station, which is still a plain stand-in (2026-12-29). **Next:** what the station looks like, once Matt has sent pictures. After that Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -114,6 +114,22 @@ From the large ship since `0.6.0-alpha.41`, and from the small capsule since `0.
 - The rim of the hatch in the cabin floor shows a few small black triangles, where two surfaces nearly touch.
 - `-cargo -spacewalk -measure` goes out of the large ship and `-crewout -measure` out of the capsule. On 2026-12-29 both made it out and back to the seat at a steady 60 fps on the MacBook Air. The airlock took 23 s to empty and 8 s to fill, and the capsule 31 s to open and 33 s to shut. The big pack used 6.5 of its 12 kg to get out, round to the windows and 23 m away. The suit's jets used 0.8 of 1.4 kg to get from the nose to the side hatch. `-cargo` checks that the airlock keeps out anyone in the launch suit. Not tried in the game: going outside with the assist off, running out of gas, bumping into the hull, and swapping to the booster meanwhile. The first three have unit tests.
 - `art/ship-bay/airlock.py`, `art/crew-cabin/way_out.py`, `art/astronaut/spacewalk/jetpack.py` and `small_jets.py` make the models. `airlock_export.py`, `export.py` and `jet_export.py` make them light enough for the game.
+
+## Docking and the station
+
+Since `0.6.0-alpha.43`, for the small capsule.
+
+- **The station is a plain stand-in.** Its shape comes from `Station.Pieces`, which both the drawing (`StationModel`) and the collisions use. Its size and its 41 t are my guesses. What it looks like waits for Matt's pictures.
+- **It's on an orbit of its own**, 110 km up, and it's really there from liftoff. It starts 20 degrees behind the pad, so it's about 57 km ahead when the capsule gets to orbit. Gyros keep it level.
+- **P in orbit goes to the station**, and after a visit P flies home. Drop the trunk first to skip the visit. `StationPilot` tries leaving a minute later each time and picks the cheapest way over, so it's different after every launch. T goes 50 times faster while there's nothing to see to.
+- **Within 1 km the keys move the capsule** instead of turning it: W and S along the nose, A and D sideways, Space and Ctrl up and down. The camera sits behind the capsule there. With the assist, the closer it gets the slower it goes, and it stops and stays put when the keys are let go. H turns that off.
+- **The dial in the right corner** shows where the port is as seen along the nose. Dot in the ring means it lines up. It turns from mustard to cream when it's close enough and straight enough to be caught.
+- **Catching works like the real standard for docking ports:** within 0.12 m and 5 degrees, a ring on springs takes hold, pulls the capsule in, the hooks shut, and air goes in between the hatches. Anything else bounces off. Hard enough breaks the port, and harder destroys the capsule. How hard is a guess.
+- **Docked, C opens the hatch** without a spacewalk suit, and you float into the station. In its room up is another way, so you roll over to it. X undocks from the seat and backs off 8 m.
+- **The thrusters are the ones on the model.** Those that point away from the push are lit. Together they push with up to 1,600 N, which is a guess, and use the capsule's own propellant.
+- In a unit test the autopilot went from the pad to the station, docked, undocked and splashed down at home. It docked 32 minutes after reaching orbit, with 160 of 900 kg of propellant used, and touched at 0.10 m/s.
+- `-crewdock -measure` starts 70 m from the station, moves by hand, docks with P, floats in and out, and undocks. On 2026-12-29 it did all of that at a steady 60 fps on the MacBook Air.
+- **Missing:** turning uses no gas, a crash doesn't damage the station beyond its port, and you can't go on a spacewalk within 1 km of it. The large ship can't dock. From the seat only the dial and the sign show the port, because no window faces ahead. No person has docked by hand yet.
 
 ## Astronaut
 

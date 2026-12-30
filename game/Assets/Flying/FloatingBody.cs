@@ -67,11 +67,11 @@ namespace SpaceRace.Flying
             _turn = Mathf.LerpAngle(_turn, looks, 1 - Mathf.Exp(-ComesRound * seconds));
             float aside = Mathf.Clamp(Mathf.DeltaAngle(_turn, looks), -Behind, Behind);
             _turn = looks - aside;
-            float ahead = Vector3.Dot(speed, Quaternion.Euler(0, _turn, 0) * Vector3.forward) / (float)Floater.Speed;
+            float ahead = Vector3.Dot(speed, _afloat.Stands * Quaternion.Euler(0, _turn, 0) * Vector3.forward) / (float)Floater.Speed;
             _lean = Mathf.Lerp(_lean, FindRoom(_afloat.Gliding ? 0 : _afloat.Flies ? LeansOutside + Lags * _afloat.Wanted.z : Leans + Trails * Mathf.Clamp(ahead, -0.4f, 1)), 1 - Mathf.Exp(-LeansIn * seconds));
 
             Transform root = _body.Model.Root;
-            Quaternion turned = Quaternion.Euler(_lean, _turn, 0);
+            Quaternion turned = _afloat.Stands * Quaternion.Euler(_lean, _turn, 0);
             root.localRotation = turned;
             _sticks = Vector3.Lerp(_sticks, _afloat.Wanted, 1 - Mathf.Exp(-SticksFollow * seconds));
             Vector3 neck = _afloat.Pack >= 0 ? _body.Fly(_time, _sticks) : _body.Float(_time);
@@ -93,7 +93,7 @@ namespace SpaceRace.Flying
                 // First the one they'd like, and then farther and farther to both sides.
                 float lean = wanted + (i + 1) / 2 * 12 * (i % 2 == 1 ? 1 : -1);
                 if (lean < -30 || lean > LeansMost) continue;
-                float free = _afloat.Rooms.Free(_afloat.At, Quaternion.Euler(lean, _turn, 0) * Vector3.down, Thick, Legs) - 0.0015f * Mathf.Abs(lean - _lean);
+                float free = _afloat.Rooms.Free(_afloat.At, _afloat.Stands * Quaternion.Euler(lean, _turn, 0) * Vector3.down, Thick, Legs) - 0.0015f * Mathf.Abs(lean - _lean);
                 if (free <= most) continue;
                 (best, most) = (lean, free);
                 if (free > Legs - 0.05f) break;
@@ -108,7 +108,7 @@ namespace SpaceRace.Flying
             if (grip.On)
             {
                 Vector3 to = grip.At - from;
-                bool behind = Vector3.Dot(to, Quaternion.Euler(0, _turn, 0) * Vector3.forward) < -0.15f;
+                bool behind = Vector3.Dot(to, _afloat.Stands * Quaternion.Euler(0, _turn, 0) * Vector3.forward) < -0.15f;
                 // What they hold can move away too, like a tray that slides out.
                 if (!_afloat.Holds || to.magnitude > Farthest + 0.06f || to.magnitude < Closest || behind || _still > HoldsFor) (grip.On, grip.Free) = (false, 0);
             }
@@ -117,7 +117,7 @@ namespace SpaceRace.Flying
                 float best = 0;
                 foreach (Vector2 feels in Feels)
                 {
-                    Vector3 way = Quaternion.Euler(-Mathf.Clamp(up, -60, 60) - feels.y, looks + side.Way * feels.x, 0) * Vector3.forward;
+                    Vector3 way = _afloat.Stands * Quaternion.Euler(-Mathf.Clamp(up, -60, 60) - feels.y, looks + side.Way * feels.x, 0) * Vector3.forward;
                     if (!_afloat.Rooms.Feel(from, way, Farthest, out Vector3 at, out Vector3 outward)) continue;
                     // Rather far ahead of them than close by, so there's a pull in it.
                     float good = Vector3.Distance(from, at) / Farthest + 0.6f * Vector3.Dot(way, _afloat.Looks * Vector3.forward) + 1;
@@ -127,11 +127,11 @@ namespace SpaceRace.Flying
             }
             grip.How = Mathf.MoveTowards(grip.How, grip.On ? 1 : 0, Grabs * seconds * (grip.On ? 1 : 0.6f));
             if (grip.How <= 0) return;
-            Vector3 palm = -grip.Out, reaches = (grip.At - from).normalized, along = Vector3.ProjectOnPlane(reaches + Vector3.up * 0.35f, palm);
+            Vector3 palm = -grip.Out, reaches = (grip.At - from).normalized, along = Vector3.ProjectOnPlane(reaches + _afloat.Stands * Vector3.up * 0.35f, palm);
             if (along.sqrMagnitude < 0.01f) along = Vector3.ProjectOnPlane(_body.Model.Root.localRotation * Vector3.up, palm);
             along.Normalize();
             Limbs.Hold(side, cabin.TransformPoint(grip.At + grip.Out * Glove), cabin.TransformDirection(along), cabin.TransformDirection(palm),
-                cabin.TransformDirection(Quaternion.Euler(0, _turn, 0) * new Vector3(side.Way * 0.8f, -0.8f, -0.2f)), 12, 6, Mathf.SmoothStep(0, 1, grip.How));
+                cabin.TransformDirection(_afloat.Stands * Quaternion.Euler(0, _turn, 0) * new Vector3(side.Way * 0.8f, -0.8f, -0.2f)), 12, 6, Mathf.SmoothStep(0, 1, grip.How));
         }
     }
 }

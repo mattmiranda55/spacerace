@@ -18,7 +18,9 @@ namespace SpaceRace.Flying
 
         public readonly CraftPanel Left = new CraftPanel(false), Right = new CraftPanel(true);
         /// <summary>For someone with a jet pack, in the left one's place.</summary>
-        public readonly CraftPanel Walker = new CraftPanel(false, true);
+        public readonly CraftPanel Walker = new CraftPanel(false, "TO DOOR");
+        /// <summary>For a capsule close to a station, in the right one's place.</summary>
+        public readonly CraftPanel Docking = new CraftPanel(true, "TO PORT");
         private readonly VisualElement _black = Widgets.Box("overlay-black");
         /// <summary>How long it takes to go black, in seconds.</summary>
         private const float Blinks = 0.25f;
@@ -34,7 +36,7 @@ namespace SpaceRace.Flying
             VisualElement shade = Widgets.Box("overlay-shade"), top = Widgets.Box("overlay-top", _message);
             shade.style.backgroundImage = _darker.style.backgroundImage = Shade();
             Busy = false;
-            VisualElement page = Widgets.Box("overlay", _darker, shade, Left, Walker, Right, Path, Timeline, _keys, top);
+            VisualElement page = Widgets.Box("overlay", _darker, shade, Left, Walker, Right, Docking, Path, Timeline, _keys, top);
             foreach (VisualElement box in new[] { page, shade, _darker, top, _keys }) box.pickingMode = PickingMode.Ignore;
             _root.Add(_black);
             _black.pickingMode = PickingMode.Ignore;
@@ -47,6 +49,7 @@ namespace SpaceRace.Flying
             _root.Add(page);
             Right.Hide();
             Walker.Hide();
+            Docking.Hide();
             Path.style.display = DisplayStyle.None;
             Timeline.Name(name.ToUpperInvariant());
             Message("");

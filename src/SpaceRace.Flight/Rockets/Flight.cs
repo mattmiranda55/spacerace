@@ -137,6 +137,11 @@ namespace SpaceRace.Flight
         /// <summary>How hard the thrusters turn it, in newton meters about its own axes.</summary>
         public Vec3d Thrusters => _state.Phase == FlightPhase.Flying ? Steered.Thrusters : Vec3d.Zero;
 
+        /// <summary>The small engines it moves sideways with. Only a craft that's free of its rocket can use them.</summary>
+        public virtual JetSpec? Jets => _state.Stage >= Rocket.PayloadStage ? Rocket.Jets : null;
+        /// <summary>What those push with now, in newtons along its own axes.</summary>
+        public Vec3d JetPush => _state.Phase == FlightPhase.Flying && _state.JetsAsked.LengthSquared > 0 && Jets is JetSpec jets && _state.Propellant[^1] > 0 ? _state.JetsAsked * jets.Push : Vec3d.Zero;
+
         /// <summary>Which way an engine's bell is swung, in the rocket's axes: the sideways share of its push, so the sine of the angle. Zero when it isn't burning.</summary>
         /// <param name="part">Its number in the rocket's parts. It only matters for a rocket from the VAB.</param>
         public virtual Vec3d SwingOf(int part)
@@ -329,6 +334,7 @@ namespace SpaceRace.Flight
                 return;
             }
             DoWhatsDue();
+            _state.JetsAsked = Vec3d.Zero;
             pilot?.Fly(this);
             MoveWings();
             double airBefore = Altitude - Body.Air.Top;
@@ -420,6 +426,13 @@ namespace SpaceRace.Flight
             _state.Velocity += _state.Attitude.Rotate(push) / mass.Mass;
             _state.TurnRate += mass.Inertia.Solve(Vec3d.Cross(at - mass.Balance, push));
         }
+
+        /// <summary>A knock at a point in the world, in world axes.</summary>
+        internal void Bump(Vec3d point, Vec3d push) =>
+            Knock(_state.Attitude.InverseRotate(point - _state.Position) + Mass.Balance, _state.Attitude.InverseRotate(push));
+
+        /// <summary>The same for a twist, in newton meter seconds.</summary>
+        internal void Twist(Vec3d push) => _state.TurnRate += Mass.Inertia.Solve(_state.Attitude.InverseRotate(push));
 
         /// <summary>The same as a knock, spread over the time jaws take to throw a stage out.</summary>
         private protected void Throw(Vec3d at, Vec3d push)
@@ -527,7 +540,7 @@ namespace SpaceRace.Flight
 
             var (airForce, airTorque) = AirPush(r, v, attitude, turn, mass);
             double finArm = Shape.GridFinHeight - mass.Center;
-            return (new Vec3d(swing.X, along, swing.Z), airForce + steering.Fins,
+            return (new Vec3d(swing.X, along, swing.Z) + JetPush, airForce + steering.Fins,
                 torque + airTorque + new Vec3d(finArm * steering.Fins.Z, 0, -finArm * steering.Fins.X));
         }
 
@@ -588,6 +601,9 @@ namespace SpaceRace.Flight
 
         private protected virtual void BurnPropellant(double dt)
         {
+            Vec3d jets = JetPush;
+            // Each way has jets of its own.
+            if (jets.LengthSquared > 0) _state.Propellant[^1] = Math.Max(_state.Propellant[^1] - (Math.Abs(jets.X) + Math.Abs(jets.Y) + Math.Abs(jets.Z)) / (Jets!.Isp * Constants.StandardGravity) * dt, 0);
             if (!_state.EngineOn) return;
             double left = _state.Propellant[_state.Stage] - Engine!.MassFlow * Lit(Engine) * RealThrottle(Engine) * dt;
             _state.Propellant[_state.Stage] = Math.Max(left, 0);

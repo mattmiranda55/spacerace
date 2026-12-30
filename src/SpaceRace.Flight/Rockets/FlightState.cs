@@ -51,6 +51,10 @@ namespace SpaceRace.Flight
         public Vec3d NoseTarget;
         /// <summary>Where the pilot wants the rocket's own x to point, or its other end, in world axes. Zero lets it face any way.</summary>
         public Vec3d SideTarget;
+        /// <summary>The side target counts exactly, instead of either end of the rocket's x.</summary>
+        public bool SideCounts;
+        /// <summary>How hard the pilot wants its jets to push, along its own axes. 1 is all they can. A pilot asks again every step.</summary>
+        public Vec3d JetsAsked;
         /// <summary>Where it stands while grounded, turning with the planet.</summary>
         public GroundSite Spot;
         /// <summary>How far it's turned round from facing east while it stands there, in radians.</summary>

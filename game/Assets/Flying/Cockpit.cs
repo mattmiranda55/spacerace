@@ -197,7 +197,7 @@ namespace SpaceRace.Flying
             _worn.SeenFromInside(!FromBehind);
             _worn.Model.Root.gameObject.SetActive(_since > Arrives * Gets);
             float indoors = _afloat?.Indoors ?? 1;
-            _worn.Model.InRoom(indoors > 0 ? _cabin.Cabin.up : (Vector3?)null, indoors);
+            _worn.Model.InRoom(indoors > 0 ? _cabin.Cabin.TransformDirection((_afloat?.Stands ?? Quaternion.identity) * Vector3.up) : (Vector3?)null, indoors);
             if (_floating != null) _floating.Show(seconds);
             else
             {

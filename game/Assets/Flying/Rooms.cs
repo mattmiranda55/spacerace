@@ -48,6 +48,8 @@ namespace SpaceRace.Flying
         /// <summary>From here they're outside the ship, and from here they're in it again.</summary>
         public abstract bool Leaves(Vector3 at);
         public abstract bool Returns(Vector3 at);
+        /// <summary>Which way is up for someone there, as a turn from the cabin's own.</summary>
+        public virtual Quaternion Upright(Vector3 at) => Quaternion.identity;
         /// <summary>1 where the lamps inside reach, and 0 out in space.</summary>
         public abstract float Indoors(Vector3 at);
         /// <summary>How far it is to the way in, in meters.</summary>

@@ -75,7 +75,7 @@
         "hinge": { "up": 2.58, "in": 0.8, "footOut": 0.6, "footHeight": 0.28, "strutUp": 8.68, "strutAlong": 9.18 } } },
     { "id": "satellite_stack_46", "name": "Stack of 70 satellites", "kind": "satellite", "diameter": 4.6, "length": 7.9, "mass": 8000, "price": 350000, "thrusterTorque": 2000 },
     { "id": "crew_trunk_46", "name": "Capsule trunk", "kind": "decoupler", "diameter": 4.6, "length": 4.1, "mass": 1400, "price": 40000 },
-    { "id": "crew_capsule_46", "name": "Crew capsule", "kind": "satellite", "diameter": 4.6, "length": 5.23, "seats": 4, "mass": 5700, "propellant": 900, "price": 380000, "thrusterTorque": 6000, "dragCoefficient": 0.36,
+    { "id": "crew_capsule_46", "name": "Crew capsule", "kind": "satellite", "diameter": 4.6, "length": 5.23, "seats": 4, "jets": { "push": 1600, "isp": 290 }, "mass": 5700, "propellant": 900, "price": 380000, "thrusterTorque": 6000, "dragCoefficient": 0.36,
       "shape": [[0, 4.6], [0.1, 4.6], [0.45, 4.47], [1.05, 4.14], [1.65, 3.82], [2.25, 3.51], [2.85, 3.16], [3.45, 2.71], [3.85, 2.33], [4.5, 1.7], [5.0, 0.9], [5.23, 0.2]],
       "shield": { "curve": 7.1, "offCenter": 0.08, "liftsToward": 155 },
       "parachutes": { "knot": 8.85, "knotOut": 1.0, "opensToward": 335, "safeSpeed": 12,

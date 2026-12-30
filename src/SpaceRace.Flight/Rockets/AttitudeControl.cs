@@ -54,7 +54,7 @@ namespace SpaceRace.Flight
             Vec3d side = state.Attitude.InverseRotate(state.SideTarget.Normalized).Without(Vec3d.UnitY);
             // Nearly along the rocket, it says nothing about which way to roll.
             if (side.Length < 0.3) return 0;
-            if (side.X < 0 && !state.BellyFirst) side = -side;
+            if (side.X < 0 && !state.BellyFirst && !state.SideCounts) side = -side;
             double angle = Math.Atan2(-side.Z, side.X), size = Math.Abs(angle);
             // Falling belly first, a roll is how it steers, so it can't be slow.
             var (gain, most) = state.BellyFirst ? (AngleGain, MaxTurnRate) : (RollGain, MaxRollRate);

@@ -23,15 +23,15 @@ namespace SpaceRace.Flying
         private double _throttle, _left;
         private double? _reserve;
 
-        /// <param name="walks">For someone with a jet pack instead of a craft.</param>
-        public CraftPanel(bool onTheRight, bool walks = false)
+        /// <param name="to">For something that moves slowly next to something bigger: what the second dial counts to. "" for a craft on its own.</param>
+        public CraftPanel(bool onTheRight, string to = "")
         {
             pickingMode = PickingMode.Ignore;
             AddToClassList("overlay-side");
             AddToClassList(onTheRight ? "right" : "left");
             float dials = onTheRight ? 0 : 158, engines = onTheRight ? 336 : 22, lever = onTheRight ? 464 : 0;
-            _speed = walks ? Dial.Slow(dials) : Dial.Speed(dials);
-            _height = walks ? Dial.Away("TO DOOR", dials + 164) : Dial.Height("ALTITUDE", dials + 164);
+            _speed = to != "" ? Dial.Slow(dials) : Dial.Speed(dials);
+            _height = to != "" ? Dial.Away(to, dials + 164) : Dial.Height("ALTITUDE", dials + 164);
             _engines = new Drawn(DrawEngines);
             _lever = new Drawn(DrawLever);
             _circle = Widgets.Box("engines", _engines);
@@ -70,6 +70,59 @@ namespace SpaceRace.Flying
             _speed.ShowSpeed(walker.Drift.Length);
             _height.ShowHeight(away, null);
             Fuel(walker.Pack.Left, null);
+        }
+
+        private Vector2? _port, _goes;
+        private bool _lined;
+
+        /// <summary>A capsule next to a station: how fast it goes past it, how far its ring is from the port, and where the port is, looking along the nose.</summary>
+        /// <param name="up">The way that's up on screen, along the rocket's own axes. It's across the nose.</param>
+        public void Show(Dock dock, Flight.Flight capsule, string name, string tag, Vec3d up)
+        {
+            style.display = DisplayStyle.Flex;
+            AddToClassList("flown");
+            Say(name, tag);
+            _slot.style.display = DisplayStyle.None;
+            _bells = Array.Empty<Bell>();
+            _speed.ShowSpeed(dock.Free ? dock.Drift.Length : 0);
+            _height.ShowHeight(dock.Free ? dock.Distance : 0, null);
+            Vec3d side = Vec3d.Cross(Vec3d.UnitY, up);
+            Vector2 Seen(Vec3d way)
+            {
+                Vec3d own = capsule.State.Attitude.InverseRotate(dock.Station.Attitude.Rotate(way));
+                return new Vector2((float)Vec3d.Dot(own, side), -(float)Vec3d.Dot(own, up));
+            }
+            _port = Seen(-dock.Place);
+            _goes = Seen(-dock.Drift);
+            _lined = _port.Value.magnitude < Dock.MostOff && dock.Tilt < Dock.MostTilt;
+            Fuel(capsule.State.Propellant[^1] / capsule.Rocket.Stages[^1].Propellant, null);
+        }
+
+        /// <summary>The port as seen along the nose: a cross in the middle to get it on, and a line for where it's going. Close by it moves faster, so small errors show.</summary>
+        private void DrawPort(Painter2D painter, Vector2 middle)
+        {
+            const float most = Ring - 14, knob = 6;
+            Vector2 Placed(Vector2 off) => off.normalized * most * (1 - Mathf.Exp(-off.magnitude * 0.9f));
+            painter.strokeColor = FlightOverlay.Faint;
+            painter.lineWidth = 2;
+            painter.BeginPath();
+            painter.MoveTo(middle + Vector2.left * most);
+            painter.LineTo(middle + Vector2.right * most);
+            painter.MoveTo(middle + Vector2.up * most);
+            painter.LineTo(middle + Vector2.down * most);
+            painter.Stroke();
+            // As far off as the ring can still catch it.
+            Dial.Arc(painter, middle, Placed(Vector2.right * (float)Dock.MostOff).x + knob, 0, 360, FlightOverlay.Cream);
+            Vector2 at = middle + Placed(_port!.Value), then = middle + Placed(_port.Value + _goes!.Value * 8);
+            painter.strokeColor = painter.fillColor = _lined ? FlightOverlay.Cream : MenuLook.Mustard;
+            painter.lineWidth = 3;
+            painter.BeginPath();
+            painter.MoveTo(at);
+            painter.LineTo(then);
+            painter.Stroke();
+            painter.BeginPath();
+            painter.Arc(at, knob, 0, 360);
+            painter.Fill();
         }
 
         /// <summary>A stage that's still riding on the one below.</summary>
@@ -175,6 +228,7 @@ namespace SpaceRace.Flying
             painter.Arc(middle, Ring, 0, 360);
             painter.Fill();
             DrawFuel(painter, middle);
+            if (_port != null) DrawPort(painter, middle);
             double wide = 0.8;
             foreach (Bell bell in _bells) wide = Math.Max(wide, Math.Sqrt(bell.X * bell.X + bell.Z * bell.Z) + bell.Radius);
             float scale = (Ring - 10) / (float)wide;

@@ -16,8 +16,14 @@ namespace SpaceRace.Flight
         {
             Mission = mission;
             _upperBefore = _upperAfter = Placement.Of(mission.Upper);
+            if (mission.Dock != null) _stationBefore = _stationAfter = PlacementOf(mission.Dock.Station);
             Blend();
         }
+
+        private Placement _stationBefore, _stationAfter;
+        /// <summary>The station's port, and how the station is held. Means nothing without a crew.</summary>
+        public Placement Station { get; private set; }
+        private static Placement PlacementOf(Station station) => new Placement(station.Time, station.PointAt(Vec3d.Zero), station.Attitude);
 
         public Placement Upper { get; private set; }
         /// <summary>Means nothing until there is a booster.</summary>
@@ -39,6 +45,11 @@ namespace SpaceRace.Flight
                 Mission.Step();
                 _upperBefore = _upperAfter;
                 _upperAfter = PlacementOf(Mission.Upper);
+                if (Mission.Dock != null)
+                {
+                    _stationBefore = _stationAfter;
+                    _stationAfter = PlacementOf(Mission.Dock.Station);
+                }
                 if (Mission.Trunk != null)
                 {
                     _trunkBefore = _hasTrunk ? _trunkAfter : _upperBefore;
@@ -70,6 +81,7 @@ namespace SpaceRace.Flight
             double part = _left / Flight.StepLength;
             Upper = Placement.Blend(_upperBefore, _upperAfter, part);
             Booster = Placement.Blend(_boosterBefore, _boosterAfter, part);
+            if (Mission.Dock != null) Station = Placement.Blend(_stationBefore, _stationAfter, part);
             Trunk = Placement.Blend(_trunkBefore, _trunkAfter, part);
         }
 

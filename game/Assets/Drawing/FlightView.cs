@@ -175,7 +175,7 @@ namespace SpaceRace.Drawing
             return _plasma[i]?.Show(air, ToUnity.Vector(flight.SurfaceVelocity), Rockets[i].Widest(flight), NowOf(i).Time, Inside) ?? false;
         }
 
-        private void Place(Transform thing, Placement pose) =>
+        private protected void Place(Transform thing, Placement pose) =>
             thing.SetPositionAndRotation(Placed(pose.Base, Chase.Position), ToUnity.Rotation(pose.Attitude));
     }
 
@@ -200,9 +200,24 @@ namespace SpaceRace.Drawing
     {
         private readonly MissionClock _clock;
 
+        private readonly StationModel? _station;
+        /// <summary>It's too small to see from farther than this, in meters.</summary>
+        private const double SeenWithin = 60_000;
+
         /// <param name="trunk">Only a capsule has one.</param>
-        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, RocketModel? trunk, Scenery scenery)
-            : base(scenery, trunk == null ? new[] { upper, booster } : new[] { upper, booster, trunk }) { _clock = clock; }
+        /// <param name="station">Only a crew goes there.</param>
+        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, RocketModel? trunk, Scenery scenery, StationModel? station = null)
+            : base(scenery, trunk == null ? new[] { upper, booster } : new[] { upper, booster, trunk }) { _clock = clock; _station = station; }
+
+        protected override void DrawOthers()
+        {
+            if (_station == null || !(_clock.Mission.Dock is Dock dock)) return;
+            bool near = (_clock.Station.Base - Chase.Position).Length < SeenWithin;
+            if (_station.Root.gameObject.activeSelf != near) _station.Root.gameObject.SetActive(near);
+            if (!near) return;
+            Place(_station.Root, _clock.Station);
+            _station.Show(dock, (float)(dock.IsDocked ? _clock.Mission.Nose!.Hatch : 0));
+        }
 
         private const int Trunk = 2;
 

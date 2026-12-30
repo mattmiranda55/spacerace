@@ -21,23 +21,31 @@ namespace SpaceRace.Flight
 
         /// <summary>Someone wants to go out.</summary>
         public bool Opens;
+        /// <summary>The capsule is about to dock, so only the cap has to be out of the way.</summary>
+        public bool Docks;
+        /// <summary>The air on the other side of the hatch while the capsule is docked. Null in space.</summary>
+        public AirRoom? Beyond;
         /// <summary>Nobody is in the way of the hatch.</summary>
         public bool Clear = true;
 
         public bool IsOpen => Hatch == 1;
-        private bool HatchOpens => Opens && Cap == 1 && AirRoom.CanOpen(Air.Pressure, 0, HatchRadius);
+        private bool HatchOpens => Opens && Cap == 1 && AirRoom.CanOpen(Air.Pressure, Beyond?.Pressure ?? 0, HatchRadius);
         /// <summary>The hatch is about to swing, or already does.</summary>
         public bool Moves => HatchOpens ? Hatch < 1 : Hatch > 0;
         /// <summary>The nose is whole and there's air to breathe, so the capsule can fly on.</summary>
-        public bool IsShut => !Opens && Cap == 0 && Hatch == 0 && Air.Pressure > AirRoom.Breathable;
+        public bool IsShut => Seals && Cap == 0;
+        /// <summary>The hatch is shut and there's air to breathe, whatever the cap does.</summary>
+        public bool Seals => !Opens && Hatch == 0 && Air.Pressure > AirRoom.Breathable;
+        /// <summary>There's air to breathe, and it stays.</summary>
+        public bool Breathes => Seals || Beyond != null && Air.Pressure > AirRoom.Breathable;
 
         public void Step(double seconds)
         {
             if (Clear) Hatch = Math.Clamp(Hatch + (HatchOpens ? seconds : -seconds) / HatchTakes, 0, 1);
             // The hatch needs the room under the cap.
-            Cap = Math.Clamp(Cap + (Opens || Hatch > 0 ? seconds : -seconds) / CapTakes, 0, 1);
+            Cap = Math.Clamp(Cap + (Opens || Docks || Hatch > 0 ? seconds : -seconds) / CapTakes, 0, 1);
             if (Hatch > 0) return;
-            if (Opens) Air.Through(Hole, 0, seconds);
+            if (Opens && Beyond == null) Air.Through(Hole, 0, seconds);
             else Air.Fill(Refills, seconds);
         }
     }

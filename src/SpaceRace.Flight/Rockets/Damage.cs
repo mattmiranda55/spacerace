@@ -105,6 +105,9 @@ namespace SpaceRace.Flight
             Explode();
         }
 
+        /// <summary>It ran into something in space.</summary>
+        internal void Wreck(string how) => BreakUp(how);
+
         private void Explode()
         {
             _state.Exploded = true;
