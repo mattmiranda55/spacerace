@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.43`, with docking at a first station, which is still a plain stand-in (2026-12-29). **Next:** what the station looks like, once Matt has sent pictures. After that Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.43`, with docking at a first station, which is still a plain stand-in (2026-12-29). **Next:** what the station looks like: three shapes and an inside are mocked up in Blender (`art/station`), and Matt picks. After that Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -119,7 +119,7 @@ From the large ship since `0.6.0-alpha.41`, and from the small capsule since `0.
 
 Since `0.6.0-alpha.43`, for the small capsule.
 
-- **The station is a plain stand-in.** Its shape comes from `Station.Pieces`, which both the drawing (`StationModel`) and the collisions use. Its size and its 41 t are my guesses. What it looks like waits for Matt's pictures.
+- **The station is a plain stand-in.** Its shape comes from `Station.Pieces`, which both the drawing (`StationModel`) and the collisions use. Its size and its 41 t are my guesses. `art/station` has mockups of our own, with ideas from the ISS and Vast's Haven-1: three outside shapes (`outside.py`) and the lab, big window and living room (`inside.py`). None are in the game yet.
 - **It's on an orbit of its own**, 110 km up, and it's really there from liftoff. It starts 20 degrees behind the pad, so it's about 57 km ahead when the capsule gets to orbit. Gyros keep it level.
 - **P in orbit goes to the station**, and after a visit P flies home. Drop the trunk first to skip the visit. `StationPilot` tries leaving a minute later each time and picks the cheapest way over, so it's different after every launch. T goes 50 times faster while there's nothing to see to.
 - **Within 1 km the keys move the capsule** instead of turning it: W and S along the nose, A and D sideways, Space and Ctrl up and down. The camera sits behind the capsule there. With the assist, the closer it gets the slower it goes, and it stops and stays put when the keys are let go. H turns that off.
