@@ -3,6 +3,7 @@ z = 0 is the bay's roof and the cabin's floor is at 2.9. Pictures: SET="SHOW = '
 exec(compile(open(ROOT + 'art/astronaut/spacewalk/build.py').read(), 'build.py', 'exec'), globals())
 class Still:
     def __init__(self, seconds, how): self.how = how
+STYLES = ('slim',)
 for f_ in (HERE + 'float.py', OUT + 'jetpack.py'): exec(compile(open(f_).read(), f_, 'exec'), globals())
 def still(keep):
     bpy.context.view_layer.update(); g = bpy.context.evaluated_depsgraph_get(); return [(o.name, bpy.data.meshes.new_from_object(o.evaluated_get(g), depsgraph=g)) for o in RIG.children if o.type == 'MESH' and keep(o)]
