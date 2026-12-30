@@ -31,6 +31,8 @@ namespace SpaceRace.Drawing
         public Material Globe = null!;
         /// <summary>The inside of its cargo bay, and the pieces of the satellites in there.</summary>
         public GameObject ShipBay = null!, Satellites = null!;
+        /// <summary>The room between those two, and the jet pack with the small jets of the spacewalk suit.</summary>
+        public GameObject Airlock = null!, JetPack = null!;
         public Suit LaunchSuit = null!, SpacewalkSuit = null!;
     }
 

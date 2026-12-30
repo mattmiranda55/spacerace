@@ -1,0 +1,258 @@
+[
+ {
+  "name": "Airlock dark lit",
+  "a": "#1d1f23",
+  "b": "#1d1f23",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock dial lit",
+  "a": "#efece4",
+  "b": "#efece4",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock floor lit",
+  "a": "#4d5155",
+  "b": "#4d5155",
+  "rough": 0.7,
+  "metal": 0.2,
+  "glow": 0,
+  "scale": 60,
+  "bump": 0.01,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock green",
+  "a": "#4fd07a",
+  "b": "#4fd07a",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Airlock gun lit",
+  "a": "#565b62",
+  "b": "#565b62",
+  "rough": 0.45,
+  "metal": 0.7,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock light lit",
+  "a": "#fff6ea",
+  "b": "#fff6ea",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.4,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Airlock low light lit",
+  "a": "#fff1de",
+  "b": "#fff1de",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 2.2,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Airlock metal lit",
+  "a": "#a9a59d",
+  "b": "#a9a59d",
+  "rough": 0.32,
+  "metal": 0.9,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock poppy lit",
+  "a": "#d9481f",
+  "b": "#d9481f",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock quilt lit",
+  "a": "#d0c9ba",
+  "b": "#d0c9ba",
+  "rough": 0.85,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 80,
+  "bump": 0.012,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock red",
+  "a": "#ff3b20",
+  "b": "#ff3b20",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Airlock rib lit",
+  "a": "#b4b7b6",
+  "b": "#b4b7b6",
+  "rough": 0.42,
+  "metal": 0.35,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ },
+ {
+  "name": "Airlock white lit",
+  "a": "#e6e4de",
+  "b": "#e6e4de",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Airlock lamps"
+ }
+]

@@ -118,6 +118,46 @@
   "lamps": "Crew capsule lamps"
  },
  {
+  "name": "Capsule glass lit",
+  "a": "#0a0d11",
+  "b": "#0a0d11",
+  "rough": 0.04,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule gray lit",
+  "a": "#a9adb1",
+  "b": "#a9adb1",
+  "rough": 0.45,
+  "metal": 0.15,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
   "name": "Capsule light lit",
   "a": "#fffaf4",
   "b": "#fffaf4",
@@ -429,6 +469,26 @@
   "shaded": 1
  },
  {
+  "name": "Capsule skin metal lit",
+  "a": "#8c8f92",
+  "b": "#8c8f92",
+  "rough": 0.34,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1,
+  "lamps": "Crew capsule lamps"
+ },
+ {
   "name": "Capsule skin red",
   "a": "#c23a1c",
   "b": "#c23a1c",
@@ -564,6 +624,25 @@
   "hi": 0.65,
   "shaded": 1,
   "lamps": "Crew capsule lamps"
+ },
+ {
+  "name": "Capsule tunnel light lit",
+  "a": "#fff6ea",
+  "b": "#fff6ea",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 2.6,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
  },
  {
   "name": "Capsule white",

@@ -42,7 +42,7 @@ namespace SpaceRace.Building
             HomeKeys = { (Act.Autopilot, "Fly home"), (Act.Fins, "Belly first") }, TakeOver = { (Act.Autopilot, "Take over") }, UpKey = { (Act.Autopilot, "Autopilot") },
             FasterKey = { (Act.Faster, "Faster") }, ViewKey = { (Act.View, "Inside or outside") },
             ThrottleKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, GetUpKey = { (Act.Engines, "Get up") }, SitKey = { (Act.Engines, "Sit down") },
-            SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") }, PackKey = { (Act.Assist, "Assist") },
+            SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") }, PackKey = { (Act.Assist, "Assist") }, AirOutKey = { (Act.Engines, "Let the air out") }, AirInKey = { (Act.Engines, "Let the air in") }, GetInKey = { (Act.Engines, "Jet pack") }, HangKey = { (Act.Engines, "Hang it back") },
             OpenKey = { (Act.Cargo, "Cargo door") }, ShutKey = { (Act.Cargo, "Shut the door") }, TrayKey = { (Act.LetGo, "Next tray") }, LetGoKey = { (Act.LetGo, "Let go") };
 
         private BuiltRocket _rocket = null!;
@@ -170,11 +170,19 @@ namespace SpaceRace.Building
 
         /// <summary>Out of the seat, so the keys that fly the ship move them instead.</summary>
         private bool Floating => Seated && Cockpit!.Afloat != null;
-        /// <summary>Outside the ship with the jet pack.</summary>
-        private bool Outside => Floating && Cockpit!.Out;
+        /// <summary>On jets of their own, outside the ship or on the way there.</summary>
+        private bool Outside => Floating && Cockpit!.Flies;
         protected override bool AtTheStick => !Floating;
         /// <summary>The cargo bay of the ship the player is with.</summary>
         private CargoBay? Cargo => Built.Flown == 0 ? Built.Cargo : null;
+
+        private BuiltModel Ship => (BuiltModel)_models[0];
+        /// <summary>All the way in the airlock, where its valves are in reach.</summary>
+        private bool InAirlock => Cockpit?.Afloat is { Flies: false, Rooms: DeckRooms rooms } afloat && rooms.InAirlock(afloat.At);
+
+        /// <summary>What there is to do for someone out of their seat, where they are.</summary>
+        private (Act, string)[] HereKey => Cockpit!.Afloat! is var me && me.Gliding ? Nothing : me.PackNear >= 0 ? me.Pack >= 0 ? HangKey : GetInKey : InAirlock ? Built.Airlock!.Empties ? AirInKey : AirOutKey
+            : me.AtLockers ? me.Suited ? UnsuitKey : SuitKey : Cockpit.AtSeat && !me.Suited ? SitKey : Nothing;
 
         /// <summary>Gets the player out of their seat and back, and moves them in between.</summary>
         private void FloatAround(Keyboard keys)
@@ -184,16 +192,24 @@ namespace SpaceRace.Building
             if (!Built.Rocket.Coasts) Cockpit.SitDown(slowly: false);
             else if (Seated && keys.Pressed(Act.Engines))
             {
-                if (Cockpit.Afloat == null) Cockpit.GetUp(((BuiltModel)_models[0]).Bay is { WayUp: true } bay ? bay : null);
-                else if (Cockpit.Afloat.AtLockers) Overlay.Blink(() => Cockpit.ChangeSuit(((BuiltModel)_models[0]).Outside(Built.Rocket)));
+                if (Cockpit.Afloat == null) Cockpit.GetUp((cabin, root) => new DeckRooms((CrewDeckModel)cabin, Ship.Bay is { WayUp: true } bay ? bay : null, root, Built), Built);
+                else if (Cockpit.Afloat.Gliding) { }
+                else if (Cockpit.Afloat.PackNear >= 0) Cockpit.Afloat.UsePack(Built.Packs);
+                else if (InAirlock)
+                {
+                    if (Cockpit.Afloat.Suited) Built.Airlock!.Empties = !Built.Airlock.Empties;
+                    else Say("Put on the spacewalk suit first.");
+                }
+                else if (Cockpit.Afloat.AtLockers) Overlay.Blink(() => Cockpit.ChangeSuit(Ship.Outside(Built.Rocket)));
                 else if (Cockpit.AtSeat && Cockpit.Afloat.Suited) Say("Change suits at the lockers first.");
                 else if (Cockpit.AtSeat) Cockpit.SitDown(slowly: true);
             }
             // From outside there's a hull between the cabin and the bay again.
-            ((BuiltModel)_models[0]).Within = Floating && !Outside;
+            Ship.Within = Floating && !Cockpit.Out;
+            Ship.Worn = Cockpit.Afloat?.Pack ?? -1;
             if (!Floating && Built.Outside != null) Built.Outside.Wanted = Vec3d.Zero;
             bool mayLeave = Built.Cargo is { Opens: true } bay_ && bay_.Door(Built.Rocket.State.Time) == 1 && Built.Home == null && Ascent.InOrbit(Built.Rocket);
-            if (Floating) Cockpit.Afloat!.Move(Built, View.Now.Time, _clock.Part, mayLeave, new Vector3((float)keys.Between(Act.Left, Act.Right), (float)keys.Between(Act.Down, Act.Up), (float)keys.Between(Act.Back, Act.Forward)), Time.deltaTime);
+            if (Floating) Cockpit.Afloat!.Move(_clock.Part, mayLeave, new Vector3((float)keys.Between(Act.Left, Act.Right), (float)keys.Between(Act.Down, Act.Up), (float)keys.Between(Act.Back, Act.Forward)), Time.deltaTime);
         }
 
         protected override void Look(Mouse mouse)
@@ -209,7 +225,7 @@ namespace SpaceRace.Building
             BuiltFlight ship = Built.Rocket;
             // After a blast there's nothing left to sit in.
             if (Built.Flown != 0 || ship.State.Exploded || !ship.Has(_cabinIn)) Cockpit.Inside = false;
-            else if (Cockpit.Out)
+            else if (Cockpit.Flies)
             {
                 Cockpit.Inside = true;
                 if (keys.Pressed(Act.View)) Cockpit.FromBehind = !Cockpit.FromBehind;
@@ -272,7 +288,7 @@ namespace SpaceRace.Building
                 else if (!Floating) rocket.NextStage();
             }
             // It stays open for whoever is outside.
-            if (keys.Pressed(Act.Cargo) && Built.Outside == null) Cargo?.OpenDoor(!Cargo.Opens);
+            if (keys.Pressed(Act.Cargo) && !(Cockpit is { Out: true })) Cargo?.OpenDoor(!Cargo.Opens);
             if (keys.Pressed(Act.Assist))
             {
                 if (Outside) Built.Outside!.Assist = !Built.Outside.Assist;
@@ -365,8 +381,8 @@ namespace SpaceRace.Building
             if (Outside)
             {
                 Overlay.Left.Hide();
-                Overlay.Walker.Show(Built.Outside!, Cockpit!.Afloat!.ToDoor);
-                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, PackKey, Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing }, ViewKey));
+                Overlay.Walker.Show(Built.Outside!, Cockpit!.Afloat!.Pack >= 0 ? "JET PACK" : "SUIT JETS", Cockpit.Afloat.ToDoor);
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, PackKey, HereKey, Cockpit.Out ? Nothing : CargoKey, Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing }, ViewKey));
             }
             else Overlay.Walker.Hide();
             if (beside == 0) Overlay.Right.Hide();
@@ -379,16 +395,18 @@ namespace SpaceRace.Building
                 Overlay.Message(Message(Built.Current));
                 return;
             }
-            (Act, string)[] cargo = !(Cargo is CargoBay bay) || !bay.Opens && !bay.CanOpen ? Nothing : bay.Opens ? ShutKey : OpenKey, load = Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing };
+            (Act, string)[] cargo = CargoKey, load = Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing };
             if (Floating)
             {
-                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, Cockpit!.Afloat!.AtLockers ? Cockpit.Afloat.Suited ? UnsuitKey : SuitKey : Cockpit.AtSeat && !Cockpit.Afloat.Suited ? SitKey : Nothing, cargo, load, ViewKey));
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, HereKey, cargo, load, ViewKey));
                 Overlay.Message(Message(Built.Current));
                 return;
             }
             Overlay.Keys(KeysNow(cargo, load));
             Overlay.Message(Message(Built.Current));
         }
+
+        private (Act, string)[] CargoKey => !(Cargo is CargoBay bay) || !bay.Opens && !bay.CanOpen ? Nothing : bay.Opens ? ShutKey : OpenKey;
 
         /// <summary>Only the keys that do something right now. The rest are on the controls page.</summary>
         private (string, string)[] KeysNow((Act, string)[] cargo, (Act, string)[] load)

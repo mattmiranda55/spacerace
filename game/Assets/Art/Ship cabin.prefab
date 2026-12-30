@@ -108,6 +108,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ship cabin
       objectReference: {fileID: 0}
+    - target: {fileID: 4027228791024609348, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5550852536258577023, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -121,6 +125,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5926714233439917278, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
+      propertyPath: m_ReflectionProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7418098771544918504, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
+      propertyPath: m_LightProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7418098771544918504, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
@@ -150,6 +162,11 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7644178007985531426, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
   m_PrefabInstance: {fileID: 6411174983148787889}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &4470790382091112793 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7418098771544918504, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
+  m_PrefabInstance: {fileID: 6411174983148787889}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &4733276014145799584 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -7397469318927229679, guid: 54eda73f0ccc045468b5883fd6ffaed4, type: 3}
@@ -168,7 +185,7 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6068732971911308768}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 3.1750007, z: 0}
+  m_LocalReferencePoint: {x: 0, y: 3.3500006, z: 0}
   m_Size: 9.64
   m_FadeMode: 0
   m_AnimateCrossFading: 0
@@ -179,6 +196,7 @@ LODGroup:
     renderers:
     - renderer: {fileID: 776583535267171439}
     - renderer: {fileID: 3669451592620372627}
+    - renderer: {fileID: 4470790382091112793}
     - renderer: {fileID: 7019175796375489964}
     - renderer: {fileID: 4733276014145799584}
   m_Enabled: 1

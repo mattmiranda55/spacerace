@@ -31,9 +31,10 @@ namespace SpaceRace.Drawing
         private readonly Material _dark, _clear;
         /// <summary>Covers the way down to the cargo bay for anyone who sees the ship from below.</summary>
         private readonly GameObject _plug;
-        /// <summary>The lid in the floor. It's inside this circle and between these heights in the cabin's model, and it's hinged at one side.</summary>
-        private Transform? _lid;
-        private const float LidRadius = 0.557f, LidLow = -0.06f, LidHigh = 0.075f, LidHinge = 0.56f, LidOpens = 95;
+        /// <summary>The airlock's upper hatch, in the floor.</summary>
+        private readonly Transform _lid;
+        /// <summary>The way down to the cargo bay. Null without one.</summary>
+        public AirlockModel? Airlock { get; private set; }
 
         /// <param name="part">The crew section's own part of a rocket's model.</param>
         /// <param name="copy">Makes a copy of something else that's modeled for it.</param>
@@ -41,7 +42,8 @@ namespace SpaceRace.Drawing
         {
             Cabin = UnityEngine.Object.Instantiate(paints.ShipCabin, part).transform.GetChild(0);
             _hatch = Child("Hatch");
-            _inside = new[] { Child("Cabin").gameObject, Child("Screens").gameObject, _hatch.gameObject };
+            _lid = Child("Lid");
+            _inside = new[] { Child("Cabin").gameObject, Child("Screens").gameObject, _hatch.gameObject, _lid.gameObject };
             Solid = Child("Solid");
             _panes = Attached(" panes").GetComponentInChildren<Renderer>();
             _door = Attached(" door");
@@ -77,16 +79,8 @@ namespace SpaceRace.Drawing
             _plug.SetActive(!shows);
         }
 
-        /// <summary>Cuts the lid out of the cabin's model, so it can open.</summary>
-        public void CutLid()
-        {
-            if (_lid != null) return;
-            _lid = MeshCut.Take(_inside[0].transform, "Lid", at => at.y > LidLow && at.y < LidHigh && new Vector2(at.x, at.z).magnitude < LidRadius, Vector3.right * LidHinge);
-            OpenLid(0);
-        }
-
-        /// <param name="open">From 0 for shut to 1.</param>
-        public void OpenLid(float open) => _lid!.SetLocalPositionAndRotation(Vector3.right * LidHinge, Quaternion.Euler(0, 0, -LidOpens * Mathf.SmoothStep(0, 1, open)));
+        /// <summary>Puts the airlock in, under the hatch in the floor.</summary>
+        public void AddAirlock(Paints paints) => Airlock ??= new AirlockModel(Cabin, _lid, paints);
 
         /// <param name="open">From 0 for shut to 1, both doors.</param>
         public void Open(float open)

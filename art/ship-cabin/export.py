@@ -7,29 +7,29 @@ C = KIND
 for o in list(bpy.data.collections[C + 'seats'].objects): bpy.data.objects.remove(o, do_unlink=True)
 INTO = bpy.data.collections[C + 'seats']; PLACES = [(T(at(a, HIPS_AT, HIPS_Z)) @ turned('Z', a + 90) @ turned('X', TILT), T(at(a, HIPS_AT, DECK)) @ turned('Z', a + 90)) for a in (-131, -98.5, -81.5, -49)]
 for i, (P, floor) in enumerate(PLACES): ship_seat(P, floor, SEATS[i][3], None, RESTING[i])
-# There's nothing to climb down to yet, so a lid shuts the way to the cargo bay.
-piece('lid'); lathe('Lid', [(.555, -.05), (.555, .004), (.545, .012), (.0005, .012)], dark_metal, 64); lathe('Lid ring', [(.50, .012), (.50, .020), (.46, .020), (.46, .012)], metal, 64)
-sweep('Lid wheel', [V((.15 * math.cos(math.pi * k / 16), .15 * math.sin(math.pi * k / 16), .06)) for k in range(32)], circle(.014, 10), poppy, closed=True); lathe('Lid hub', [(.05, .012), (.045, .04), (.02, .065), (.0005, .067)], metal, 24)
-for k in range(3): c = 2 * math.pi * k / 3; rod('Lid spoke', V((0, 0, .06)), V((.15 * math.cos(c), .15 * math.sin(c), .06)), .010, dark_metal, 8)
+# The airlock's upper hatch shuts the way down to the cargo bay. The rest of it is in art/ship-bay/airlock_export.py.
+LOCK = alone('art/ship-bay/room.py'); LID_AT = LOCK['hatch'](.01, 0); LID_PIN = LID_AT @ LOCK['PIN']; K = 'Airlock '
+piece('lid feet')
+for x in (-.095, .095): block('Hinge foot', (.045, .09, .06), dark_metal, at=(x, LOCK['PIN'].y, .05), r=.008)
 
 GLASS = {}; A, S = 'Cabin ', C
 PAINTS = Paints('Ship', {
-    'white': ({}, S + 'panel', S + 'seat white', A + 'white panel', S + 'cut wall', S + 'joint'), 'frame': ({}, S + 'window frame', S + 'handle black', A + 'black', A + 'panel board', A + 'button block'), 'dark': ({}, S + 'seat dark', A + 'panel housing', A + 'panel ledge', A + 'case'),
-    'floor': (dict(bump=.01, scale=60), S + 'floor'), 'floor ring': (dict(bump=.01, scale=60), S + 'floor ring'), 'metal': (dict(rough=.32), S + 'rail', A + 'steel', A + 'brass'), 'dark metal': ({}, S + 'dark metal'), 'worktop': ({}, S + 'worktop'),
-    'poppy': ({}, S + 'poppy', S + 'seat knob', A + 'orange'), 'bedding': (dict(bump=.02, scale=90), S + 'bedding'), 'dark cloth': (dict(bump=.02, scale=90), S + 'dark cloth', S + 'soft side'), 'cushion': (dict(bump=.02, scale=90), S + 'soft cushion'), 'slate': (dict(bump=.02, scale=90), S + 'seat slate pad'),
+    'white': ({}, S + 'panel', K + 'panel', S + 'seat white', A + 'white panel', S + 'cut wall', S + 'joint'), 'frame': ({}, S + 'window frame', S + 'handle black', A + 'black', A + 'panel board', A + 'button block'), 'dark': ({}, S + 'seat dark', K + 'glass', A + 'panel housing', A + 'panel ledge', A + 'case'),
+    'floor': (dict(bump=.01, scale=60), S + 'floor', K + 'floor'), 'floor ring': (dict(bump=.01, scale=60), S + 'floor ring'), 'metal': (dict(rough=.32), S + 'rail', K + 'metal', A + 'steel', A + 'brass'), 'dark metal': ({}, S + 'dark metal', K + 'dark metal', K + 'dark'), 'worktop': ({}, S + 'worktop'),
+    'poppy': ({}, S + 'poppy', K + 'poppy', S + 'seat knob', A + 'orange'), 'bedding': (dict(bump=.02, scale=90), S + 'bedding'), 'dark cloth': (dict(bump=.02, scale=90), S + 'dark cloth', S + 'soft side'), 'cushion': (dict(bump=.02, scale=90), S + 'soft cushion'), 'slate': (dict(bump=.02, scale=90), S + 'seat slate pad'),
     'strap': ({}, S + 'harness'), 'webbing': ({}, S + 'webbing'), 'label': ({}, S + 'seat label'), 'rack': ({}, S + 'rack face'), 'quilt': (dict(bump=.012, scale=80), S + 'insulation'), 'bag': (dict(bump=.02, scale=90), S + 'bag'), 'gray bag': (dict(bump=.02, scale=90), S + 'gray bag'),
     'duct': ({}, S + 'duct'), 'cable': ({}, S + 'cable'), 'light cable': ({}, S + 'light cable'), 'bottle': ({}, S + 'bottle'), 'light': (dict(glow=3.4), S + 'strip light', S + 'dome lamp'), 'low light': (dict(glow=2.2), S + 'low light')})
 def is_screen(o): return bool(o.data.materials) and ' display ' in o.data.materials[0].name
-ROOMS = ('hull', 'window frames', 'lights', 'lid', 'way down', 'counter', 'table', 'deck', 'deck rail', 'ladder', 'seats', 'screens', 'lockers', 'beds', 'washroom', 'way in', 'port ring', 'dome frame', 'dome padding', 'dome panels', 'dome lamps', 'dome climb', 'dome bags', 'dome wires', 'ribs', 'insulation', 'ducts', 'racks', 'stowage', 'worktop things', 'handholds', 'floor', 'safety', 'bed things')
+ROOMS = ('hull', 'window frames', 'lights', 'lid feet', 'way down', 'counter', 'table', 'deck', 'deck rail', 'ladder', 'seats', 'screens', 'lockers', 'beds', 'washroom', 'way in', 'port ring', 'dome frame', 'dome padding', 'dome panels', 'dome lamps', 'dome climb', 'dome bags', 'dome wires', 'ribs', 'insulation', 'ducts', 'racks', 'stowage', 'worktop things', 'handholds', 'floor', 'safety', 'bed things')
 GONE = ('Window glass', 'Shaft', 'Way down side', 'Way down step', 'Panel screw', 'Floor joint seam')
 inside_ = [q for n in ROOMS for q in things(C + n) if named(q[0]) not in GONE and not (q[0].data.materials[0] and q[0].data.materials[0].name == C + 'window glass')]; screens_ = [q for q in inside_ if is_screen(q[0])]; inside_ = [q for q in inside_ if not is_screen(q[0])]
 door_ = [q for q in things(C + 'hatch door') if named(q[0]) != 'Door glass']; ZERO = V((0, 0, 0))
-PIECES = {'Cabin': (inside_, ZERO, 0), 'Hatch': (door_, PIN, 0)}
+PIECES = {'Cabin': (inside_, ZERO, 0), 'Hatch': (door_, PIN, 0), 'Lid': ([(o, LID_AT @ M) for o, M in things(K + 'hatch')], LID_PIN, 0)}
 RATIOS = {'Soft cushion': .045, 'Insulation': .16, 'Dome rib': .10, 'Rib bolt': .06, 'Dome ring': .12, 'Hull': .45, 'Duct': .16, 'Floor joint': .10, 'Handhold': .16, 'Net': .35, 'Rack handle': .16, 'Strap': .20, 'Shoulder strap': .12, 'Lap strap': .12, 'Middle strap': .15, 'Cable run': .3, 'Gauge': .15, 'Window bolt': .25, 'Window frame': .5, 'Duct clamp': .15, 'Cable': .3, 'Cove light': .25, 'Dome light': .25, 'Low light': .3, 'Cove lip': .4, 'Dome hatch': .4, 'Rail': .5, 'Rail middle': .4, 'Rail foot': .25,
     'Wall ring': .5, 'Table edge': .25, 'Counter light': .2, 'Counter edge': .3, 'Bed light': .15, 'Foot loop': .25, 'Rack slot': .5, 'Switch': .3, 'Switch light': .3, 'Lightening hole': .12, 'Bucket rivet': .3, 'Shoe bolt': .3, 'Grab handle': .3, 'Bucket side': .4, 'Console knob': .3, 'Seat box': .5, 'Calf pad': .3, 'Calf plate': .3, 'Back plate': .3, 'Head box': .3, 'Head side': .2, 'Head cap': .3, 'Arm pad': .3, 'Foot plate': .3, 'Damper': .4, 'Damper body': .4, 'Belt reel': .3, 'Catapult tube': .3, 'Buckle': .3, 'Buckle knob': .3,
     'Ladder rail': .4, 'Oxygen band': .2, 'Oxygen bottle': .3, 'Bottle band': .2, 'Fire bottle': .3, 'Fire hose': .3, 'Bed strap': .3, 'Bag tag': .3, 'Bag': .3, 'Panel pull': .25, 'Way in handhold': .3, 'Way down lip': .4, 'Smoke alarm': .3, 'Stool foot': .3, 'Table foot': .4, 'Stool leg': .4, 'Hand rail': .4, 'Abort handle': .4, 'Knob': .4, 'Button block': .5, 'Vent': .4, 'Worktop rail': .3, 'Shelf edge': .3, 'Port ring': .4, 'Main floor': 1, 'Deck lip': .4,
     'Rail shoe': .15, 'Handhold foot': .12, 'Rack box': .3, 'Cross bar': .2, 'Cable clip': .12, 'Seat rail': .2, 'Front foot': .15, 'Kit strap': .2, 'Kit pack': .3, 'Strap slider': .12, 'Lamp box': .3, 'Lamp face': .2, 'Ladder step': .3, 'Dome panel': .4, 'Foot grip': .3, 'Bed': .4, 'Counter box': .5,
-    'Door wheel': .3, 'Door port': .4, 'Door bolt': .4, 'Door hub': .4, 'Door hinge': .5, 'Door link': .5, 'Hinge arm': .5, 'Plug': .4, 'Lead': .5, 'Pipe': .5, 'Rack latch': .3, 'Rack label': .5, 'Lid wheel': .5, 'Galley latch': .3, 'Galley door': .4}
+    'Door wheel': .3, 'Door port': .4, 'Door bolt': .4, 'Door hub': .4, 'Door hinge': .5, 'Door link': .5, 'Hinge arm': .5, 'Plug': .4, 'Lead': .5, 'Pipe': .5, 'Rack latch': .3, 'Rack label': .5, 'Hatch body': .35, 'Hatch seal': .3, 'Hatch rib': .3, 'Hatch port': .3, 'Hatch glass': .5, 'Hatch wheel': .25, 'Hatch spoke': .4, 'Hatch gear': .4, 'Hatch rod': .6, 'Hatch guide': .12, 'Hatch dog': .12, 'Hatch pull': .3, 'Hatch plate': .4, 'Plate bolt': .5, 'Crank hub': .4, 'Crank': .4, 'Crank knob': .5, 'Hatch rail': .3, 'Hinge leaf': .2, 'Hinge pin': .6, 'Hinge foot': .2, 'Galley latch': .3, 'Galley door': .4}
 light_ = lighten(PIECES, RATIOS, (), 1.); shelf = bpy.data.scenes.new('Ship cabin for the game'); made = {}
 import bmesh, collections
 for o, _ in pick(inside_, 'Hull'):  # Nobody sees the back of the wall, which is just under the ship's skin.
@@ -78,6 +78,6 @@ for (n, _), pts in boxes_.items():
     print('SOLID', n, round(min(a_)), round(max(a_)), round(min(math.hypot(p.x, p.y) for p in pts), 2))
 bpy.context.view_layer.update(); solid_ = flat_piece('Solid', [(o, o.matrix_world.copy()) for o in bpy.data.collections[C + 'solid'].objects], False)
 if not globals().get('COUNT'):
-    lit = [made['Cabin'], made['Hatch']]; shade(lit, lit, GLASS, 48, 60., 0.); bake(lit, shelf, 'Ship cabin lamps', SIZE, BAKES); made['Screens'] = flat_piece('Screens', screens_, True); shade([solid_], [], GLASS, 0)
+    lit = [made['Cabin'], made['Hatch'], made['Lid']]; shade(lit, lit, GLASS, 48, 60., 0.); bake(lit, shelf, 'Ship cabin lamps', SIZE, BAKES, [bulb(shelf, (0, 0, -1.3), 25)]); made['Screens'] = flat_piece('Screens', screens_, True); shade([solid_], [], GLASS, 0)
     write(shelf, [*made.values(), solid_], 'Ship cabin', PAINTS, 'Ship cabin lamps')
 print('PLACES seats', [tuple(round(x, 4) for x in P.translation) for P, _ in PLACES], 'turn', TILT, 'pin', tuple(PIN), 'ladder', LADDER_X, slope(0), slope(DECK), 'panel', tuple(V((0, -3.44, DECK + 1.27))))

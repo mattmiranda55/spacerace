@@ -47,6 +47,11 @@ namespace SpaceRace.Drawing
         /// <summary>At rest without weight. It comes after the seat.</summary>
         private const string Drift = "Float";
         private readonly AnimationClipPlayable _drift;
+        /// <summary>With the hands on a jet pack's sticks: at rest, and pushing ahead, back, to both sides, up and down. Only the spacewalk suit has them, and they come last.</summary>
+        private static readonly string[] FlyNames = { "Fly", "Fly forward", "Fly back", "Fly left", "Fly right", "Fly up", "Fly down" };
+        private readonly AnimationClipPlayable[] _fly;
+        /// <summary>From the model's own place to the chest's bone, at rest.</summary>
+        private readonly Matrix4x4 _toChest;
         private readonly Transform _spine, _chest, _neck, _head;
         private readonly (Transform shoulder, Transform elbow, Transform hand)[] _arms;
         private readonly LODGroup _levels;
@@ -65,7 +70,7 @@ namespace SpaceRace.Drawing
             Model = model;
             _graph = PlayableGraph.Create("On foot");
             _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-            _mixer = AnimationMixerPlayable.Create(_graph, Names.Length + 2);
+            _mixer = AnimationMixerPlayable.Create(_graph, Names.Length + 2 + FlyNames.Length);
             _moves = Array.ConvertAll(Names, name => AnimationClipPlayable.Create(_graph, suit.Moves.Single(clip => clip.name == name)));
             for (int i = 0; i < _moves.Length; i++)
             {
@@ -77,6 +82,9 @@ namespace SpaceRace.Drawing
             if (_canSit) _graph.Connect(AnimationClipPlayable.Create(_graph, seat), 0, _mixer, Names.Length);
             _drift = AnimationClipPlayable.Create(_graph, suit.Moves.Single(clip => clip.name == Drift));
             _graph.Connect(_drift, 0, _mixer, Names.Length + 1);
+            bool flies = suit.Moves.Any(clip => clip.name == FlyNames[0]);
+            _fly = !flies ? Array.Empty<AnimationClipPlayable>() : Array.ConvertAll(FlyNames, name => AnimationClipPlayable.Create(_graph, suit.Moves.Single(clip => clip.name == name)));
+            for (int i = 0; i < _fly.Length; i++) _graph.Connect(_fly[i], 0, _mixer, Names.Length + 2 + i);
             AnimationPlayableOutput.Create(_graph, "Body", model.Animator).SetSourcePlayable(_mixer);
 
             Transform[] all = model.Root.GetComponentsInChildren<Transform>();
@@ -103,6 +111,7 @@ namespace SpaceRace.Drawing
             _bones = _own.bones;
             _bonesInside = Array.ConvertAll(_bones, bone => AroundTheEyes.Contains(bone.name) ? nothing : bone);
             _whole = _noHelmet = _own.sharedMesh;
+            _toChest = _whole.bindposes[Array.IndexOf(_bones, _chest)] * (model.Root.worldToLocalMatrix * _own.transform.localToWorldMatrix).inverse;
             int hinge = Array.FindIndex(_bones, bone => bone.name == "Visor");
             if (_bones[hinge].parent.name != "Head") _noHelmet = Bare(_whole, _bones[hinge].localToWorldMatrix * _whole.bindposes[hinge], _bones[hinge].position);
         }
@@ -157,6 +166,37 @@ namespace SpaceRace.Drawing
             _drift.SetTime(seconds);
             Only(_moves.Length + 1);
             return Model.Root.InverseTransformPoint(_neck.position);
+        }
+
+        /// <summary>Hangs in a jet pack with the hands on its sticks.</summary>
+        /// <param name="push">Where the sticks push: right, up and ahead, up to one long.</param>
+        /// <returns>The base of the neck, seen from the model's own place.</returns>
+        public Vector3 Fly(double seconds, Vector3 push)
+        {
+            if (_fly.Length == 0) throw new InvalidOperationException("Nobody flies a jet pack in this suit.");
+            for (int i = 0; i < _mixer.GetInputCount(); i++) _mixer.SetInputWeight(i, 0);
+            var weights = new[] { 0, push.z, -push.z, -push.x, push.x, push.y, -push.y };
+            float most = Mathf.Max(Mathf.Abs(push.x) + Mathf.Abs(push.y) + Mathf.Abs(push.z), 1), rest = 1;
+            for (int i = _fly.Length - 1; i >= 0; i--)
+            {
+                float weight = i == 0 ? rest : Mathf.Max(weights[i], 0) / most;
+                rest -= weight;
+                _fly[i].SetTime(seconds);
+                _mixer.SetInputWeight(_moves.Length + 2 + i, weight);
+            }
+            _graph.Evaluate();
+            Model.Refresh();
+            return Model.Root.InverseTransformPoint(_neck.position);
+        }
+
+        /// <summary>Hangs something on the back that was made for someone at rest, with its place at their feet and the front at -Z.</summary>
+        public void PutOn(Transform thing)
+        {
+            Matrix4x4 at = _toChest * Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0));
+            thing.SetParent(_chest, false);
+            thing.SetLocalPositionAndRotation(at.GetPosition(), at.rotation);
+            thing.localScale = at.lossyScale;
+            Model.Wears();
         }
 
         private void Only(int input)

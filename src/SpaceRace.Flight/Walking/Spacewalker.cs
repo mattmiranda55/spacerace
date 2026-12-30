@@ -3,19 +3,13 @@ using System;
 namespace SpaceRace.Flight
 {
     /// <summary>
-    /// Someone outside a ship in space with a jet pack. They're on an orbit of their own: gravity pulls on them where they are, and the pack
-    /// pushes with cold nitrogen for as long as it lasts. They're a ball that bumps into the ship.
+    /// Someone next to a ship in space with jets on their back. They're on an orbit of their own: gravity pulls on them where they are, and the jets
+    /// push for as long as their gas lasts. They're a ball that bumps into the ship.
     /// </summary>
     public sealed class Spacewalker
     {
-        /// <summary>A person, a suit and a pack, and the nitrogen in a full one, in kg.</summary>
-        public const double Mass = 225, FullTank = 12;
-        /// <summary>What the pack's jets push with, in newtons.</summary>
-        public const double Thrust = 90;
-        /// <summary>Nitrogen's heat capacity ratio and gas constant, how warm it is, and how much of its pressure is left where it leaves a nozzle.</summary>
-        private const double Gamma = 1.4, GasConstant = 296.8, Warmth = 293, PressureLeft = 0.01;
-        /// <summary>How fast the gas leaves, in m/s: what a nozzle makes of its warmth. It comes to about 670.</summary>
-        public static readonly double ExhaustSpeed = Math.Sqrt(2 * Gamma / (Gamma - 1) * GasConstant * Warmth * (1 - Math.Pow(PressureLeft, (Gamma - 1) / Gamma)));
+        /// <summary>A person and a suit, in kg.</summary>
+        public const double Person = 165;
         /// <summary>The share of their speed into the hull that they come away with.</summary>
         private const double Bounce = 0.15;
         private const double Skin = 0.01;
@@ -29,17 +23,17 @@ namespace SpaceRace.Flight
         /// <summary>Where they are on the ship and how they move past it, along the ship's own axes. Heights count from the rocket's base.</summary>
         public Vec3d Place { get; private set; }
         public Vec3d Drift { get; private set; }
-        /// <summary>Nitrogen left, in kg.</summary>
-        public double Gas { get; private set; }
+        /// <summary>What pushes them.</summary>
+        public readonly JetPack Pack;
         /// <summary>Where they want to go, along the ship's axes, up to one long.</summary>
         public Vec3d Wanted;
-        /// <summary>The pack stops them next to the ship whenever they don't ask for anything else.</summary>
+        /// <summary>The jets stop them next to the ship whenever they don't ask for anything else.</summary>
         public bool Assist = true;
 
         /// <param name="room">What they can bump into, along the ship's own axes.</param>
-        public Spacewalker(BuiltFlight ship, IRoom room, Vec3d place, Vec3d drift, double gas = FullTank)
+        public Spacewalker(Flight ship, IRoom room, Vec3d place, Vec3d drift, JetPack pack)
         {
-            (_ship, Gas) = (room, gas);
+            (_ship, Pack) = (room, pack);
             Place = _before = place;
             Drift = drift;
             Hold(ship);
@@ -48,7 +42,7 @@ namespace SpaceRace.Flight
         /// <summary>Between the last two steps. 1 is now.</summary>
         public Vec3d At(double part) => _before + (Place - _before) * part;
 
-        internal void Step(BuiltFlight ship, double seconds)
+        internal void Step(Flight ship, double seconds)
         {
             Vec3d push = ship.State.Attitude.Rotate(Push(seconds)), gravity = ship.Body.Gravity(Position);
             Position += (Velocity + (gravity + push) * (seconds / 2)) * seconds;
@@ -82,7 +76,7 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>Works out where they are in the world from where they are on the ship.</summary>
-        private void Hold(BuiltFlight ship)
+        private void Hold(Flight ship)
         {
             FlightState state = ship.State;
             Vec3d arm = Place - ship.Mass.Balance;
@@ -93,7 +87,7 @@ namespace SpaceRace.Flight
         /// <summary>What the jets do, in m/s² along the ship's axes. Uses up the gas for it.</summary>
         private Vec3d Push(double seconds)
         {
-            double mass = Mass + Gas, most = Thrust / mass;
+            double mass = Person + Pack.Mass + Pack.Gas, most = Pack.Thrust / mass;
             Vec3d wanted = Wanted.ClampedTo(1), push = wanted * most;
             if (Assist)
             {
@@ -106,11 +100,17 @@ namespace SpaceRace.Flight
                 }
                 push = (push - (extra / seconds).ClampedTo(most)).ClampedTo(most);
             }
-            double uses = push.Length * mass * seconds / ExhaustSpeed;
-            if (uses <= 0) return Vec3d.Zero;
-            double part = Math.Min(1, Gas / uses);
-            Gas = Math.Max(Gas - uses, 0);
-            return push * part;
+            return push * Pack.Use(push.Length * mass * seconds);
         }
+    }
+
+    /// <summary>A launch with someone who can leave the ship.</summary>
+    public interface IMothership
+    {
+        Flight Ship { get; }
+        /// <summary>Someone who flies next to the ship on their own jets. Null while there's nobody.</summary>
+        Spacewalker? Outside { get; set; }
+        /// <summary>The jets on the suit.</summary>
+        JetPack SuitJets { get; }
     }
 }

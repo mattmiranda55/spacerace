@@ -47,6 +47,8 @@ MonoBehaviour:
   Globe: {fileID: 2100000, guid: f990b3290515349eda2a9e388bc7b0a5, type: 2}
   ShipBay: {fileID: 4190850847353965366, guid: bd33c86d31c1e4a1ba500d9063255e64, type: 3}
   Satellites: {fileID: 919132149155446097, guid: 95b9761d0b27e4587ab5604a740ae45c, type: 3}
+  Airlock: {fileID: 5415908787536824311, guid: 5aedf8d6587ff4b0c83ea9ca6331d9ea, type: 3}
+  JetPack: {fileID: 204162139031327213, guid: 9e09b9362a28d44c48092c74fe3d2a29, type: 3}
   LaunchSuit:
     Model: {fileID: 7051942286495844761, guid: b9c73248cee904f039655f1e5d1e23ec, type: 3}
     Poses:

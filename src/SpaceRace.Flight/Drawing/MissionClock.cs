@@ -27,6 +27,9 @@ namespace SpaceRace.Flight
         /// <summary>The half the player is with.</summary>
         public Placement Now => Mission.Flown == MissionHalf.Upper ? Upper : Booster;
 
+        /// <summary>How far the picture is from the last step but one to the last, from 0 to 1.</summary>
+        public double Part => _left / Flight.StepLength;
+
         public void Advance(double seconds)
         {
             _left += seconds;

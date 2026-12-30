@@ -6,7 +6,7 @@ namespace SpaceRace.Flight
     /// A rocket from the VAB with everything it lets go of, all flying at once. The player flies one of them and can swap.
     /// The rocket goes on to orbit without them, and a booster that can land comes home.
     /// </summary>
-    public sealed class BuiltLaunch
+    public sealed class BuiltLaunch : IMothership
     {
         internal const double OrbitAltitude = 100_000;
 
@@ -33,8 +33,13 @@ namespace SpaceRace.Flight
 
         /// <summary>Null for a rocket without one.</summary>
         public readonly CargoBay? Cargo;
-        /// <summary>Someone who's outside the rocket. Null while they're all in.</summary>
-        public Spacewalker? Outside;
+        /// <summary>Between the cabin and the cargo bay. Null without a bay.</summary>
+        public readonly Airlock? Airlock;
+        /// <summary>The jet packs that hang in the bay.</summary>
+        public readonly JetPack[] Packs = { JetPack.Big(), JetPack.Big() };
+        public JetPack SuitJets { get; } = JetPack.OnTheSuit();
+        public Spacewalker? Outside { get; set; }
+        Flight IMothership.Ship => Rocket;
 
         /// <param name="landing">Where the first booster comes back to.</param>
         public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite landing, bool assist = true, bool landingAssist = true)
@@ -42,6 +47,7 @@ namespace SpaceRace.Flight
             Pad = LaunchPad.For(rocket);
             Rocket = new BuiltFlight(rocket, body, Pad.Site);
             Cargo = CargoBay.Of(Rocket);
+            Airlock = Cargo == null ? null : new Airlock();
             _landing = landing;
             Tower = new CatchTower(body);
             RocketAssist = assist;
@@ -153,6 +159,10 @@ namespace SpaceRace.Flight
         {
             StepOne(0);
             Cargo?.Step(Home == null);
+            Airlock?.Step(Flight.StepLength);
+            foreach (JetPack pack in Packs)
+                if (Outside?.Pack != pack) pack.Refill(Flight.StepLength);
+            if (Outside == null) SuitJets.Refill(Flight.StepLength);
             Outside?.Step(Rocket, Flight.StepLength);
             // Pieces it let go of just now are still where they were before this step, so they need it too.
             Planned();

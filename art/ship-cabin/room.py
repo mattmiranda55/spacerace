@@ -68,7 +68,9 @@ def railing(path, high, posts, closed=False, low=.5):
     bar('Rail', [p + V((0, 0, high)) for p in path], .055, .032, metal, closed); bar('Rail middle', [p + V((0, 0, high * low)) for p in path], .026, .018, metal, closed)
     for p in posts: rod('Rail post', p, p + V((0, 0, high)), .017, dark_metal, 12); lathe('Rail foot', [(.045, 0), (.045, .012), (.0005, .014)], dark_metal, 20, place=T(p))
 piece('way down')
-railing(arc(-60, 240, .80, .012, 60), .95, [at(a, .80, .012) for a in (-60, 0, 60, 120, 180, 240)]); lathe('Way down lip', [(.56, .03), (.66, .03), (.67, .012), (.56, .012), (.56, -.9), (.60, -.9)], metal, 96)
+# Two halves: one gap to come in by, and one for the hatch, which stands up in it.
+for a0, a1 in ((-60, 35), (145, 240)): railing(arc(a0, a1, .80, .012, 24), .95, [at(a0 + (a1 - a0) * k / 2, .80, .012) for k in range(3)])
+lathe('Way down lip', [(.56, .03), (.66, .03), (.67, .012), (.56, .012), (.56, -.55), (.60, -.55)], metal, 96)
 for k in (-1, 1): bar('Way down side', [V((k * .22, .40, .02)), V((k * .22, .40, -1.9))], .03, .06, dark_metal)
 for k in range(7): block('Way down step', (.42, .10, .025), dark_metal, at=(0, .40, -.24 * (k + 1)), r=.006)
 lathe('Shaft', [(.62, -.32), (.62, -2.2), (.0005, -2.2)], frame_dark, 64)

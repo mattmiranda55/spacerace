@@ -60,16 +60,16 @@ namespace SpaceRace.Flying
             ReadDials(flight);
         }
 
-        /// <summary>Someone outside with a jet pack: how fast they go past the ship, how far it is back to the door, and how much gas they have left.</summary>
-        public void Show(Spacewalker walker, double away)
+        /// <summary>Someone who flies on jets of their own: how fast they go past the ship, how far it is back to the door, and how much gas they have left.</summary>
+        public void Show(Spacewalker walker, string name, double away)
         {
             style.display = DisplayStyle.Flex;
             AddToClassList("flown");
-            Say("JET PACK", walker.Assist ? "ASSIST" : "");
+            Say(name, walker.Assist ? "ASSIST" : "");
             _slot.style.display = DisplayStyle.None;
             _speed.ShowSpeed(walker.Drift.Length);
             _height.ShowHeight(away, null);
-            Fuel(walker.Gas / Spacewalker.FullTank, null);
+            Fuel(walker.Pack.Left, null);
         }
 
         /// <summary>A stage that's still riding on the one below.</summary>

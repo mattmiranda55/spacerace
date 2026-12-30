@@ -20,8 +20,21 @@ namespace SpaceRace.Drawing
         /// <summary>Where someone on foot has to stop to see the hatch in front of them.</summary>
         public static readonly Vector3 Doorstep = new Vector3(0, 1.3f, -2.7f);
 
+        /// <summary>How far the cap swings off the nose, in degrees, and where the ram that pushes it starts and holds on to it, seen from the cabin and from the cap's hinge.</summary>
+        private const float CapOpens = 104;
+        private static readonly Vector3 RamFrom = new Vector3(0, 3.57f, 0.90f), RamTo = new Vector3(0, -0.0947f, -0.2512f);
+        /// <summary>The ceiling hatch lets go and drops this far, in meters, then turns aside with its arm and leans along the ceiling, in degrees. art/crew-cabin/way_out.py has the same numbers.</summary>
+        private const float Drops = 0.23f, Swings = 104.7f, Tilts = 33, Knee = -0.092f;
+        private static readonly Vector3 TiltsAbout = new Vector3(-0.37999525f, 0, -0.92498844f);
+
         private readonly Transform _hatch;
-        private readonly GameObject[] _inside, _cover;
+        private readonly GameObject[] _inside, _cover, _way;
+        private readonly Transform[] _cap;
+        private readonly Transform _ram, _post;
+        private readonly Vector3 _hung;
+        /// <summary>The hatch in the ceiling, and simple shapes to bump into, which are never drawn.</summary>
+        public readonly Transform CeilingHatch, Solid, HatchSolid;
+        private bool _seen;
         private readonly Renderer _panes;
         private readonly Paints _paints;
 
@@ -35,12 +48,40 @@ namespace SpaceRace.Drawing
             _cover = new[] { Child("Cover_LOD0").gameObject, Child("Cover_LOD1").gameObject };
             _panes = Child("Panes").GetComponent<Renderer>();
             Screens = Child("Screens").GetComponent<Renderer>();
+            _cap = new[] { Child("Cap_LOD0"), Child("Cap_LOD1") };
+            (_ram, _post, CeilingHatch, Solid, HatchSolid) = (Child("Cap ram"), Child("Hatch post"), Child("Ceiling hatch"), Child("Solid"), Child("Hatch solid"));
+            _way = new[] { Child("Tunnel").gameObject, CeilingHatch.gameObject, _post.gameObject };
+            _hung = CeilingHatch.localPosition;
             Inside(false);
             Open(0);
+            OpenNose(0, 0);
         }
 
-        /// <summary>Whether a piece of the model belongs to a part.</summary>
-        public static bool Has(string part, string piece) => piece.StartsWith("Trunk") == (part == Trunk);
+        /// <summary>The outside, for someone to bump into.</summary>
+        public MeshFilter Skin => Child("Outside_LOD1").GetComponent<MeshFilter>();
+        public MeshFilter Cap => _cap[1].GetComponent<MeshFilter>();
+
+        /// <summary>Swings the cap off the nose and opens the hatch under it.</summary>
+        /// <param name="cap">From 0 for shut to 1.</param>
+        public void OpenNose(float cap, float hatch)
+        {
+            Quaternion swung = Quaternion.Euler(CapOpens * Mathf.SmoothStep(0, 1, cap), 0, 0);
+            foreach (Transform level in _cap) level.localRotation = swung;
+            Vector3 ram = _cap[0].localPosition + swung * RamTo - RamFrom;
+            _ram.SetLocalPositionAndRotation(RamFrom, Quaternion.FromToRotation(Vector3.up, ram));
+            _ram.localScale = new Vector3(1, ram.magnitude, 1);
+
+            float drop = Drops * Mathf.SmoothStep(0, 1, hatch / 0.3f), turns = Mathf.SmoothStep(0, 1, (hatch - 0.3f) / 0.7f), knee = Knee;
+            Quaternion aside = Quaternion.AngleAxis(-Swings * turns, Vector3.up), leans = Quaternion.AngleAxis(-Tilts * Mathf.SmoothStep(0, 1, (turns - 0.4f) / 0.6f), TiltsAbout);
+            var bend = new Vector3(0, knee, 0);
+            CeilingHatch.SetLocalPositionAndRotation(_hung + Vector3.down * drop + aside * (bend - leans * bend), aside * leans);
+            _post.localPosition = _hung + Vector3.down * drop;
+            _seen = cap > 0;
+            ShowInside();
+        }
+
+        /// <summary>Whether a piece of the model is drawn with a part.</summary>
+        public static bool Has(string part, string piece) => !piece.EndsWith("olid") && piece.StartsWith("Trunk") == (part == Trunk);
 
         /// <summary>How far a part's model is moved down, so its bottom is where the part's is.</summary>
         public static float Down(string part) => part == Part ? OnTrunk : 0;
@@ -74,8 +115,18 @@ namespace SpaceRace.Drawing
 
         public void Inside(bool shows)
         {
-            foreach (GameObject thing in _inside) thing.SetActive(shows);
+            _shows = shows;
+            ShowInside();
             _panes.sharedMaterial = shows ? _paints.CapsuleWindowClear : _paints.CapsuleWindowDark;
+        }
+
+        private bool _shows;
+
+        /// <summary>Through an open nose the cabin shows from outside too.</summary>
+        private void ShowInside()
+        {
+            foreach (GameObject thing in _inside) thing.SetActive(_shows || _seen);
+            foreach (GameObject thing in _way) thing.SetActive(_shows || _seen);
         }
 
         /// <param name="open">From 0 for shut to 1.</param>

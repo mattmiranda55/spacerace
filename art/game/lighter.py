@@ -5,6 +5,9 @@ from mathutils.bvhtree import BVHTree
 ART = ROOT + 'game/Assets/Art/'; WAYS = {}
 TURN = Matrix.Rotation(math.pi, 4, 'Z')  # In Unity, X is then Blender's x, Y its z, and Z its y.
 
+def alone(path, **given):
+    """Runs another model's script in a namespace of its own, so its short names don't replace the ones here. Its collections and paints stay."""
+    window = bpy.context.window_manager.windows[0]; before = window.scene; g = {'ROOT': ROOT, **given}; exec(compile(open(ROOT + path).read(), path, 'exec'), g); window.scene = before; return g
 def named(o): return o.name.split('.')[0]
 def things(name, at=None):
     """Everything in a collection, also what's in the libraries it shows."""
@@ -118,11 +121,11 @@ def shade(objects, around, glass, rays=40, reach=1.6, through=.35):
             colors += (0, seen[key], 0, 1)
         me.color_attributes.new('Shade', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', colors)
 
-def bake(lit, shelf, file, size, samples):
-    """The light that lamps throw on everything, as a picture that all the lit pieces share."""
+def bake(lit, shelf, file, size, samples, also=()):
+    """The light that lamps throw on everything, as a picture that all the lit pieces share. also is what shines on them without being in it."""
     window = bpy.context.window_manager.windows[0]; window.scene = shelf; shelf.view_layers[0].update(); bpy.ops.object.select_all(action='DESELECT')
     # The simpler models stand in the same places and would block the lamps.
-    for o in shelf.objects: o.hide_render = o not in lit
+    for o in shelf.objects: o.hide_render = o not in lit and o not in also
     for o in lit: o.data.uv_layers.new(name='Lamps'); o.select_set(True)
     bpy.context.view_layer.objects.active = lit[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.5 / size, area_weight=0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
     if not samples: return
@@ -165,6 +168,21 @@ def smooth_out(picture_, s, path):
                 o = np.roll(q, (dy, dx), (0, 1)); k = np.exp(-(np.abs(o.sum(2, keepdims=True) - size_) / (size_ * .16 + .004)) ** 2) * .7; total += o * k; weight += k
         q = total / weight
     raw[..., :3] = q; picture_.pixels.foreach_set(raw.ravel()); f = s.render.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '16'; f.exr_codec = 'ZIP'; f.color_mode = 'RGB'; picture_.save_render(path, scene=s); print('light', 'middle', float(np.median(q[q.sum(2) > 0])), 'most', float(q.max()))
+
+def bulb(shelf, at, watts, size=.4):
+    """A lamp for a side of something that's lit from a room of another model. Watts, like all Blender's lamps."""
+    l = bpy.data.lights.new('Bulb', 'POINT'); l.energy = watts; l.shadow_soft_size = size; l.color = (1, .95, .87); o = bpy.data.objects.new('Bulb', l); shelf.collection.objects.link(o); o.location = TURN @ V(at); return o
+
+def solid_piece(name, parts, shelf):
+    """What to bump into while floating: simple shapes as one mesh. A person is a ball there, so nothing needs to be exact."""
+    import bmesh; b = bmesh.new(); bpy.context.view_layer.update()
+    for o in parts:
+        verts = [b.verts.new(TURN @ (o.matrix_world @ v.co)) for v in o.data.vertices]; [b.faces.new([verts[i] for i in p.vertices]) for p in o.data.polygons]
+    me = bpy.data.meshes.new(name); b.to_mesh(me); b.free(); me.materials.append(bpy.data.materials.get('Ship solid') or bpy.data.materials.new('Ship solid')); o = bpy.data.objects.new(name, me); shelf.collection.objects.link(o); print('PIECE', name, len(me.polygons)); return o
+def ring_wall(r, z0, z1, m, a0=0., a1=360., n=72, thick=.12):
+    """Part of a round wall for solid_piece. Its inside is at the radius given."""
+    w = n + 1; v = [V((q * math.cos(math.radians(a0 + (a1 - a0) * k / n)), q * math.sin(math.radians(a0 + (a1 - a0) * k / n)), z)) for q, z in ((r, z0), (r, z1), (r + thick, z1), (r + thick, z0)) for k in range(w)]
+    return thing('Solid', v, [(j * w + k, j * w + k + 1, (j + 1) % 4 * w + k + 1, (j + 1) % 4 * w + k) for j in range(4) for k in range(n)] + [tuple(j * w for j in range(4)), tuple(j * w + n for j in range(4))], m)
 
 def write(shelf, made, file, paints, lamps, extra=()):
     """Saves the pieces for Unity, and what their paints look like."""

@@ -1,0 +1,135 @@
+[
+ {
+  "name": "Jet dark",
+  "a": "#2b2e33",
+  "b": "#2b2e33",
+  "rough": 0.48,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Jet lamp",
+  "a": "#fff4dc",
+  "b": "#fff4dc",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 6.0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Jet mirror",
+  "a": "#c9ccd0",
+  "b": "#c9ccd0",
+  "rough": 0.12,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Jet nozzle",
+  "a": "#55524e",
+  "b": "#55524e",
+  "rough": 0.38,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Jet orange",
+  "a": "#cf5a28",
+  "b": "#cf5a28",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Jet plate",
+  "a": "#c9c5bb",
+  "b": "#c9c5bb",
+  "rough": 0.46,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Jet white",
+  "a": "#e6e3dc",
+  "b": "#e6e3dc",
+  "rough": 0.4,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ }
+]

@@ -25,11 +25,12 @@ namespace SpaceRace.Flying
         private Vector3 _head;
         private bool _inside;
         private CloseShadows? _shadows;
-        /// <summary>From how far they can get back into the seat, in meters, and how long they take to get in and out.</summary>
-        private const float SeatReach = 1.5f, Gets = 0.9f;
-        /// <summary>Where they float when they've just got up, from where their eyes were.</summary>
-        private static readonly Vector3 GetsUp = new Vector3(0, 0.45f, 0.35f);
+        /// <summary>How long they take to get in and out of the seat, in seconds.</summary>
+        private const float Gets = 0.9f;
         private Afloat? _afloat;
+        /// <summary>The jets on the spacewalk suit, and the jet pack on its back, from the first time they wear them.</summary>
+        private Transform? _smallJets;
+        private JetPackModel? _jetPack;
         private FloatingBody? _floating;
         /// <summary>The body isn't in their view while they're this much of the way in or out of the seat.</summary>
         private const float Arrives = 0.85f;
@@ -83,22 +84,25 @@ namespace SpaceRace.Flying
         /// <summary>They're out of their seat, whether the player looks through their eyes or not.</summary>
         public Afloat? Afloat => _afloat;
         /// <summary>The seat is close enough to get back into.</summary>
-        public bool AtSeat => _afloat != null && Vector3.Distance(_afloat.At, _crew.Eyes().at) < SeatReach;
+        public bool AtSeat => _afloat != null && Vector3.Distance(_afloat.At, _crew.Eyes().at) < _afloat.Rooms.SeatReach;
 
-        /// <param name="bay">The cargo bay under the cabin, if there's a way down to one.</param>
-        public void GetUp(CargoBayModel? bay)
+        /// <param name="rooms">What they can bump into.</param>
+        public void GetUp(Func<ICabin, Transform, Rooms> rooms, IMothership ship)
         {
-            if (_afloat != null || !(_cabin is CrewDeckModel deck)) return;
+            if (_afloat != null) return;
             _before = _crew.Eyes();
             _since = 0;
-            _afloat = new Afloat(deck, bay, _rocket.Root, _before.at + GetsUp, _before.look * Vector3.forward);
+            Rooms around = rooms(_cabin, _rocket.Root);
+            _afloat = new Afloat(around, ship, around.GetsUp(_before.at), _before.look * Vector3.forward);
             _hands.LetGo();
             _floating = new FloatingBody(_worn, _cabin, _afloat);
         }
 
         /// <summary>They're outside the ship.</summary>
         public bool Out => _afloat != null && _afloat.Out;
-        /// <summary>The player looks at themselves from behind, outside the ship.</summary>
+        /// <summary>They're on their own way round the planet, outside or already in a jet pack.</summary>
+        public bool Flies => _afloat != null && _afloat.Flies;
+        /// <summary>The player looks at themselves from behind, while they fly.</summary>
         public bool FromBehind;
         /// <summary>From where, seen from their eyes.</summary>
         private static readonly Vector3 Behind = new Vector3(0.45f, 0.35f, -2.8f);
@@ -120,9 +124,27 @@ namespace SpaceRace.Flying
                 _spacewalk = new AstronautMover(new AstronautModel(_paints.SpacewalkSuit), _paints.SpacewalkSuit);
                 _spacewalk.Model.Visor(0);
                 _spacewalk.SeenFromInside(true);
+                _smallJets = JetPackModel.SmallJets(_paints);
+                _spacewalk.PutOn(_smallJets);
             }
             _worn.Model.Root.gameObject.SetActive(false);
             _worn = spacewalkSuit ? _spacewalk! : _body;
+        }
+
+        /// <summary>Puts the jet pack they got into on their back, or takes it off.</summary>
+        private void ShowPack()
+        {
+            bool wears = _afloat is { Pack: >= 0 };
+            if (wears && _jetPack == null)
+            {
+                _jetPack = new JetPackModel(_paints);
+                _spacewalk!.PutOn(_jetPack.Root);
+                _jetPack.Lit(true);
+            }
+            if (_jetPack == null) return;
+            _jetPack.Root.gameObject.SetActive(wears);
+            _smallJets!.gameObject.SetActive(!wears);
+            if (_afloat?.Walker is { } walker && wears) _jetPack.Read(walker.Pack);
         }
 
         /// <param name="slowly">False to be back in the seat right away.</param>
@@ -170,7 +192,8 @@ namespace SpaceRace.Flying
             _head = Vector3.Lerp(_head, goal, 1 - Mathf.Exp(-GivesIn * seconds));
             var (at, look) = _afloat == null ? _crew.Eyes() : (_afloat.At, _afloat.Looks);
             _since += seconds;
-            if (!Out) FromBehind = false;
+            ShowPack();
+            if (!Flies) FromBehind = false;
             _worn.SeenFromInside(!FromBehind);
             _worn.Model.Root.gameObject.SetActive(_since > Arrives * Gets);
             float indoors = _afloat?.Indoors ?? 1;
@@ -186,7 +209,7 @@ namespace SpaceRace.Flying
                 float there = Mathf.SmoothStep(0, 1, _since / Gets);
                 (at, look) = (Vector3.Lerp(_before.at, at, there), Quaternion.Slerp(_before.look, look, there));
             }
-            if (FromBehind) at += look * Behind.normalized * _afloat!.Room(look * Behind.normalized, 0.25f, Behind.magnitude);
+            if (FromBehind) at += look * Behind.normalized * _afloat!.Rooms.Free(_afloat.At, look * Behind.normalized, 0.25f, Behind.magnitude);
             Transform cabin = _cabin.Cabin, root = _rocket.Root;
             Quaternion turned = Quaternion.Inverse(root.rotation) * cabin.rotation;
             chase.Eyes = (ToUnity.Back(root.InverseTransformPoint(cabin.TransformPoint(at + _head))), ToUnity.Back(turned * look));

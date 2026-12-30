@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -56,11 +57,23 @@ namespace SpaceRace.Drawing
             {
                 if (up == null) return;
                 _light = new MaterialPropertyBlock();
-                _skins = Root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                Wears();
             }
-            _light.SetVector(Indoors, up == null ? Vector4.zero : LampLight * much);
-            _light.SetVector(RoomUp, up ?? Vector3.up);
-            foreach (Renderer skin in _skins) skin.SetPropertyBlock(_light);
+            InRoom(_skins, _light, up, much);
+        }
+
+        /// <summary>Lights anything that way that isn't part of the room itself.</summary>
+        internal static void InRoom(Renderer[] things, MaterialPropertyBlock light, Vector3? up, float much)
+        {
+            light.SetVector(Indoors, up == null ? Vector4.zero : LampLight * much);
+            light.SetVector(RoomUp, up ?? Vector3.up);
+            foreach (Renderer thing in things) thing.SetPropertyBlock(light);
+        }
+
+        /// <summary>Lights what they have on them from now on too.</summary>
+        internal void Wears()
+        {
+            if (_light != null) _skins = Root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Concat<Renderer>(Root.GetComponentsInChildren<MeshRenderer>(true).Where(one => one.sharedMaterial.shader.name == "Space Race/Surface")).ToArray();
         }
 
         /// <summary>Puts the visor back where it was, after the body moved.</summary>

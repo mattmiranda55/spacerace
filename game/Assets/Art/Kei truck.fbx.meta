@@ -7,6 +7,71 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Airlock dark lit
+    second: {fileID: 2100000, guid: c47851b176ec5476dae41825c2caa841, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock dial lit
+    second: {fileID: 2100000, guid: 4ced92da277f24683b04be70ef1ee884, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock floor lit
+    second: {fileID: 2100000, guid: 4144b1a43e2b54622ae11453d823757f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock green
+    second: {fileID: 2100000, guid: 3bb919817e16344c1831b4313469cb18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock gun lit
+    second: {fileID: 2100000, guid: d224748bb0ded4f05aed4750ef47d96c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock light lit
+    second: {fileID: 2100000, guid: e8e7f176d63d247b0ade1131afe6aca1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock low light lit
+    second: {fileID: 2100000, guid: 1bdb43e269d5e4be19dba9b87c5b0390, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock metal lit
+    second: {fileID: 2100000, guid: 9ee0d8533ce984881b1faa6c357f442b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock poppy lit
+    second: {fileID: 2100000, guid: 2a6de776a224d42c5856a8a7c5ee850a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock quilt lit
+    second: {fileID: 2100000, guid: 1040e4263f02040cd9c425f28b96419a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock red
+    second: {fileID: 2100000, guid: f5a98c6c2162641b2905e263421749ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock rib lit
+    second: {fileID: 2100000, guid: f2832661801e842c69a11b377acca9db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock white lit
+    second: {fileID: 2100000, guid: 4fd2cd90772ab4acb97f457ce88cd41f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Band white
     second: {fileID: 2100000, guid: e793d1989a0a541ea83b6cefeb84595d, type: 2}
   - first:
@@ -147,6 +212,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Capsule glass lit
+    second: {fileID: 2100000, guid: 21c11ceefbaa14748baf5320b5ea6313, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule gray lit
+    second: {fileID: 2100000, guid: 6860b849d852d4b4bbb0cfbd2bcad567, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Capsule light lit
     second: {fileID: 2100000, guid: 39e7a915426c443ca9ba867cb091aae5, type: 2}
   - first:
@@ -227,6 +302,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Capsule skin metal lit
+    second: {fileID: 2100000, guid: d94d9d035c77b4449809bfea46fec9f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Capsule skin red
     second: {fileID: 2100000, guid: a2fcf62b3387e4847a5a27a6b099688d, type: 2}
   - first:
@@ -259,6 +339,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Capsule strap lit
     second: {fileID: 2100000, guid: b17f703cb528148138c2e8dd72c318d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule tunnel light lit
+    second: {fileID: 2100000, guid: 66c0d4fd42387415ebc50b3c3829a95d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -549,6 +634,41 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Jaw lining
     second: {fileID: 2100000, guid: e34a99a43e5354fcf83d87893469b5e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet dark
+    second: {fileID: 2100000, guid: e1a1e8261a9974c8eb890da5829bcd68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet lamp
+    second: {fileID: 2100000, guid: 33eed8f5c08a74c83bc26d5572b254e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet mirror
+    second: {fileID: 2100000, guid: e175d3416e89647458daa802767d3f58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet nozzle
+    second: {fileID: 2100000, guid: 1d356f17f6c524ee1ba9869ab18f35db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet orange
+    second: {fileID: 2100000, guid: 552b72b90a8ed4125aedfb4e192f38fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet plate
+    second: {fileID: 2100000, guid: 0070c0d7246f54e509d73cc5ab99acd6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet white
+    second: {fileID: 2100000, guid: 147d5d3b231ea4539af5f721b23e26fe, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

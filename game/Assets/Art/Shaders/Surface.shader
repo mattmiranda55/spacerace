@@ -22,6 +22,10 @@ Shader "Space Race/Surface"
         [NoScaleOffset] _Lamps ("Lamplight, or a screen's picture", 2D) = "black" {}
         _LampPower ("How bright that is", Float) = 1
 
+        // Set for each thing that can be in a room with lamps or outdoors. See AstronautModel.InRoom.
+        [HideInInspector] _Indoors ("The light of the lamps in a room, and 1 for being in one", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RoomUp ("Which way is up in it", Vector) = (0, 1, 0, 0)
+
         // Set for each part of something that came home from orbit. See Scorch.hlsl.
         [HideInInspector] _Burnt ("Where the wind came from, and how burnt it is", Vector) = (0, 0, 0, 0)
         [HideInInspector] _BurntShape ("Half its width, its bottom and its top in meters, and how hot it is in kelvin", Vector) = (1, 0, 1, 0)
@@ -47,7 +51,7 @@ Shader "Space Race/Surface"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ColorB, _Glow, _ScrubA, _ScrubB, _WetA, _WetB, _Blown;
-            float4 _Lumps, _Mix, _Stone, _Holes, _Burnt, _BurntShape, _BurntMark, _BurntBare, _OnRocketX, _OnRocketY, _OnRocketZ;
+            float4 _Lumps, _Mix, _Stone, _Holes, _Burnt, _BurntShape, _BurntMark, _BurntBare, _OnRocketX, _OnRocketY, _OnRocketZ, _Indoors, _RoomUp;
             half _Rough, _Metal, _Streak, _Shaded;
             float _Bump, _Cull, _Dune, _LampPower;
         CBUFFER_END
@@ -171,6 +175,11 @@ Shader "Space Race/Surface"
                     glow += lamps * (color + graze);
                 #elif _SCREEN
                     glow += SAMPLE_TEXTURE2D(_Lamps, sampler_Lamps, p.lit).rgb * _LampPower;
+                #else
+                    // The same as on a suit. Lamps all around reach deeper into corners than the sky does, and even black paint shines a little.
+                    half edge = 0.04 + pow(1 - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(p.world))), 5) * (1 - rough) * 0.6;
+                    glow += _Indoors.rgb * sqrt(open) * (0.68 + 0.32 * dot(normal, _RoomUp.xyz)) * (color + edge);
+                    open *= 1 - 0.75 * _Indoors.w;
                 #endif
                 return Lit(p.clip, p.world, normal, color, metal, rough, open, glow);
             }

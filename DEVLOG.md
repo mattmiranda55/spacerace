@@ -616,3 +616,15 @@ The pack doesn't have a model yet. That waits for Matt's pictures.
 ![Outside the cargo door](devlog/0.6.0-alpha.41-door.jpg)
 ![In at the windows](devlog/0.6.0-alpha.41-windows.jpg)
 ![The ship from 22 m away](devlog/0.6.0-alpha.41-ship.jpg)
+
+## 0.6.0-alpha.42: three ways out (2026-12-29)
+
+Matt wanted a real airlock, a way out of the small capsule that works like Crew Dragon's, and a jet pack of our own, "based off of" the one NASA flew. All three were mocked up in Blender first. Of three jet packs Matt picked the one with the hard shell, because it looks like "you take the tanks off and you gotta replace them."
+
+In the large ship you let the air out of the airlock, wait for the hand on the gauge to drop, and open the lower hatch. Two jet packs hang right under it. You back into one, take the sticks and fly out through the cargo door.
+
+The capsule has no room for an airlock, so the whole cabin lets its air out. Then the nose swings up, the hatch under it drops aside, and you float out on the small jets of the suit itself.
+
+![The jet pack](devlog/0.6.0-alpha.42-jetpack.jpg)
+![In the airlock](devlog/0.6.0-alpha.42-airlock.jpg)
+![Out through the capsule's nose](devlog/0.6.0-alpha.42-nose.jpg)

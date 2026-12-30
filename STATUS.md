@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.41`, with spacewalks from the large ship: change suits at the lockers and go out through the cargo door with a jet pack (2026-12-29). **Next:** pictures of jet packs from Matt, so the pack can be modeled. Then Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.42`, with an airlock in the large ship, a nose and hatch that open on the small capsule, and our own jet pack (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -98,16 +98,22 @@ The models:
 
 ## Spacewalks
 
-In the large ship since `0.6.0-alpha.41`.
+From the large ship since `0.6.0-alpha.41`, and from the small capsule since `0.6.0-alpha.42`.
 
-- **Suit up** with E at the lockers under the deck. Only in that suit does the open cargo door let you out. E there again changes back, and the seat needs the launch suit.
-- **Outside you're on an orbit of your own** (`Spacewalker`). Gravity pulls on you where you are, so without the pack you slowly drift away from the ship or toward it, the way orbits do. You bump into the ship's real shape and bounce off a little.
-- **The jet pack** pushes with 90 N on about 237 kg, so you gain 0.4 m/s each second. Its cold nitrogen leaves at 670 m/s, worked out from the gas's own numbers, so a full tank of 12 kg is good for 35 m/s in all. The push, the weights and the size of the tank are my guesses. The ship fills it up when you're inside.
+- **Change suits** with E: at the lockers under the large ship's deck, or by the side hatch in the capsule. The way out only opens for the spacewalk suit, and the seats need the launch suit.
+- **The large ship has an airlock** (`Airlock`) between the cabin and the cargo bay. E lets the air out or back in. Air pushes both hatches shut, so neither opens until the pressure on its two sides is nearly the same, and only one is ever open. In the launch suit nobody gets past it, so the bay can't be visited in that suit anymore.
+- **The capsule is too small for an airlock** (`NoseHatch`), so the whole cabin lets its air out. C opens the nose, and then the hatch under it drops and swings aside. The nose has to be shut before the capsule flies home, drops its trunk or fires its engines.
+- **How long the air takes is worked out** (`AirRoom`) from the size of the room and of the valve, and it slows down as the pressure drops. The sizes of the valves are my guesses.
+- **Two jet packs hang in the bay** right under the airlock. E gets you into one and hangs it back. Each pushes with 90 N and has 12 kg of cold nitrogen, which leaves at 670 m/s, worked out from the gas's own numbers. The push, the weights and the size of the tanks are my guesses. A pack only fills up on its hanger.
+- **The suit has small jets of its own** for the capsule, whose hatch is too narrow for the big pack. They push with 14 N and have 1.4 kg of gas, so they take their time.
+- **Outside you're on an orbit of your own** (`Spacewalker`). Gravity pulls on you where you are, so without jets you slowly drift away from the ship or toward it, the way orbits do. You bump into the ship's real shape and bounce off a little.
 - **The assist** stops you next to the ship when you let go of the keys, and H turns it off. Then you keep going until you push the other way.
-- V shows you from behind. The left corner shows your speed past the ship, how far it is to the door, and the gas that's left. C, P and going faster do nothing while someone is outside.
-- **Missing:** the pack itself isn't modeled, because Matt's pictures come first, so the suit flies by itself for now and the moves with hands on the pack's controls wait too. There's no airlock: the lid in the floor is all there is between the cabin and the bay. No tether, no lamp for the night side, and satellites that have left can't be touched. The small capsule has no way out.
+- V shows you from behind. The left corner shows your speed past the ship, how far it is to the way in, and the gas that's left. Going faster does nothing while someone is outside.
+- **Missing:** the pack's tanks don't come off yet. Matt likes that they look like they could. No tether, and satellites that have left can't be touched. In the middle of the large cabin there's nothing to hold, so you drift until you reach a wall.
 - Turning costs no gas, and bumping into the ship doesn't push it.
-- `-cargo -spacewalk -measure` does a whole spacewalk, and with `-film` it films it. On 2026-12-29 it went out past the satellites, round to the windows, 22 m away and back in, on 40% of the gas up to its farthest point. Outside ran at a steady 60 fps on the MacBook Air, with the graphics chip busy for 8 ms a frame. Not tried in the game: going outside with the assist off, running out of gas, bumping into the hull, and swapping to the booster meanwhile. The first three have unit tests.
+- The rim of the hatch in the cabin floor shows a few small black triangles, where two surfaces nearly touch.
+- `-cargo -spacewalk -measure` goes out of the large ship and `-crewout -measure` out of the capsule. On 2026-12-29 both made it out and back to the seat at a steady 60 fps on the MacBook Air. The airlock took 23 s to empty and 8 s to fill, and the capsule 31 s to open and 33 s to shut. The big pack used 6.5 of its 12 kg to get out, round to the windows and 23 m away. The suit's jets used 0.8 of 1.4 kg to get from the nose to the side hatch. `-cargo` checks that the airlock keeps out anyone in the launch suit. Not tried in the game: going outside with the assist off, running out of gas, bumping into the hull, and swapping to the booster meanwhile. The first three have unit tests.
+- `art/ship-bay/airlock.py`, `art/crew-cabin/way_out.py`, `art/astronaut/spacewalk/jetpack.py` and `small_jets.py` make the models. `airlock_export.py`, `export.py` and `jet_export.py` make them light enough for the game.
 
 ## Astronaut
 
@@ -116,7 +122,7 @@ One person, two suits, the same skeleton. The player wears the launch suit on fo
 - `art/astronaut/build.py` makes the launch suit and `art/astronaut/spacewalk/build.py` the spacewalk suit. Matt approved the look on 2026-12-26.
 - Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX with the poses, and textures, in `game/Assets/Art/Astronaut/`. Then pick Space Race > Build astronauts in Unity.
 - In the spacewalk suit the head turns inside a fixed helmet. It can tilt back about 18 degrees before the cap touches the helmet.
-- `AstronautModel` puts one in a scene, sets its pose and opens the visor. `AstronautMover` makes it walk, run, jump and look around. `FloatingBody` uses the move for floating. The ones for a jet pack exist, but nothing uses them yet.
+- `AstronautModel` puts one in a scene, sets its pose and opens the visor. `AstronautMover` makes it walk, run, jump and look around. `FloatingBody` uses the moves for floating and for flying a jet pack.
 - On the M5 MacBook Air, eight of them up close at 1920 × 1080 keep a steady 60 fps. The graphics chip takes 13.1 ms a frame, 9.7 ms with nobody there. Run `-astronauts -measure` to repeat it.
 - In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights glow. Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
 

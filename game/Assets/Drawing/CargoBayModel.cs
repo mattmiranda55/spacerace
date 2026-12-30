@@ -73,7 +73,6 @@ namespace SpaceRace.Drawing
             _inner = Object.Instantiate(paints.ShipBay, _part).transform.GetChild(0);
             _linings = new[] { Inside("Lining -1"), Inside("Lining 1") };
             _trays = Enumerable.Range(1, CargoHold.Trays).Select(tray => Inside($"Tray {tray}")).ToArray();
-            Inside("Way up").gameObject.SetActive(wayUp);
             Inside("Cork").gameObject.SetActive(!wayUp);
             _load = CargoHold.Load.Select(item => new SatelliteModel(item.Kind, Copy)).ToArray();
             for (int tray = 0; tray < CargoHold.Trays; tray++)

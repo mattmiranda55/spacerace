@@ -192,7 +192,7 @@ public class CargoTests
         public bool InReach(Vec3d middle, double reach) => middle.X < reach;
     }
 
-    private static Spacewalker GoOut(BuiltLaunch launch, IRoom room, Vec3d place, Vec3d drift) => launch.Outside = new Spacewalker(launch.Rocket, room, place, drift);
+    private static Spacewalker GoOut(BuiltLaunch launch, IRoom room, Vec3d place, Vec3d drift) => launch.Outside = new Spacewalker(launch.Rocket, room, place, drift, JetPack.Big());
 
     [Fact]
     public void Someone_outside_goes_round_on_an_orbit_of_their_own()
@@ -203,7 +203,7 @@ public class CargoTests
         var (from, velocity, start) = (walker.Position, walker.Velocity, walker.Place);
         Fly(launch, 600);
         Near(0, (walker.Position - Kepler.Propagate(from, velocity, CelestialBody.Earth.Mu, 600).position).Length, 0.01);
-        Assert.Equal(Spacewalker.FullTank, walker.Gas);
+        Assert.Equal(1, walker.Pack.Left);
         // In a straight line it would be 240 m. A quarter of the way round the planet that's no longer what orbits do.
         Assert.True(Math.Abs((walker.Place - start).Length - 240) > 10);
     }
@@ -216,10 +216,10 @@ public class CargoTests
         Fly(launch, 5);
         Near(0, walker.Drift.Length, 1e-3);
         Vec3d stopped = walker.Place;
-        double gas = walker.Gas;
+        double gas = walker.Pack.Gas;
         Fly(launch, 300);
         Near(0, (walker.Place - stopped).Length, 0.05);
-        Assert.InRange(gas - walker.Gas, 0, 0.2);
+        Assert.InRange(gas - walker.Pack.Gas, 0, 0.2);
     }
 
     [Fact]
@@ -232,9 +232,9 @@ public class CargoTests
         Vec3d axis = launch.Rocket.State.Attitude.Rotate(Vec3d.UnitX);
         double before = Vec3d.Dot(walker.Velocity - launch.Rocket.State.Velocity, axis);
         Fly(launch, 95);
-        Assert.Equal(0, walker.Gas);
+        Assert.Equal(0, walker.Pack.Gas);
         double gained = Vec3d.Dot(walker.Velocity - launch.Rocket.State.Velocity, axis) - before;
-        Near(Spacewalker.ExhaustSpeed * Math.Log(1 + Spacewalker.FullTank / Spacewalker.Mass), gained, 0.6);
+        Near(JetPack.ExhaustSpeed * Math.Log(1 + 12 / 225.0), gained, 0.6);
     }
 
     [Fact]

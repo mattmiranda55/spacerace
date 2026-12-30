@@ -9,7 +9,7 @@ namespace SpaceRace.Flight
     /// A whole launch. The player flies one half and the autopilot flies the other, and they can swap at any moment.
     /// Before the booster is let go there's only the upper half, and that's the whole rocket.
     /// </summary>
-    public sealed class Mission
+    public sealed class Mission : IMothership
     {
         /// <summary>Share of the booster's propellant that gets it home with some to spare.</summary>
         public const double ReserveToLand = 0.15;
@@ -30,6 +30,7 @@ namespace SpaceRace.Flight
             AscentAssist = ascentAssist;
             LandingAssist = landingAssist;
             Upper = new Flight(rocket, body, pad);
+            Nose = rocket.Crewed ? new NoseHatch() : null;
             TakeControls();
         }
 
@@ -72,6 +73,18 @@ namespace SpaceRace.Flight
             }
         }
 
+        /// <summary>The capsule's way out. Null without one.</summary>
+        public NoseHatch? Nose { get; }
+        public JetPack SuitJets { get; } = JetPack.OnTheSuit();
+        public Spacewalker? Outside { get; set; }
+        Flight IMothership.Ship => Upper;
+        /// <summary>The capsule goes round the planet and nothing pushes on it.</summary>
+        public bool Coasts => CanComeHome && !Upper.State.EngineOn && !Upper.Parting && !Upper.State.BellyFirst && !Upper.UnderParachutes && Upper.Altitude > Upper.Body.Air.Top;
+        /// <summary>Someone can go out, and stay out for a while.</summary>
+        public bool CanOpenNose => Coasts && Home == null && Ascent.InOrbit(Upper);
+        /// <summary>The nose is open or there's no air in the cabin, so the capsule has to stay where it is.</summary>
+        public bool Exposed => Nose is { IsShut: false } || Outside != null;
+
         /// <summary>The capsule's trunk, once it's been let go.</summary>
         public Flight? Trunk { get; private set; }
         /// <summary>There's only a capsule left, so it can go home.</summary>
@@ -84,7 +97,7 @@ namespace SpaceRace.Flight
 
         public void ComeHome(bool on)
         {
-            if (on == (Home != null) || on && !CanComeHome) return;
+            if (on == (Home != null) || on && (!CanComeHome || Exposed)) return;
             Home = on ? new CapsulePilot(GroundSite.Splashdown) : null;
             Autopilot = false;
             TakeControls();
@@ -93,7 +106,7 @@ namespace SpaceRace.Flight
         /// <summary>Turns the capsule's heat shield to the wind, or back.</summary>
         public void TurnShield()
         {
-            if (!CanComeHome || Home != null || !Upper.HasShield || Upper.UnderParachutes) return;
+            if (!CanComeHome || Home != null || !Upper.HasShield || Upper.UnderParachutes || Exposed) return;
             Upper.State.BellyFirst = !Upper.State.BellyFirst;
             Upper.State.SideTarget = Vec3d.Zero;
             TakeControls();
@@ -128,6 +141,7 @@ namespace SpaceRace.Flight
         /// <summary>Lets the next stage of the upper half go: the booster first, and the satellite last.</summary>
         public bool Separate()
         {
+            if (Exposed) return false;
             Flight? dropped = Upper.Separate();
             Booster ??= dropped;
             NoteTrunk();
@@ -145,6 +159,9 @@ namespace SpaceRace.Flight
         public void Step()
         {
             Upper.Step(PilotOf(MissionHalf.Upper));
+            Nose?.Step(Flight.StepLength);
+            if (Outside == null) SuitJets.Refill(Flight.StepLength);
+            else Outside.Step(Upper, Flight.StepLength);
             Booster ??= Upper.Dropped;
             NoteTrunk();
             Trunk?.Step();
@@ -156,7 +173,7 @@ namespace SpaceRace.Flight
         private IPilot? PilotOf(MissionHalf half)
         {
             // Nothing may light its engines in the sea.
-            if (half == MissionHalf.Upper && CapsuleHome) return null;
+            if (half == MissionHalf.Upper && (CapsuleHome || CapsuleFree && Exposed)) return null;
             if (half == MissionHalf.Upper && CanComeHome)
             {
                 // Left falling on its shield, it goes on home.

@@ -16,7 +16,7 @@ namespace SpaceRace.Flying
         private const float Leans = 14, Trails = 48, LeansMost = 95, LeansIn = 1.8f;
         /// <summary>The legs need this much room below the eyes, and are this thick.</summary>
         private const float Legs = 1.35f, Thick = 0.15f;
-        /// <summary>Outside the jet pack pushes at the back, so the legs trail behind the push this far, in degrees.</summary>
+        /// <summary>Outside the jets push at the back, so the legs trail behind the push this far, in degrees.</summary>
         private const float LeansOutside = 9, Lags = 20;
         /// <summary>A hand gets this far, in meters, and is back at the body this close.</summary>
         private const float Farthest = 0.62f, Closest = 0.16f;
@@ -43,6 +43,9 @@ namespace SpaceRace.Flying
         private readonly Grip[] _grips;
         private float _turn, _lean = Leans, _still;
         private double _time;
+        /// <summary>Where the hands push a jet pack's sticks, a moment behind the player's keys.</summary>
+        private Vector3 _sticks;
+        private const float SticksFollow = 9;
 
         public FloatingBody(AstronautMover body, ICabin cabin, Afloat afloat)
         {
@@ -65,12 +68,13 @@ namespace SpaceRace.Flying
             float aside = Mathf.Clamp(Mathf.DeltaAngle(_turn, looks), -Behind, Behind);
             _turn = looks - aside;
             float ahead = Vector3.Dot(speed, Quaternion.Euler(0, _turn, 0) * Vector3.forward) / (float)Floater.Speed;
-            _lean = Mathf.Lerp(_lean, FindRoom(_afloat.Out ? LeansOutside + Lags * _afloat.Wanted.z : Leans + Trails * Mathf.Clamp(ahead, -0.4f, 1)), 1 - Mathf.Exp(-LeansIn * seconds));
+            _lean = Mathf.Lerp(_lean, FindRoom(_afloat.Gliding ? 0 : _afloat.Flies ? LeansOutside + Lags * _afloat.Wanted.z : Leans + Trails * Mathf.Clamp(ahead, -0.4f, 1)), 1 - Mathf.Exp(-LeansIn * seconds));
 
             Transform root = _body.Model.Root;
             Quaternion turned = Quaternion.Euler(_lean, _turn, 0);
             root.localRotation = turned;
-            Vector3 neck = _body.Float(_time);
+            _sticks = Vector3.Lerp(_sticks, _afloat.Wanted, 1 - Mathf.Exp(-SticksFollow * seconds));
+            Vector3 neck = _afloat.Pack >= 0 ? _body.Fly(_time, _sticks) : _body.Float(_time);
             // The neck bends for what the body leans.
             Vector3 eyes = Quaternion.Euler(0, aside, 0) * AstronautMover.EyesFromNeck(Mathf.Clamp(up + _lean, -75, 75) * Mathf.Deg2Rad);
             root.localPosition = _afloat.At - turned * (neck + eyes);
@@ -89,7 +93,7 @@ namespace SpaceRace.Flying
                 // First the one they'd like, and then farther and farther to both sides.
                 float lean = wanted + (i + 1) / 2 * 12 * (i % 2 == 1 ? 1 : -1);
                 if (lean < -30 || lean > LeansMost) continue;
-                float free = _afloat.Room(Quaternion.Euler(lean, _turn, 0) * Vector3.down, Thick, Legs) - 0.0015f * Mathf.Abs(lean - _lean);
+                float free = _afloat.Rooms.Free(_afloat.At, Quaternion.Euler(lean, _turn, 0) * Vector3.down, Thick, Legs) - 0.0015f * Mathf.Abs(lean - _lean);
                 if (free <= most) continue;
                 (best, most) = (lean, free);
                 if (free > Legs - 0.05f) break;
@@ -114,7 +118,7 @@ namespace SpaceRace.Flying
                 foreach (Vector2 feels in Feels)
                 {
                     Vector3 way = Quaternion.Euler(-Mathf.Clamp(up, -60, 60) - feels.y, looks + side.Way * feels.x, 0) * Vector3.forward;
-                    if (!_afloat.Feel(from, way, Farthest, out Vector3 at, out Vector3 outward)) continue;
+                    if (!_afloat.Rooms.Feel(from, way, Farthest, out Vector3 at, out Vector3 outward)) continue;
                     // Rather far ahead of them than close by, so there's a pull in it.
                     float good = Vector3.Distance(from, at) / Farthest + 0.6f * Vector3.Dot(way, _afloat.Looks * Vector3.forward) + 1;
                     if (good <= best || Vector3.Distance(from, at) < Closest * 1.5f) continue;

@@ -11,19 +11,19 @@ namespace SpaceRace.Base
 {
     /// <summary>
     /// Opens the large ship's cargo door in orbit with the real keys, lets go of a stack of satellites and a big one, and then gets the
-    /// player out of their seat to float down into the bay and back.
+    /// player out of their seat to float down into the airlock and back.
     /// </summary>
     public sealed class CargoMeasure : VabRun
     {
         private sealed class Results : RunInfo
         {
-            public FrameTimer.Speed Outside = new FrameTimer.Speed(), InTheBay = new FrameTimer.Speed(), WithTheStack = new FrameTimer.Speed();
+            public FrameTimer.Speed Outside = new FrameTimer.Speed(), InTheAirlock = new FrameTimer.Speed(), WithTheStack = new FrameTimer.Speed();
             public int LetGo, MostHands;
-            public double LowestInTheBay, SecondsDown, SecondsUp;
-            public FrameTimer.Speed Spacewalk = new FrameTimer.Speed();
-            public double GasUsed, Farthest, HeldStill;
-            public bool SuitOff, WentOut, CameBackIn;
-            public bool ReachedTheBay, BackInTheSeat, Shut, LostFocus, Passed;
+            public double SecondsDown;
+            public FrameTimer.Speed InThePack = new FrameTimer.Speed(), Spacewalk = new FrameTimer.Speed();
+            public double GasUsed, Farthest, HeldStill, AirOutTook, AirInTook, HatchesBoth;
+            public bool SuitOff, PackOn, WentOut, CameBackIn, PackBack;
+            public bool KeptIn, BackInTheSeat, Shut, LostFocus, Passed;
         }
 
         private readonly Results _results = new Results();
@@ -57,7 +57,7 @@ namespace SpaceRace.Base
             {
                 yield return Spacewalk();
                 _results.LostFocus = LostFocus;
-                _results.Passed = _results.SuitOff && _results.WentOut && _results.CameBackIn && _results.BackInTheSeat && _results.HeldStill < 0.1;
+                _results.Passed = _results.SuitOff && _results.PackOn && _results.WentOut && _results.CameBackIn && _results.PackBack && _results.BackInTheSeat && _results.HeldStill < 0.1 && _results.HatchesBoth == 0;
                 _results.Save(SavePath);
                 Application.Quit(_results.Passed ? 0 : 1);
                 yield break;
@@ -88,41 +88,18 @@ namespace SpaceRace.Base
             if (Seat.Afloat == null) throw new InvalidOperationException("E didn't get them out of the seat.");
             yield return Frames(30);
             yield return Picture("21 out of the seat");
-            // Over the edge of the upper deck, down through the lid and into the bay.
+            // Over the edge of the upper deck and down through the hatch in the floor.
             from = Time.time;
-            yield return FloatTo(new Vector3(-1.2f, 4, 1.7f));
-            yield return Look("22 above the main floor", 0, -60);
-            yield return FloatTo(new Vector3(-0.5f, 1.55f, 1.6f));
-            yield return FloatTo(new Vector3(0, 1.5f, 0));
-            yield return Frames(30);
-            yield return Look("23 lid", 0, -80);
-            yield return FloatTo(new Vector3(0, -1.5f, 0));
-            yield return Look("24 in the way down", 0, -85);
-            yield return FloatTo(new Vector3(0, -4.0f, 0));
+            yield return ToTheAirlock();
             _results.SecondsDown = Time.time - from;
-            // Round the ladder.
-            yield return FloatTo(new Vector3(-1, -5.2f, 0));
-            yield return FloatTo(new Vector3(-1, -5.2f, 1.6f));
-            _results.ReachedTheBay = At.y < -4.5f;
-            _results.LowestInTheBay = At.y;
-            yield return Look("25 out of the door", 180, -10);
-            yield return TimeFrames(timed => _results.InTheBay = timed);
-            yield return Look("26 up to the way out", 180, 70);
-            yield return Look("27 back wall", 0, -30);
-            for (float t = 0; t < 2.5f; t += Time.deltaTime) yield return null;
-            yield return Look("27 own body", 0, -70);
-            yield return FloatTo(new Vector3(-3.4f, -8, 1.2f));
-            yield return Look("28 across the bay", 120, 0);
-            yield return FloatTo(new Vector3(-1, -5.2f, 1.6f));
-            from = Time.time;
-            yield return FloatTo(new Vector3(-1, -5.2f, 0));
-            yield return FloatTo(new Vector3(0, -5.2f, 0));
-            yield return FloatTo(new Vector3(0, -4.0f, 0));
-            yield return FloatTo(new Vector3(0, 1.5f, 0));
-            _results.SecondsUp = Time.time - from;
-            yield return FloatTo(new Vector3(-0.5f, 1.55f, 1.6f));
-            yield return FloatTo(new Vector3(-1.2f, 4, 1.7f));
-            yield return FloatTo(new Vector3(-0.42f, 4.4f, -2.2f));
+            yield return Look("24 in the airlock", 270, 0);
+            yield return TimeFrames(timed => _results.InTheAirlock = timed);
+            // Nobody gets any farther in the launch suit.
+            yield return Press(Key.E);
+            yield return Frames(60);
+            _results.KeptIn = !Built.Airlock!.Empties && Built.Airlock.Air.Pressure == AirRoom.Full;
+            yield return Picture("25 needs the other suit");
+            yield return BackToTheSeat();
             yield return Press(Key.E);
             yield return Frames(35);
             _results.BackInTheSeat = Seat.Afloat == null && Seat.Inside;
@@ -133,7 +110,7 @@ namespace SpaceRace.Base
             yield return Outside("30 shut again", 30, 0.1, 25);
             _results.Shut = Bay.Door(Rocket.State.Time) == 0 && !Bay.Opens;
             _results.LostFocus = LostFocus;
-            _results.Passed = _results.LetGo == CargoHold.Plates + 1 && _results.ReachedTheBay && _results.BackInTheSeat && _results.Shut;
+            _results.Passed = _results.LetGo == CargoHold.Plates + 1 && _results.KeptIn && _results.BackInTheSeat && _results.Shut;
             _results.Save(SavePath);
             Debug.Log($"The cargo bay {(_results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(_results.Passed ? 0 : 1);
@@ -159,63 +136,124 @@ namespace SpaceRace.Base
             yield return Outside("07 stack leaving", 26, 0.15, 60, -3);
         }
 
-        /// <summary>Down to the lockers for the other suit, out through the cargo door, round the ship to its windows, and back into the bay.</summary>
+        private IEnumerator ToTheMainFloor()
+        {
+            yield return FloatTo(new Vector3(-1.2f, 4, 1.7f));
+            yield return FloatTo(new Vector3(-0.5f, 1.75f, 1.6f));
+            // The hatch stands up on this side.
+            yield return FloatTo(new Vector3(-1.4f, 1.6f, 0.2f));
+        }
+
+        private IEnumerator ToTheAirlock()
+        {
+            yield return ToTheMainFloor();
+            yield return FloatTo(new Vector3(0, 1.5f, -0.3f));
+            yield return Frames(40);
+            yield return Look("23 hatch", 0, -70);
+            yield return FloatTo(new Vector3(0, -1.2f, -0.2f));
+        }
+
+        private IEnumerator BackToTheSeat()
+        {
+            yield return FloatTo(new Vector3(0, 1.6f, -0.3f));
+            yield return FloatTo(new Vector3(-1.4f, 1.6f, 0.2f));
+            yield return FloatTo(new Vector3(-0.5f, 1.55f, 1.6f));
+            yield return FloatTo(new Vector3(-1.2f, 4, 1.7f));
+            yield return FloatTo(new Vector3(-0.42f, 4.4f, -2.2f));
+        }
+
+        /// <summary>Waits for the airlock, and notes whether both of its hatches were ever open.</summary>
+        private IEnumerator Airlock(string what, Func<Airlock, bool> done, Action<double>? took = null)
+        {
+            double from = Built.Time;
+            Airlock room = Built.Airlock!;
+            while (!done(room))
+            {
+                _results.HatchesBoth = Math.Max(_results.HatchesBoth, Math.Min(room.Upper, room.Lower));
+                yield return null;
+                if (Built.Time - from > 90) throw new InvalidOperationException($"The airlock never got to {what}: {room.Air.Pressure:F0} Pa, hatches {room.Upper:F2} and {room.Lower:F2}, they're at {At:F2}.");
+            }
+            took?.Invoke(Built.Time - from);
+        }
+
+        /// <summary>Down to the lockers for the other suit, through the airlock, into a jet pack, out through the cargo door, round the ship to its windows, and all the way back.</summary>
         private IEnumerator Spacewalk()
         {
             yield return Press(Key.C);
             yield return Press(Key.V);
             yield return Press(Key.E);
-            yield return FloatTo(new Vector3(-1.2f, 4, 1.7f));
-            yield return FloatTo(new Vector3(-0.5f, 1.55f, 1.6f));
-            yield return FloatTo(new Vector3(0, 1.5f, 0));
+            yield return ToTheMainFloor();
             yield return FloatTo(new Vector3(0, 1.5f, -0.7f));
             yield return Look("50 at the lockers", 180, -5);
             yield return Press(Key.E);
             yield return Frames(60);
             if (!Seat.Afloat!.Suited) throw new InvalidOperationException("E at the lockers didn't change the suit.");
-            yield return Look("51 in the other suit", 180, -50);
             // Off and on again.
             yield return Press(Key.E);
             yield return Frames(60);
             _results.SuitOff = !Seat.Afloat.Suited;
             yield return Press(Key.E);
             yield return Frames(60);
-            yield return FloatTo(new Vector3(0, 1.5f, 0));
-            yield return FloatTo(new Vector3(0, -4.0f, 0));
-            // Between the ladder and the stack, and then past its side.
-            yield return FloatTo(new Vector3(-1.87f, -4.9f, 0));
-            yield return FloatTo(new Vector3(-1.87f, -5.2f, -3.2f));
-            yield return Look("52 before the door", 180, -10);
-            yield return Walk("out", 0, new Vector3(-1.6f, -5.6f, -5.4f), new Vector3(0, -7, -11));
+            yield return FloatTo(new Vector3(0, 1.4f, -0.2f));
+            yield return Look("51 the upper hatch", 0, -65);
+            yield return FloatTo(new Vector3(0, -1.2f, -0.1f));
+            yield return Look("52 in the airlock", 270, -5);
+            yield return Press(Key.E);
+            yield return Airlock("letting air out", room => room.Air.Pressure < 60_000);
+            yield return Look("53 air going out", 270, -5);
+            yield return Look("53 lower hatch shut", 0, -60);
+            yield return Airlock("an open lower hatch", room => room.Lower == 1, took => _results.AirOutTook = took);
+            yield return Look("54 lower hatch open", 0, -75);
+            yield return FloatTo(new Vector3(0, -3.6f, -0.15f));
+            yield return FloatTo(new Vector3(-1.0f, -3.4f, -1.0f));
+            yield return Look("55 jet pack on its hanger", 345, -15);
+            yield return Look("55 up at the airlock", 30, 50);
+            yield return Press(Key.E);
+            yield return Until("the jet pack", () => Seat.Afloat.Pack >= 0 && !Seat.Afloat.Gliding, 10);
+            _results.PackOn = Seat.Flies && !Seat.Out;
+            yield return Frames(30);
+            yield return Look("56 in the jet pack", 180, -10);
+            yield return Look("56 the sticks", 180, -62);
+            yield return TimeFrames(timed => _results.InThePack = timed);
+            yield return Walk("out", 0, new Vector3(-1.65f, -3.4f, -0.5f), new Vector3(-1.95f, -5.2f, -1.2f), new Vector3(-1.87f, -5.4f, -3.4f), new Vector3(-1.6f, -5.6f, -5.4f), new Vector3(0, -7, -11));
             _results.WentOut = Seat.Out;
-            yield return Look("53 back at the door", 0, 0);
-            yield return Look("54 own body", 0, -65);
+            yield return Look("57 back at the door", 0, 0);
+            yield return Look("57 own body", 0, -65);
             yield return Press(Key.V);
-            yield return Look("55 from behind", 0, 0);
-            yield return Look("56 from behind and the side", 70, -10);
+            yield return Look("58 from behind", 0, 0);
+            yield return Look("58 from behind and the side", 70, -10);
             yield return Press(Key.V);
             Vector3 stays = At;
             for (float t = 0; t < 4; t += Time.deltaTime) yield return null;
             _results.HeldStill = Vector3.Distance(At, stays);
             yield return Walk("windows", 0, new Vector3(0, 0, -11), new Vector3(0, 3.5f, -7.5f));
-            yield return Look("57 in at the windows", 0, 0);
+            yield return Look("59 in at the windows", 0, 0);
             yield return Walk("far", 1, new Vector3(-6, 2, -22));
-            yield return Look("58 whole ship", 15, -10);
             yield return Press(Key.V);
-            yield return Look("59 whole ship from behind", 15, -10);
+            yield return Look("60 whole ship from behind", 15, -10);
             yield return Press(Key.V);
             yield return Look("60 the planet", 160, -40);
             yield return TimeFrames(timed => _results.Spacewalk = timed);
-            _results.GasUsed = Spacewalker.FullTank - Seat.Afloat.Walker!.Gas;
-            yield return Walk("home", 0, new Vector3(-1.7f, -5.6f, -9), new Vector3(-1.87f, -5.4f, -3.2f));
-            for (float t = 0; t < 1; t += Time.deltaTime) yield return null;
-            _results.CameBackIn = !Seat.Out;
-            yield return Look("61 in the bay again", 0, 0);
-            // What the game does when the engines have to light.
-            Seat.SitDown(slowly: false);
-            yield return Frames(5);
+            _results.GasUsed = Built.Packs[0].FullTank - Seat.Afloat.Walker!.Pack.Gas;
+            yield return Walk("home", 0, new Vector3(-1.7f, -5.6f, -9), new Vector3(-1.87f, -5.4f, -3.4f), new Vector3(-1.95f, -5.2f, -1.2f), new Vector3(-1.6f, -3.6f, -0.8f));
+            _results.CameBackIn = !Seat.Out && Seat.Flies;
+            yield return Press(Key.E);
+            yield return Until("the hanger", () => Seat.Afloat.Pack < 0 && !Seat.Afloat.Gliding, 10);
+            _results.PackBack = !Seat.Flies && Built.Outside == null;
+            yield return Look("61 pack hung back", 30, -10);
+            yield return FloatTo(new Vector3(-0.2f, -3.6f, -0.4f));
+            yield return FloatTo(new Vector3(0, -1.0f, -0.2f));
+            yield return Press(Key.E);
+            yield return Airlock("an open upper hatch", room => room.Upper == 1, took => _results.AirInTook = took);
+            yield return Look("62 upper hatch open", 0, 75);
+            yield return FloatTo(new Vector3(0, 1.5f, -0.7f));
+            yield return Press(Key.E);
+            yield return Frames(60);
+            yield return BackToTheSeat();
+            yield return Press(Key.E);
+            yield return Frames(35);
             _results.BackInTheSeat = Seat.Afloat == null && Seat.Inside;
-            yield return Picture("62 seated again");
+            yield return Picture("63 seated again");
         }
 
         /// <summary>Along a path with the jet pack, looking where they go, and slowing down for each corner. With -film it makes a film of it.</summary>
@@ -238,13 +276,7 @@ namespace SpaceRace.Base
                     there = Time.time;
                     return;
                 }
-                // The shortest way round with a steady head.
-                float turn = Mathf.Atan2(way.x, way.z), up = Mathf.Asin(way.normalized.y), fast = 1.4f * Time.deltaTime;
-                Seat.Afloat!.Turn += Mathf.Clamp(Mathf.DeltaAngle(Seat.Afloat.Turn * Mathf.Rad2Deg, turn * Mathf.Rad2Deg) * Mathf.Deg2Rad, -fast, fast);
-                Seat.Afloat.Up = Mathf.MoveTowards(Seat.Afloat.Up, up, fast);
-                float speed = Vector3.Dot(Seat.Afloat.Velocity, way.normalized), most = Mathf.Min(3, Mathf.Sqrt(2 * 0.32f * way.magnitude));
-                bool faces = Vector3.Angle(Seat.Afloat.Looks * Vector3.forward, way) < 12;
-                if (faces && speed < most) Hold(Key.W);
+                if (Steering.Toward(Seat.Afloat!, path[next], 0.4f, 3)) Hold(Key.W);
                 else Hold();
             }
             bool Goes() => next < path.Length || Time.time - there < wait;
@@ -262,7 +294,7 @@ namespace SpaceRace.Base
             for (float t = 0; t < 1.5f; t += Time.deltaTime) yield return null;
         }
 
-        /// <summary>The pilot looks over the screens, moves the stick and reaches for the panel. Then they get up and pull themselves down into the bay.</summary>
+        /// <summary>The pilot looks over the screens, moves the stick and reaches for the panel. Then they get up and pull themselves down into the airlock.</summary>
         private IEnumerator FilmHands()
         {
             yield return Press(Key.V);
@@ -288,13 +320,13 @@ namespace SpaceRace.Base
                 Seat.Press(PanelButton.Stage);
             });
             yield return Press(Key.E);
-            var path = new[] { new Vector3(-1.2f, 4, 1.7f), new Vector3(-0.5f, 1.55f, 1.6f), new Vector3(0, 1.5f, 0), new Vector3(0, -1.5f, 0), new Vector3(0, -4, 0), new Vector3(-1, -5.2f, 0), new Vector3(-1, -5.2f, 1.6f) };
+            var path = new[] { new Vector3(-1.2f, 4, 1.7f), new Vector3(-0.5f, 1.75f, 1.6f), new Vector3(-1.4f, 1.6f, 0.2f), new Vector3(0, 1.5f, -0.3f), new Vector3(0, -1.2f, -0.2f) };
             int next = 0;
             float ended = 0;
             yield return Film("floating", 1, () => next < path.Length || Time.time - ended < 3, () =>
             {
                 _results.MostHands = Math.Max(_results.MostHands, Seat.Holding);
-                Vector3 way = next < path.Length ? path[next] - At : Vector3.back + Vector3.down * 0.4f;
+                Vector3 way = next < path.Length ? path[next] - At : Vector3.left;
                 if (next < path.Length && way.magnitude < 0.25f)
                 {
                     ended = Time.time;
@@ -345,7 +377,8 @@ namespace SpaceRace.Base
         private IEnumerator FloatTo(Vector3 place)
         {
             float started = Time.time;
-            while (Vector3.Distance(At, place) > 0.2f)
+            // Someone who goes past it a little wide is there too, for there may be nothing in reach to turn back with.
+            while (Vector3.Distance(At, place) > 0.2f && !(Vector3.Distance(At, place) < 0.6f && Vector3.Dot(Seat.Afloat!.Velocity, place - At) < 0 && !Seat.Afloat.Holds))
             {
                 Vector3 way = (place - At).normalized;
                 (Seat.Afloat!.Turn, Seat.Afloat.Up) = (Mathf.Atan2(way.x, way.z), Mathf.Asin(way.y));

@@ -52,11 +52,13 @@ Material:
     - _ColorB: {r: 0.8627451, g: 0.7882353, b: 0.64705884, a: 1}
     - _Glow: {r: 0, g: 0, b: 0, a: 1}
     - _Holes: {r: 0, g: 0, b: 0, a: 0}
+    - _Indoors: {r: 0, g: 0, b: 0, a: 0}
     - _Lumps: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
     - _Mix: {r: 0.35, g: 0.65, b: 0, a: 0}
     - _OnRocketX: {r: 1, g: 0, b: 0, a: 0}
     - _OnRocketY: {r: 0, g: 1, b: 0, a: 0}
     - _OnRocketZ: {r: 0, g: 0, b: 1, a: 0}
+    - _RoomUp: {r: 0, g: 1, b: 0, a: 0}
     - _ScrubA: {r: 0.3529412, g: 0.36862746, b: 0.20392157, a: 1}
     - _ScrubB: {r: 0.6039216, g: 0.54509807, b: 0.36078432, a: 1}
     - _Stone: {r: 0, g: 0, b: 0, a: 0}

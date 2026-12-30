@@ -12,7 +12,7 @@ namespace SpaceRace.Flying
     {
         private static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Engine on"), (Act.Down, "Engine off") }, HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
             LetGo = { (Act.LetGo, "Next stage") }, Swap = { (Act.Swap, "Swap") }, Nothing = { }, See = { (Act.View, "Inside or outside") },
-            TrunkKey = { (Act.LetGo, "Drop trunk") }, HomeKey = { (Act.Autopilot, "Fly home") }, TakeOver = { (Act.Autopilot, "Take over") }, ShieldKey = { (Act.Fins, "Shield first") }, ChuteKey = { (Act.Legs, "Parachutes") }, FasterKey = { (Act.Faster, "Faster") }, AutopilotKey = { (Act.Autopilot, "Autopilot") };
+            TrunkKey = { (Act.LetGo, "Drop trunk") }, HomeKey = { (Act.Autopilot, "Fly home") }, TakeOver = { (Act.Autopilot, "Take over") }, ShieldKey = { (Act.Fins, "Shield first") }, ChuteKey = { (Act.Legs, "Parachutes") }, FasterKey = { (Act.Faster, "Faster") }, AutopilotKey = { (Act.Autopilot, "Autopilot") }, GetUpKey = { (Act.Engines, "Get up") };
 
         private readonly BoosterPanel _booster;
         private readonly Contract? _contract;
@@ -37,7 +37,8 @@ namespace SpaceRace.Flying
         /// <param name="fast">How many times faster it's going, or "".</param>
         /// <param name="idle">Nothing to do for a while.</param>
         /// <param name="question">Shown instead of what to do next, unless it's "".</param>
-        public void Write(Mission mission, Timeline timeline, double left, bool counting, FlightOverlay overlay, string fast, bool idle, string question)
+        /// <param name="mayGetUp">The player can leave their seat.</param>
+        public void Write(Mission mission, Timeline timeline, double left, bool counting, FlightOverlay overlay, string fast, bool idle, string question, bool mayGetUp)
         {
             bool goingUp = mission.Flown == MissionHalf.Upper;
             Flight.Flight upper = mission.Upper;
@@ -57,7 +58,7 @@ namespace SpaceRace.Flying
                 bool hasTrunk = !upper.HasShield, falls = upper.State.BellyFirst, alone = mission.Home != null, hangs = upper.UnderParachutes;
                 overlay.Keys(Controls.Caps(alone || hangs ? new (string, string)[] { } : new[] { (Controls.Lean, "Steer") }, alone ? TakeOver : HomeKey,
                     alone || falls || hangs ? Nothing : hasTrunk ? TrunkKey : HandKeys, alone || hasTrunk || hangs ? Nothing : upper.CanOpenParachutes ? ChuteKey : ShieldKey,
-                    !alone && hangs && upper.CanOpenParachutes ? ChuteKey : Nothing, See, faster));
+                    !alone && hangs && upper.CanOpenParachutes ? ChuteKey : Nothing, mayGetUp ? GetUpKey : Nothing, See, faster));
             }
             else if (mission.Autopilot) overlay.Keys(Controls.Caps(new (string, string)[] { }, TakeOver, swap, see, faster));
             else if (mission.Booster == null && upper.State.Phase == FlightPhase.Grounded && !upper.State.EngineOn) overlay.Keys(Controls.Caps(new (string, string)[] { }, AutopilotKey, see));

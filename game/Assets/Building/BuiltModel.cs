@@ -92,6 +92,11 @@ namespace SpaceRace.Building
             }
         }
 
+        /// <summary>Which of the jet packs someone wears, or -1.</summary>
+        public int Worn = -1;
+        /// <summary>The launch that this is the rocket of. Null for what it lets go of.</summary>
+        internal BuiltLaunch? Launch;
+
         /// <summary>What's left of the rocket's outside, for someone to bump into.</summary>
         public IEnumerable<MeshFilter> Outside(BuiltFlight flight) => _shared.Parts.Where((part, i) => flight.Has(i)).SelectMany(part => part.Outside);
 
@@ -102,7 +107,7 @@ namespace SpaceRace.Building
             if (cargo == null || Bay!.Inner != null) return;
             _betweenBayAndCabin = Between(rocket, cargo.Part);
             Bay.Fill(paints, _betweenBayAndCabin != null);
-            if (Bay.WayUp) Cabin!.Value.cabin.CutLid();
+            if (Bay.WayUp) Cabin!.Value.cabin.AddAirlock(paints);
         }
 
         /// <summary>The part between the bay and the cabin, if there's just one that the way up is made for.</summary>
@@ -159,8 +164,9 @@ namespace SpaceRace.Building
                     _folds[i] += (built.FoldOf(i) - _folds[i]) * (1 - Math.Exp(-seconds / FoldLag));
                     part.Fold(built.Built.Parts[i].Pose, _folds[i]);
                 }
-                // The check is only for engines with nothing under them.
                 if (_cargo != null && i == _cargo.Part) part.Bay!.Show(_cargo, now.Time, _within);
+                if (part.Deck?.Airlock is { } airlock && Launch is { } launch) airlock.Show(launch.Airlock!, launch.Packs, Worn, _within || _cargo!.Door(now.Time) > 0, (float)seconds);
+                // The check is only for engines with nothing under them.
                 part.Engines?.Swing(built.Built.Parts[i].Pose.Turn.InverseRotate(built.SwingOf(i)), built.IsFree(i) ? ToGo : null, seconds);
                 _shared.Flames[i]?.Show(_shared.Engines[i], part.Engines, burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds, built.BurnsInRing(i));
             }
@@ -175,6 +181,7 @@ namespace SpaceRace.Building
         public BuiltView(BuiltClock clock, FlyingModel[] models, Scenery scenery) : base(scenery, models)
         {
             _clock = clock;
+            ((BuiltModel)models[0]).Launch = clock.Launch;
             ((BuiltModel)models[0]).Carry(clock.Launch.Rocket.Built, clock.Launch.Cargo, scenery.Paints);
             Crewed = scenery.HeavyPad.Crew.Reaches(clock.Launch.Rocket.Built);
         }
