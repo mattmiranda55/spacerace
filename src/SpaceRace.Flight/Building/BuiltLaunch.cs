@@ -33,6 +33,8 @@ namespace SpaceRace.Flight
 
         /// <summary>Null for a rocket without one.</summary>
         public readonly CargoBay? Cargo;
+        /// <summary>Someone who's outside the rocket. Null while they're all in.</summary>
+        public Spacewalker? Outside;
 
         /// <param name="landing">Where the first booster comes back to.</param>
         public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite landing, bool assist = true, bool landingAssist = true)
@@ -151,6 +153,7 @@ namespace SpaceRace.Flight
         {
             StepOne(0);
             Cargo?.Step(Home == null);
+            Outside?.Step(Rocket, Flight.StepLength);
             // Pieces it let go of just now are still where they were before this step, so they need it too.
             Planned();
             for (int craft = 1; craft <= Pieces.Count; craft++)

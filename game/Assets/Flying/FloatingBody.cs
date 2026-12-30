@@ -16,6 +16,8 @@ namespace SpaceRace.Flying
         private const float Leans = 14, Trails = 48, LeansMost = 95, LeansIn = 1.8f;
         /// <summary>The legs need this much room below the eyes, and are this thick.</summary>
         private const float Legs = 1.35f, Thick = 0.15f;
+        /// <summary>Outside the jet pack pushes at the back, so the legs trail behind the push this far, in degrees.</summary>
+        private const float LeansOutside = 9, Lags = 20;
         /// <summary>A hand gets this far, in meters, and is back at the body this close.</summary>
         private const float Farthest = 0.62f, Closest = 0.16f;
         /// <summary>How quickly a hand gets hold of something and comes off it, how long it holds on after they've stopped, and how long it's free before it looks for the next thing.</summary>
@@ -63,7 +65,7 @@ namespace SpaceRace.Flying
             float aside = Mathf.Clamp(Mathf.DeltaAngle(_turn, looks), -Behind, Behind);
             _turn = looks - aside;
             float ahead = Vector3.Dot(speed, Quaternion.Euler(0, _turn, 0) * Vector3.forward) / (float)Floater.Speed;
-            _lean = Mathf.Lerp(_lean, FindRoom(Leans + Trails * Mathf.Clamp(ahead, -0.4f, 1)), 1 - Mathf.Exp(-LeansIn * seconds));
+            _lean = Mathf.Lerp(_lean, FindRoom(_afloat.Out ? LeansOutside + Lags * _afloat.Wanted.z : Leans + Trails * Mathf.Clamp(ahead, -0.4f, 1)), 1 - Mathf.Exp(-LeansIn * seconds));
 
             Transform root = _body.Model.Root;
             Quaternion turned = Quaternion.Euler(_lean, _turn, 0);
@@ -104,9 +106,9 @@ namespace SpaceRace.Flying
                 Vector3 to = grip.At - from;
                 bool behind = Vector3.Dot(to, Quaternion.Euler(0, _turn, 0) * Vector3.forward) < -0.15f;
                 // What they hold can move away too, like a tray that slides out.
-                if (!_afloat.Floater.Holds || to.magnitude > Farthest + 0.06f || to.magnitude < Closest || behind || _still > HoldsFor) (grip.On, grip.Free) = (false, 0);
+                if (!_afloat.Holds || to.magnitude > Farthest + 0.06f || to.magnitude < Closest || behind || _still > HoldsFor) (grip.On, grip.Free) = (false, 0);
             }
-            else if ((grip.Free += seconds) > FreeFor && grip.How < 0.3f && _afloat.Floater.Holds && _still < 0.1f)
+            else if ((grip.Free += seconds) > FreeFor && grip.How < 0.3f && _afloat.Holds && _still < 0.1f)
             {
                 float best = 0;
                 foreach (Vector2 feels in Feels)

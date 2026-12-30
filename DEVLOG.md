@@ -604,3 +604,15 @@ You also have a body now. Your right hand moves the stick, your left one reaches
 ![The screens in orbit](devlog/0.6.0-alpha.40-screens.jpg)
 ![On the ladder](devlog/0.6.0-alpha.40-ladder.jpg)
 ![Floating down to the cargo bay](devlog/0.6.0-alpha.40-floating.jpg)
+
+## 0.6.0-alpha.41: spacewalks (2026-12-29)
+
+Matt picked spacewalks next. You change into the spacewalk suit at the lockers in the cabin, float down through the bay and past the satellites, and go out through the cargo door.
+
+Out there you're on an orbit of your own, and only the jet pack's gas moves you. Let go of the keys and it stops you next to the ship. Turn that off and you keep drifting. From outside you can look in at the cabin through the big windows.
+
+The pack doesn't have a model yet. That waits for Matt's pictures.
+
+![Outside the cargo door](devlog/0.6.0-alpha.41-door.jpg)
+![In at the windows](devlog/0.6.0-alpha.41-windows.jpg)
+![The ship from 22 m away](devlog/0.6.0-alpha.41-ship.jpg)

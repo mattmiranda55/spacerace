@@ -50,11 +50,14 @@ namespace SpaceRace.Drawing
         private readonly Transform _spine, _chest, _neck, _head;
         private readonly (Transform shoulder, Transform elbow, Transform hand)[] _arms;
         private readonly LODGroup _levels;
-        private readonly Renderer _glass;
+        private readonly Renderer[] _glass;
         /// <summary>The body without a head, for the astronaut's own eyes, and the whole one that throws the shadow.</summary>
         private readonly SkinnedMeshRenderer _own, _shadow;
         private readonly SkinnedMeshRenderer[] _farther;
         private readonly Transform[] _bones, _bonesInside;
+        /// <summary>The spacewalk suit's helmet is part of the suit, so the astronaut's own eyes get a body without it. It's all within this far of the visor's hinge, in meters.</summary>
+        private readonly Mesh _whole, _noHelmet;
+        private const float HelmetReach = 0.235f;
         private bool? _inside;
 
         public AstronautMover(AstronautModel model, Suit suit)
@@ -85,7 +88,7 @@ namespace SpaceRace.Drawing
             _levels = model.Root.GetComponent<LODGroup>();
             SkinnedMeshRenderer[] skins = model.Root.GetComponentsInChildren<SkinnedMeshRenderer>();
             _own = skins.Single(skin => skin.name.EndsWith("suit_LOD0", StringComparison.Ordinal));
-            _glass = skins.Single(skin => skin.name.EndsWith("visor_LOD0", StringComparison.Ordinal));
+            _glass = skins.Where(skin => skin != _own && skin.name.EndsWith("_LOD0", StringComparison.Ordinal)).ToArray<Renderer>();
             _farther = skins.Where(skin => !skin.name.EndsWith("_LOD0", StringComparison.Ordinal)).ToArray();
             _own.updateWhenOffscreen = true;
             _shadow = UnityEngine.Object.Instantiate(_own, _own.transform.parent);
@@ -99,6 +102,22 @@ namespace SpaceRace.Drawing
             nothing.localScale = Vector3.one * 0.001f;
             _bones = _own.bones;
             _bonesInside = Array.ConvertAll(_bones, bone => AroundTheEyes.Contains(bone.name) ? nothing : bone);
+            _whole = _noHelmet = _own.sharedMesh;
+            int hinge = Array.FindIndex(_bones, bone => bone.name == "Visor");
+            if (_bones[hinge].parent.name != "Head") _noHelmet = Bare(_whole, _bones[hinge].localToWorldMatrix * _whole.bindposes[hinge], _bones[hinge].position);
+        }
+
+        /// <summary>The mesh without everything that's close to a place.</summary>
+        private static Mesh Bare(Mesh whole, Matrix4x4 toWorld, Vector3 place)
+        {
+            bool[] near = Array.ConvertAll(whole.vertices, point => (toWorld.MultiplyPoint3x4(point) - place).magnitude < HelmetReach);
+            Mesh bare = UnityEngine.Object.Instantiate(whole);
+            for (int part = 0; part < whole.subMeshCount; part++)
+            {
+                int[] corners = whole.GetTriangles(part);
+                bare.SetTriangles(corners.Where((corner, i) => !(near[corners[i - i % 3]] && near[corners[i - i % 3 + 1]] && near[corners[i - i % 3 + 2]])).ToArray(), part, false);
+            }
+            return bare;
         }
 
         /// <summary>Takes the head out of the way for a camera that's inside it. The shadow keeps it.</summary>
@@ -107,9 +126,10 @@ namespace SpaceRace.Drawing
             if (_inside == inside) return;
             _inside = inside;
             _levels.enabled = !inside;
-            _glass.enabled = !inside;
+            foreach (Renderer glass in _glass) glass.enabled = !inside;
             foreach (SkinnedMeshRenderer farther in _farther) farther.enabled = !inside;
             _shadow.enabled = inside;
+            _own.sharedMesh = inside ? _noHelmet : _whole;
             _own.bones = inside ? _bonesInside : _bones;
             _own.shadowCastingMode = inside ? ShadowCastingMode.Off : ShadowCastingMode.On;
         }

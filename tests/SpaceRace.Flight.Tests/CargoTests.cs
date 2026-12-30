@@ -170,4 +170,85 @@ public class CargoTests
         Near(0, floater.Velocity.Length, 1e-6);
         Assert.True(floater.Middle.X < 5 - Floater.Radius);
     }
+
+    /// <summary>Nothing anywhere near.</summary>
+    private sealed class Space : IRoom
+    {
+        public Touch? Sweep(Vec3d middle, Vec3d direction, double distance) => null;
+        public Vec3d WayOut(Vec3d middle) => Vec3d.Zero;
+        public bool InReach(Vec3d middle, double reach) => false;
+    }
+
+    /// <summary>A flat hull at X = 0 with everything behind it solid.</summary>
+    private sealed class Wall : IRoom
+    {
+        public Touch? Sweep(Vec3d middle, Vec3d direction, double distance)
+        {
+            double far = direction.X < 0 ? (middle.X - Floater.Radius) / -direction.X : double.PositiveInfinity;
+            return far > distance ? null : new Touch(Math.Max(far, 0), Vec3d.UnitX);
+        }
+
+        public Vec3d WayOut(Vec3d middle) => Vec3d.UnitX * Math.Max(Floater.Radius - middle.X, 0);
+        public bool InReach(Vec3d middle, double reach) => middle.X < reach;
+    }
+
+    private static Spacewalker GoOut(BuiltLaunch launch, IRoom room, Vec3d place, Vec3d drift) => launch.Outside = new Spacewalker(launch.Rocket, room, place, drift);
+
+    [Fact]
+    public void Someone_outside_goes_round_on_an_orbit_of_their_own()
+    {
+        BuiltLaunch launch = InOrbit();
+        Spacewalker walker = GoOut(launch, new Space(), new Vec3d(30, 20, 5), new Vec3d(0.4, 0, 0));
+        walker.Assist = false;
+        var (from, velocity, start) = (walker.Position, walker.Velocity, walker.Place);
+        Fly(launch, 600);
+        Near(0, (walker.Position - Kepler.Propagate(from, velocity, CelestialBody.Earth.Mu, 600).position).Length, 0.01);
+        Assert.Equal(Spacewalker.FullTank, walker.Gas);
+        // In a straight line it would be 240 m. A quarter of the way round the planet that's no longer what orbits do.
+        Assert.True(Math.Abs((walker.Place - start).Length - 240) > 10);
+    }
+
+    [Fact]
+    public void The_jet_pack_stops_them_next_to_the_ship_and_keeps_them_there()
+    {
+        BuiltLaunch launch = InOrbit();
+        Spacewalker walker = GoOut(launch, new Space(), new Vec3d(30, 20, 5), new Vec3d(1, -0.5, 0.3));
+        Fly(launch, 5);
+        Near(0, walker.Drift.Length, 1e-3);
+        Vec3d stopped = walker.Place;
+        double gas = walker.Gas;
+        Fly(launch, 300);
+        Near(0, (walker.Place - stopped).Length, 0.05);
+        Assert.InRange(gas - walker.Gas, 0, 0.2);
+    }
+
+    [Fact]
+    public void All_the_gas_gives_the_speed_the_rocket_equation_says()
+    {
+        BuiltLaunch launch = InOrbit();
+        Spacewalker walker = GoOut(launch, new Space(), new Vec3d(30, 20, 5), Vec3d.Zero);
+        walker.Assist = false;
+        walker.Wanted = Vec3d.UnitX;
+        Vec3d axis = launch.Rocket.State.Attitude.Rotate(Vec3d.UnitX);
+        double before = Vec3d.Dot(walker.Velocity - launch.Rocket.State.Velocity, axis);
+        Fly(launch, 95);
+        Assert.Equal(0, walker.Gas);
+        double gained = Vec3d.Dot(walker.Velocity - launch.Rocket.State.Velocity, axis) - before;
+        Near(Spacewalker.ExhaustSpeed * Math.Log(1 + Spacewalker.FullTank / Spacewalker.Mass), gained, 0.6);
+    }
+
+    [Fact]
+    public void They_bump_into_the_hull_and_go_no_farther()
+    {
+        BuiltLaunch launch = InOrbit();
+        Spacewalker walker = GoOut(launch, new Wall(), new Vec3d(3, 20, 0), new Vec3d(-2, 0.5, 0));
+        walker.Assist = false;
+        for (int i = 0; i < 200; i++)
+        {
+            launch.Step();
+            Assert.True(walker.Place.X >= Floater.Radius);
+        }
+        Assert.InRange(walker.Drift.X, 0.1, 0.4);
+        Near(0.5, walker.Drift.Y, 0.05);
+    }
 }

@@ -60,6 +60,10 @@ namespace SpaceRace.Drawing
         /// <summary>The space the inside is in. Null until there is one.</summary>
         public Transform? Inner => _inner;
         public Transform Tray(int tray) => _trays[tray];
+        /// <summary>The two halves of the door.</summary>
+        public IReadOnlyList<Transform> Halves => _halves;
+        /// <summary>Whether something is part of the door or behind it.</summary>
+        public bool Moves(Transform thing) => _halves.Concat(_arms.SelectMany(one => new[] { one.arm, one.car })).Append(_plug.transform).Any(thing.IsChildOf) || _inner != null && thing.IsChildOf(_inner);
 
         /// <summary>Puts in what's behind the door.</summary>
         /// <param name="wayUp">There's a cabin above it with only a tank between them.</param>

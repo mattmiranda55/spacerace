@@ -23,14 +23,15 @@ namespace SpaceRace.Flying
         private double _throttle, _left;
         private double? _reserve;
 
-        public CraftPanel(bool onTheRight)
+        /// <param name="walks">For someone with a jet pack instead of a craft.</param>
+        public CraftPanel(bool onTheRight, bool walks = false)
         {
             pickingMode = PickingMode.Ignore;
             AddToClassList("overlay-side");
             AddToClassList(onTheRight ? "right" : "left");
             float dials = onTheRight ? 0 : 158, engines = onTheRight ? 336 : 22, lever = onTheRight ? 464 : 0;
-            _speed = Dial.Speed(dials);
-            _height = Dial.Height("ALTITUDE", dials + 164);
+            _speed = walks ? Dial.Slow(dials) : Dial.Speed(dials);
+            _height = walks ? Dial.Away("TO DOOR", dials + 164) : Dial.Height("ALTITUDE", dials + 164);
             _engines = new Drawn(DrawEngines);
             _lever = new Drawn(DrawLever);
             _circle = Widgets.Box("engines", _engines);
@@ -57,6 +58,18 @@ namespace SpaceRace.Flying
             Say(name, tag);
             ShowEngines(flight.Bells, flight.State.EngineOn && flight.Engine != null ? Math.Clamp(flight.State.Throttle, flight.Engine.MinThrottle, 1) : flight.Burning ? 1 : 0);
             ReadDials(flight);
+        }
+
+        /// <summary>Someone outside with a jet pack: how fast they go past the ship, how far it is back to the door, and how much gas they have left.</summary>
+        public void Show(Spacewalker walker, double away)
+        {
+            style.display = DisplayStyle.Flex;
+            AddToClassList("flown");
+            Say("JET PACK", walker.Assist ? "ASSIST" : "");
+            _slot.style.display = DisplayStyle.None;
+            _speed.ShowSpeed(walker.Drift.Length);
+            _height.ShowHeight(away, null);
+            Fuel(walker.Gas / Spacewalker.FullTank, null);
         }
 
         /// <summary>A stage that's still riding on the one below.</summary>

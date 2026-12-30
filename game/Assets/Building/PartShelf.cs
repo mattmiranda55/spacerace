@@ -89,6 +89,10 @@ namespace SpaceRace.Building
 
         public void Place(Pose pose) => Root.SetLocalPositionAndRotation(ToUnity.Vector(pose.At), ToUnity.Rotation(pose.Turn));
 
+        /// <summary>What someone outside can bump into, without the cabin and the cargo door.</summary>
+        public IEnumerable<MeshFilter> Outside => _renderers.Where(one => one.gameObject.activeInHierarchy && !(Deck != null && one.transform.IsChildOf(Deck.Cabin)) && !(Bay != null && Bay.Moves(one.transform)))
+            .Select(one => one.GetComponent<MeshFilter>()).Where(filter => filter != null && filter.sharedMesh.isReadable);
+
         /// <summary>Leaves only its shadow, for someone who looks through it from inside the ship.</summary>
         public void OnlyShadow(bool only)
         {

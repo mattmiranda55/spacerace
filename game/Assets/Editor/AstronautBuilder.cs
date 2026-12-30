@@ -57,6 +57,8 @@ namespace SpaceRace.Editor
             var importer = (ModelImporter)AssetImporter.GetAtPath(file);
             importer.importCameras = importer.importLights = false;
             importer.importAnimation = true;
+            // The game takes the helmet out of the way of the astronaut's own eyes.
+            importer.isReadable = name.StartsWith("Spacewalk");
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.importNormals = ModelImporterNormals.Import;

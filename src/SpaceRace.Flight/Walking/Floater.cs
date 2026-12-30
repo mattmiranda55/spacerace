@@ -33,7 +33,7 @@ namespace SpaceRace.Flight
         /// <summary>Something is close enough to hold on to.</summary>
         public bool Holds { get; private set; }
 
-        public Floater(IRoom room, Vec3d middle) { _room = room; Middle = middle; }
+        public Floater(IRoom room, Vec3d middle, Vec3d velocity = default) { _room = room; Middle = middle; Velocity = velocity; }
 
         /// <param name="wanted">Where they want to go, up to one long.</param>
         public void Advance(double seconds, Vec3d wanted)

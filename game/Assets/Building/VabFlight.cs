@@ -42,11 +42,13 @@ namespace SpaceRace.Building
             HomeKeys = { (Act.Autopilot, "Fly home"), (Act.Fins, "Belly first") }, TakeOver = { (Act.Autopilot, "Take over") }, UpKey = { (Act.Autopilot, "Autopilot") },
             FasterKey = { (Act.Faster, "Faster") }, ViewKey = { (Act.View, "Inside or outside") },
             ThrottleKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, GetUpKey = { (Act.Engines, "Get up") }, SitKey = { (Act.Engines, "Sit down") },
+            SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") }, PackKey = { (Act.Assist, "Assist") },
             OpenKey = { (Act.Cargo, "Cargo door") }, ShutKey = { (Act.Cargo, "Shut the door") }, TrayKey = { (Act.LetGo, "Next tray") }, LetGoKey = { (Act.LetGo, "Let go") };
 
         private BuiltRocket _rocket = null!;
         private FlyingModel[] _models = null!;
         private BoosterPanel _booster = null!;
+        private BuiltClock _clock = null!;
         /// <summary>Only for a rocket with a crew section.</summary>
         public Cockpit? Cockpit { get; private set; }
         /// <summary>The part that the cabin is in.</summary>
@@ -168,6 +170,8 @@ namespace SpaceRace.Building
 
         /// <summary>Out of the seat, so the keys that fly the ship move them instead.</summary>
         private bool Floating => Seated && Cockpit!.Afloat != null;
+        /// <summary>Outside the ship with the jet pack.</summary>
+        private bool Outside => Floating && Cockpit!.Out;
         protected override bool AtTheStick => !Floating;
         /// <summary>The cargo bay of the ship the player is with.</summary>
         private CargoBay? Cargo => Built.Flown == 0 ? Built.Cargo : null;
@@ -181,10 +185,15 @@ namespace SpaceRace.Building
             else if (Seated && keys.Pressed(Act.Engines))
             {
                 if (Cockpit.Afloat == null) Cockpit.GetUp(((BuiltModel)_models[0]).Bay is { WayUp: true } bay ? bay : null);
+                else if (Cockpit.Afloat.AtLockers) Overlay.Blink(() => Cockpit.ChangeSuit(((BuiltModel)_models[0]).Outside(Built.Rocket)));
+                else if (Cockpit.AtSeat && Cockpit.Afloat.Suited) Say("Change suits at the lockers first.");
                 else if (Cockpit.AtSeat) Cockpit.SitDown(slowly: true);
             }
-            ((BuiltModel)_models[0]).Within = Floating;
-            if (Floating) Cockpit.Afloat!.Move(Built.Cargo, View.Now.Time, new Vector3((float)keys.Between(Act.Left, Act.Right), (float)keys.Between(Act.Down, Act.Up), (float)keys.Between(Act.Back, Act.Forward)), Time.deltaTime);
+            // From outside there's a hull between the cabin and the bay again.
+            ((BuiltModel)_models[0]).Within = Floating && !Outside;
+            if (!Floating && Built.Outside != null) Built.Outside.Wanted = Vec3d.Zero;
+            bool mayLeave = Built.Cargo is { Opens: true } bay_ && bay_.Door(Built.Rocket.State.Time) == 1 && Built.Home == null && Ascent.InOrbit(Built.Rocket);
+            if (Floating) Cockpit.Afloat!.Move(Built, View.Now.Time, _clock.Part, mayLeave, new Vector3((float)keys.Between(Act.Left, Act.Right), (float)keys.Between(Act.Down, Act.Up), (float)keys.Between(Act.Back, Act.Forward)), Time.deltaTime);
         }
 
         protected override void Look(Mouse mouse)
@@ -200,8 +209,13 @@ namespace SpaceRace.Building
             BuiltFlight ship = Built.Rocket;
             // After a blast there's nothing left to sit in.
             if (Built.Flown != 0 || ship.State.Exploded || !ship.Has(_cabinIn)) Cockpit.Inside = false;
+            else if (Cockpit.Out)
+            {
+                Cockpit.Inside = true;
+                if (keys.Pressed(Act.View)) Cockpit.FromBehind = !Cockpit.FromBehind;
+            }
             else if (keys.Pressed(Act.View)) Cockpit.Inside = !Cockpit.Inside;
-            Overlay.Busy = Cockpit.Inside;
+            Overlay.Busy = Cockpit.Inside && !Cockpit.Out;
             Readings felt = ship.Read();
             Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, ship.Nose), Built.Autopilot || Built.Home != null || Floating ? Vector2.zero : new Vector2((float)Pilot.Right, (float)Pilot.Forward), Time.deltaTime);
             var (left, full) = ship.Supply;
@@ -224,7 +238,7 @@ namespace SpaceRace.Building
             Cockpit?.SitDown(slowly: false);
             Built = new BuiltLaunch(_rocket, CelestialBody.Earth, GroundSite.LandingPad, Built?.RocketAssist ?? Settings.Assist.On, Built?.LandingAssist ?? Settings.Assist.On);
             Cockpit?.Screens.Follow(Built.Rocket);
-            return new BuiltView(new BuiltClock(Built), _models, Scenery);
+            return new BuiltView(_clock = new BuiltClock(Built), _models, Scenery);
         }
 
         protected override void Measure(string path) => throw new InvalidOperationException("A measuring run gets here through the VAB.");
@@ -257,10 +271,15 @@ namespace SpaceRace.Building
                 if (Cargo is { Opens: true } bay) bay.Go();
                 else if (!Floating) rocket.NextStage();
             }
-            if (keys.Pressed(Act.Cargo)) Cargo?.OpenDoor(!Cargo.Opens);
-            if (keys.Pressed(Act.Assist)) Built.Assist = !Built.Assist;
+            // It stays open for whoever is outside.
+            if (keys.Pressed(Act.Cargo) && Built.Outside == null) Cargo?.OpenDoor(!Cargo.Opens);
+            if (keys.Pressed(Act.Assist))
+            {
+                if (Outside) Built.Outside!.Assist = !Built.Outside.Assist;
+                else Built.Assist = !Built.Assist;
+            }
             bool ship = Built.Flown == 0 && Built.CanComeHome && !Floating;
-            if (keys.Pressed(Act.Autopilot))
+            if (keys.Pressed(Act.Autopilot) && Built.Outside == null)
             {
                 if (ship && !Built.Autopilot) Built.ComeHome(Built.Home == null);
                 else if (Built.Flown == 0) ToggleAutopilot();
@@ -290,7 +309,7 @@ namespace SpaceRace.Building
             get
             {
                 if (Built.Current.State.Phase != FlightPhase.Flying || Pilot is BoosterHandPilot && Built.Current.Altitude < BoosterPanel.LongFallAbove) return false;
-                if (Built.Rocket.Burning || Built.Rocket.Parting || Built.Rocket.State.BellyFirst && Built.Rocket.Altitude < BoosterPanel.LongFallAbove) return false;
+                if (Built.Outside != null || Built.Rocket.Burning || Built.Rocket.Parting || Built.Rocket.State.BellyFirst && Built.Rocket.Altitude < BoosterPanel.LongFallAbove) return false;
                 foreach (BuiltFlight piece in Built.Pieces)
                     if (piece.Burning) return false;
                 return true;
@@ -343,16 +362,27 @@ namespace SpaceRace.Building
             int beside = Beside;
             double now = SecondsIn ?? -Countdown.Left;
             WriteRocket(rocket, beside == 0 ? Overlay.Left : Overlay.Right);
+            if (Outside)
+            {
+                Overlay.Left.Hide();
+                Overlay.Walker.Show(Built.Outside!, Cockpit!.Afloat!.ToDoor);
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, PackKey, Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing }, ViewKey));
+            }
+            else Overlay.Walker.Hide();
             if (beside == 0) Overlay.Right.Hide();
-            else WritePiece(beside);
+            else if (!Outside) WritePiece(beside);
             Overlay.Path.style.display = beside == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (beside == 0) Overlay.Path.Show(rocket);
             Overlay.Timeline.Show(_timeline.Read(rocket, now), now, !_fast ? "" : Waiting ? "50x" : FastText);
-            bool lands = Pilot is BoosterHandPilot;
+            if (Outside)
+            {
+                Overlay.Message(Message(Built.Current));
+                return;
+            }
             (Act, string)[] cargo = !(Cargo is CargoBay bay) || !bay.Opens && !bay.CanOpen ? Nothing : bay.Opens ? ShutKey : OpenKey, load = Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing };
             if (Floating)
             {
-                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, Cockpit!.AtSeat ? SitKey : Nothing, cargo, load, ViewKey));
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, Cockpit!.Afloat!.AtLockers ? Cockpit.Afloat.Suited ? UnsuitKey : SuitKey : Cockpit.AtSeat && !Cockpit.Afloat.Suited ? SitKey : Nothing, cargo, load, ViewKey));
                 Overlay.Message(Message(Built.Current));
                 return;
             }

@@ -20,7 +20,8 @@ namespace SpaceRace.Flying
         /// <summary>Share of the way to a new scale it goes each time it's drawn.</summary>
         private const double Ease = 0.2;
 
-        private static readonly double[] Speeds = { 500, 2_000, 10_000, 50_000 }, Heights = { 1_000, 10_000, 150_000, 1_000_000, 10_000_000, 100_000_000 };
+        private static readonly double[] Speeds = { 500, 2_000, 10_000, 50_000 }, Heights = { 1_000, 10_000, 150_000, 1_000_000, 10_000_000, 100_000_000 },
+            SlowSpeeds = { 5, 20, 100, 500, 50_000 }, Aways = { 20, 100, 1_000, 10_000, 100_000, 10_000_000 };
 
         private readonly double[] _scales;
         private readonly Figures _value = new Figures(37, "dial-value");
@@ -49,13 +50,16 @@ namespace SpaceRace.Flying
         }
 
         public static Dial Speed(float left) => new Dial("SPEED", "KM/H", Speeds, left);
+        /// <summary>For someone with a jet pack.</summary>
+        public static Dial Slow(float left) => new Dial("SPEED", "KM/H", SlowSpeeds, left);
+        public static Dial Away(string name, float left) => new Dial(name, "M", Aways, left);
         public static Dial Height(string name, float left) => new Dial(name, "KM", Heights, left);
 
         /// <param name="metersPerSecond">Shown in km/h.</param>
         public void ShowSpeed(double metersPerSecond)
         {
             double speed = metersPerSecond * 3.6;
-            _value.Show(speed.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
+            _value.Show(speed.ToString(_scales == SlowSpeeds && speed < 9.95 ? "F1" : "N0", System.Globalization.CultureInfo.InvariantCulture));
             Turn(speed, null);
         }
 

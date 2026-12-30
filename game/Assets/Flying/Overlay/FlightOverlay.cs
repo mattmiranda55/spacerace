@@ -17,6 +17,11 @@ namespace SpaceRace.Flying
         private string _keysShown = "";
 
         public readonly CraftPanel Left = new CraftPanel(false), Right = new CraftPanel(true);
+        /// <summary>For someone with a jet pack, in the left one's place.</summary>
+        public readonly CraftPanel Walker = new CraftPanel(false, true);
+        private readonly VisualElement _black = Widgets.Box("overlay-black");
+        /// <summary>How long it takes to go black, in seconds.</summary>
+        private const float Blinks = 0.25f;
         public readonly PathPanel Path = new PathPanel();
         public readonly TimelineArc Timeline = new TimelineArc();
 
@@ -29,16 +34,42 @@ namespace SpaceRace.Flying
             VisualElement shade = Widgets.Box("overlay-shade"), top = Widgets.Box("overlay-top", _message);
             shade.style.backgroundImage = _darker.style.backgroundImage = Shade();
             Busy = false;
-            VisualElement page = Widgets.Box("overlay", _darker, shade, Left, Right, Path, Timeline, _keys, top);
+            VisualElement page = Widgets.Box("overlay", _darker, shade, Left, Walker, Right, Path, Timeline, _keys, top);
             foreach (VisualElement box in new[] { page, shade, _darker, top, _keys }) box.pickingMode = PickingMode.Ignore;
+            _root.Add(_black);
+            _black.pickingMode = PickingMode.Ignore;
+            _black.style.position = Position.Absolute;
+            _black.style.left = _black.style.right = _black.style.top = _black.style.bottom = 0;
+            _black.style.backgroundColor = Color.black;
+            _black.style.opacity = 0;
+            _black.style.transitionProperty = new List<StylePropertyName> { "opacity" };
+            _black.style.transitionDuration = new List<TimeValue> { new TimeValue(Blinks) };
             _root.Add(page);
             Right.Hide();
+            Walker.Hide();
             Path.style.display = DisplayStyle.None;
             Timeline.Name(name.ToUpperInvariant());
             Message("");
         }
 
         public bool Visible { set => _root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
+
+        /// <summary>It's on its way to black.</summary>
+        public bool Blinking { get; private set; }
+
+        /// <summary>Goes black for a moment, and does something while nobody sees it.</summary>
+        public void Blink(Action unseen)
+        {
+            if (Blinking) return;
+            Blinking = true;
+            _black.style.opacity = 1;
+            _black.schedule.Execute(() =>
+            {
+                unseen();
+                Blinking = false;
+                _black.style.opacity = 0;
+            }).StartingIn((long)(Blinks * 1000) + 60);
+        }
 
         /// <summary>For a view that this is hard to read over, like the capsule's buttons and white walls.</summary>
         public bool Busy

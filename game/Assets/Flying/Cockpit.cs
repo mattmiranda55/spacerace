@@ -15,6 +15,10 @@ namespace SpaceRace.Flying
         private readonly FlyingModel _rocket;
         private readonly ICabin _cabin;
         private readonly AstronautMover _body;
+        private readonly Paints _paints;
+        /// <summary>The spacewalk suit, from the first time they put it on, and whichever suit they wear.</summary>
+        private AstronautMover? _spacewalk;
+        private AstronautMover _worn;
         private readonly SeatedCrew _crew;
         /// <summary>The working screens in front of them.</summary>
         public readonly CrewScreens Screens;
@@ -38,6 +42,8 @@ namespace SpaceRace.Flying
         {
             (_rocket, _cabin) = (rocket, cabin);
             _body = new AstronautMover(new AstronautModel(paints.LaunchSuit), paints.LaunchSuit);
+            _paints = paints;
+            _worn = _body;
             _body.Model.Visor(0);
             _body.SeenFromInside(true);
             _crew = new SeatedCrew(_body);
@@ -61,7 +67,7 @@ namespace SpaceRace.Flying
                 _inside = value;
                 _cabin.Inside(value);
                 Screens.On = value;
-                _body.Model.Root.gameObject.SetActive(value);
+                _worn.Model.Root.gameObject.SetActive(value);
                 // For the sunlight that comes in through the windows.
                 _shadows?.Dispose();
                 _shadows = value ? new CloseShadows() : null;
@@ -85,9 +91,38 @@ namespace SpaceRace.Flying
             if (_afloat != null || !(_cabin is CrewDeckModel deck)) return;
             _before = _crew.Eyes();
             _since = 0;
-            _afloat = new Afloat(deck, bay, _before.at + GetsUp, _before.look * Vector3.forward);
+            _afloat = new Afloat(deck, bay, _rocket.Root, _before.at + GetsUp, _before.look * Vector3.forward);
             _hands.LetGo();
-            _floating = new FloatingBody(_body, _cabin, _afloat);
+            _floating = new FloatingBody(_worn, _cabin, _afloat);
+        }
+
+        /// <summary>They're outside the ship.</summary>
+        public bool Out => _afloat != null && _afloat.Out;
+        /// <summary>The player looks at themselves from behind, outside the ship.</summary>
+        public bool FromBehind;
+        /// <summary>From where, seen from their eyes.</summary>
+        private static readonly Vector3 Behind = new Vector3(0.45f, 0.35f, -2.8f);
+
+        /// <summary>Changes from one suit into the other at the lockers.</summary>
+        /// <param name="outside">The ship's outside, for them to bump into.</param>
+        public void ChangeSuit(IEnumerable<MeshFilter> outside)
+        {
+            if (_afloat == null) return;
+            Wear(!_afloat.Suited);
+            _afloat.Wear(!_afloat.Suited, outside);
+            _floating = new FloatingBody(_worn, _cabin, _afloat);
+        }
+
+        private void Wear(bool spacewalkSuit)
+        {
+            if (spacewalkSuit && _spacewalk == null)
+            {
+                _spacewalk = new AstronautMover(new AstronautModel(_paints.SpacewalkSuit), _paints.SpacewalkSuit);
+                _spacewalk.Model.Visor(0);
+                _spacewalk.SeenFromInside(true);
+            }
+            _worn.Model.Root.gameObject.SetActive(false);
+            _worn = spacewalkSuit ? _spacewalk! : _body;
         }
 
         /// <param name="slowly">False to be back in the seat right away.</param>
@@ -99,6 +134,8 @@ namespace SpaceRace.Flying
             _afloat.Dispose();
             _afloat = null;
             _floating = null;
+            FromBehind = false;
+            Wear(false);
             _crew.Sit(_cabin);
         }
 
@@ -133,8 +170,11 @@ namespace SpaceRace.Flying
             _head = Vector3.Lerp(_head, goal, 1 - Mathf.Exp(-GivesIn * seconds));
             var (at, look) = _afloat == null ? _crew.Eyes() : (_afloat.At, _afloat.Looks);
             _since += seconds;
-            _body.Model.Root.gameObject.SetActive(_since > Arrives * Gets);
-            _body.Model.InRoom(_cabin.Cabin.up);
+            if (!Out) FromBehind = false;
+            _worn.SeenFromInside(!FromBehind);
+            _worn.Model.Root.gameObject.SetActive(_since > Arrives * Gets);
+            float indoors = _afloat?.Indoors ?? 1;
+            _worn.Model.InRoom(indoors > 0 ? _cabin.Cabin.up : (Vector3?)null, indoors);
             if (_floating != null) _floating.Show(seconds);
             else
             {
@@ -146,6 +186,7 @@ namespace SpaceRace.Flying
                 float there = Mathf.SmoothStep(0, 1, _since / Gets);
                 (at, look) = (Vector3.Lerp(_before.at, at, there), Quaternion.Slerp(_before.look, look, there));
             }
+            if (FromBehind) at += look * Behind.normalized * _afloat!.Room(look * Behind.normalized, 0.25f, Behind.magnitude);
             Transform cabin = _cabin.Cabin, root = _rocket.Root;
             Quaternion turned = Quaternion.Inverse(root.rotation) * cabin.rotation;
             chase.Eyes = (ToUnity.Back(root.InverseTransformPoint(cabin.TransformPoint(at + _head))), ToUnity.Back(turned * look));
@@ -157,6 +198,7 @@ namespace SpaceRace.Flying
             _afloat?.Dispose();
             Screens.Dispose();
             _body.Dispose();
+            _spacewalk?.Dispose();
         }
     }
 }

@@ -92,6 +92,9 @@ namespace SpaceRace.Building
             }
         }
 
+        /// <summary>What's left of the rocket's outside, for someone to bump into.</summary>
+        public IEnumerable<MeshFilter> Outside(BuiltFlight flight) => _shared.Parts.Where((part, i) => flight.Has(i)).SelectMany(part => part.Outside);
+
         /// <summary>Puts in the cargo bay's inside, and shows what goes on there from now on.</summary>
         public void Carry(BuiltRocket rocket, CargoBay? cargo, Paints paints)
         {

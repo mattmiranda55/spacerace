@@ -49,7 +49,8 @@ namespace SpaceRace.Drawing
 
         /// <summary>Lights the suit by the lamps of a room, or by the sky again.</summary>
         /// <param name="up">Which way is up in the room, in the scene. Null outdoors.</param>
-        public void InRoom(Vector3? up)
+        /// <param name="much">How much of the lamps' light gets there, from 0 to 1.</param>
+        public void InRoom(Vector3? up, float much = 1)
         {
             if (_light == null)
             {
@@ -57,7 +58,7 @@ namespace SpaceRace.Drawing
                 _light = new MaterialPropertyBlock();
                 _skins = Root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             }
-            _light.SetVector(Indoors, up == null ? Vector4.zero : LampLight);
+            _light.SetVector(Indoors, up == null ? Vector4.zero : LampLight * much);
             _light.SetVector(RoomUp, up ?? Vector3.up);
             foreach (Renderer skin in _skins) skin.SetPropertyBlock(_light);
         }

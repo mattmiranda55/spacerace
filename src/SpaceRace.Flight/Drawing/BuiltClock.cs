@@ -23,11 +23,14 @@ namespace SpaceRace.Flight
         {
             // One that was let go between steps hasn't moved on its own yet.
             var (before, after) = _steps[rocket < _steps.Count ? rocket : 0];
-            return Placement.Blend(before, after, _left / Flight.StepLength);
+            return Placement.Blend(before, after, Part);
         }
 
+        /// <summary>How far it is from the last step but one to the last, from 0 to 1.</summary>
+        public double Part => _left / Flight.StepLength;
+
         /// <summary>The tower's arms.</summary>
-        public CatchTower.Pose Arms => CatchTower.Pose.Blend(_armsBefore, _armsAfter, _left / Flight.StepLength);
+        public CatchTower.Pose Arms => CatchTower.Pose.Blend(_armsBefore, _armsAfter, Part);
 
         public void Advance(double seconds)
         {

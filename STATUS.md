@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.40`, with working screens in both cockpits, hands that move the stick, press the panel and climb the ladder, and your own body when you float (2026-12-29). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: spacewalks, a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.41`, with spacewalks from the large ship: change suits at the lockers and go out through the cargo door with a jet pack (2026-12-29). **Next:** pictures of jet packs from Matt, so the pack can be modeled. Then Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -96,9 +96,22 @@ The models:
 - **The capsule:** 4.6 m across and 9.3 m tall with its trunk. The seats fit a 1.78 m astronaut, and `fit.py` lists every place where the crew, seats, screens or walls cross. Strapped in, only the middle two reach the screens and the abort handle.
 - `art/crew-tower/people.py` saves the two astronauts that show the scale in the Blender pictures.
 
+## Spacewalks
+
+In the large ship since `0.6.0-alpha.41`.
+
+- **Suit up** with E at the lockers under the deck. Only in that suit does the open cargo door let you out. E there again changes back, and the seat needs the launch suit.
+- **Outside you're on an orbit of your own** (`Spacewalker`). Gravity pulls on you where you are, so without the pack you slowly drift away from the ship or toward it, the way orbits do. You bump into the ship's real shape and bounce off a little.
+- **The jet pack** pushes with 90 N on about 237 kg, so you gain 0.4 m/s each second. Its cold nitrogen leaves at 670 m/s, worked out from the gas's own numbers, so a full tank of 12 kg is good for 35 m/s in all. The push, the weights and the size of the tank are my guesses. The ship fills it up when you're inside.
+- **The assist** stops you next to the ship when you let go of the keys, and H turns it off. Then you keep going until you push the other way.
+- V shows you from behind. The left corner shows your speed past the ship, how far it is to the door, and the gas that's left. C, P and going faster do nothing while someone is outside.
+- **Missing:** the pack itself isn't modeled, because Matt's pictures come first, so the suit flies by itself for now and the moves with hands on the pack's controls wait too. There's no airlock: the lid in the floor is all there is between the cabin and the bay. No tether, no lamp for the night side, and satellites that have left can't be touched. The small capsule has no way out.
+- Turning costs no gas, and bumping into the ship doesn't push it.
+- `-cargo -spacewalk -measure` does a whole spacewalk, and with `-film` it films it. On 2026-12-29 it went out past the satellites, round to the windows, 22 m away and back in, on 40% of the gas up to its farthest point. Outside ran at a steady 60 fps on the MacBook Air, with the graphics chip busy for 8 ms a frame. Not tried in the game: going outside with the assist off, running out of gas, bumping into the hull, and swapping to the booster meanwhile. The first three have unit tests.
+
 ## Astronaut
 
-One person, two suits, the same skeleton. The player wears the launch suit on foot. The spacewalk suit is in Unity too, but nothing in the game shows it yet.
+One person, two suits, the same skeleton. The player wears the launch suit on foot. The spacewalk suit is for going outside, see [Spacewalks](#spacewalks).
 
 - `art/astronaut/build.py` makes the launch suit and `art/astronaut/spacewalk/build.py` the spacewalk suit. Matt approved the look on 2026-12-26.
 - Each has a `light.py` that makes the version for the game: about 21,000 triangles for the launch suit and 25,000 for the spacewalk suit, with two farther levels each. It saves an FBX with the poses, and textures, in `game/Assets/Art/Astronaut/`. Then pick Space Race > Build astronauts in Unity.
@@ -200,7 +213,7 @@ Look approved by Matt on 2026-12-29, in the game since `0.6.0-alpha.38`.
 - **The door** is two halves that pop out and slide apart round the ship, on arms that run in slots recessed in the hull. C opens and shuts it, and that takes 14 s. It only opens in orbit with the engines off, and shuts by itself 90 s before the ship falls into the air or when it heads home.
 - **Three trays** slide out one at a time with X, and X again lets go of what's on the one that's out. The top and bottom ones carry a stack of ten flat satellites each, which leave one after another, and the middle one carries two survey satellites that go one at a time. They unfold their panels 25 to 45 s later and fly on by themselves. What has left no longer weighs the ship down.
 - **Floating:** E in orbit gets you out of the seat. WASD, Space and Ctrl move you through the cabin, down the ladder's shaft and into the bay, and E at the seat sits you down again. Lighting the engines puts you back in the seat.
-- **Missing:** an invisible wall keeps you from leaving through the open door until there are spacewalks. The load is always the same one.
+- **Missing:** the load is always the same one.
 - `CargoBay` has the door, trays and satellites as times, so nothing is stored per frame. `Floater` moves a person without weight. `art/ship-bay/export.py` makes the bay and satellites for the game on the Mac mini, and `art/outer-banks/heavy_parts.py` has the outside of the door.
 - `-cargo -measure` opens the door, lets go of eleven satellites, floats down into the bay and back, sits down and shuts the door. On 2026-12-29 it passed on the MacBook Air at a steady 60 fps, with the graphics chip busy for 12 ms a frame in the bay and 7 ms outside.
 
