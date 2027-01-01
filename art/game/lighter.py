@@ -133,9 +133,9 @@ def islands(me):
     for p in me.polygons: found.setdefault(top(p.index), []).append(p)
     return found.values()
 
-def bake(lit, shelf, file, size, samples, also=(), often=None, even=.004):
+def bake(lit, shelf, file, size, samples, also=(), often=None):
     """The light that lamps throw on everything, as a picture that all the lit pieces share. also is what shines on them without being in it.
-    often tells how many times each face of a piece is seen, so the picture's room goes to what shows. even is how big a difference is still grain where it's dark."""
+    often tells how many times each face of a piece is seen, so the picture's room goes to what shows."""
     window = bpy.context.window_manager.windows[0]; window.scene = shelf; shelf.view_layers[0].update(); bpy.ops.object.select_all(action='DESELECT')
     # The simpler models stand in the same places and would block the lamps.
     for o in shelf.objects: o.hide_render = o not in lit and o not in also
@@ -163,7 +163,7 @@ def bake(lit, shelf, file, size, samples, also=(), often=None, even=.004):
     shelf.world = bpy.data.worlds.new('Dark'); shelf.world.color = (0, 0, 0); s = shelf; s.render.engine = 'CYCLES'; c = s.cycles
     p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices_for_type('METAL')
     for d in p.devices: d.use = True
-    c.device = 'GPU'; c.samples = samples; c.use_denoising = False; c.max_bounces = 6; c.diffuse_bounces = 5; c.sample_clamp_indirect = 4; r = s.render.bake; r.use_pass_direct = r.use_pass_indirect = True; r.use_pass_color = False; r.margin = 3; r.margin_type = 'EXTEND'
+    c.device = 'GPU'; c.samples = samples; c.use_denoising = False; c.max_bounces = 6; c.diffuse_bounces = 5; c.sample_clamp_indirect = 4; r = s.render.bake; r.use_pass_direct = r.use_pass_indirect = True; r.use_pass_color = False; r.margin = 0  # Each piece's would go over the pieces next to it.
     # One at a time and the small ones first, for a big one can leave too little graphics memory for the next. Blender then says it's finished and leaves that piece black.
     began = time.time()
     for k, o in enumerate(sorted(lit, key=lambda o: len(o.data.polygons))):
@@ -172,7 +172,7 @@ def bake(lit, shelf, file, size, samples, also=(), often=None, even=.004):
         if unlit(o, picture_) > .9: print('AGAIN on the processor', o.name, flush=True); c.device = 'CPU'; bpy.ops.object.bake(type='DIFFUSE', use_clear=False)
         print('baked', file, o.name, size, samples, f'{unlit(o, picture_):.0%} dark', round(time.time() - began), 's', flush=True)
         if unlit(o, picture_) > .9: raise RuntimeError(f'The bake of {o.name} came out dark. Is the graphics memory full?')
-    smooth_out(picture_, s, ART + file + '.exr', even)
+    save(picture_, s, ROOT + 'out/' + file + ' raw.exr'); smooth_out(picture_, s, ART + file + '.exr')  # The raw one is for trying out other ways to smooth it.
 
 def unlit(o, picture_):
     """How much of a baked piece got no light at all, from 0 to 1."""
@@ -181,20 +181,26 @@ def unlit(o, picture_):
     starts, counts, areas = (np.empty(len(o.data.polygons), t) for t in (np.int32, np.int32, np.float32)); o.data.polygons.foreach_get('loop_start', starts); o.data.polygons.foreach_get('loop_total', counts); o.data.polygons.foreach_get('area', areas)
     middle = np.add.reduceat(at, starts) / counts[:, None]; seen = raw[np.clip((middle[:, 1] * h).astype(int), 0, h - 1), np.clip((middle[:, 0] * w).astype(int), 0, w - 1)]; return float(areas[seen < .001].sum() / areas.sum())
 
-def smooth_out(picture_, s, path, even=.004):
-    """Takes the grain out of a baked picture and saves it."""
-    import numpy as np
-    w, h = picture_.size; raw = np.empty(w * h * 4, np.float32); picture_.pixels.foreach_get(raw); raw = raw.reshape(h, w, 4); q = raw[..., :3]
-    # Lone bright specks first, then a light blur that stays between texels that are alike.
-    around = np.stack([np.roll(q, (dy, dx), (0, 1)) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]); q = np.minimum(q, np.sort(around, 0)[6] * 1.15 + .002)
-    for step_ in (1, 1, 2) if w < 4096 else (1, 2, 3, 4):
-        total, weight = q.copy(), np.ones((h, w, 1), np.float32); size_ = q.sum(2, keepdims=True)
-        for dy in (-step_, 0, step_):
-            for dx in (-step_, 0, step_):
-                if not dx and not dy: continue
-                o = np.roll(q, (dy, dx), (0, 1)); k = np.exp(-(np.abs(o.sum(2, keepdims=True) - size_) / (size_ * .16 + even)) ** 2) * .7; total += o * k; weight += k
-        q = total / weight
-    raw[..., :3] = q; picture_.pixels.foreach_set(raw.ravel()); f = s.render.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '16'; f.exr_codec = 'ZIP'; f.color_mode = 'RGB'; picture_.save_render(path, scene=s); print('light', 'middle', float(np.median(q[q.sum(2) > 0])), 'most', float(q.max()))
+def save(picture_, s, path): f = s.render.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '16'; f.exr_codec = 'ZIP'; f.color_mode = 'RGB'; picture_.save_render(path, scene=s)
+
+def fill_gaps(q, full, far=4):
+    """Carries each piece a few texels out into the empty ones around it. Each of those takes after one close by, picked by chance, so the grain goes on into them too."""
+    import numpy as np; rng = np.random.default_rng(1); q[~full] = 0; full = full.copy()
+    for _ in range(far):
+        best, got = np.full(full.shape, -1, np.float32), np.zeros_like(q)
+        for step_ in ((y, x) for y in range(-2, 3) for x in range(-2, 3) if x or y): there = np.roll(full, step_, (0, 1)) & ~full; much = rng.random(full.shape, np.float32); new = there & (much > best); got[new] = np.roll(q, step_, (0, 1))[new]; best[new] = much[new]
+        new = best >= 0; q[new] = got[new]; full |= new
+
+def smooth_out(picture_, s, path):
+    """Takes the grain out of a baked picture with Blender's own denoiser, and saves it."""
+    import numpy as np, tempfile
+    w, h = picture_.size; raw = np.empty(w * h * 4, np.float32); picture_.pixels.foreach_get(raw); q = raw.reshape(h, w, 4)[..., :3]; full = q.sum(2) > 0; window = bpy.context.window_manager.windows[0]; before = window.scene
+    d = bpy.data.scenes.new('Denoise'); d.collection.objects.link(bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye'))); d.camera = d.collection.objects[0]; r = d.render; r.engine = 'CYCLES'; d.cycles.samples = 1; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.use_compositing = True
+    # Next to black the denoiser would lighten or darken the edge of each piece.
+    fill_gaps(q, full); picture_.pixels.foreach_set(raw); picture_.update(); t = d.compositing_node_group = bpy.data.node_groups.new('Denoise', 'CompositorNodeTree'); t.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor'); a, clean, out_ = (t.nodes.new(n) for n in ('CompositorNodeImage', 'CompositorNodeDenoise', 'NodeGroupOutput'))
+    a.image = picture_; t.links.new(a.outputs['Image'], clean.inputs['Image']); t.links.new(clean.outputs['Image'], out_.inputs['Image']); f = r.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '32'; r.filepath = os.path.join(tempfile.mkdtemp(), 'clean.exr'); window.scene = d; bpy.ops.render.render(write_still=True); window.scene = before
+    got = bpy.data.images.load(r.filepath); got.pixels.foreach_get(raw); os.remove(r.filepath); np.maximum(q, 0, out=q); fill_gaps(q, full)
+    picture_.pixels.foreach_set(raw); save(picture_, s, path); print('light', 'middle', float(np.median(q[q.sum(2) > 0])), 'most', float(q.max()))
 
 def bulb(shelf, at, watts, size=.4):
     """A lamp for a side of something that's lit from a room of another model. Watts, like all Blender's lamps."""

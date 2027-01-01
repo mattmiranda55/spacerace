@@ -172,7 +172,7 @@ public class CargoTests
     }
 
     /// <summary>Nothing anywhere near.</summary>
-    private sealed class Space : IRoom
+    internal sealed class Space : IRoom
     {
         public Touch? Sweep(Vec3d middle, Vec3d direction, double distance) => null;
         public Vec3d WayOut(Vec3d middle) => Vec3d.Zero;

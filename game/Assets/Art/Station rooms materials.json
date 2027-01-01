@@ -140,6 +140,25 @@
   "lamps": "Station rooms lamps"
  },
  {
+  "name": "Home green lamp",
+  "a": "#2cff6a",
+  "b": "#2cff6a",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
   "name": "Home green lamp lit",
   "a": "#2cff6a",
   "b": "#2cff6a",
@@ -410,6 +429,25 @@
   "hi": 0.65,
   "shaded": 1,
   "lamps": "Station rooms lamps"
+ },
+ {
+  "name": "Home red lamp",
+  "a": "#ff2a12",
+  "b": "#ff2a12",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
  },
  {
   "name": "Home red lamp lit",

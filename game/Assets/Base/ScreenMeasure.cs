@@ -39,7 +39,7 @@ namespace SpaceRace.Base
                 : args.Contains("-exhaust") ? thing.AddComponent<ExhaustMeasure>()
                 : args.Contains("-heavy") ? thing.AddComponent<HeavyMeasure>()
                 : args.Contains("-catch") ? thing.AddComponent<CatchMeasure>()
-                : args.Contains("-crew") || args.Contains("-crewflight") || args.Contains("-crewdown") || args.Contains("-crewhome") || args.Contains("-crewship") || args.Contains("-crewout") || args.Contains("-crewdock") ? thing.AddComponent<CrewMeasure>()
+                : args.Contains("-crew") || args.Contains("-crewflight") || args.Contains("-crewdown") || args.Contains("-crewhome") || args.Contains("-crewship") || args.Contains("-crewout") || args.Contains("-crewdock") || args.Contains("-stationwalk") ? thing.AddComponent<CrewMeasure>()
                 : args.Contains("-station") ? thing.AddComponent<StationMeasure>()
                 : args.Contains("-climb") ? thing.AddComponent<ClimbMeasure>()
                 : args.Contains("-heavypad") ? thing.AddComponent<HeavyPadMeasure>()

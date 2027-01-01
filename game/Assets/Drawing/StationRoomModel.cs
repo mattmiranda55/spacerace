@@ -10,10 +10,11 @@ namespace SpaceRace.Drawing
     {
         /// <summary>A hatch that swings hangs from a hinge this far above its middle and into the room, in meters, and turns this far, in degrees.</summary>
         private const float HingeUp = 0.665f, HingeIn = 0.10f, Swings = 90;
-        /// <summary>The one with the suits and the jet packs, and how far along it they hang. The feet are at these places across it.</summary>
-        private const string Airlock = "station_side_room";
+        /// <summary>How far along an airlock the suits and the jet packs hang. The feet are at these places across it.</summary>
         private static readonly float[] HangAt = { 3.45f, 4.45f };
         private const float SuitAcross = -1.02f, SuitDown = 1.20f, PackAcross = 0.70f, PackDown = 1.32f;
+        /// <summary>A suit's chest over its feet, and someone's eyes in a jet pack, which looks along -Z.</summary>
+        private static readonly Vector3 Chest = new Vector3(0, 1.3f, 0), EyesInPack = new Vector3(0, 1.70f, -0.095f);
 
         private sealed class HatchModel
         {
@@ -31,6 +32,11 @@ namespace SpaceRace.Drawing
         private readonly List<HatchModel> _hatches = new List<HatchModel>();
         private readonly List<AstronautModel> _suits = new List<AstronautModel>();
         private readonly List<JetPackModel> _packs = new List<JetPackModel>();
+        /// <summary>The hatch to space and the air panel, in an airlock.</summary>
+        private readonly Transform? _lid;
+        private readonly AirPanel? _panel;
+        /// <summary>The suit and the jet pack that someone has taken from here, or -1.</summary>
+        public int SuitTaken = -1, PackTaken = -1;
 
         /// <param name="root">The part's own model.</param>
         internal StationRoomModel(StationPart part, Transform root, Paints paints)
@@ -53,8 +59,29 @@ namespace SpaceRace.Drawing
                     Hinge = Up * HingeUp + into * HingeIn, Axis = Vector3.Cross(-Up, into),
                 });
             }
+            if (part.Airlock != null)
+            {
+                _lid = Copy("lid", _inside.transform);
+                _panel = new AirPanel(Copy("air hand", _inside.transform), Copy("valve lever", _inside.transform), Copy("signal go", _inside.transform), Copy("signal stop", _inside.transform));
+            }
             _inside.SetActive(false);
         }
+
+        /// <summary>How far an airlock's hatch to space has moved, in the part's axes.</summary>
+        internal static Vector3 LidMoved(StationPart part)
+        {
+            double[] way = part.Module.Room!.Out!.Slides;
+            return ToUnity.Vector(new Vec3d(way[0], way[1], way[2])) * Mathf.SmoothStep(0, 1, (float)part.Airlock!.Open);
+        }
+
+        /// <summary>How many suits and jet packs hang in an airlock.</summary>
+        public static int Hangers => HangAt.Length;
+        private Quaternion Hung => Quaternion.LookRotation(Vector3.right, Up);
+        private Vector3 SuitFeet(int suit) => new Vector3(SuitAcross, HangAt[suit], 0) - Up * SuitDown;
+        private Vector3 PackFeet(int pack) => new Vector3(PackAcross, HangAt[pack], 0) - Up * PackDown;
+        /// <summary>A suit's chest, and where someone's eyes are in a jet pack that hangs there and which way they look. In the part's axes.</summary>
+        public Vector3 SuitAt(int suit) => SuitFeet(suit) + Hung * Chest;
+        public (Vector3 eyes, Vector3 ahead) InPack(int pack) => (PackFeet(pack) + Hung * EyesInPack, Hung * Vector3.back);
 
         /// <summary>Which way is up in there, in the part's axes.</summary>
         public Vector3 Up { get { double[] up = Part.Module.Room!.Up; return ToUnity.Vector(new Vec3d(up[0], up[1], up[2])); } }
@@ -84,18 +111,25 @@ namespace SpaceRace.Drawing
         internal void Show(bool shows)
         {
             if (_inside.activeSelf != shows) _inside.SetActive(shows);
-            if (!shows || Part.Spec.Id != Airlock) return;
+            if (!shows || !(Part.Airlock is StationAirlock airlock)) return;
             if (_suits.Count == 0) Hang();
+            _lid!.localPosition = LidMoved(Part);
+            _panel!.Show(airlock.Air, airlock.Flows, Time.deltaTime);
             Vector3 up = _root.TransformDirection(Up);
-            foreach (AstronautModel suit in _suits) suit.InRoom(up);
-            foreach (JetPackModel pack in _packs) pack.InRoom(up);
+            for (int i = 0; i < Hangers; i++)
+            {
+                _suits[i].Root.gameObject.SetActive(i != SuitTaken);
+                _suits[i].InRoom(up);
+                _packs[i].Root.gameObject.SetActive(i != PackTaken);
+                _packs[i].Read(airlock.Packs[i]);
+                _packs[i].InRoom(up);
+            }
         }
 
         /// <summary>The suits face the jet packs across the room.</summary>
         private void Hang()
         {
-            Quaternion turned = Quaternion.LookRotation(Vector3.right, Up);
-            foreach (float along in HangAt)
+            for (int i = 0; i < Hangers; i++)
             {
                 var suit = new AstronautModel(_paints.SpacewalkSuit);
                 suit.Pose("Stand");
@@ -103,16 +137,16 @@ namespace SpaceRace.Drawing
                 // Nobody is in it, so it never moves.
                 suit.Animator.enabled = false;
                 _suits.Add(suit);
-                Put(suit.Root, new Vector3(SuitAcross, along, 0) - Up * SuitDown);
+                Put(suit.Root, SuitFeet(i));
                 var pack = new JetPackModel(_paints);
                 _packs.Add(pack);
-                Put(pack.Root, new Vector3(PackAcross, along, 0) - Up * PackDown);
+                Put(pack.Root, PackFeet(i));
             }
 
             void Put(Transform thing, Vector3 at)
             {
                 thing.SetParent(_inside.transform, false);
-                thing.SetLocalPositionAndRotation(at, turned);
+                thing.SetLocalPositionAndRotation(at, Hung);
             }
         }
     }

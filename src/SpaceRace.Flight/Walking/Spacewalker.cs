@@ -110,6 +110,8 @@ namespace SpaceRace.Flight
         Flight Ship { get; }
         /// <summary>Someone who flies next to the ship on their own jets. Null while there's nobody.</summary>
         Spacewalker? Outside { get; set; }
+        /// <summary>Someone is outside, on their own jets or holding on to the ship.</summary>
+        bool Away { get; set; }
         /// <summary>The jets on the suit.</summary>
         JetPack SuitJets { get; }
     }

@@ -110,21 +110,78 @@ public class StationTests(ITestOutputHelper says)
         Assert.Same(toLab, lab.Other);
         Assert.True(toTruss.Joined && toTruss.Other == null && !free.Joined);
 
-        station.Someone = new Vec3d(0, 2.5, 0);
+        station.Someone = new Guest(new Vec3d(0, 2.5, 0));
         Wait(station, 3);
         Assert.Equal(0, toLab.Open);
-        station.Someone = new Vec3d(0, 3.5, 0);
+        station.Someone = new Guest(new Vec3d(0, 3.5, 0));
         Wait(station, 3);
         Assert.True(toLab.Open == 1 && lab.Open == 0);
-        station.Someone = new Vec3d(0, 5.1, 0);
+        station.Someone = new Guest(new Vec3d(0, 5.1, 0));
         Wait(station, 3);
         Assert.Equal(1, lab.Open);
         foreach (Vec3d at in new[] { new Vec3d(0, 1, 0), new Vec3d(1.4, 2.5, 0) })
         {
-            station.Someone = at;
+            station.Someone = new Guest(at);
             Wait(station, 3);
             Assert.True(toTruss.Open == 0 && free.Open == 0 && toLab.Open == 0);
         }
+    }
+
+    [Fact]
+    public void The_airlock_keeps_the_rest_of_the_station_in_air()
+    {
+        Station station = Of(("station_node", Pose.Origin), ("station_side_room", On("station_node", Pose.Origin, 1)));
+        StationPart part = station.Parts[1];
+        StationAirlock room = part.Airlock!;
+        Doorway toLock = station.Doorways.Single(way => way.Part == station.Parts[0] && way.Port == 1), fromLock = station.Doorways.Single(way => way.Part == part && way.Port == 0);
+        Assert.Null(station.Parts[0].Airlock);
+        void At(Vec3d own, bool out_ = false, bool bulky = false) => station.Someone = new Guest(part.Pose.Point(own), out_, bulky);
+
+        // Air doesn't leave while a way into the station is still open.
+        At(new Vec3d(0, 1.5, 0));
+        Wait(station, 3);
+        Assert.Equal(1, fromLock.Open);
+        room.Empties = true;
+        station.Step(Flight.StepLength);
+        Assert.True(room.Flows == 0 && room.Air.Pressure == AirRoom.Full && !room.Breathes);
+
+        // Then it takes about as long as the large ship's, and the hatch waits for it.
+        At(new Vec3d(0, 2.05, 0));
+        room.Near = true;
+        double took = 0;
+        for (; room.Open == 0 && took < 100; took += Flight.StepLength)
+        {
+            station.Step(Flight.StepLength);
+            Assert.True(room.Open == 0 || room.Air.Pressure < 300 && fromLock.Open == 0);
+        }
+        says.WriteLine($"{took:F1} s to let the air out");
+        Assert.InRange(took, 20, 32);
+        Wait(station, StationAirlock.HatchTakes + 0.1);
+        Assert.Equal(1, room.Open);
+
+        // Nobody gets in from next door, or out to it.
+        foreach (Vec3d own in new[] { new Vec3d(0, 0.9, 0), new Vec3d(0, -0.6, 0) })
+        {
+            At(own);
+            Wait(station, 3);
+            Assert.True(toLock.Open == 0 && fromLock.Open == 0);
+        }
+
+        // The hatch waits for whoever is in it, and the air waits for the hatch.
+        At(new Vec3d(0, 2.05, -1.4));
+        (room.Empties, room.Clear) = (false, false);
+        Wait(station, 5);
+        Assert.True(room.Open == 1 && room.Air.Pressure < 300, $"{room.Open} {room.Air.Pressure}");
+        room.Clear = true;
+        At(new Vec3d(0, 1.5, 0));
+        for (took = 0; fromLock.Open == 0 && took < 100; took += Flight.StepLength) station.Step(Flight.StepLength);
+        says.WriteLine($"{took:F1} s until the way in opens again");
+        Assert.True(room.Breathes && took < 30);
+
+        // Nobody gets through with a jet pack on.
+        At(new Vec3d(0, 1.5, 0), bulky: true);
+        Wait(station, 3);
+        Assert.Equal(0, fromLock.Open);
     }
 
     [Fact]

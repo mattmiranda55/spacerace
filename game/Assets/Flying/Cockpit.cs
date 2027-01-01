@@ -102,7 +102,7 @@ namespace SpaceRace.Flying
         public bool Out => _afloat != null && _afloat.Out;
         /// <summary>They're on their own way round the planet, outside or already in a jet pack.</summary>
         public bool Flies => _afloat != null && _afloat.Flies;
-        /// <summary>The player looks at themselves from behind, while they fly.</summary>
+        /// <summary>The player looks at themselves from behind, while they fly or are outside.</summary>
         public bool FromBehind;
         /// <summary>From where, seen from their eyes.</summary>
         private static readonly Vector3 Behind = new Vector3(0.45f, 0.35f, -2.8f);
@@ -193,7 +193,7 @@ namespace SpaceRace.Flying
             var (at, look) = _afloat == null ? _crew.Eyes() : (_afloat.At, _afloat.Looks);
             _since += seconds;
             ShowPack();
-            if (!Flies) FromBehind = false;
+            if (!Flies && !Out) FromBehind = false;
             _worn.SeenFromInside(!FromBehind);
             _worn.Model.Root.gameObject.SetActive(_since > Arrives * Gets);
             float indoors = _afloat?.Indoors ?? 1;

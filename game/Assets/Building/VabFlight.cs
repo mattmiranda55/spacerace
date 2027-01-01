@@ -365,7 +365,7 @@ namespace SpaceRace.Building
             get
             {
                 if (Built.Current.State.Phase != FlightPhase.Flying || Pilot is BoosterHandPilot && Built.Current.Altitude < BoosterPanel.LongFallAbove) return false;
-                if (Built.Outside != null || Built.Rocket.Burning || Built.Rocket.Parting || Built.Rocket.State.BellyFirst && Built.Rocket.Altitude < BoosterPanel.LongFallAbove) return false;
+                if (Built.Outside != null || Built.Away || Built.Rocket.Burning || Built.Rocket.Parting || Built.Rocket.State.BellyFirst && Built.Rocket.Altitude < BoosterPanel.LongFallAbove) return false;
                 foreach (BuiltFlight piece in Built.Pieces)
                     if (piece.Burning) return false;
                 return true;
@@ -433,7 +433,7 @@ namespace SpaceRace.Building
             if (Outside)
             {
                 Overlay.Left.Hide();
-                Overlay.Walker.Show(Built.Outside!, Cockpit!.Afloat!.Pack >= 0 ? "JET PACK" : "SUIT JETS", Cockpit.Afloat.ToDoor);
+                Overlay.Walker.Show(Built.Outside!, Built.Outside!.Drift.Length, Built.Outside.Pack, Cockpit!.Afloat!.Pack >= 0 ? "JET PACK" : "SUIT JETS", Cockpit.Afloat.ToDoor);
                 Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, PackKey, HereKey, Cockpit.Out ? Nothing : CargoKey, Cargo?.Next switch { CargoStep.SlideTray => TrayKey, CargoStep.LetGo => LetGoKey, _ => Nothing }, ViewKey));
             }
             else Overlay.Walker.Hide();

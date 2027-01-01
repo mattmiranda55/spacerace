@@ -1,5 +1,6 @@
 """The station in parts that each go up on one rocket, packed and open. Run after parts.py.
 A part stands on its first port, at z = 0, and leaves along z. PORTS has every place another part can join, each with z pointing out of it. Every port is the same, and the small capsule's fits it."""
+import bmesh
 PORTS, PARTS = {}, {}
 SIDE, TRUSS_SIDE, BAY = 2.40, 1.00, 5.10  # How far a middle room's and a truss's side ports are from its middle, and how far apart two are along a truss, so wings fit next to each other.
 
@@ -26,23 +27,32 @@ def same(name, ports, build):
     PORTS[name] = [FLIP] + ports; c = library(name); build(); PARTS[name] = {'packed': c, 'open': c}
     for k, p in enumerate(PORTS[name]): mouth(p @ FLIP, .80 if name == 'node' and k > 1 else .36)
 
-def node():
-    room(T((0, 0, .30)), 4.4, 2.1, 2, rails=(45, 135, 225, 315), band=False, cones=(.7, .7), skip=[(9, c) for c in (0, 2, 3, 5, 6, 8, 9, 11)])  # There's no row 9. It only keeps boxes away from the ports.
-    for a in (22, 202): grip(on(UP, a, 2.1, 4.0))
+def open_up(ways):
+    """Cuts ways through everything that's there so far. Each is a place, how wide the way is, and from where to where along z."""
     own = bpy.context.scene.collection; own.children.link(INTO)  # Blender only cuts what's in the scene.
-    for p in PORTS['node'][2:]:  # The way in through the sides, behind each port's cover.
+    for p, wide, a, b in ways:
         for o in list(INTO.objects):
             if o.type != 'MESH': continue
             at = [p.inverted() @ o.matrix_basis @ V(c) for c in o.bound_box]; low, high = ([f(c[i] for c in at) for i in range(3)] for f in (min, max))
-            if max(low[0], low[1]) < .55 and min(high[0], high[1]) > -.55 and low[2] < -.28 and high[2] > -1.9: carve(o, [lathe('Hole', [(.55, -1.9), (.55, -.28)], frame_, 64, place=p, caps=True)])
+            if max(low[0], low[1]) < wide and min(high[0], high[1]) > -wide and low[2] < b and high[2] > a: carve(o, [lathe('Hole', [(wide, a), (wide, b)], frame_, 64, place=p, caps=True)])
+            else: continue
+            # A wall that's only a sheet keeps the ends of what it was cut with.
+            to = p.inverted() @ o.matrix_basis; b_ = bmesh.new(); b_.from_mesh(o.data); bmesh.ops.delete(b_, geom=[f for f in b_.faces if any(all(abs((to @ v.co).z - e) < 1e-4 for v in f.verts) for e in (a, b))], context='FACES'); b_.to_mesh(o.data); b_.free()
     own.children.unlink(INTO)
+def node():
+    room(T((0, 0, .30)), 4.4, 2.1, 2, rails=(45, 135, 225, 315), band=False, cones=(.7, .7), skip=[(9, c) for c in (0, 2, 3, 5, 6, 8, 9, 11)])  # There's no row 9. It only keeps boxes away from the ports.
+    for a in (22, 202): grip(on(UP, a, 2.1, 4.0))
+    open_up([(p, .55, -1.9, -.28) for p in PORTS['node'][2:]])  # The way in through the sides, behind each port's cover.
 def lab(long, seed, spots):
     room(T((0, 0, .30)), long - .60, seed=seed, windows=[(z, a) for z in spots for a in (0, 180)]); grip(on(UP, 90, 2.1, long / 2)); grip(on(UP, 270, 2.1, long / 2))
 def side_room():
     """The airlock. Its wide hatch to space is at z = 2.05."""
     room(T((0, 0, .30)), 5.4, 1.75, 5, (.6, .6), 10, windows=((2.6, 270),), skip=[(9, c) for c in (1, 2, 3)]); grip(on(UP, 0, 1.75, 3.0)); q = on(UP, 90, 0, 2.05)  # There's no row 9 here either.
-    lathe('Way out', [(.95, 1.40), (.95, 1.79), (.92, 1.83), (.81, 1.83), (.78, 1.80), (.78, 1.72)], frame_, 128, place=q); ring('Way out band', .945, 1.70, .05, .02, poppy, q); lathe('Way out hatch', [(.78, 1.74), (.72, 1.78), (.26, 1.80), (.24, 1.83), (.17, 1.83), (.16, 1.79)], white, 96, place=q); lathe('Way out glass', [(.16, 1.80), (.0005, 1.80)], lens, 40, place=q)
-    for k in range(6): u = q @ turned('Z', 60 * k); block('Way out rib', (.40, .04, .03), gray, place=u, at=(.49, 0, 1.795), r=.008); block('Hatch latch', (.09, .06, .03), steel, place=u @ turned('Z', 30), at=(.70, 0, 1.79), r=.008)
+    open_up([(q, .81, 1.30, 1.85)])
+    lathe('Way out', [(.95, 1.40), (.95, 1.79), (.92, 1.83), (.83, 1.83), (.80, 1.80), (.80, 1.475)], frame_, 128, place=q); ring('Way out band', .945, 1.70, .05, .02, poppy, q)
+    # The other side of the hatch in the floor. It slides away with it.
+    lathe('Way out hatch', [(.82, 1.405), (.82, 1.425), (.72, 1.445), (.26, 1.45), (.24, 1.464), (.17, 1.464), (.16, 1.44)], white, 96, place=q); lathe('Way out glass', [(.16, 1.445), (.0005, 1.445)], lens, 40, place=q)
+    for k in range(6): u = q @ turned('Z', 60 * k); block('Way out rib', (.40, .04, .02), gray, place=u, at=(.49, 0, 1.452), r=.006); block('Way out latch', (.09, .06, .02), steel, place=u @ turned('Z', 30), at=(.68, 0, 1.452), r=.006)
     for a in (0, 180): sweep('Handrail', [q @ turned('Z', a) @ V(x) for x in rounded([(1.02, -.35, 1.45), (1.02, -.35, 1.92), (1.02, .35, 1.92), (1.02, .35, 1.45)], .05, 6, False)], circle(.017, 10), poppy, up=(0, 0, 1))
 def living_room(open_):
     q, long = T((0, 0, .30)), 6.2

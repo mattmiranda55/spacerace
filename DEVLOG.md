@@ -662,3 +662,15 @@ Hatches open by themselves when you float up to them, as long as there's a room 
 ![Looking along the long lab](devlog/0.6.0-alpha.45-lab.jpg)
 ![The living room](devlog/0.6.0-alpha.45-living-room.jpg)
 ![The airlock](devlog/0.6.0-alpha.45-airlock.jpg)
+
+## 0.6.0-alpha.46: out of the station's airlock (2027-01-01)
+
+The side room works now. Put on a spacewalk suit that hangs there, let the air out with E, and the hatch in the floor slides open. Outside you can pull yourself along the station by hand, which uses no gas, or push off and fly on the suit's jets. For longer trips there are two jet packs on the wall.
+
+The ways into the other rooms stay shut until the air is back. It takes about 25 seconds to let it out, worked out from the size of the room and its valves.
+
+The walls inside are smoother too. The lamps used to leave dark specks and ragged shadow edges on them.
+
+![Holding on outside the airlock](devlog/0.6.0-alpha.46-by-hand.jpg)
+![On a jet pack next to the station](devlog/0.6.0-alpha.46-jet-pack.jpg)
+![The airlock with its hatch open](devlog/0.6.0-alpha.46-hatch.jpg)

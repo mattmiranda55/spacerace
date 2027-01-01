@@ -9,7 +9,7 @@ namespace SpaceRace.Flying
 {
     /// <summary>
     /// Someone out of their seat. In the ship they pull themselves along by whatever is in reach. Outside they fly on their suit's own jets, or on a jet pack that they
-    /// get into where it hangs. Places are the cabin's own.
+    /// get into where it hangs. On the outside of a station their hands work too, and use no gas. Places are the cabin's own.
     /// </summary>
     public sealed class Afloat : IDisposable
     {
@@ -18,6 +18,8 @@ namespace SpaceRace.Flying
         private const float ToFront = 1.3f, IntoPlace = 1.2f, Ahead = 0.8f;
         /// <summary>How big around someone with a jet pack on is, in meters, and how quickly they get there once there's room.</summary>
         private const float WithPack = 0.45f, Grows = 0.4f;
+        /// <summary>From how close they take hold of something outside, in meters. They let go a little farther away.</summary>
+        private const double Grabs = 0.85;
 
         /// <summary>A stretch that they glide along by themselves.</summary>
         private readonly struct Glide
@@ -81,6 +83,7 @@ namespace SpaceRace.Flying
         public void Wear(bool spacewalkSuit, IEnumerable<MeshFilter> outside)
         {
             Suited = spacewalkSuit;
+            Rooms.ChangesSuit(At);
             if (Suited) Rooms.AddOutside(outside);
         }
 
@@ -88,6 +91,8 @@ namespace SpaceRace.Flying
         public bool Flies => Walker != null;
         private Spacewalker? _walker;
         public Spacewalker? Walker => _walker;
+        /// <summary>Whether the jets stop them by themselves. They keep that while they hold on to something.</summary>
+        private bool _assist = Settings.Assist.On;
         /// <summary>They're outside the ship.</summary>
         public bool Out { get; private set; }
         /// <summary>They hold on to something, or could.</summary>
@@ -117,10 +122,10 @@ namespace SpaceRace.Flying
         {
             int pack = PackNear;
             if (pack < 0) return;
-            var (place, turn) = Rooms.Hanger(pack);
-            Vector3 front = place + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * Ahead;
+            var (place, ahead) = Rooms.Hanger(pack);
+            Vector3 front = place + ahead * Ahead, way = Quaternion.Inverse(_upright) * ahead;
             bool takes = Pack < 0;
-            if (Flies) ComeIn();
+            if (Flies) StopFlying();
             Rooms.Radius = (float)Floater.Radius;
             _glides.Enqueue(new Glide(front, ToFront, null));
             _glides.Enqueue(new Glide(place, IntoPlace, () =>
@@ -129,7 +134,7 @@ namespace SpaceRace.Flying
                 if (takes) Fly(packs[pack], place, Vector3.zero);
             }));
             if (!takes) _glides.Enqueue(new Glide(front, IntoPlace, null));
-            _turnsTo = turn;
+            _turnsTo = Mathf.Atan2(way.x, way.z);
             StartGlide(At);
         }
 
@@ -155,7 +160,9 @@ namespace SpaceRace.Flying
         public void Move(double part, bool mayLeave, Vector3 wanted, float seconds)
         {
             if (Flies) ReadWalker(part);
-            Out = Flies && (Out ? !Rooms.Returns(At) : Rooms.Leaves(At));
+            bool holdsOn = Pack < 0 && Rooms.HasHandholds;
+            Out = Out ? !Rooms.Returns(At) : (Flies || holdsOn && Suited && mayLeave) && Rooms.Leaves(At);
+            _ship.Away = Out;
             Rooms.Follow(this, mayLeave);
             StandBy(Rooms.Upright(At), seconds);
             if (Gliding)
@@ -170,14 +177,14 @@ namespace SpaceRace.Flying
             if (Flies)
             {
                 Walker!.Wanted = ToUnity.Back(Rooms.ToRocket.MultiplyVector(way));
-                if (Pack < 0 && !Out) ComeIn();
+                if (Pack < 0 && (!Out || holdsOn && Rooms.Touches(At, (float)Grabs))) StopFlying();
                 else if (Pack >= 0 && Rooms.Radius < WithPack && !Rooms.Touches(At, Rooms.Radius + 0.05f)) Rooms.Radius = Mathf.Min(Rooms.Radius + Grows * seconds, WithPack);
                 return;
             }
             Vector3 aside = Rooms.OutOfTheWay(At);
             Floater.Advance(seconds, Rooms.Of(aside != Vector3.zero ? aside : way));
-            if (!Suited || !mayLeave || !Rooms.Leaves(At)) return;
-            Out = true;
+            if (holdsOn ? !Out || Floater.Holds : !Suited || !mayLeave || !Rooms.Leaves(At)) return;
+            _ship.Away = Out = true;
             Fly(_ship.SuitJets, At, Velocity);
         }
 
@@ -185,14 +192,15 @@ namespace SpaceRace.Flying
         private void Fly(JetPack jets, Vector3 at, Vector3 velocity)
         {
             Vec3d place = ToUnity.Back(Rooms.ToRocket.MultiplyPoint3x4(at)), drift = ToUnity.Back(Rooms.ToRocket.MultiplyVector(velocity));
-            _ship.Outside = _walker = new Spacewalker(_ship.Ship, _hull, place, drift, jets) { Assist = Settings.Assist.On };
+            _ship.Outside = _walker = new Spacewalker(_ship.Ship, _hull, place, drift, jets) { Assist = _assist };
             ReadWalker(1);
         }
 
-        private void ComeIn()
+        /// <summary>They have something to hold on to again.</summary>
+        private void StopFlying()
         {
+            _assist = Walker!.Assist;
             _ship.Outside = _walker = null;
-            Out = false;
             Floater = new Floater(Rooms, Rooms.Of(_outAt), Rooms.Of(_outVelocity));
         }
 
@@ -218,7 +226,7 @@ namespace SpaceRace.Flying
 
         public void Dispose()
         {
-            _ship.Outside = null;
+            (_ship.Outside, _ship.Away) = (null, false);
             Rooms.Dispose();
         }
     }

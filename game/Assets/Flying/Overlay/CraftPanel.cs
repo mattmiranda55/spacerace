@@ -60,16 +60,17 @@ namespace SpaceRace.Flying
             ReadDials(flight);
         }
 
-        /// <summary>Someone who flies on jets of their own: how fast they go past the ship, how far it is back to the door, and how much gas they have left.</summary>
-        public void Show(Spacewalker walker, string name, double away)
+        /// <summary>Someone with jets of their own: how fast they go past the ship, how far it is back to the door, and how much gas they have left.</summary>
+        /// <param name="walker">Null while they hold on to the ship.</param>
+        public void Show(Spacewalker? walker, double speed, JetPack jets, string name, double away)
         {
             style.display = DisplayStyle.Flex;
             AddToClassList("flown");
-            Say(name, walker.Assist ? "ASSIST" : "");
+            Say(name, walker is { Assist: true } ? "ASSIST" : "");
             _slot.style.display = DisplayStyle.None;
-            _speed.ShowSpeed(walker.Drift.Length);
+            _speed.ShowSpeed(speed);
             _height.ShowHeight(away, null);
-            Fuel(walker.Pack.Left, null);
+            Fuel(jets.Left, null);
         }
 
         private Vector2? _port, _goes;

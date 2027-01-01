@@ -143,7 +143,7 @@ public class DockingTests(ITestOutputHelper says)
         // The station's own hatch opens for whoever floats up to it.
         Doorway way = m.Dock.WayIn!;
         Assert.True(way.Visited && way.Open == 0);
-        m.Dock.Station.Someone = m.Dock.Port.At;
+        m.Dock.Station.Someone = new Guest(m.Dock.Port.At);
         Until(m, () => way.Open == 1, 5);
         Assert.Equal(1, way.Open);
         m.Dock.Station.Someone = null;
@@ -151,5 +151,29 @@ public class DockingTests(ITestOutputHelper says)
         m.Nose.Opens = false;
         Until(m, () => m.Nose.Hatch == 0, 30);
         Assert.True(m.Undock());
+    }
+
+    [Fact]
+    public void Someone_outside_the_station_flies_next_to_it()
+    {
+        Mission m = Beside(new Vec3d(0, -3, 0));
+        m.Meet(true);
+        Until(m, () => m.Dock!.IsDocked, 300);
+        m.Nose!.Opens = true;
+        Until(m, () => m.Nose.IsOpen, 30);
+        Assert.False(m.Undock());
+        var me = new Spacewalker(m.Upper, new CargoTests.Space(), new Vec3d(4, 12, 3), default, m.SuitJets);
+        (m.Outside, m.Away) = (me, true);
+        Until(m, () => false, 60);
+        // The assist holds them against the little that the orbit pulls on them, with gas that nobody fills up.
+        Assert.True((me.Place - new Vec3d(4, 12, 3)).Length < 0.1, $"{me.Place}");
+        Assert.InRange(m.SuitJets.Left, 0.8, 0.9999);
+        (m.Outside, m.Away) = (null, true);
+        double left = m.SuitJets.Gas;
+        Until(m, () => false, 1);
+        Assert.Equal(left, m.SuitJets.Gas);
+        m.Away = false;
+        Until(m, () => false, 3);
+        Assert.Equal(1, m.SuitJets.Left);
     }
 }

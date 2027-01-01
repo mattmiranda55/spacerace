@@ -672,6 +672,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Home green lamp
+    second: {fileID: 2100000, guid: ae40b638d27574cf4b79e1a8596ad94c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Home green lamp lit
     second: {fileID: 2100000, guid: 184a9cd9d72a141168510fd6e1587665, type: 2}
   - first:
@@ -739,6 +744,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Home pouch lit
     second: {fileID: 2100000, guid: 1737e3f0513db40f9ba788e84dc3b4a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Home red lamp
+    second: {fileID: 2100000, guid: d384ef8236f77498da0e3badf53f0dd9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -146,7 +146,7 @@ namespace SpaceRace.Flying
 
         public override Vector3 OutOfTheWay(Vector3 at) => _bay != null && _launch.Airlock!.LowerMoves && InTheSwing(at) ? (Waits - at).normalized : Vector3.zero;
 
-        public override (Vector3 at, float turn) Hanger(int pack) => (AirlockModel.Hangers[pack] + EyesInPack, Mathf.PI);
+        public override (Vector3 at, Vector3 ahead) Hanger(int pack) => (AirlockModel.Hangers[pack] + EyesInPack, Vector3.back);
 
         public override int PackNear(Vector3 at)
         {

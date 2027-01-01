@@ -84,7 +84,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Once docked, the player lets go of the stage. It flies itself away, burns its engine and burns up in the air. The player can still swap to it and fly it.
 - Wings, radiators and soft rooms open by themselves once the stage is gone.
 - Crews float from the docked capsule through every room. Hatches open by themselves for someone close, as long as there's a room on the other side, and shut behind them. Each room has its own up.
-- The side room is the airlock. The whole room lets its air out, and a wide hatch in its floor goes outside, big enough for someone wearing a jet pack.
+- The side room is the airlock. The whole room lets its air out, and a wide hatch in its floor goes outside, big enough for someone wearing a jet pack. E lets the air out and in, like in the large ship, and it takes about 25 seconds.
+- Outside the station people pull themselves along it by hand, which uses no gas, or fly on the suit's jets or a jet pack.
 - The living room has a port at each end, so its two windows are in its sides. Two labs of the same size look the same inside. Different kinds can come later.
 
 ## Engine and speed

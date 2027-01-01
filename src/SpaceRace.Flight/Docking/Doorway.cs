@@ -2,7 +2,7 @@ using System;
 
 namespace SpaceRace.Flight
 {
-    /// <summary>A way out of a station's room, through one of its ports. Its hatch opens by itself for someone who comes close, as long as there's air on the other side.</summary>
+    /// <summary>A way out of a station's room, through one of its ports. Its hatch opens by itself for someone who comes close, as long as there's air on both sides.</summary>
     public sealed class Doorway
     {
         /// <summary>Seconds that a hatch takes to open.</summary>
@@ -34,13 +34,12 @@ namespace SpaceRace.Flight
             _at = Place.Point(new Vec3d(0, Hatch?.In ?? 0, 0));
         }
 
-        private bool LeadsOn => Part.Livable && (Visited || Other != null && Other.Part.Livable);
+        private bool LeadsOn => Part.HasAir && (Visited || Other != null && Other.Part.HasAir);
 
-        /// <param name="someone">Where someone is who floats around in the station, in its axes. Null for nobody.</param>
-        internal void Step(double dt, Vec3d? someone)
+        internal void Step(double dt, Guest? someone)
         {
             double near = (Hatch?.Swings == true ? SwingsFrom : SlidesFrom) + (Open > 0 ? ShutsAfter : 0);
-            bool opens = LeadsOn && (Hatch == null || someone is Vec3d at && (at - _at).Length < near);
+            bool opens = LeadsOn && (Hatch == null || someone is { Out: false, Bulky: false } guest && (guest.At - _at).Length < near);
             Open = Hatch == null ? opens ? 1 : 0 : Math.Clamp(Open + (opens ? dt : -dt) / Takes, 0, 1);
         }
     }

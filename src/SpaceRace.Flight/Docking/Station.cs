@@ -19,12 +19,17 @@ namespace SpaceRace.Flight
         internal bool Opens;
         /// <summary>There's a room in it that's ready for people.</summary>
         public bool Livable => Module.Room != null && (Module.Opened == null || Open == 1);
+        /// <summary>What lets people out into space. Null for every other part.</summary>
+        public readonly StationAirlock? Airlock;
+        /// <summary>People can float in.</summary>
+        internal bool HasAir => Livable && Airlock?.LetsIn != false;
         private readonly Vec3d _middle;
         private readonly double _reach;
 
         public StationPart(PartSpec spec, Pose pose, bool open)
         {
             (Spec, Pose, Opens, Open) = (spec, pose, open, open ? 1 : 0);
+            Airlock = Module.Room?.Out is WayOutSpec out_ ? new StationAirlock(out_) : null;
             List<Vec3d> points = Module.Solids.Concat(Module.Opened ?? Enumerable.Empty<SolidSpec>()).SelectMany(solid => solid.Points()).ToList();
             var low = new Vec3d(points.Min(p => p.X), points.Min(p => p.Y), points.Min(p => p.Z));
             var high = new Vec3d(points.Max(p => p.X), points.Max(p => p.Y), points.Max(p => p.Z));
@@ -52,6 +57,18 @@ namespace SpaceRace.Flight
             }
             return (nearest.distance, Pose.Turn.Rotate(nearest.way));
         }
+    }
+
+    /// <summary>Someone who floats around in a station, or on the outside of it.</summary>
+    public readonly struct Guest
+    {
+        /// <summary>Where they are, in the station's axes.</summary>
+        public readonly Vec3d At;
+        /// <summary>They're outside.</summary>
+        public readonly bool Out;
+        /// <summary>They wear a jet pack, so they don't fit through the ports.</summary>
+        public readonly bool Bulky;
+        public Guest(Vec3d at, bool out_ = false, bool bulky = false) => (At, Out, Bulky) = (at, out_, bulky);
     }
 
     /// <summary>
@@ -96,8 +113,8 @@ namespace SpaceRace.Flight
 
         /// <summary>Every way out of every room.</summary>
         public IReadOnlyList<Doorway> Doorways { get; private set; } = Array.Empty<Doorway>();
-        /// <summary>Where someone is who floats around in it, in its axes. Null for nobody.</summary>
-        public Vec3d? Someone;
+        /// <summary>Who floats around in it. Null for nobody.</summary>
+        public Guest? Someone;
 
         internal Station(CelestialBody body, IEnumerable<StationPart> parts, Vec3d position, Vec3d velocity, double time)
         {
@@ -219,6 +236,7 @@ namespace SpaceRace.Flight
         {
             foreach (StationPart part in _parts) part.Step(dt);
             foreach (Doorway way in Doorways) way.Step(dt, Someone);
+            foreach (StationPart part in _parts) part.Airlock?.Step(dt, Doorways.All(way => way.Part != part || way.Open == 0));
             Vec3d r = Position, v = Velocity;
             Vec3d a = Body.Gravity(r), v2 = v + a * (dt / 2), b = Body.Gravity(r + v * (dt / 2));
             Vec3d v3 = v + b * (dt / 2), c = Body.Gravity(r + v2 * (dt / 2)), v4 = v + c * dt, d = Body.Gravity(r + v3 * dt);
@@ -233,6 +251,15 @@ namespace SpaceRace.Flight
             TurnRate += Mass.Inertia.Solve(gyros - spin) * dt;
             double turn = TurnRate.Length * dt;
             if (turn > 0) Attitude = (Attitude * Quatd.FromAxisAngle(TurnRate, turn)).Normalized;
+        }
+
+        /// <summary>Fills up the jet packs that hang in its airlocks.</summary>
+        /// <param name="worn">The one that someone wears.</param>
+        internal void FillPacks(double dt, JetPack? worn)
+        {
+            foreach (StationPart part in _parts)
+                foreach (JetPack pack in part.Airlock?.Packs ?? Array.Empty<JetPack>())
+                    if (pack != worn) pack.Refill(dt);
         }
 
         /// <summary>A short push at a place on it, in world axes and newton seconds.</summary>

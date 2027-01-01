@@ -17,7 +17,7 @@ using Pose = SpaceRace.Flight.Pose;
 
 namespace SpaceRace.Base
 {
-    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. With -crewship it goes up to the large ship, through its cabin and into a seat, and lifts off. With -crewdown it skips the climb and falls back from orbit, engine first. With -crewout it goes out through the nose in orbit and back in. With -crewdock it docks with a station and floats through all its rooms. Saves pictures and quits.</summary>
+    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. With -crewship it goes up to the large ship, through its cabin and into a seat, and lifts off. With -crewdown it skips the climb and falls back from orbit, engine first. With -crewout it goes out through the nose in orbit and back in. With -crewdock it docks with a station and floats through all its rooms, and with -stationwalk it goes out of its airlock. Saves pictures and quits.</summary>
     public sealed class CrewMeasure : ScreenMeasure
     {
         private sealed class Boarded : RunInfo
@@ -51,7 +51,7 @@ namespace SpaceRace.Base
         {
             RunInfo.RunFlatOut();
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
-            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Environment.GetCommandLineArgs().Contains("-crewhome") ? ComeHome() : Environment.GetCommandLineArgs().Contains("-crewout") ? GoOut() : Environment.GetCommandLineArgs().Contains("-crewdock") ? DockWithStation() : Environment.GetCommandLineArgs().Contains("-crewship") ? BoardShip() : Board();
+            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Environment.GetCommandLineArgs().Contains("-crewhome") ? ComeHome() : Environment.GetCommandLineArgs().Contains("-crewout") ? GoOut() : Environment.GetCommandLineArgs().Contains("-crewdock") ? DockWithStation() : Environment.GetCommandLineArgs().Contains("-stationwalk") ? WalkFromStation() : Environment.GetCommandLineArgs().Contains("-crewship") ? BoardShip() : Board();
         }
 
         private IEnumerator Board()
@@ -688,21 +688,16 @@ namespace SpaceRace.Base
             return StationSave.Read($"{{\"Time\": 0, \"Position\": [747100, 0, 0], \"Velocity\": [0, 1865, 1361], \"Parts\": [{all}]}}", CareerGame.Parts, CelestialBody.Earth);
         }
 
-        private sealed class AtStation : RunInfo
-        {
-            public FrameTimer.Speed Near = new FrameTimer.Speed(), InNode = new FrameTimer.Speed(), InLab = new FrameTimer.Speed();
-            public double HeldStill, GasUsed, DockTook, HardestHit, BackedOff;
-            public int RoomsSeen;
-            public bool MovedByHand, Docked, BackInTheSeat, Undocked, Passed;
-        }
+        /// <summary>Where each part of the station is that the capsule flies to.</summary>
+        private Dictionary<string, Pose> _places = new Dictionary<string, Pose>();
 
-        /// <summary>Next to the station by hand, docked by the autopilot, through every room and back to the seat, and off again.</summary>
-        private IEnumerator DockWithStation()
+        /// <summary>Launches the small capsule and puts it next to a station with every room.</summary>
+        /// <param name="place">Where from the port at the bottom, along that port's axes.</param>
+        private IEnumerator NextToStation(Vec3d place)
         {
-            var results = new AtStation();
             LaunchFlight.Design = RocketPlan.Crew;
             LaunchFlight.Aboard = false;
-            SavedStation.Save(EveryRoom(out Dictionary<string, Pose> at));
+            SavedStation.Save(EveryRoom(out _places));
             LoadingScreen.Go(LaunchFlight.Scene);
             yield return Until("the flight", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
             yield return Frames(20);
@@ -726,7 +721,88 @@ namespace SpaceRace.Base
             mission.Separate();
             yield return Until("a free capsule", () => mission.CanComeHome, 30);
             mission.Autopilot = false;
-            Beside(new Vec3d(3, -70, 2));
+            Beside(place);
+        }
+
+        private StationRooms Station => (StationRooms)Seat.Afloat!.Rooms;
+        /// <summary>A place in or on one of the station's parts, from that part's own axes to the cabin's.</summary>
+        private Vector3 On(string part, double x, double y, double z) => Station.OnStation(_places[part].Point(new Vec3d(x, y, z)));
+
+        private void Face(Vector3 toward)
+        {
+            Vector3 way = Quaternion.Inverse(Seat.Afloat!.Stands) * (toward - Seat.Afloat.At).normalized;
+            (Seat.Afloat.Turn, Seat.Afloat.Up) = (Mathf.Atan2(way.x, way.z), Mathf.Asin(way.y));
+        }
+
+        private IEnumerator Head(string name, Vector3 toward)
+        {
+            Face(toward);
+            yield return Frames(3);
+            yield return Picture(name);
+        }
+
+        private IEnumerator To(params Vector3[] path) => To(1.7f, 1, path);
+        /// <param name="brakes">What stops them, in m/s². It's 1.7 for hands.</param>
+        private IEnumerator To(float brakes, float fastest, params Vector3[] path)
+        {
+            foreach (Vector3 place in path)
+            {
+                float started = Time.time;
+                while (Vector3.Distance(Seat.Afloat!.At, place) > 0.25f)
+                {
+                    if (Steering.Toward(Seat.Afloat, place, brakes, fastest)) Hold(Key.W);
+                    else Hold();
+                    yield return null;
+                    if (Time.time - started < 60) continue;
+                    yield return Picture("99 stuck");
+                    throw new InvalidOperationException($"They got stuck at {Seat.Afloat.At:F2} on the way to {place:F2}.");
+                }
+                Hold();
+                yield return Wait(0.4);
+            }
+        }
+
+        /// <summary>Opens the docked capsule's hatch and floats into the node.</summary>
+        private IEnumerator IntoTheNode()
+        {
+            NoseHatch nose = _flight.Mission!.Nose!;
+            yield return Press(Key.V);
+            yield return Press(Key.E);
+            yield return Wait(1.2);
+            yield return Press(Key.C);
+            yield return Until("the hatch", () => nose.IsOpen, 60);
+            yield return To(new Vector3(-0.35f, 1.6f, -0.45f), new Vector3(-0.15f, 1.95f, -0.15f), new Vector3(0, 2.4f, 0));
+            yield return Head("97 in the tunnel", new Vector3(0, 9, 0));
+            yield return To(new Vector3(0, 3.4f, 0), On("node", 0, 0.4, 0), On("node", 0, 2.5, 0));
+        }
+
+        /// <summary>Back from the node to the seat.</summary>
+        private IEnumerator BackToTheSeat()
+        {
+            NoseHatch nose = _flight.Mission!.Nose!;
+            yield return To(On("node", 0, 2.5, 0), On("node", 0, 0.4, 0), new Vector3(0, 3.4f, 0), new Vector3(0, 2.4f, 0), new Vector3(-0.15f, 1.95f, -0.15f), new Vector3(-0.35f, 1.6f, -0.45f), new Vector3(-0.3f, 1.25f, -0.7f));
+            yield return Press(Key.C);
+            yield return Until("a shut hatch", () => nose.Hatch == 0, 60);
+            yield return Press(Key.E);
+            yield return Wait(1.2);
+        }
+
+        private sealed class AtStation : RunInfo
+        {
+            public FrameTimer.Speed Near = new FrameTimer.Speed(), InNode = new FrameTimer.Speed(), InLab = new FrameTimer.Speed();
+            public double HeldStill, GasUsed, DockTook, HardestHit, BackedOff;
+            public int RoomsSeen;
+            public bool MovedByHand, Docked, BackInTheSeat, Undocked, Passed;
+        }
+
+        /// <summary>Next to the station by hand, docked by the autopilot, through every room and back to the seat, and off again.</summary>
+        private IEnumerator DockWithStation()
+        {
+            var results = new AtStation();
+            yield return NextToStation(new Vec3d(3, -70, 2));
+            Mission mission = _flight.Mission!;
+            FlightState state = mission.Upper.State;
+            Dock dock = mission.Dock!;
             yield return Wait(4);
             ChaseCamera chase = _flight.View.Chase;
             yield return Picture("90 behind the station");
@@ -771,49 +847,14 @@ namespace SpaceRace.Base
             results.GasUsed = gas - state.Propellant[^1];
 
             // Out of the seat, through every room, and back.
-            CapsuleRooms Rooms() => (CapsuleRooms)Seat.Afloat!.Rooms;
-            Vector3 On(string room, double x, double y, double z) => Rooms().OnStation(at[room].Point(new Vec3d(x, y, z)));
-            IEnumerator Head(string name, Vector3 toward)
-            {
-                Vector3 way = Quaternion.Inverse(Seat.Afloat!.Stands) * (toward - Seat.Afloat.At).normalized;
-                (Seat.Afloat.Turn, Seat.Afloat.Up) = (Mathf.Atan2(way.x, way.z), Mathf.Asin(way.y));
-                yield return Frames(3);
-                yield return Picture(name);
-            }
-            IEnumerator To(params Vector3[] path)
-            {
-                foreach (Vector3 place in path)
-                {
-                    float started = Time.time;
-                    while (Vector3.Distance(Seat.Afloat!.At, place) > 0.25f)
-                    {
-                        if (Steering.Toward(Seat.Afloat, place, 1.7f, 1)) Hold(Key.W);
-                        else Hold();
-                        yield return null;
-                        if (Time.time - started < 60) continue;
-                        yield return Picture("99 stuck");
-                        throw new InvalidOperationException($"They got stuck at {Seat.Afloat.At:F2} on the way to {place:F2}.");
-                    }
-                    Hold();
-                    yield return Wait(0.4);
-                }
-            }
             var seen = new HashSet<string>();
             IEnumerator See(string room, string name, double x, double y, double z)
             {
                 // In the middle of a room there's nothing to hold on to, so they drift on.
-                if (Rooms().InStation) seen.Add(dock.Station.RoomAt(dock.Station.Someone!.Value, null)!.Spec.Id);
+                if (Station.InStation) seen.Add(dock.Station.RoomAt(dock.Station.Someone!.Value.At, null)!.Spec.Id);
                 yield return Head(name, On(room, x, y, z));
             }
-            NoseHatch nose = mission.Nose!;
-            yield return Press(Key.V);
-            yield return Press(Key.E);
-            yield return Wait(1.2);
-            yield return Press(Key.C);
-            yield return Until("the hatch", () => nose.IsOpen, 60);
-            yield return To(new Vector3(-0.35f, 1.6f, -0.45f), new Vector3(-0.15f, 1.95f, -0.15f), new Vector3(0, 2.4f, 0));
-            yield return Head("97 in the tunnel", new Vector3(0, 9, 0));
-            yield return To(new Vector3(0, 3.4f, 0), On("node", 0, 0.4, 0), On("node", 0, 2.5, 0));
+            yield return IntoTheNode();
             yield return See("node", "98 node", 0, 5, 0);
             yield return Head("99 node, a side hatch", On("node", 2.5, 2.5, 0));
             RealTime(true);
@@ -842,11 +883,7 @@ namespace SpaceRace.Base
             yield return See("window", "109 window", 0, 0, 0);
             yield return Head("110 window, to the side", On("window", 1.2, dome - 2.2, 0));
             results.RoomsSeen = seen.Count;
-            yield return To(On("node", 0, 2.5, 0), On("node", 0, 0.4, 0), new Vector3(0, 3.4f, 0), new Vector3(0, 2.4f, 0), new Vector3(-0.15f, 1.95f, -0.15f), new Vector3(-0.35f, 1.6f, -0.45f), new Vector3(-0.3f, 1.25f, -0.7f));
-            yield return Press(Key.C);
-            yield return Until("a shut hatch", () => nose.Hatch == 0, 60);
-            yield return Press(Key.E);
-            yield return Wait(1.2);
+            yield return BackToTheSeat();
             results.BackInTheSeat = Seat.Afloat == null;
             yield return Press(Key.V);
             yield return Press(Key.X);
@@ -856,6 +893,109 @@ namespace SpaceRace.Base
             results.Undocked = true;
             results.BackedOff = dock.Distance;
             results.Passed = results.MovedByHand && results.HeldStill < 0.1 && results.HardestHit == 0 && results.RoomsSeen == 6 && results.BackInTheSeat && results.BackedOff > 0.4;
+            Finish(results, results.Passed);
+        }
+
+        private sealed class FromStation : RunInfo
+        {
+            public FrameTimer.Speed ByHand = new FrameTimer.Speed(), OnPack = new FrameTimer.Speed(), InAirlock = new FrameTimer.Speed();
+            public double AirOutTook, AirInTook, GasByHand, GasOnSuit, GasOnPack;
+            public bool NeedsTheSuit, HeldOn, LetGo, TookHoldAgain, CameBackIn, WoreThePack, PackStayedOn, HungItBack, BackInTheSeat, Passed;
+        }
+
+        /// <summary>Out through the station's airlock: along the hull by hand, off it on the suit's jets, and then on a jet pack. Back in after that.</summary>
+        private IEnumerator WalkFromStation()
+        {
+            var results = new FromStation();
+            yield return NextToStation(new Vec3d(0, -3, 0));
+            Mission mission = _flight.Mission!;
+            yield return Press(Key.P);
+            yield return Until("docked", () => mission.Dock!.IsDocked, 200);
+            yield return IntoTheNode();
+            StationAirlock room = mission.Dock!.Station.Parts.Single(part => part.Airlock != null).Airlock!;
+            Vector3 Lock(double x, double y, double z) => On("side_room", x, y, z);
+            yield return To(Lock(0, 0.2, 0), Lock(0, 2.2, 0.2));
+            yield return Press(Key.E);
+            results.NeedsTheSuit = !room.Empties;
+            yield return To(Lock(-0.2, 3.4, 0));
+            yield return Head("111 airlock, a suit", Lock(-1.0, 3.45, 0));
+            yield return Press(Key.E);
+            yield return Wait(1);
+            if (!Seat.Afloat!.Suited) throw new InvalidOperationException("E by the suits didn't change the suit.");
+            yield return Head("112 airlock, one suit taken", Lock(-1.0, 3.9, 0));
+            yield return To(Lock(0, 2.2, 0.2));
+            yield return Press(Key.E);
+            double began = mission.Time;
+            yield return Until("half the air", () => room.Air.Pressure < 50_000, 90);
+            yield return Head("113 airlock, air going out", Lock(-1.33, 2.05, 0.12));
+            yield return Until("the hatch halfway", () => room.Open > 0.5, 90);
+            yield return Head("114 airlock, hatch sliding", Lock(0, 2.3, -1.4));
+            yield return Until("the hatch", () => room.Open == 1, 30);
+            results.AirOutTook = mission.Time - began;
+            yield return Head("115 airlock, the way out", Lock(0, 2.06, -3));
+            RealTime(true);
+            yield return Timed(3, timer => results.InAirlock = timer);
+            RealTime(false);
+
+            // By hand, along the hull.
+            yield return To(Lock(0, 2.05, -1.0), Lock(0, 2.05, -2.0));
+            yield return Head("116 outside, holding on", Lock(0, 6, -2));
+            yield return To(Lock(0, 2.9, -2.3), Lock(0, 4.6, -2.4));
+            results.HeldOn = Seat.Out && !Seat.Flies && Seat.Afloat.Holds;
+            yield return Press(Key.V);
+            yield return Head("117 by hand, from behind", Lock(0, 0, -2.2));
+            RealTime(true);
+            yield return Timed(3, timer => results.ByHand = timer);
+            RealTime(false);
+            yield return Press(Key.V);
+            results.GasByHand = mission.SuitJets.FullTank - mission.SuitJets.Gas;
+            // Off it, and back to it.
+            yield return To(0.08f, 0.5f, Lock(0, 4, -5));
+            results.LetGo = Seat.Flies;
+            yield return Head("118 off the hull", Lock(0, 1.5, 0));
+            yield return To(0.08f, 0.4f, Lock(0, 3.4, -2.35));
+            results.TookHoldAgain = Seat.Out && !Seat.Flies;
+            results.GasOnSuit = mission.SuitJets.FullTank - mission.SuitJets.Gas;
+            yield return Head("119 back at the way in", Lock(0, 2.06, -1));
+            yield return To(Lock(0, 2.05, -2.15), Lock(0, 2.05, -1.2), Lock(0, 2.2, 0.1));
+            results.CameBackIn = !Seat.Out && !Seat.Flies && room.Empties;
+
+            // And once more on a jet pack.
+            yield return To(Lock(0.1, 3.4, 0.2));
+            yield return Press(Key.E);
+            yield return Until("the jet pack", () => Seat.Afloat.Pack >= 0 && !Seat.Afloat.Gliding, 10);
+            JetPack pack = Station.Packs[Seat.Afloat.Pack];
+            yield return To(0.2f, 0.4f, Lock(0, 3.2, 0.1), Lock(0, 2.05, 0.1), Lock(0, 2.05, -2.6));
+            results.WoreThePack = Seat.Out && Seat.Flies;
+            yield return To(0.2f, 1, Lock(0, 3.5, -7));
+            results.PackStayedOn = Seat.Flies && Seat.Afloat.Pack >= 0;
+            yield return Press(Key.V);
+            yield return Head("120 on a jet pack", On("node", 0, 2, 0));
+            RealTime(true);
+            yield return Timed(3, timer => results.OnPack = timer);
+            RealTime(false);
+            yield return Press(Key.V);
+            yield return Head("121 the station from the airlock's side", On("node", 0, 2, 0));
+            results.GasOnPack = pack.FullTank - pack.Gas;
+            yield return To(0.2f, 0.8f, Lock(0, 2.05, -3.4));
+            yield return To(0.2f, 0.4f, Lock(0, 2.05, 0.1), Lock(0, 3.2, 0.1));
+            yield return Press(Key.E);
+            yield return Until("the jet pack on its hanger", () => Seat.Afloat.Pack < 0 && !Seat.Afloat.Gliding, 10);
+            results.HungItBack = !Seat.Flies && !Seat.Out;
+            yield return To(Lock(0, 2.2, 0.3));
+            yield return Press(Key.E);
+            began = mission.Time;
+            yield return Until("the air", () => room.Breathes && room.Flows == 0, 90);
+            results.AirInTook = mission.Time - began;
+            yield return To(Lock(-0.3, 3.4, 0));
+            yield return Press(Key.E);
+            yield return Wait(1);
+            if (Seat.Afloat.Suited) throw new InvalidOperationException("E by the suits didn't change the suit back.");
+            yield return Head("122 in the launch suit", Lock(0, 0, 0));
+            yield return To(Lock(0, 2.2, 0), Lock(0, 0.2, 0));
+            yield return BackToTheSeat();
+            results.BackInTheSeat = Seat.Afloat == null;
+            results.Passed = results.NeedsTheSuit && results.HeldOn && results.GasByHand == 0 && results.LetGo && results.TookHoldAgain && results.CameBackIn && results.WoreThePack && results.PackStayedOn && results.HungItBack && results.BackInTheSeat;
             Finish(results, results.Passed);
         }
 

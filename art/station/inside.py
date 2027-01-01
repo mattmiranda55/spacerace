@@ -32,9 +32,9 @@ def faces(at, out):
     """A round place whose z points into the room, away from out."""
     return T(V(at)) @ V(out).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ turned('X', 180)
 def door(q, way, open_, travel=1.20): copy(R['HATCH_'], T(V(way) * travel * open_) @ q @ T((0, 0, .036)) @ Matrix.Scale(COVERS, 4))
-def rim(q, hole=PORT, wide=.19):
+def rim(q, hole=PORT, wide=.19, name='Hatch rim'):
     """The dark ring round an opening, with its bolts."""
-    lathe('Hatch rim', [(hole, -.12), (hole, .018), (hole + .015, .03), (hole + wide - .02, .03), (hole + wide, .018), (hole + wide, 0)], rack_dark, 96, place=q); lathe('Hatch rim band', [(hole + wide + .002, .002), (hole + wide + .017, .002), (hole + wide + .017, .018), (hole + wide + .002, .018)], poppy, 96, place=q, closed=True)
+    lathe(name, [(hole, -.12), (hole, .018), (hole + .015, .03), (hole + wide - .02, .03), (hole + wide, .018), (hole + wide, 0)], rack_dark, 96, place=q); lathe(name + ' band', [(hole + wide + .002, .002), (hole + wide + .017, .002), (hole + wide + .017, .018), (hole + wide + .002, .018)], poppy, 96, place=q, closed=True)
     for k in range(20): lathe('Rim bolt', [(.011, .03), (.011, .038), (.0005, .04)], steel, 6, place=q @ turned('Z', 18 * k + 9) @ T((hole + wide * .68, 0, 0)))
 def neck(y, far=None):
     """The padded way in from a port to the room's end wall. It's a bit narrower than the hull's port ring, so that never shows through."""
@@ -161,21 +161,21 @@ LAID = T((0, .30, 0)) @ turned('Z', 90)  # It was drawn with x along it.
 for o in INTO.objects: o.matrix_basis = LAID @ o.matrix_basis
 
 # The airlock: the side room. The whole room lets its air out. A wide hatch in its floor goes outside, and everything for a spacewalk hangs on the walls.
-begin('side room'); A0, A1, ROUND, LOW_, HIGH_, OUT_Y, OUT_R, SHUT = .95, 5.05, 1.60, -1.22, 1.28, 2.05, .78, -1.40
+begin('side room'); A0, A1, ROUND, LOW_, HIGH_, OUT_Y, OUT_R, SHUT, SEAL, ASIDE = .95, 5.05, 1.60, -1.22, 1.28, 2.05, .78, -1.40, -1.47, 1.66
 GEAR = INTO; R['INTO'] = library('cushions')
 for half in (0, 180):
     for row, a in enumerate((-35.6, -1.7, 32.3)):
         for k in range(4): R['pad'](half - a if half else a, 16.3, A0 + .05 + 1.005 * k, A0 + 1.03 + 1.005 * k, ROUND, .055)
 for o in list(R['INTO'].objects): o.data.materials.clear(); o.data.materials.append(padded); R['INTO'].objects.unlink(o); GEAR.objects.link(o); o.matrix_basis = along() @ o.matrix_basis
-INTO = GEAR; hull(A0, A1, [(T((0, OUT_Y, -1.6)), OUT_R + .01), (T((0, 2.9, 1.6)), .23)], 1.62)
+INTO = GEAR; hull(A0, A1, [(T((0, OUT_Y, -1.6)), OUT_R + .12), (T((0, 2.9, 1.6)), .23)], 1.62)
 half_ = math.sqrt(ROUND ** 2 - LOW_ ** 2); carve(block('Floor', (half_ * 2, A1 - A0, .03), rack_gray, at=(0, (A0 + A1) / 2, LOW_ - .015)), [lathe('Hole', [(OUT_R + .02, -.2), (OUT_R + .02, .2)], rack_gray, 96, place=T((0, OUT_Y, LOW_)), caps=True)]); [block('Floor joint', (half_ * 2, .012, .004), seam, at=(0, y, LOW_)) for y in (3.10, 4.05)]; [block('Floor joint', (.012, 2.0, .004), seam, at=(x, 4.05, LOW_)) for x in (-.5, .5)]
-q = T((0, OUT_Y, LOW_)); rim(q, OUT_R + .005, .13); lathe('Shut ring', [(OUT_R, 0), (OUT_R + .09, 0), (OUT_R + .09, -.04), (OUT_R, -.04)], steel, 96, place=T((0, OUT_Y, SHUT)), closed=True); lathe('Way out', [(OUT_R, SHUT), (OUT_R, -1.84), (OUT_R + .03, -1.88)], rack_white, 96, place=T((0, OUT_Y, 0))); lathe('Way out lamp', [(OUT_R - .002, -1.50), (OUT_R - .02, -1.50), (OUT_R - .02, -1.55), (OUT_R - .002, -1.55)], soft_glow, 96, place=T((0, OUT_Y, 0)), closed=True); lathe('Way out lip', [(OUT_R - .004, -1.80), (OUT_R - .004, -1.86)], poppy, 96, place=T((0, OUT_Y, 0)))
+q = T((0, OUT_Y, LOW_)); rim(q, OUT_R + .005, .13, 'Way out rim'); lathe('Way out slot', [(OUT_R + .11, LOW_ - .03), (OUT_R + .11, SEAL)], rack_dark, 96, place=T((0, OUT_Y, 0))); lathe('Shut ring', [(OUT_R, 0), (OUT_R + .09, 0), (OUT_R + .09, -.04), (OUT_R, -.04)], steel, 96, place=T((0, OUT_Y, SEAL)), closed=True); lathe('Way out', [(OUT_R, SEAL - .04), (OUT_R, -1.80)], rack_white, 96, place=T((0, OUT_Y, 0))); lathe('Way out lamp', [(OUT_R - .002, -1.56), (OUT_R - .02, -1.56), (OUT_R - .02, -1.61), (OUT_R - .002, -1.61)], soft_glow, 96, place=T((0, OUT_Y, 0)), closed=True); lathe('Way out lip', [(OUT_R - .004, -1.74), (OUT_R - .004, -1.80)], poppy, 96, place=T((0, OUT_Y, 0)))
 def wide_hatch(q):
     """The hatch to space. It's flat, so it can slide under the floor."""
     r = OUT_R + .05; lathe('Wide hatch', [(r, .0), (r, .05), (r - .03, .06), (r - .07, .06), (r - .09, .03), (.24, .03), (.22, .06), (.17, .06), (.16, .03), (.0005, .03)], rack_white, 128, place=q); lathe('Wide hatch glass', [(.16, .045), (.0005, .045)], seam, 40, place=q)
     for k in range(12): u = q @ turned('Z', 30 * k); block('Wide hatch rib', (.50, .035, .03), rack_gray, place=u, at=(.49, 0, .045), r=.006); block('Wide hatch dog', (.07, .05, .035), steel, place=u @ turned('Z', 15), at=(r - .06, 0, .07), r=.008)
     for k in (0, 180): sweep('Wide hatch pull', [q @ turned('Z', k) @ V(x) for x in rounded([(.40, -.13, .03), (.40, -.13, .095), (.40, .13, .095), (.40, .13, .03)], .03, 6, False)], circle(.012, 12), poppy, up=(1, 0, 0))
-wide_hatch(T((0, OUT_Y + 1.66, SHUT)))
+wide_hatch(T((0, OUT_Y + ASIDE, SHUT)))
 top_ = math.sqrt(ROUND ** 2 - HIGH_ ** 2); carve(block('Ceiling', (top_ * 2, A1 - A0, .03), rack_white, at=(0, (A0 + A1) / 2, HIGH_ + .015)), [lathe('Hole', [(.30, -.2), (.30, .2)], rack_white, 64, place=T((0, 2.9, HIGH_)), caps=True)])
 u = faces((0, 2.9, HIGH_), UP_); lathe('Window way', [(.30, -.03), (.22, -.36)], padded, 64, place=u); lathe('Window rim', [(.39, 0), (.38, .03), (.31, .03), (.295, .01), (.295, -.05)], rack_dark, 64, place=u); lathe('Window band', [(.392, .002), (.405, .002), (.405, .016), (.392, .016)], poppy, 64, place=u, closed=True); lathe('Window glass', [(.222, -.35), (.0005, -.35)], glass_, 48, place=u)
 for x in (-.72, .72): block('Lamp box', (.20, A1 - A0 - .3, .05), rack_dark, at=(x, 3.0, HIGH_ - .015), r=.012); [block('Lamp', (.12, .82, .012), strip, at=(x, 3.0 + .92 * k, HIGH_ - .045), r=.004) for k in (-1.5, -.5, .5, 1.5)]
@@ -184,11 +184,12 @@ for y, way in ((A0, BACK), (A1, AHEAD_)):  # These two swing up under the ceilin
     end_wall(y, way, 0, None, 1.64); q = faces((0, y, 0), way); copy(R['HATCH_'], q @ T((0, 0, .036)) @ Matrix.Scale(COVERS, 4)); [block('Hinge', (.06, .10, .16), steel, at=(x, y - way.y * .06, .66), r=.01) for x in (-.16, .16)]; rod('Hinge pin', (-.24, y - way.y * .10, .665), (.24, y - way.y * .10, .665), .018, steel)
 # The air panel is the large ship's.
 PANEL = library('air panel'); P_ = R['P'].inverted()
-for n_ in ('room', 'air hand', 'valve lever', 'signal go'):
+MOVES = {}  # What moves or lights up on it.
+for n_ in ('room', 'air hand', 'valve lever', 'signal go', 'signal stop'):
     for o in bpy.data.collections['Airlock ' + n_].objects:
         c = [o.matrix_basis @ V(k) for k in o.bound_box]; c = sum(c, V()) / 8
-        if o.name.split('.')[0] not in ('Cushion', 'Room rib', 'Suit hose', 'Hose hook', 'Air pipe') and c.x < -.85 and abs(c.y) < .45: k = o.copy(); PANEL.objects.link(k); k.matrix_basis = P_ @ o.matrix_basis
-INTO = GEAR; p = frame((-1.33, OUT_Y, .12), (-1, 0, 0)); copy(PANEL, p); [sweep('Air pipe', [p @ V(c) for c in rounded([(x, .30, .62), (x, -.015, .62), (x, -.015, -.74), (x, .30, -.74)], .08, 8, False)], circle(.024, 16), steel, up=(0, 1, 0)) for x in (-.36, .36)]; block('Panel back', (.62, .16, .74), rack_gray, place=p, at=(0, .12, 0), r=.01)
+        if o.name.split('.')[0] not in ('Cushion', 'Room rib', 'Suit hose', 'Hose hook', 'Air pipe') and c.x < -.85 and abs(c.y) < .45: k = o.copy(); PANEL.objects.link(k); k.matrix_basis = P_ @ o.matrix_basis; MOVES.update({k.name: n_} if n_ != 'room' else {})
+INTO = GEAR; p = frame((-1.33, OUT_Y, .12), (-1, 0, 0)); copy(PANEL, p); PANEL_AT = p; [sweep('Air pipe', [p @ V(c) for c in rounded([(x, .30, .62), (x, -.015, .62), (x, -.015, -.74), (x, .30, -.74)], .08, 8, False)], circle(.024, 16), steel, up=(0, 1, 0)) for x in (-.36, .36)]; block('Panel back', (.62, .16, .74), rack_gray, place=p, at=(0, .12, 0), r=.01)
 for k, y in enumerate((3.45, 4.45)):  # Two suits, each in its frame, and two jet packs across from them.
     q = T((-1.02, y, LOW_ + .02)) @ turned('Z', 90); copy(SUIT, q); [block('Suit post', (.05, .05, 1.75), steel, place=q, at=(x, .44, .98), r=.008) for x in (-.30, .30)]; [block('Suit bar', (.66, .04, .06), rack_dark, place=q, at=(0, .42, z), r=.01) for z in (.55, 1.62)]; [block('Suit clamp', (.07, .16, .07), poppy, place=q, at=(x, .36, 1.62), r=.012) for x in (-.24, .24)]; block('Foot plate', (.52, .44, .03), rack_dark, place=q, at=(0, -.02, -.005), r=.01)
     q = T((.70, y, LOW_ - .10)) @ turned('Z', -90); copy(PACK, q)

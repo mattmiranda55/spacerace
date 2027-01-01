@@ -41,6 +41,7 @@ namespace SpaceRace.Flight
         public readonly JetPack[] Packs = { JetPack.Big(), JetPack.Big() };
         public JetPack SuitJets { get; } = JetPack.OnTheSuit();
         public Spacewalker? Outside { get; set; }
+        public bool Away { get; set; }
         Flight IMothership.Ship => Rocket;
 
         /// <param name="landing">Where the first booster comes back to.</param>
@@ -264,7 +265,7 @@ namespace SpaceRace.Flight
             Airlock?.Step(Flight.StepLength);
             foreach (JetPack pack in Packs)
                 if (Outside?.Pack != pack) pack.Refill(Flight.StepLength);
-            if (Outside == null) SuitJets.Refill(Flight.StepLength);
+            if (!Away && Outside?.Pack != SuitJets) SuitJets.Refill(Flight.StepLength);
             Outside?.Step(Rocket, Flight.StepLength);
             // Pieces it let go of just now are still where they were before this step, so they need it too.
             Planned();

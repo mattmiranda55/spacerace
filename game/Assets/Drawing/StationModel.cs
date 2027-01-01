@@ -31,6 +31,9 @@ namespace SpaceRace.Drawing
         /// <summary>The insides of its rooms.</summary>
         public IEnumerable<StationRoomModel> Rooms => _parts.Where(part => part.Inside != null).Select(part => part.Inside!);
 
+        /// <summary>Everything that someone outside can bump into or hold on to, but what slides out of an airlock's way.</summary>
+        public IEnumerable<MeshFilter> Outside => _parts.SelectMany(part => part.Outside);
+
         /// <param name="dock">What's on its way to it. Null without that.</param>
         /// <param name="inside">The camera is in the station, or in a docked capsule with its hatch open.</param>
         public void Show(Station station, Dock? dock, bool inside)
@@ -63,8 +66,14 @@ namespace SpaceRace.Drawing
         {
             _seen.Clear();
             _through.Clear();
-            _in = entry != null && station.Someone is Vec3d at ? station.RoomAt(at, _in) : null;
-            if (_in != null) Into(_in);
+            Guest? someone = entry != null ? station.Someone : null;
+            _in = someone is { Out: false } guest ? station.RoomAt(guest.At, _in) : null;
+            if (someone is { Out: true })
+            {
+                // From outside only an open airlock shows.
+                foreach (StationPart part in station.Parts) if (part.Airlock is { Open: > 0 }) _seen.Add(part);
+            }
+            else if (_in != null) Into(_in);
             else if (entry != null)
             {
                 _seen.Add(entry.Part);
@@ -146,6 +155,8 @@ namespace SpaceRace.Drawing
         private bool _hullHides;
         /// <summary>The room in it. Null for a part without one.</summary>
         public readonly StationRoomModel? Inside;
+        /// <summary>The outer side of an airlock's hatch to space.</summary>
+        private readonly Transform? _lid;
         private float _shown = -1;
 
         public StationPartModel(StationPart part, Transform station, Paints paints)
@@ -172,6 +183,11 @@ namespace SpaceRace.Drawing
             }
             _hull = Root.GetComponentsInChildren<Renderer>(true);
             if (part.Module.Room != null) Inside = new StationRoomModel(part, Root, paints);
+            if (part.Airlock != null)
+            {
+                _lid = _packed.Find($"{id} lid");
+                if (_lid == null) throw new MissingReferenceException($"{id} has no lid. Run art/station/export.py.");
+            }
 
             Transform? Copy(string piece, Transform parent)
             {
@@ -189,6 +205,8 @@ namespace SpaceRace.Drawing
             _hullHides = hullHides;
             foreach (Renderer piece in _hull) piece.shadowCastingMode = hullHides ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
         }
+
+        public IEnumerable<MeshFilter> Outside => _hull.Where(piece => piece.transform != _lid && piece.gameObject.activeInHierarchy).Select(piece => piece.GetComponent<MeshFilter>());
 
         /// <summary>Moves the hatch behind a port, and takes the cover off the port itself once something is joined there.</summary>
         public void Open(Doorway way)
@@ -211,6 +229,7 @@ namespace SpaceRace.Drawing
 
         public void Show()
         {
+            if (_lid != null) _lid.localPosition = StationRoomModel.LidMoved(Part);
             float open = (float)Part.Open;
             if (open == _shown) return;
             _shown = open;

@@ -39,6 +39,20 @@ namespace SpaceRace.Flight
         [JsonProperty(Required = Required.Always)] public double[] Up { get; set; } = { };
         /// <summary>A port without one is always open to the room.</summary>
         [JsonProperty(Required = Required.Always)] public List<HatchSpec> Hatches { get; set; } = new List<HatchSpec>();
+        /// <summary>The way out into space, for an airlock.</summary>
+        public WayOutSpec? Out { get; set; }
+    }
+
+    /// <summary>A hatch to space in a room's floor. It slides away under that.</summary>
+    public sealed class WayOutSpec
+    {
+        /// <summary>The middle of the hatch when it's shut.</summary>
+        [JsonProperty(Required = Required.Always)] public double[] At { get; set; } = { };
+        /// <summary>Which way it slides and how far.</summary>
+        [JsonProperty(Required = Required.Always)] public double[] Slides { get; set; } = { };
+        [JsonProperty(Required = Required.Always)] public double Radius { get; set; }
+        /// <summary>How much air the room holds, in cubic meters.</summary>
+        [JsonProperty(Required = Required.Always)] public double Volume { get; set; }
     }
 
     /// <summary>A hatch a little way in behind a port.</summary>

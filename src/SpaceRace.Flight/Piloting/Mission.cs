@@ -80,6 +80,7 @@ namespace SpaceRace.Flight
         public NoseHatch? Nose { get; }
         public JetPack SuitJets { get; } = JetPack.OnTheSuit();
         public Spacewalker? Outside { get; set; }
+        public bool Away { get; set; }
         Flight IMothership.Ship => Upper;
         public Station? Station { get; }
         /// <summary>How the capsule is doing with it. Null without a crew, or a free port.</summary>
@@ -146,7 +147,7 @@ namespace SpaceRace.Flight
         /// <summary>Someone can go out and stay out for a while, or float over to the station.</summary>
         public bool CanOpenNose => Coasts && !CapsuleAlone && Ascent.InOrbit(Upper) && (Dock == null || (Dock.IsDocked ? Dock.WayIn != null && Dock.WayIn.Part.Livable : Dock.Free && Dock.Distance > Nudging.MovesWithin));
         /// <summary>The hatch is open or there's no air in the cabin, so the capsule has to stay where it is.</summary>
-        public bool Exposed => Nose is { Seals: false } || Outside != null;
+        public bool Exposed => Nose is { Seals: false } || Away;
 
         /// <summary>The capsule's trunk, once it's been let go.</summary>
         public Flight? Trunk { get; private set; }
@@ -232,8 +233,9 @@ namespace SpaceRace.Flight
             Upper.Step(PilotOf(MissionHalf.Upper));
             SeeToStation();
             Nose?.Step(Flight.StepLength);
-            if (Outside == null) SuitJets.Refill(Flight.StepLength);
-            else Outside.Step(Upper, Flight.StepLength);
+            if (!Away && Outside?.Pack != SuitJets) SuitJets.Refill(Flight.StepLength);
+            Station?.FillPacks(Flight.StepLength, Outside?.Pack);
+            Outside?.Step(Upper, Flight.StepLength);
             Booster ??= Upper.Dropped;
             NoteTrunk();
             Trunk?.Step();

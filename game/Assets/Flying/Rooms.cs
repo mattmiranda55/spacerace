@@ -59,15 +59,19 @@ namespace SpaceRace.Flying
         public abstract void Follow(Afloat who, bool mayLeave);
         /// <summary>Where they pull themselves to get out of the way of a hatch, or zero.</summary>
         public virtual Vector3 OutOfTheWay(Vector3 at) => Vector3.zero;
-        /// <summary>The jet pack that hangs in reach, or -1, and where someone's eyes are who hangs in one of them, looking the way the turn says.</summary>
+        /// <summary>The jet pack that hangs in reach, or -1, and where someone's eyes are who hangs in one of them and which way they look.</summary>
         public virtual int PackNear(Vector3 at) => -1;
-        public virtual (Vector3 at, float turn) Hanger(int pack) => throw new InvalidOperationException("No jet packs hang here.");
+        public virtual (Vector3 at, Vector3 ahead) Hanger(int pack) => throw new InvalidOperationException("No jet packs hang here.");
+        /// <summary>There are things to hold on to all over the outside.</summary>
+        public virtual bool HasHandholds => false;
+        /// <summary>They change from one suit into the other here.</summary>
+        public virtual void ChangesSuit(Vector3 at) { }
         protected virtual IEnumerable<MeshFilter> Doors => Array.Empty<MeshFilter>();
         /// <summary>Whether a point of the ship's outside is where a room is. The rooms have shapes of their own.</summary>
         protected abstract bool IsWithin(Vector3 place);
 
         /// <summary>Puts in the ship's outside, once.</summary>
-        public void AddOutside(IEnumerable<MeshFilter> outside)
+        public virtual void AddOutside(IEnumerable<MeshFilter> outside)
         {
             if (_hasOutside) return;
             _hasOutside = true;
