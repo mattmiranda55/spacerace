@@ -94,7 +94,8 @@ namespace SpaceRace.Flying
             }
             _port = Seen(-dock.Place);
             _goes = Seen(-dock.Drift);
-            _lined = _port.Value.magnitude < Dock.MostOff && dock.Tilt < Dock.MostTilt && Math.Abs(dock.Rolled) < Dock.MostTilt;
+            // From the far side of the station it can be straight behind.
+            _lined = dock.Place.Y < Dock.SticksOut && _port.Value.magnitude < Dock.MostOff && dock.Tilt < Dock.MostTilt && Math.Abs(dock.Rolled) < Dock.MostTilt;
             Fuel(visitor.JetPropellant / visitor.JetTank, null);
         }
 

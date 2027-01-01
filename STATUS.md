@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.43`, with docking for the small capsule (2026-12-29). **Now being made:** a station players build from parts they launch. Launching a part and docking it by hand or by autopilot is written and unit tested (2027-01-01), but hasn't run in the game yet. **Next:** the insides, then the robot arm. **After that:** Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.44`, with a station players build from parts they launch and dock, by hand or by autopilot (2027-01-01). **Next:** the insides, then the robot arm. **After that:** Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -117,7 +117,7 @@ From the large ship since `0.6.0-alpha.41`, and from the small capsule since `0.
 
 ## Docking and the station
 
-The small capsule docks since `0.6.0-alpha.43`. Station parts from the VAB came after that and haven't run in the game yet.
+The small capsule docks since `0.6.0-alpha.43`, and station parts from the VAB since `0.6.0-alpha.44`.
 
 - **Orbit starts empty.** The first station part that's let go in orbit is the station. It's saved in `station.json` next to the career (`SavedStation`), and every launch starts with it 20 degrees behind the pad, 110 km up. Gyros keep it level.
 - **Ten parts** in `data/parts.json`, with their ports, sizes and weights. The weights are my guesses. `art/station/pieces.py` makes the models and `export.py` makes them light enough for the game. The window, wing, radiator and arm ride upside down, so their port is on top.
@@ -130,7 +130,8 @@ The small capsule docks since `0.6.0-alpha.43`. Station parts from the VAB came 
 - **Parts open by themselves** once the stage is gone: a wing's boxes swing out and its cells unroll, a radiator unfolds, and a soft room swells up.
 - **The capsule's nose cap folds back 150 degrees**, up from 104, so it clears the widest part of a station.
 - In unit tests all ten parts get to orbit on the medium rocket, the long lab with 854 kg left in the last stage and the others with 2 to 4 t. A second part docked by autopilot in 34 minutes with 201 kg, and the capsule in 26.
-- `-station -measure` launches a node, then docks a wing to it by hand and watches it open. `-crewdock -measure` starts the capsule 70 m from a node, moves by hand, docks with P and undocks. Neither has been run with the new parts yet.
+- `-station -measure` launches a node, then docks a wing to it by hand and watches it open. `-crewdock -measure` starts the capsule 70 m from a node, moves by hand, docks with P and undocks. On 2027-01-01 both passed at a steady 60 fps on the MacBook Air. The wing used 50 kg to get in from 53 m. Both runs put the ship in orbit by themselves, so the whole way there has only been flown in unit tests.
+- After turning to a port on another side, a ship on the medium rocket's last stage takes about 45 seconds to settle. Then it stays within about 2 cm.
 - **Missing:** the insides, so the capsule's hatch stays shut while it's docked. The robot arm. A way to start a new station. Turning uses no gas, a crash doesn't damage the station beyond its port, and you can't go on a spacewalk within 1 km of it. The large ship can't dock. From the seat only the dial and the sign show the port, because no window faces ahead. No person has docked by hand yet.
 
 ## Astronaut

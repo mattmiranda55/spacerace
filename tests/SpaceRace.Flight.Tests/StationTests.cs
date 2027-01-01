@@ -234,6 +234,21 @@ public class StationTests(ITestOutputHelper says)
 
     /// <summary>From behind the station, the autopilot finds its way round to a port on the other side.</summary>
     [Fact]
+    public void It_stays_put_after_turning_to_another_port_and_back()
+    {
+        BuiltLaunch launch = Beside(new Vec3d(0, -50, 0), "station_wing");
+        Dock dock = launch.Dock!;
+        dock.NextPort();
+        For(launch, 15);
+        while (dock.Number != 0) dock.NextPort();
+        launch.TurnPart();
+        For(launch, 60);
+        Vec3d at = dock.Place;
+        For(launch, 5);
+        Near(at, dock.Place, 0.05);
+    }
+
+    [Fact]
     public void The_autopilot_goes_round_the_station()
     {
         BuiltLaunch launch = Beside(new Vec3d(3, 45, 2), "station_node");

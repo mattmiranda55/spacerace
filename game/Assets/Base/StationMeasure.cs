@@ -66,6 +66,8 @@ namespace SpaceRace.Base
             Dock dock = Built.Dock!;
             FlightState state = Rocket.State;
             (state.Position, state.Velocity) = (dock.Station.PointAt(new Vec3d(0, -60, 0)), dock.Station.Velocity);
+            // It goes for the port that's nearest from there.
+            yield return FlyTo(Built.Time + 0.1);
             (state.Attitude, state.TurnRate) = (dock.Held, Vec3d.Zero);
             yield return FlyTo(Built.Time + 8);
             ChaseCamera chase = Flight!.View.Chase;
@@ -79,7 +81,8 @@ namespace SpaceRace.Base
             yield return Press(Key.F);
             yield return FlyTo(Built.Time + 3);
             yield return Picture("09 turning");
-            yield return FlyTo(Built.Time + 25);
+            // It has to come all the way round from the other port too.
+            yield return FlyTo(Built.Time + 90);
             results.Turned = Math.Abs(dock.Rolled) < 2 * Constants.Degree;
             Vec3d stays = dock.Place;
             yield return FlyTo(Built.Time + 5);

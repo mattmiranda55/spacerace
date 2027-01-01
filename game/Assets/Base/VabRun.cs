@@ -127,7 +127,7 @@ namespace SpaceRace.Base
             state.Position = up * (CelestialBody.Earth.Radius + 99_500);
             state.Velocity = CelestialBody.East(state.Position) * CelestialBody.Earth.CircularSpeed(99_500);
             state.TurnRate = Vec3d.Zero;
-            state.Propellant[Rocket.Built.Parts.Select((_, i) => i).Last(i => Rocket.Built.FullTank(i) > 0)] = left;
+            state.Propellant[Enumerable.Range(0, state.Propellant.Length).Last(i => Rocket.Built.FullTank(i) > 0)] = left;
         }
 
         /// <summary>Flies a rocket from the pad until its booster is off, and puts the ship in orbit.</summary>
