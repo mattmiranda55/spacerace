@@ -31,10 +31,18 @@ def node():
     for a in (22, 202): grip(on(UP, a, 2.1, 4.0))
 def lab(long, seed, spots):
     room(T((0, 0, .30)), long - .60, seed=seed, windows=[(z, a) for z in spots for a in (0, 180)]); grip(on(UP, 90, 2.1, long / 2)); grip(on(UP, 270, 2.1, long / 2))
-def side_room(): room(T((0, 0, .30)), 5.4, 1.75, 5, (.6, .6), 10, windows=((2.6, 90), (2.6, 270))); grip(on(UP, 0, 1.75, 3.0))
+def side_room():
+    """The airlock. Its wide hatch to space is at z = 2.05."""
+    room(T((0, 0, .30)), 5.4, 1.75, 5, (.6, .6), 10, windows=((2.6, 270),), skip=[(9, c) for c in (1, 2, 3)]); grip(on(UP, 0, 1.75, 3.0)); q = on(UP, 90, 0, 2.05)  # There's no row 9 here either.
+    lathe('Way out', [(.95, 1.40), (.95, 1.79), (.92, 1.83), (.81, 1.83), (.78, 1.80), (.78, 1.72)], frame_, 128, place=q); ring('Way out band', .945, 1.70, .05, .02, poppy, q); lathe('Way out hatch', [(.78, 1.74), (.72, 1.78), (.26, 1.80), (.24, 1.83), (.17, 1.83), (.16, 1.79)], white, 96, place=q); lathe('Way out glass', [(.16, 1.80), (.0005, 1.80)], lens, 40, place=q)
+    for k in range(6): u = q @ turned('Z', 60 * k); block('Way out rib', (.40, .04, .03), gray, place=u, at=(.49, 0, 1.795), r=.008); block('Hatch latch', (.09, .06, .03), steel, place=u @ turned('Z', 30), at=(.70, 0, 1.79), r=.008)
+    for a in (0, 180): sweep('Handrail', [q @ turned('Z', a) @ V(x) for x in rounded([(1.02, -.35, 1.45), (1.02, -.35, 1.92), (1.02, .35, 1.92), (1.02, .35, 1.45)], .05, 6, False)], circle(.017, 10), poppy, up=(0, 0, 1))
 def living_room(open_):
     q, long = T((0, 0, .30)), 6.2
-    if open_: soft_room(q, long, 3.0); return
+    if open_:
+        soft_room(q, long, 3.0)
+        for a in (189, 351): u = on(q, a, 3.02, long / 2); lathe('Window collar', [(.56, -.24), (.56, .01), (.53, .035), (.38, .04)], dark_cloth, 64, place=u); porthole(u, .30)
+        return
     nz, nx = 80, 480; v = []  # The same cloth, in deep folds round the middle with belts over them.
     for j in range(nz + 1):
         z = long * j / nz; full = min(1, min(z, long - z) / .45); full = math.sqrt(1 - (1 - full) ** 2)
@@ -75,7 +83,7 @@ def arm_part(open_): drum(.84, 1.00, 3); robot_arm(UP, *((38, 118, 172) if open_
 
 far_end = lambda long: T((0, 0, long))
 same('node', [far_end(5.0)] + [out_of(2.5, a, SIDE) for a in (0, 90, 180, 270)], node)
-same('short lab', [far_end(7.0)], lambda: lab(7.0, 11, (2.3, 4.1))); same('long lab', [far_end(9.6)], lambda: lab(9.6, 3, (3.2, 5.6)))
+same('short lab', [far_end(7.0)], lambda: lab(7.0, 11, (1.655, 4.745))); same('long lab', [far_end(9.6)], lambda: lab(9.6, 3, (3.47, 5.53)))
 same('side room', [far_end(6.0)], side_room); part('living room', [far_end(6.8)], living_room); same('window', [], window)
 same('truss', [far_end(2 * BAY)] + [out_of(z, a, TRUSS_SIDE) for z in (BAY / 2, BAY * 1.5) for a in (0, 180)] + [out_of(BAY, a, TRUSS_SIDE) for a in (90, 270)], beam)
 part('wing', [], solar); part('radiator', [], cooler); part('arm', [], arm_part)

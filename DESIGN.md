@@ -83,6 +83,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - It aims for the nearest free port, and a key steps to the next. A part turns in quarters and locks in straight.
 - Once docked, the player lets go of the stage. It flies itself away, burns its engine and burns up in the air. The player can still swap to it and fly it.
 - Wings, radiators and soft rooms open by themselves once the stage is gone.
+- The side room is the airlock. The whole room lets its air out, and a wide hatch in its floor goes outside, big enough for someone wearing a jet pack.
+- The living room has a port at each end, so its two windows are in its sides. Two labs of the same size look the same inside. Different kinds can come later.
 
 ## Engine and speed
 
