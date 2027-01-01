@@ -19,8 +19,6 @@ namespace SpaceRace.Flight
         /// <summary>Where the air pushes when the rocket leans. Below <see cref="Balance"/> it flies straight on its own.</summary>
         public readonly Vec3d AirAt;
 
-        public double ThrustToWeight => Thrust / (Mass * Constants.StandardGravity);
-
         public CraftSums(Craft craft)
         {
             IReadOnlyList<CraftPart> rocket = craft.Rocket;

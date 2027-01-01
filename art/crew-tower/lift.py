@@ -1,6 +1,5 @@
 """The lift. The cab is built round its own middle, with its floor at 0 and its doors toward -x."""
 LW, LH, LOUT = .96, 2.32, .06  # Half as wide as it is inside, how tall, and its wall.
-def cab_wall(p): return p
 cab = library('lift cab')
 CORNER = [(p.x, p.y) for p in rounded([(-LW, -LW, 0), (LW, -LW, 0), (LW, LW, 0), (-LW, LW, 0)], .16, 10)]; BIGGER = [(x * (1 + LOUT / LW), y * (1 + LOUT / LW)) for x, y in CORNER]; n = len(CORNER)
 v = [(x, y, z) for ring_ in (BIGGER, CORNER) for z in (0., LH) for x, y in ring_]; f = []
@@ -12,7 +11,6 @@ sweep('View frame', [V((LW - .002, y * 1.02, 1.52 + (z - 1.52) * 1.02)) for y, z
 for s in (-1, 1): sweep('Side frame', [V((x, s * (LW - .002), z)) for x, z in SMALL], round_rect(.055, .024, .010), frame_black, up=(0, -s, 0), closed=True); prism('Side pane', SMALL, s * (LW + .030), s * (LW + .034), pane)
 lathe('Cab floor', [(1.42, 0), (.0005, 0)], mat_black, 4, place=T((0, 0, .001)) @ turned('Z', 45)); boxes('Cab floor rib', [(-.88 + .055 * k, 0, .004, .024, 1.80, .006) for k in range(33) if abs(-.88 + .055 * k) > .52], mat_black)
 lathe('Floor disc', [(.50, .002), (.50, .010), (.0005, .010)], mat_black, 96); lathe('Floor inlay', [(.50, .003), (.512, .003), (.512, .011), (.50, .011)], brass, 96); mark_on(T((0, 0, .010)) @ turned('Z', -90) @ turned('X', 90), .84, dial_white, mat_black)
-def round_cab(inset, z0, z1, m, name): r = [(x * (1 - inset / LW), y * (1 - inset / LW)) for x, y in CORNER]; return loft(name, [[V((x, y, z0)) for x, y in r], [V((x, y, z1)) for x, y in r]], m)
 def follow(inset, z, name, prof, m):
     """Goes round the walls, but not past the doors."""
     r = [V((x * (1 - inset / LW), y * (1 - inset / LW), z)) for x, y in CORNER]; k0 = next(i for i in range(len(r)) if r[i].x > -LW * .9 and r[i - 1].x < -LW * .9 or i == len(r) - 1)

@@ -15,7 +15,7 @@ public class HeavyTests
         var sums = new CraftSums(Standing);
         Assert.InRange(sums.Height, 101, 102);
         Assert.InRange(sums.Mass, 560_000, 600_000);
-        Assert.InRange(sums.ThrustToWeight, 1.4, 1.7);
+        Assert.InRange(sums.Thrust / (sums.Mass * Constants.StandardGravity), 1.4, 1.7);
     }
 
     [Theory]

@@ -39,7 +39,6 @@ def window_frame(a, size=WIN, high=WIN_Z):
     if o.data.polygons[2 * n].normal.dot(at(a, 1)) > 0: o.data.flip_normals()
     for x, y in grow(.06)[::3]: lathe('Window bolt', [(.012, 0), (.012, .006), (.0005, .008)], metal, 8, place=on_wall(a + math.degrees(x / IN), high + y, IN - .045) @ turned('X', 90))
 PORT = (-90, 1.60, .50); HATCH = (-24.375, 1.02, (1.10, 1.96, .30))  # The way in: its angle, how high its middle is, and its size. lifter.py has it too.
-FRAME = [(-54, -54), (-54, 54)]
 def hull(cut=None):
     """cut takes a part away, so pictures can look in."""
     prof = [(IN, -.02), (IN, 5.06), (4.30, 5.10), (4.30, 5.22)] + DOME + [(.0005, 7.55), (OUT, 7.45), (OUT, -.5), (.0005, -.5), (.0005, -.32), (IN, -.32)]

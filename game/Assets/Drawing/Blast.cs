@@ -30,7 +30,6 @@ namespace SpaceRace.Drawing
         private readonly RenderTexture[] _speed = new RenderTexture[2], _gas = new RenderTexture[2], _pressure = new RenderTexture[2], _small = new RenderTexture[2], _lit = new RenderTexture[2];
         private readonly RenderTexture _swells, _smallSwells;
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
-        private readonly CelestialBody _body;
         private Vec3d _at, _drift;
         private double _slows;
         private float _wide, _lasts, _age, _due, _smokeFor;
@@ -39,9 +38,8 @@ namespace SpaceRace.Drawing
         private float _dense;
         private Vector3 _box;
 
-        public Blast(CelestialBody body, Paints paints)
+        public Blast(Paints paints)
         {
-            _body = body;
             _maths = paints.BlastMaths;
             Transform cloud = Shapes.Add(PrimitiveType.Cube, "Fireball", null!, Vector3.zero, Vector3.one, paints.Blast);
             _cloud = cloud.GetComponent<MeshRenderer>();

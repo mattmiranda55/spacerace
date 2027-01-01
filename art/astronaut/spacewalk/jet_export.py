@@ -1,7 +1,7 @@
 """Makes the jet pack and the suit's own small jets light enough for the game, and saves them for Unity. Run it with art/on-mini.sh, then pick Space Race > Build art in Unity.
 They stand where they are on a suit at rest with its feet at 0. The gauge's hand turns on its own, and so do the lamps: there's a mirror behind them when they're out."""
 import bpy, math, time
-STYLES = ('shell',); exec(compile(open(ROOT + 'art/astronaut/spacewalk/build.py').read(), 'build.py', 'exec'), globals())
+exec(compile(open(ROOT + 'art/astronaut/spacewalk/build.py').read(), 'build.py', 'exec'), globals())
 for f_ in ('jetpack.py', 'small_jets.py'): exec(compile(open(OUT + f_).read(), f_, 'exec'), globals())
 exec(compile(open(ROOT + 'art/game/lighter.py').read(), 'lighter.py', 'exec'), globals())
 for o in JET + SMALL_JETS:

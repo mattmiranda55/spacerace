@@ -16,8 +16,6 @@ def bay_(name, low, high):
         for e in (-.32, .32): beam((-way * 2.1, lane + e, z), (way * 2.1, lane + e, z + BAY / 2), .05, mount_gray, .20); rod('Stair rail', (-way * 2.1, lane + e, z + 1.0), (way * 2.1, lane + e, z + BAY / 2 + 1.0), .022, brass, 8)
         boxes('Steps', [(way * (-2.1 + 4.2 * (k + .5) / n_), lane, z + BAY / 2 * (k + .5) / n_, .17, .62, .03) for k in range(n_)], grate)
     block('Landing', (.80, 1.40, .06), grate, at=(2.45, 2.07, BAY / 2)); return c
-def piece_of(items):
-    for of, place in items: copy(of, place)
 straight = bay_('bay', HALF, HALF); knee_ = bay_('knee', HALF + .55, HALF); foot_ = bay_('foot', HALF + 1.7, HALF + .55)
 shaft_ = library('shaft')
 for x, y in ((-1.22, 1.24), (-1.22, -1.24), (1.20, 1.24), (1.20, -1.24)): beam((x, y, 0), (x, y, BAY), .09, cream)

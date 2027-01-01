@@ -31,7 +31,7 @@ namespace SpaceRace.Drawing
             _smoke = new Smoke(body, rockets);
             _model = new SmokeModel(_smoke, body, paints);
             _wreckage = new Wreckage(body, _smoke, paints);
-            _blasts = new[] { new Blast(body, paints), new Blast(body, paints) };
+            _blasts = new[] { new Blast(paints), new Blast(paints) };
         }
 
         public Quatd Shake => _shake.Turn;

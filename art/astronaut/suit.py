@@ -45,7 +45,6 @@ ZIP = (V((.052, 0, 1.50 + SOLE)), V((-.082, 0, 1.07 + SOLE)))
 def zipper(p): a, b = ZIP; n = arr((b.z - a.z, 0, a.x - b.x)); return ((p - arr(a)) @ (n / np.linalg.norm(n)))
 def outseam(p): return p[..., 1] - .010 - .0 * p[..., 0]
 def sleeve_seam(p): _, _, r = arm_at(p); return r[..., 1] - .012
-def shin(p): return p[..., 1] - .02
 LINES = [zipper, outseam, sleeve_seam]
 def region(p):
     """Which panel each point is in: 0 bone, 1 yoke, 2 ribs, 3 seat, 4 flank, 5 arm band."""

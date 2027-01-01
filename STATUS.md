@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.43`, with docking at a first station, which is still a plain stand-in (2026-12-29). **Next:** what the station looks like: three shapes and an inside are mocked up in Blender (`art/station`), and Matt picks. After that Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.43`, with docking at a first station, which is still a plain stand-in (2026-12-29). **On hold** until Matt brings it up: splitting the station mockups in `art/station` into parts that each fit on a rocket, so players launch them and build a station however they like. Matt likes the look of all of them. **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -27,7 +27,7 @@ Matt asked for building like Kerbal Space Program: a VAB you go into, in 3D, wit
 - The three new noses drag less than the blunt one, and the curved one least. Those numbers come from the old game too.
 - A blue dot in the VAB shows where the air pushes when the rocket leans. Below the yellow balance dot, the rocket flies straight on its own. It's for the whole rocket with full tanks, so it doesn't show how the balance moves as they drain.
 - There's one size of fin, 2.4 m along the rocket and 1.2 m out. It doesn't steer.
-- Built rockets can only be flown by hand, for practice. Contracts still use the stock ones.
+- Built rockets are for practice. Contracts still use the stock ones.
 - Fairings vanish when they open, and pieces that come off fly through each other.
 - Tab swaps to any dropped piece with something to steer it. One with legs and propellant lands itself when the player isn't with it, and the rocket carries on to a 100 km orbit by itself. It won't fire stages or let the satellite go, so those wait for the player.
 - Boosters that come home together land 115 m apart, going north. The first two get a pad each, and any others come down on the sand.
@@ -158,7 +158,7 @@ Parked beside the road where Explore starts. Matt approved the look on 2026-12-2
 
 ## Satellites
 
-Matt approved the look of four satellites on 2026-12-24. They exist in Blender only, in `art/satellites/`. Run `build.py` from Blender to make them. `FOLD` sets how far the wings are open.
+Matt approved the look of four satellites on 2026-12-24. They're in `art/satellites/`. Run `build.py` from Blender to make them. `FOLD` sets how far the wings are open.
 
 Rough room each needs in a fairing, packed:
 
@@ -170,8 +170,7 @@ Rough room each needs in a fairing, packed:
 | Internet | 3.6 m | under 1 m |
 
 - The fairing in the game is 1.6 m across. Matt is fine with redesigning it.
-- The satellites in the game are still the old parts, and contracts still use those.
-- They haven't been cut down for the game. No triangle count or frame time yet.
+- The Earth observation one and the flat stack are in the large ship's cargo bay since `0.6.0-alpha.38`. The other two are in Blender only, and contracts still use the old parts.
 
 ## Rockets in Blender
 
@@ -197,8 +196,7 @@ Matt's lineup, decided on 2026-12-24: small like Electron, mid-size a cross of F
 - **The large ship's engines: approved** by Matt on 2026-12-28 and in since `0.6.0-alpha.27`. They're the smooth space engine, 14% bigger. Their bay is 35 cm deeper to fit them.
 - The medium upper stage is as long as before although its engine is about 2 m shorter, because the crew walkway stands at a fixed height. The engine hangs higher inside it instead.
 - **Many more parts for the sandbox: wanted, later.** There are 58 now, 9 of them engines, mostly what our own rockets need.
-- **Catch tower:** look approved. `art/tower/build.py` makes the red gantry and the raised pad, and needs the large rocket built first. A catch goes in this order: arms open, brake panels fold, arms close, the booster settles on its pins, the carriage lowers it. The arms can't stack the ship yet. It has had pins to lift by since `0.6.0-alpha.32`. `art/tower/ideas/build.py` holds the three rough versions.
-- **Mockups:** `ideas/build.py` holds the four rough shapes Matt chose from.
+- **Catch tower:** look approved. `art/tower/build.py` makes the red gantry and the raised pad, and needs the large rocket built first. A catch goes in this order: arms open, brake panels fold, arms close, the booster settles on its pins, the carriage lowers it. The arms can't stack the ship yet. It has had pins to lift by since `0.6.0-alpha.32`.
 - The mid-size rocket and the heavy lifter have been cut down for the game.
 
 ## The large ship's crew
@@ -338,7 +336,6 @@ Every flight and the base screen now use the look Matt picked: a model for each 
 - The rocket parts were modeled again from the shapes in Matt's old Godot game. Every part keeps its size, weight and place, so rockets fly the same.
 - The satellite launcher without its legs and fins went from about 34,000 triangles to 62,000.
 - Two copies of the same part have the same streaks, so stacked long tanks match if you look closely.
-- The old game also has wider parts, capsules and satellites. None of those are in the game yet.
 
 Not finished:
 
@@ -434,7 +431,7 @@ How it plays, from pretend players in the tests: one player can fly every burn o
 
 ## Not in yet
 
-- Heat and breaking up. The booster hits 22 kPa on the way down and takes no harm.
+- Breaking up from wind or bending. The booster hits 22 kPa on the way down and takes no harm.
 - Failures that look like failures. Matt asked for them on 2026-12-28. Exploding crashes and craters are in.
 - More than five contracts, and anything to spend money on besides rockets.
 - Keeping a landed booster to fly again. It turns into money.

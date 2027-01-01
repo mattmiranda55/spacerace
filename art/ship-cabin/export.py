@@ -55,14 +55,11 @@ def flat_piece(name, found, keep_uv):
     me = bpy.data.meshes.new(name); b.to_mesh(me); b.free(); [me.materials.append(bpy.data.materials.get(n) or bpy.data.materials.new(n)) for n in mats]; o = bpy.data.objects.new(name, me); shelf.collection.objects.link(o); print('PIECE', name, sum(len(p.vertices) - 2 for p in me.polygons), mats); return o
 
 # What to bump into on foot: simple shapes, so nobody gets stuck on a strap. The steps of the ladder aren't here, because climbing it is a move of its own.
-def shell_part(r, z0, z1, a0, a1, n=48, out_=False):
-    v = [at(a0 + (a1 - a0) * k / n, r, z) for z in (z0, z1) for k in range(n + 1)]; f = [(k, k + 1, n + k + 2, n + k + 1) for k in range(n)]; return v, [q if out_ else q[::-1] for q in f]
 def solid_sector(name, r0, r1, a0, a1, z0, z1): return sector(name, r0, r1, a0, a1, z0, z1, metal)
 piece('solid'); half_door = math.degrees(HATCH[2][0] / 2 / IN); top_ = HATCH[1] + HATCH[2][1] / 2
 lathe('Solid floor', [(.0005, 0), (IN + .4, 0), (IN + .4, -.3), (.0005, -.3)], metal, 64, closed=True)
 solid_sector('Solid wall', IN - .04, IN + .4, HATCH[0] + half_door, HATCH[0] + 360 - half_door, -.1, 7.0); solid_sector('Solid over the door', IN - .04, IN + .4, HATCH[0] - half_door, HATCH[0] + half_door, top_, 7.0)
 solid_sector('Solid deck', EDGE, IN, A0, A1, DECK - THICK, DECK); lathe('Solid rail', [(.0005, 0), (.80, 0), (.80, 1.0), (.0005, 1.0)], metal, 32)
-gap_ = [math.degrees(math.asin(min(1, x))) for x in (.36 / 2.2, )]
 for x0, x1 in ((EDGE + .03, abs(LADDER_X) - .36), (abs(LADDER_X) + .36, IN)): o = block('Solid deck rail', (x1 - x0, .06, 1.1), metal, at=(-(x0 + x1) / 2, at(A0 + 2, (x0 + x1) / 2).y, DECK + .55))
 solid_sector('Solid deck rail', EDGE + .03, EDGE + .09, A0 + 2, A1 - 2, DECK, DECK + 1.1); block('Solid deck rail', (IN - EDGE, .06, 1.1), metal, at=((IN + EDGE) / 2, at(A1 - 2, 3).y, DECK + .55))
 solid_sector('Solid counter', 3.84, IN, 35, 145, 0, .93); solid_sector('Solid table', 2.38, 3.0, 62, 118, 0, .76); solid_sector('Solid lockers', 1.58, 2.2, -122, -58, 0, TOP); solid_sector('Solid beds', 3.52, IN, -175, -110, 0, TOP); solid_sector('Solid washroom', 3.10, IN, -69, -42, 0, TOP)

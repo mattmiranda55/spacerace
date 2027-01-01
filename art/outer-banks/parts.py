@@ -77,12 +77,6 @@ def nozzle(b, x, y, r, h, segs=40, hoops=4, throat=.34):
     for k, (q, z) in enumerate(curve[1:], 1): out += ([(q + .001, z - hoop), (q + hoop, z - hoop * .6), (q + hoop, z + hoop * .3)] if k in marks else []) + [(q - .02 * r, z)]
     b.lathe(out, segs, bell, (x, y, 0), cap=False, sure=True); b.lathe([(q * .95 - .02 * r, z) for q, z in curve[::-2]], segs, inside, (x, y, 0), cap=False, sure=True); b.lathe([(r * .93, .002), (r * .97, 0)], segs, bell, (x, y, 0), cap=False)
     b.lathe([(.001, h * .97), (r * throat, h * .97)], segs, inside, (x, y, 0), cap=False)
-def plumbing(b, top, neck, mouth, h):
-    """The chamber, its pumps and pipes, and the two struts that steer the bell."""
-    t = top - neck; b.lathe([(.1, neck + t * .3), (.17, neck + t * .4), (.18, neck + t * .75), (.1, top)], 32, metal, cap=False); b.lathe([(mouth * .37, neck - .02), (mouth * .37, neck + .02), (.1, neck + t * .3)], 32, metal, cap=False)
-    for x, y, w in ((.3, .12, 1), (-.28, -.14, .8)):
-        q = .075 * w; b.lathe([(.7 * q, -1.6 * q), (.9 * q, -1.2 * q), (1.5 * q, -.9 * q), (1.5 * q, -.1 * q), (.8 * q, .2 * q), (.8 * q, top - neck - t * .5)], 18, metal, (x, y, neck + t * .5)); b.beam((x, y, neck + t * .5 - q), (x * .4, y * .4, neck - .03), .024, metal, 8)
-    for a in (1.75, 3.32): d = Vector((math.cos(a), math.sin(a), 0)); head, foot = d * .56 + Vector((0, 0, top)), d * mouth * .72 + Vector((0, 0, h * .55)); mid = head.lerp(foot, .6); b.beam(head, mid, .032, cream, 10); b.beam(mid, foot, .016, metal, 8)
 def thrust_section(b, z0, L, doors):
     """Black panels between a steel foot and an orange top, with doors to get at the engines."""
     top = L - .22; skin(b, [(z0, z0 + .09, .016, metal), (z0 + .09, top, 0, black), (top, top + .05, 0, brass), (top + .05, L - .06, 0, orange), (L - .06, L - GAP, .014, metal)], (top, L - .06), floor=False)
