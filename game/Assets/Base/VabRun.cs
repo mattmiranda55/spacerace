@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using SpaceRace.Building;
 using SpaceRace.Drawing;
 using SpaceRace.Flight;
@@ -118,14 +119,15 @@ namespace SpaceRace.Base
         }
 
         /// <summary>Round the planet at 100 km from over the pad, with what's left after a climb.</summary>
-        protected void Orbit()
+        /// <param name="left">Propellant in its top tank, in kg.</param>
+        protected void Orbit(double left = 29_000)
         {
             FlightState state = Rocket.State;
             Vec3d up = state.Position.Normalized;
             state.Position = up * (CelestialBody.Earth.Radius + 99_500);
             state.Velocity = CelestialBody.East(state.Position) * CelestialBody.Earth.CircularSpeed(99_500);
             state.TurnRate = Vec3d.Zero;
-            state.Propellant[^1] = 29_000;
+            state.Propellant[Rocket.Built.Parts.Select((_, i) => i).Last(i => Rocket.Built.FullTank(i) > 0)] = left;
         }
 
         /// <summary>Flies a rocket from the pad until its booster is off, and puts the ship in orbit.</summary>
@@ -137,6 +139,12 @@ namespace SpaceRace.Base
             yield return ClickWithMouse(CareerGame.Parts.Design(design).Name);
             yield return Until("the pad", () => Flight != null && Flight.Built != null && !LoadingScreen.Covering);
             yield return Frames(20);
+            yield return UpFromThePad();
+        }
+
+        /// <summary>The same for the rocket that's on the pad now.</summary>
+        protected IEnumerator UpFromThePad(double left = 29_000)
+        {
             yield return Press(Key.X);
             while (Flight!.Countdown.Running) yield return null;
             yield return FlyTo(12);
@@ -146,7 +154,7 @@ namespace SpaceRace.Base
             yield return FlyTo(Built.Time + 6);
             yield return Press(Key.LeftCtrl);
             Rocket.CutOff();
-            Orbit();
+            Orbit(left);
         }
 
         /// <summary>Counts frames for three seconds at the pace of the screen.</summary>

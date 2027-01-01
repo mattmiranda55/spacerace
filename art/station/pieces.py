@@ -86,6 +86,10 @@ def joined(name, to, by=0, spin=0, state='open'):
 
 # Does it fit? The room inside the medium rocket's nose and the large ship's bay, from data/parts.json, art/outer-banks/wide_parts.py and art/rockets/large/bay.py.
 CONE, SPARE = .70, .10  # The stand a part is launched on, and the least space there has to be round it.
+def stand(q, r):
+    """The cone a part rides up on."""
+    for z, e in ((.04, r), (CONE - .06, .86)): lathe('Stand ring', [(e - .08, z - .04), (e, z - .04), (e, z + .05), (e - .08, z + .05)], alu, 96, place=q, closed=True)
+    for k in range(24): a, b = math.radians(15 * k), math.radians(15 * (k + (1 if k % 2 else -1))); rod('Stand strut', ((r - .04) * math.cos(a), (r - .04) * math.sin(a), .06), (.82 * math.cos(b), .82 * math.sin(b), CONE - .07), .028, alu, 10, q)
 def nose_room(z):
     """How wide the medium nose is inside, z above the release ring."""
     u = max(0, (z - 6.90) / 5.70); w = 2.95 * max(0, 1 - min(u, 1) ** 1.9) ** .70; return w - .11 * (w / 2.95) ** .3

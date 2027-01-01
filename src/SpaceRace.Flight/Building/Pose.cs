@@ -10,6 +10,14 @@ namespace SpaceRace.Flight
 
         public static readonly Pose Origin = new Pose(Vec3d.Zero, Quatd.Identity);
 
+        /// <summary>Turned so its Y and its X point these ways, which are square to each other.</summary>
+        public static Quatd Facing(Vec3d y, Vec3d x)
+        {
+            Quatd turned = Quatd.Between(Vec3d.UnitY, y);
+            Vec3d side = turned.InverseRotate(x);
+            return (turned * Quatd.FromAxisAngle(Vec3d.UnitY, System.Math.Atan2(-side.Z, side.X))).Normalized;
+        }
+
         public Pose Inverse => new Pose(Turn.Inverse.Rotate(-At), Turn.Inverse);
 
         public Vec3d Point(Vec3d own) => At + Turn.Rotate(own);

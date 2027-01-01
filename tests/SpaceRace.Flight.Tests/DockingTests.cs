@@ -9,7 +9,7 @@ public class DockingTests(ITestOutputHelper says)
 {
     private static Mission InOrbit()
     {
-        var m = new Mission(Stock.Build(RocketPlan.Crew), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad) { Autopilot = true };
+        var m = new Mission(Stock.Build(RocketPlan.Crew), CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, station: StationTests.WithANode(GroundSite.Homebase)) { Autopilot = true };
         while (!m.SatelliteInOrbit && m.Time < 900) m.Step();
         Assert.True(m.SatelliteInOrbit);
         return m;
@@ -21,13 +21,13 @@ public class DockingTests(ITestOutputHelper says)
         Mission m = InOrbit();
         FlightState s = m.Upper.State;
         Station station = m.Dock!.Station;
-        (s.Position, s.Velocity) = (station.Position, station.Velocity);
+        (s.Position, s.Velocity) = (station.PointAt(new Vec3d(0, -200, 0)), station.Velocity);
         for (int i = 0; i < 3; i++)
         {
-            (s.Attitude, s.TurnRate) = (station.Attitude * Quatd.FromAxisAngle(Vec3d.UnitY, -Math.Atan2(Dock.SeatUp.X, Dock.SeatUp.Z)), Vec3d.Zero);
+            (s.Attitude, s.TurnRate) = (m.Dock.Held * Quatd.FromAxisAngle(Vec3d.UnitY, -Math.Atan2(CapsuleVisitor.SeatUp.X, CapsuleVisitor.SeatUp.Z)), Vec3d.Zero);
             m.Step();
-            s.Position += station.Attitude.Rotate(place - m.Dock.Place);
-            s.Velocity += station.Attitude.Rotate(drift - m.Dock.Glide);
+            s.Position += m.Dock.Held.Rotate(place - m.Dock.Place);
+            s.Velocity += m.Dock.Held.Rotate(drift - m.Dock.Glide);
         }
         return m;
     }
@@ -79,7 +79,7 @@ public class DockingTests(ITestOutputHelper says)
         Until(m, () => m.Dock.IsDocked, 300);
         Assert.False(m.Dock.IsDocked);
         Near(settled, m.Dock.Place, 0.2);
-        double Push(double off) => Math.Clamp(-off * 2, -1, 1);
+        double Push(double off) => Math.Abs(off) > 0.05 ? -Math.Sign(off) : 0;
         Vec3d right = Vec3d.Cross(Vec3d.UnitY, Vec3d.UnitZ);
         for (double t = 0; t < 400 && !m.Dock.IsDocked; t += Flight.StepLength) 
         {
@@ -114,10 +114,10 @@ public class DockingTests(ITestOutputHelper says)
         while (m.Nose!.Cap < 1) m.Nose.Step(0.02);
         Station station = m.Dock!.Station;
         Vec3d Both() => (m.Upper.State.Velocity * m.Upper.Mass.Mass + station.Velocity * station.Mass.Mass) / (m.Upper.Mass.Mass + station.Mass.Mass);
-        Vec3d before = Both();
+        Vec3d before = Both(), pull = m.Upper.Body.Gravity(station.Position);
         double start = m.Time;
         Until(m, () => m.Dock.HardestHit > 0, 10);
-        Vec3d fell = m.Upper.Body.Gravity(station.Position) * (m.Time - start);
+        Vec3d fell = (pull + m.Upper.Body.Gravity(station.Position)) * ((m.Time - start) / 2);
         Near(before + fell, Both(), 0.01);
     }
 

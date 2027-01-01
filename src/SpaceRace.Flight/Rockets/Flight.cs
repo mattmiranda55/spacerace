@@ -139,8 +139,21 @@ namespace SpaceRace.Flight
 
         /// <summary>The small engines it moves sideways with. Only a craft that's free of its rocket can use them.</summary>
         public virtual JetSpec? Jets => _state.Stage >= Rocket.PayloadStage ? Rocket.Jets : null;
+        /// <summary>Kilograms left for them.</summary>
+        public virtual double JetPropellant => _state.Propellant[^1];
+        /// <summary>How much of it there is when nothing has been used.</summary>
+        public virtual double JetTank => Rocket.Stages[^1].Propellant;
+        /// <summary>What they use now, in kg/s. Each way has jets of its own.</summary>
+        private protected double JetFlow
+        {
+            get
+            {
+                Vec3d push = JetPush;
+                return push.LengthSquared > 0 ? (Math.Abs(push.X) + Math.Abs(push.Y) + Math.Abs(push.Z)) / (Jets!.Isp * Constants.StandardGravity) : 0;
+            }
+        }
         /// <summary>What those push with now, in newtons along its own axes.</summary>
-        public Vec3d JetPush => _state.Phase == FlightPhase.Flying && _state.JetsAsked.LengthSquared > 0 && Jets is JetSpec jets && _state.Propellant[^1] > 0 ? _state.JetsAsked * jets.Push : Vec3d.Zero;
+        public Vec3d JetPush => _state.Phase == FlightPhase.Flying && _state.JetsAsked.LengthSquared > 0 && Jets is JetSpec jets && JetPropellant > 0 ? _state.JetsAsked * jets.Push : Vec3d.Zero;
 
         /// <summary>Which way an engine's bell is swung, in the rocket's axes: the sideways share of its push, so the sine of the angle. Zero when it isn't burning.</summary>
         /// <param name="part">Its number in the rocket's parts. It only matters for a rocket from the VAB.</param>
@@ -601,9 +614,7 @@ namespace SpaceRace.Flight
 
         private protected virtual void BurnPropellant(double dt)
         {
-            Vec3d jets = JetPush;
-            // Each way has jets of its own.
-            if (jets.LengthSquared > 0) _state.Propellant[^1] = Math.Max(_state.Propellant[^1] - (Math.Abs(jets.X) + Math.Abs(jets.Y) + Math.Abs(jets.Z)) / (Jets!.Isp * Constants.StandardGravity) * dt, 0);
+            _state.Propellant[^1] = Math.Max(_state.Propellant[^1] - JetFlow * dt, 0);
             if (!_state.EngineOn) return;
             double left = _state.Propellant[_state.Stage] - Engine!.MassFlow * Lit(Engine) * RealThrottle(Engine) * dt;
             _state.Propellant[_state.Stage] = Math.Max(left, 0);

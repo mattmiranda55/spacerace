@@ -23,6 +23,7 @@ namespace SpaceRace.Drawing
         public readonly GroundModel Ground;
         public readonly CraterModel Craters;
         public readonly Daylight Daylight;
+        private StationModel? _station;
         public readonly Camera Lens;
         public readonly Paints Paints;
         private readonly double _nearest;
@@ -40,6 +41,17 @@ namespace SpaceRace.Drawing
         /// <summary>How far the picture slides to the right, in halves of the screen, without turning the camera.</summary>
         public float Slide;
         private float _near, _sees, _looks;
+
+        /// <summary>Shows a station. Null hides it.</summary>
+        /// <param name="dock">What's on its way to it. Null without that.</param>
+        internal Transform? ShowStation(Station? station, Dock? dock)
+        {
+            if (station != null) _station ??= new StationModel(Paints);
+            if (_station == null) return null;
+            if (_station.Root.gameObject.activeSelf != (station != null)) _station.Root.gameObject.SetActive(station != null);
+            if (station != null) _station.Show(station, dock);
+            return _station.Root;
+        }
 
         private void ShowSite(bool shows)
         {

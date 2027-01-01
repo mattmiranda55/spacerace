@@ -23,8 +23,14 @@ namespace SpaceRace.Flying
 
         public void Landing(Vec3d spot, FlightView view) => Draw(_cross, LandingColor, spot, view);
 
-        /// <summary>A station's port.</summary>
-        public void Port(Vec3d spot, FlightView view) => Draw(_ring, LandingColor, spot, view);
+        /// <summary>A station's port has a sign on it from this far, in meters, until the visitor is this close.</summary>
+        private const double PortFrom = 60_000, PortTo = 12;
+        /// <summary>The port that something is on its way to.</summary>
+        /// <param name="station">Where it's drawn. The flight itself is up to a step ahead of that, and a station goes about 45 m in one.</param>
+        public void Port(Dock dock, Placement station, FlightView view)
+        {
+            if (dock.Free && dock.Distance < PortFrom && dock.Distance > PortTo) Draw(_ring, LandingColor, station.PointAt(dock.Port.At), view);
+        }
 
         private static void Draw(Texture2D sign, Color color, Vec3d spot, FlightView view)
         {

@@ -8,7 +8,9 @@ namespace SpaceRace.Flight
     /// </summary>
     public sealed class BuiltLaunch : IMothership
     {
-        internal const double OrbitAltitude = 100_000;
+        private const double LowOrbit = 100_000;
+        /// <summary>A station's parts open once the stage that brought them is this far away, in meters.</summary>
+        private const double OpensFrom = 60;
 
         public readonly BuiltFlight Rocket;
         private readonly List<IPilot?> _pilots = new List<IPilot?> { null };
@@ -42,13 +44,19 @@ namespace SpaceRace.Flight
         Flight IMothership.Ship => Rocket;
 
         /// <param name="landing">Where the first booster comes back to.</param>
-        public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite landing, bool assist = true, bool landingAssist = true)
+        /// <param name="station">The one that's up there when it leaves, if there is one.</param>
+        /// <param name="altitude">How high the autopilot goes. Left out, that depends on what it carries and on the station.</param>
+        public BuiltLaunch(BuiltRocket rocket, CelestialBody body, GroundSite landing, bool assist = true, bool landingAssist = true, Station? station = null, double? altitude = null)
         {
             Pad = LaunchPad.For(rocket);
             Rocket = new BuiltFlight(rocket, body, Pad.Site);
             Cargo = CargoBay.Of(Rocket);
             Airlock = Cargo == null ? null : new Airlock();
             _landing = landing;
+            _payload = PartVisitor.Of(Rocket);
+            Station = station;
+            Dock = Dock.With(station, _payload);
+            OrbitAltitude = altitude ?? (_payload == null ? LowOrbit : station?.CatchUpHeight ?? Station.Height);
             Tower = new CatchTower(body);
             RocketAssist = assist;
             LandingAssist = landingAssist;
@@ -100,9 +108,100 @@ namespace SpaceRace.Flight
             if (craft == Flown) return false;
             Planned();
             Flown = craft;
+            if (craft == 0) Meeting = null;
             _pilots[craft] = null;
             Hands = NewHands();
             return true;
+        }
+
+        // --- Station parts ---
+
+        private readonly PartVisitor? _payload;
+        /// <summary>The stage that brought them, by its number. 0 until it's let go.</summary>
+        private int _carrier;
+        /// <summary>The rocket's own axes in the station's, once what it carried is a part of that.</summary>
+        internal Pose Sits { get; private set; }
+
+        /// <summary>How high the autopilot takes it, in meters.</summary>
+        public double OrbitAltitude { get; }
+        /// <summary>The station up there. The first part that's let go in orbit starts one.</summary>
+        public Station? Station { get; private set; }
+        /// <summary>How the parts it carries are doing with a station. Null without both, and once they're part of it.</summary>
+        public Dock? Dock { get; private set; }
+        /// <summary>What it carried is a part of the station now.</summary>
+        public bool Joined { get; private set; }
+        /// <summary>The station has hold of it.</summary>
+        public bool Attached => Dock is { Free: false };
+        /// <summary>Flies it to the station and docks. Null while nothing does.</summary>
+        public StationPilot? Meeting { get; private set; }
+        /// <summary>It can go to the station from here.</summary>
+        public bool CanMeet => Dock is { Free: true, Broken: false } && Home == null && Rocket.Guided && Rocket.Jets != null && !Rocket.Parting && !_payload!.Alone && Rocket.State.Phase == FlightPhase.Flying && Ascent.InOrbit(Rocket);
+        /// <summary>The keys move the rocket sideways instead of turning it.</summary>
+        public bool Moves => Flown == 0 && _climb == null && Home == null && Meeting == null && BuiltHandPilot.Moves(Rocket, Dock);
+        /// <summary>It's at the station or close to it, so that's what everything goes by.</summary>
+        public bool Beside => Flown == 0 && Dock != null && Dock.Distance < Nudging.MovesWithin;
+
+        public void Meet(bool on)
+        {
+            if (on == (Meeting != null) || on && !CanMeet) return;
+            _climb = null;
+            Meeting = on ? new StationPilot(Dock!) : null;
+            if (Flown == 0) Hands = NewHands();
+        }
+
+        /// <summary>Turns the parts it carries a quarter round for the port.</summary>
+        public void TurnPart()
+        {
+            if (Dock is { Free: true }) _payload!.Turn();
+        }
+
+        /// <summary>The next stage can go. While the station is still pulling it in, it has to wait.</summary>
+        public bool CanStage => Dock == null || Dock.Free || Dock.IsDocked;
+        public void NextStage()
+        {
+            if (!CanStage) return;
+            Meeting = null;
+            Rocket.NextStage();
+        }
+
+        /// <summary>Once what it carried is let go, it's part of the station it was docked to. Let go in orbit without a station, it starts one.</summary>
+        private void Join()
+        {
+            if (_payload == null || Joined || !_payload.Alone) return;
+            if (Dock is { IsDocked: true })
+            {
+                Sits = Dock.Sits;
+                Station!.Carry(null);
+                Station.Add(_payload.Parts(Sits));
+                FlightState s = Rocket.State;
+                Vec3d place = Sits.Point(Rocket.Mass.Balance);
+                // The ring pushed on it as it let go.
+                Station.Knock(place, (s.Velocity - Station.VelocityAt(place)) * Rocket.Mass.Mass);
+            }
+            else if (Station == null && Rocket.State.Phase == FlightPhase.Flying && Ascent.InOrbit(Rocket))
+            {
+                Sits = _payload.First.Inverse;
+                Station = Station.From(Rocket, _payload.First, _payload.Parts(Sits));
+            }
+            else return;
+            Dock = null;
+            Joined = true;
+            _carrier = Pieces.Count;
+        }
+
+        /// <summary>One step for the station, and for what's part of it.</summary>
+        private void SeeToStation()
+        {
+            if (Dock != null) Dock.Advance(Flight.StepLength);
+            else Station?.Step(Flight.StepLength);
+            if (Joined)
+            {
+                Dock.Hold(Rocket, Station!, Sits);
+                if ((Of(_carrier).State.Position - Station!.Position).Length > Station.Reach + OpensFrom) Station.Open();
+            }
+            if (Meeting == null || Meeting.Now != StationPilot.Leg.Done && !Attached && Rocket.State.Phase == FlightPhase.Flying) return;
+            Meeting = null;
+            if (Flown == 0) Hands = NewHands();
         }
 
         private ClimbPilot? _climb;
@@ -115,6 +214,7 @@ namespace SpaceRace.Flight
         public void FlyUp(double reserve)
         {
             if (Home != null) return;
+            Meeting = null;
             _climb = new ClimbPilot(OrbitAltitude, _reserve = reserve);
         }
 
@@ -157,7 +257,9 @@ namespace SpaceRace.Flight
 
         public void Step()
         {
+            Join();
             StepOne(0);
+            SeeToStation();
             Cargo?.Step(Home == null);
             Airlock?.Step(Flight.StepLength);
             foreach (JetPack pack in Packs)
@@ -180,6 +282,16 @@ namespace SpaceRace.Flight
         {
             BuiltFlight flight = Of(craft);
             if (craft == _forTower && craft > 0) flight.State.SideTarget = CelestialBody.East(flight.State.Position);
+            if (craft == 0 && (Joined || Attached))
+            {
+                flight.Step();
+                return;
+            }
+            if (craft == 0 && Meeting != null)
+            {
+                flight.Step(Meeting);
+                return;
+            }
             if (craft == 0 && Home != null)
             {
                 flight.Step(Home);
@@ -216,6 +328,7 @@ namespace SpaceRace.Flight
                     // Its open panels make the air turn it engines first, which is the way it has to go.
                     _pilots[craft] = flight.ForTower ? home : (IPilot)new Careful(home);
                 }
+                else if (craft == _carrier) _pilots[craft] = new LeavePilot(Station!);
             }
             flight.Step(_pilots[craft]);
         }
@@ -265,7 +378,7 @@ namespace SpaceRace.Flight
 
         private HandControls NewHands() => Flown > 0 && SpotOf(Flown) is GroundSite spot
             ? new BoosterHandPilot(spot) { LandingAssist = LandingAssist }
-            : (HandControls)new BuiltHandPilot { Assist = RocketAssist, Home = Flown == 0 && _homeSpot is GroundSite home ? new HomePilot(home) : null };
+            : (HandControls)new BuiltHandPilot { Assist = RocketAssist, Dock = Flown == 0 ? Dock : null, Home = Flown == 0 && _homeSpot is GroundSite home ? new HomePilot(home) : null };
 
         /// <summary>An autopilot made for the stock rockets, kept from pointing the nose further than this one can come back from.</summary>
         private sealed class Careful : IPilot

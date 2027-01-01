@@ -15,7 +15,7 @@ namespace SpaceRace.Drawing
         /// <summary>Where grass grows on the launch site, and how high the ground is there.</summary>
         public Texture2D GrassMap = null!;
         /// <summary>The model of a rocket's part, or null if there's none.</summary>
-        public Transform? Part(string name) => name == CapsuleModel.Part || name == CapsuleModel.Trunk ? Capsule.transform : Parts.transform.Find(name);
+        public Transform? Part(string name) => name == CapsuleModel.Part || name == CapsuleModel.Trunk ? Capsule.transform : (name.StartsWith("station_", StringComparison.Ordinal) ? StationParts : Parts).transform.Find(name);
 
         /// <summary>The kei truck, and the paint its beacon and brake lamps get when they're lit.</summary>
         public GameObject Truck = null!;
@@ -33,6 +33,8 @@ namespace SpaceRace.Drawing
         public GameObject ShipBay = null!, Satellites = null!;
         /// <summary>The room between those two, and the jet pack with the small jets of the spacewalk suit.</summary>
         public GameObject Airlock = null!, JetPack = null!;
+        /// <summary>What a station is made of, packed for launch, with the pieces that open.</summary>
+        public GameObject StationParts = null!;
         public Suit LaunchSuit = null!, SpacewalkSuit = null!;
     }
 

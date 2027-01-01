@@ -40,7 +40,7 @@ right = sorted([(x * .96, z) for x, z in rim if x > 0], key=lambda q: q[1]); rig
 thing('Bay back', [(s_ * half_at(z), deep_at(z), z) for z in levels for s_ in (-1, 1)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(levels) - 1)], gray, smooth=30)
 for x, y, z, w, d, h in ((-.18, -1.33, 2.43, .32, .24, .26), (.17, -1.32, 2.42, .30, .24, .24), (0, -1.575, 1.99, .74, .09, .20)): block('Empty bag', (w, d, h), cloth_, place=Matrix.Translation((x, y, z)), r=.04)
 
-# The nose cap's hinge: a bracket on the collar, and two plates that turn with the cap. The ram between them is a meter long, and the game sets its length.
+# The nose cap's hinge: a bracket on the collar, and two plates that turn with the cap. The ram between them is a meter long, and the game sets its length. They're shaped for the cap this far open, and the game swings it on to 150.
 CAP_TURNS = 104; opened = Matrix.Translation(pin) @ Matrix.Rotation(math.radians(-CAP_TURNS), 4, 'X') @ Matrix.Translation(-pin); foot = V((0, .90, Z + .06)); tip = opened @ V((0, .86, Z + .10)); SIDE = Matrix.Rotation(math.pi / 2, 4, 'Z') @ Matrix.Diagonal((1, -1, 1, 1)); RAM = foot + V((0, 0, .04)), (foot + tip) / 2 + V((0, .04, .10))
 piece('cap foot')
 for k in (-1, 1): prism('Cap arm', rounded([(foot.y - .06, foot.z), (foot.y + .10, foot.z), (pin.y + .055, pin.z - .02), (pin.y + .055, pin.z + .075), (pin.y - .05, pin.z + .11)], .025, 5), k * .130 - .012, k * .130 + .012, black, place=SIDE)

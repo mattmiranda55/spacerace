@@ -163,6 +163,24 @@ namespace SpaceRace.Flying
             View.Chase.Yaw = Math.Atan2(-Vec3d.Dot(way, CelestialBody.East(position)), Vec3d.Dot(way, CelestialBody.North(position)));
         }
 
+        /// <summary>From behind and a little above, in radians. That's how a ship is seen next to the station, so the keys push it the way they say.</summary>
+        private const double SeenFrom = -1.05;
+
+        /// <summary>Bolts the camera to the ship while it's next to the station, or lets it go again.</summary>
+        /// <param name="up">The way that's up, along the rocket's own axes.</param>
+        protected void Bolt(bool on, Vec3d up, double away)
+        {
+            ChaseCamera chase = View.Chase;
+            if (on == chase.Bolted) return;
+            chase.Bolted = on;
+            if (on) (chase.Yaw, chase.Pitch, chase.Distance) = (Math.Atan2(up.X, up.Z), SeenFrom, away);
+            else
+            {
+                chase.Pitch = 0.2;
+                Face(Ascent.Ahead(Flight.State));
+            }
+        }
+
         private void LateUpdate()
         {
             Keyboard keys = OnlyKeyboard ?? Keyboard.current;

@@ -22,13 +22,14 @@ namespace SpaceRace.Flight
         private ClimbPlan(string? problem, double reserve, bool boostersLand) { Problem = problem; Reserve = reserve; BoostersLand = boostersLand; }
 
         /// <summary>From the pad. It takes a few seconds.</summary>
-        public static ClimbPlan For(BuiltRocket rocket, CelestialBody body, GroundSite landing, CancellationToken stop)
+        /// <param name="altitude">How high it goes. Left out, that depends on what it carries.</param>
+        public static ClimbPlan For(BuiltRocket rocket, CelestialBody body, GroundSite landing, CancellationToken stop, double? altitude = null)
         {
-            ClimbPlan all = Try(rocket, body, landing, 0, stop);
+            ClimbPlan all = Try(rocket, body, landing, altitude, 0, stop);
             if (all.Problem != null || all.BoostersLand) return all;
             foreach (double reserve in Reserves)
             {
-                ClimbPlan plan = Try(rocket, body, landing, reserve, stop);
+                ClimbPlan plan = Try(rocket, body, landing, altitude, reserve, stop);
                 if (plan.Problem != null) break;
                 if (plan.BoostersLand) return plan;
             }
@@ -37,10 +38,10 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>From wherever it is now.</summary>
-        public static ClimbPlan From(BuiltFlight now, double reserve, CancellationToken stop)
+        public static ClimbPlan From(BuiltFlight now, double altitude, double reserve, CancellationToken stop)
         {
             var rocket = new BuiltFlight(now.Built, now.Body, now.State);
-            var pilot = new ClimbPilot(BuiltLaunch.OrbitAltitude, reserve);
+            var pilot = new ClimbPilot(altitude, reserve);
             var watch = new Watch();
             for (double end = rocket.State.Time + LongestFlight; rocket.State.Time < end && !watch.Over(rocket, pilot.Done);)
             {
@@ -50,9 +51,9 @@ namespace SpaceRace.Flight
             return new ClimbPlan(watch.Problem(rocket), reserve, true);
         }
 
-        private static ClimbPlan Try(BuiltRocket rocket, CelestialBody body, GroundSite landing, double reserve, CancellationToken stop)
+        private static ClimbPlan Try(BuiltRocket rocket, CelestialBody body, GroundSite landing, double? altitude, double reserve, CancellationToken stop)
         {
-            var launch = new BuiltLaunch(rocket, body, landing);
+            var launch = new BuiltLaunch(rocket, body, landing, altitude: altitude);
             launch.FlyUp(reserve);
             launch.Rocket.NextStage();
             var watch = new Watch();

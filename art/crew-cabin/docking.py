@@ -19,7 +19,7 @@ for k in range(8): a = math.radians(45 * k + 22.5); block('Way in latch', (.07, 
 
 piece('nose cap')
 CAP = [tuple(p) for p in curve([(1.13, Z + .002), (1.00, 3.73), (.83, 4.03), (.61, 4.34), (.37, 4.59), (.17, 4.73), (.0005, 4.78)], 10)]
-pin = V((0, 1.19, Z + .03)); swing = Matrix.Translation(pin) @ Matrix.Rotation(math.radians(-104 if CAP_OPEN else 0), 4, 'X') @ Matrix.Translation(-pin)
+pin = V((0, 1.19, Z + .03)); swing = Matrix.Translation(pin) @ Matrix.Rotation(math.radians(-150 if CAP_OPEN else 0), 4, 'X') @ Matrix.Translation(-pin)
 lathe('Nose cap', CAP + [(max(r - .035, .0005), z - .02) for r, z in reversed(CAP)], shell_white, 224, place=swing, closed=True)
 lathe('Cap inside', [(1.085, Z + .010), (1.05, Z + .05), (.86, Z + .10), (.84, Z + .16), (.0005, Z + .20)], gray, 160, place=swing)
 for k in range(72): a = math.radians(5 * k); rod('Cap spoke', (.875 * math.cos(a), .875 * math.sin(a), Z + .092), (1.035 * math.cos(a), 1.035 * math.sin(a), Z + .050), .008, metal, 8, place=swing)

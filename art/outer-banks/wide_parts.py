@@ -125,6 +125,9 @@ def guidance_46(b, L):
     for k in range(8): plate(b, on(turned(45 * k), L / 2, W), .8, .5, .016, rocket_white if k % 2 else titanium, .05)
     for k in range(4): p = on(turned(45 + 90 * k), L / 2, W); stud(b, p, .2, 0, .07, .06, black, 14); b.beam(p(-.2, -.15, 0), p(-.2, .2, .07), .012, metal, 6)
     for z in (.07, L - .07): bolts(b, z, 48, .024)
+    for k in range(4):  # Small jets, one each way along the skin, one up and one down. The game's JetFlames has the same numbers.
+        p = on(turned(22.5 + 90 * k), L / 2, W); plate(b, p, .26, .24, .10, composite, .04)
+        for x, y in ((-1, 0), (1, 0), (0, -1), (0, 1)): b.beam(p(x * .10, y * .09, .06), p(x * .25, y * .22, .10), .03, metal, 14, .06)
 def release_ring_46(b, L):
     r = 2.17; b.lathe([(.001, GAP), (r, GAP), (r, .1), (r - .05, .11), (r - .05, L - .11), (r, L - .1), (r, L - GAP), (.001, L - GAP)], 96, lambda k, ring: foil if ring == 3 else metal, cap=False, sure=True)
     for k in range(12): plate(b, on(turned(30 * k + 10), L / 2, r - .05), .16, .16, .06, black, .03)

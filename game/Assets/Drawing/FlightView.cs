@@ -59,6 +59,15 @@ namespace SpaceRace.Drawing
         protected abstract void Advance(double seconds);
         /// <summary>Draws what flies and isn't a rocket.</summary>
         protected virtual void DrawOthers() { }
+        /// <summary>A station is too small to see from farther than this, in meters.</summary>
+        private const double StationSeenWithin = 60_000;
+        /// <summary>Draws the station, if there is one near enough.</summary>
+        protected void DrawStation(Station? station, Dock? dock, Placement at)
+        {
+            bool near = station != null && (at.Base - Chase.Position).Length < StationSeenWithin;
+            if (_scenery.ShowStation(near ? station : null, dock) is Transform drawn && near) Place(drawn, at);
+        }
+
         /// <summary>Its launch pad has hold of the first rocket.</summary>
         protected abstract bool HeldByPad { get; }
 
@@ -200,24 +209,11 @@ namespace SpaceRace.Drawing
     {
         private readonly MissionClock _clock;
 
-        private readonly StationModel? _station;
-        /// <summary>It's too small to see from farther than this, in meters.</summary>
-        private const double SeenWithin = 60_000;
-
         /// <param name="trunk">Only a capsule has one.</param>
-        /// <param name="station">Only a crew goes there.</param>
-        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, RocketModel? trunk, Scenery scenery, StationModel? station = null)
-            : base(scenery, trunk == null ? new[] { upper, booster } : new[] { upper, booster, trunk }) { _clock = clock; _station = station; }
+        public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, RocketModel? trunk, Scenery scenery)
+            : base(scenery, trunk == null ? new[] { upper, booster } : new[] { upper, booster, trunk }) { _clock = clock; }
 
-        protected override void DrawOthers()
-        {
-            if (_station == null || !(_clock.Mission.Dock is Dock dock)) return;
-            bool near = (_clock.Station.Base - Chase.Position).Length < SeenWithin;
-            if (_station.Root.gameObject.activeSelf != near) _station.Root.gameObject.SetActive(near);
-            if (!near) return;
-            Place(_station.Root, _clock.Station);
-            _station.Show(dock, (float)(dock.IsDocked ? _clock.Mission.Nose!.Hatch : 0));
-        }
+        protected override void DrawOthers() => DrawStation(_clock.Mission.Station, _clock.Mission.Dock, _clock.Station);
 
         private const int Trunk = 2;
 

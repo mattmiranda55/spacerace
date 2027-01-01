@@ -7,7 +7,7 @@ using Newtonsoft.Json.Converters;
 namespace SpaceRace.Flight
 {
     [JsonConverter(typeof(StringEnumConverter))]
-    public enum PartKind { Engine, Tank, Decoupler, Guidance, Nose, Fairing, Leg, Fin, Thrusters, Satellite, Adapter }
+    public enum PartKind { Engine, Tank, Decoupler, Guidance, Nose, Fairing, Leg, Fin, Thrusters, Satellite, Adapter, Station }
 
     [JsonConverter(typeof(StringEnumConverter))]
     public enum RatedAt { SeaLevel, Vacuum }
@@ -37,6 +37,8 @@ namespace SpaceRace.Flight
         public double ThrusterForce { get; set; }
         /// <summary>Small engines all round that push it any way without turning it.</summary>
         public JetSpec? Jets { get; set; }
+        /// <summary>It's made to be joined to a space station.</summary>
+        public ModuleSpec? Module { get; set; }
         /// <summary>Drag of a nose at low speed, on its own cross-section.</summary>
         public double? DragCoefficient { get; set; }
         /// <summary>A decoupler that goes on the side of something and holds a booster by its side.</summary>

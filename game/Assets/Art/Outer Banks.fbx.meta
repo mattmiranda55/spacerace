@@ -747,6 +747,91 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Module aluminum
+    second: {fileID: 2100000, guid: b40a5dd3bf4134b089d6b30d259faff6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cells
+    second: {fileID: 2100000, guid: ff8f880a24f3246228b6339c7376cde7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cloth
+    second: {fileID: 2100000, guid: 438b9d471c31f48bc8baaa1727c0b0e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cloth gray
+    second: {fileID: 2100000, guid: a8d07729ad40e4324b5e28c96544a1f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cloth warm
+    second: {fileID: 2100000, guid: ab42991fb6baa49eaa4080fb83ae7c84, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module dark cloth
+    second: {fileID: 2100000, guid: 9a59eba0087504ed08d51db204683e62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module frame
+    second: {fileID: 2100000, guid: 53ac5bcbfd5d84a0ab7c474d0261e347, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module gold
+    second: {fileID: 2100000, guid: 46e7d18ca325146e78e62424ac41c528, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module gray
+    second: {fileID: 2100000, guid: 68d86957424dc46f2a016452eee5a87f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module poppy
+    second: {fileID: 2100000, guid: c2716148d69b54f70a99d1e50fb56e30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module radiator
+    second: {fileID: 2100000, guid: a3e08e049b7554b4f91cf47620ad6bde, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module silver
+    second: {fileID: 2100000, guid: 8367e5baf001a4e0c951c87e1cbf222b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module soft cloth
+    second: {fileID: 2100000, guid: 79e2a3fbcf3254399b02f3ff6258fc89, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module steel
+    second: {fileID: 2100000, guid: a566a1bae6ed94352aab77433bde8937, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module warm light
+    second: {fileID: 2100000, guid: 3b045b7d94a764b2a8c044fab14c52cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module white
+    second: {fileID: 2100000, guid: f1c3b948595b44facb98f0b50475f59c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module wing back
+    second: {fileID: 2100000, guid: 0449c8b542b1d4f378afbb2b49b436f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mount gray
     second: {fileID: 2100000, guid: 60163f3c18f24497bb47742eca0a5748, type: 2}
   - first:

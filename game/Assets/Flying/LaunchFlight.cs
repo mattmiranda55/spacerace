@@ -33,7 +33,6 @@ namespace SpaceRace.Flying
         private Rocket _rocket = null!;
         private RocketModel _upper = null!, _booster = null!;
         private RocketModel? _trunk;
-        private StationModel? _station;
         protected override int MostRockets => 3;
         /// <summary>Only for a rocket with a crew.</summary>
         public Cockpit? Cockpit { get; private set; }
@@ -66,7 +65,6 @@ namespace SpaceRace.Flying
             if (_rocket.Crewed)
             {
                 _trunk = new RocketModel(_rocket.Alone(_rocket.PayloadStage), Paints);
-                if (_rocket.Jets != null) _station = new StationModel(Paints);
                 Cockpit = new Cockpit(_upper, _upper.Capsule!, Paints) { Inside = Aboard };
                 Countdown = new Countdown(Math.Max(CrewTower.Small().CountFrom, SteeringCheck.Starts));
             }
@@ -91,9 +89,12 @@ namespace SpaceRace.Flying
             _saidUntil = 0;
             _timeline = new Timeline(_plan);
             bool goingUp = Mission == null ? Settings.Assist.On : Mission.AscentAssist, landing = Mission == null ? Settings.Assist.On : Mission.LandingAssist;
-            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing);
+            string? problem = null;
+            Station? station = _rocket.Jets == null ? null : SavedStation.ForLaunch(GroundSite.Homebase, out problem);
+            Mission = new Mission(_rocket, CelestialBody.Earth, GroundSite.Homebase, GroundSite.LandingPad, _contract?.Orbit ?? PracticeOrbit, goingUp, landing, station);
+            if (problem != null) Say(problem);
             Cockpit?.Screens.Follow(Mission.Upper);
-            return new MissionView(_clock = new MissionClock(Mission), _upper, _booster, _trunk, Scenery, _station);
+            return new MissionView(_clock = new MissionClock(Mission), _upper, _booster, _trunk, Scenery);
         }
 
         /// <summary>On a contract that's another rocket to pay for, unless this one is still on the pad.</summary>
@@ -192,11 +193,11 @@ namespace SpaceRace.Flying
             CapsuleModel capsule = _upper.Capsule!;
             // Someone has to sit down before the engines or the air push on the capsule.
             if (!Mission.Coasts) Cockpit.SitDown(slowly: false);
-            else if (Seated && keys.Pressed(Act.Engines))
+            else if (Seated && keys.Pressed(Act.Engines) && !(Mission.Moves && !Floating))
             {
                 _saidUntil = 0;
                 bool shut = nose.Breathes;
-                if (Cockpit.Afloat == null) Cockpit.GetUp((_, root) => new CapsuleRooms(capsule, root, nose, _station, Mission.Dock), Mission);
+                if (Cockpit.Afloat == null) Cockpit.GetUp((_, root) => new CapsuleRooms(capsule, root, nose), Mission);
                 else if (Cockpit.Flies) { }
                 else if (Cockpit.Afloat.Suited && !shut) Say("Shut the nose and wait for the air first.");
                 else if (Cockpit.Afloat.AtLockers) Overlay.Blink(() => Cockpit.ChangeSuit(new[] { capsule.Skin }));
@@ -291,14 +292,15 @@ namespace SpaceRace.Flying
                 if (!Docked) { if (!mission.Beside) mission.Separate(); }
                 else if (!mission.Undock()) Say("Shut the hatch first.");
             }
+            if (keys.Pressed(Act.Engines) && mission.Moves && !Floating) mission.Dock!.NextPort();
             FloatAround(keys);
             if (mission.Flown == MissionHalf.Booster && !mission.Assist && !mission.Autopilot) BoosterFlight.PressBoosterKeys(keys, mission.Current);
             _fast = keys.Held(Act.Faster) && !keys.Held(Act.Up) && NothingToDo(mission);
 
             Sit(keys);
             ChaseCamera chase = View.Chase;
-            Bolt(chase, mission.Flown == MissionHalf.Upper && mission.Beside);
-            if (mission.Hands is CapsuleHandPilot by) by.Upward = Seated ? Dock.SeatUp : new Vec3d(Math.Sin(chase.Yaw), 0, Math.Cos(chase.Yaw));
+            Bolt(mission.Flown == MissionHalf.Upper && mission.Beside, CapsuleVisitor.SeatUp, SeenFromAway);
+            if (mission.Hands is CapsuleHandPilot by) by.Upward = Seated ? CapsuleVisitor.SeatUp : new Vec3d(Math.Sin(chase.Yaw), 0, Math.Cos(chase.Yaw));
             // Null once the player has left, which can be earlier in this same frame.
             if (CareerGame.Flying != null) CareerGame.Settle(mission);
             var (higher, back) = Chutes(mission);
@@ -308,20 +310,8 @@ namespace SpaceRace.Flying
 
         private bool Docked => Mission!.Dock is { IsDocked: true };
 
-        /// <summary>From behind and a little above, in radians. That's how the capsule is seen next to the station, so the keys push it the way they say.</summary>
-        private const double SeenFrom = -1.05, SeenFromAway = 26;
-
-        private void Bolt(ChaseCamera chase, bool on)
-        {
-            if (on == chase.Bolted) return;
-            chase.Bolted = on;
-            if (on) (chase.Yaw, chase.Pitch, chase.Distance) = (Math.Atan2(Dock.SeatUp.X, Dock.SeatUp.Z), SeenFrom, SeenFromAway);
-            else
-            {
-                chase.Pitch = 0.2;
-                if (Mission!.Flown == MissionHalf.Upper) Face(Ascent.Ahead(Flight.State));
-            }
-        }
+        /// <summary>How far away the camera is next to the station, in meters.</summary>
+        private const double SeenFromAway = 26;
 
         /// <summary>The pilot's hand goes to the panel for what the player just did.</summary>
         private void PressPanel(Keyboard keys)
@@ -371,6 +361,7 @@ namespace SpaceRace.Flying
             _panel.Restart();
             WriteTextNow();
             View.Chase.Focus = View.Rocket.Middle(Flight);
+            Bolt(false, default, 0);
             Face(mission.Flown == MissionHalf.Upper ? Ascent.Ahead(Flight.State) : Touchdown.Predict(Flight).MissTo(GroundSite.LandingPad, Flight));
         }
 

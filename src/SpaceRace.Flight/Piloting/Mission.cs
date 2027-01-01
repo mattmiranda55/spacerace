@@ -22,16 +22,18 @@ namespace SpaceRace.Flight
         private bool _autopilot;
 
         /// <param name="landing">Where the booster comes back to.</param>
-        public Mission(Rocket rocket, CelestialBody body, GroundSite pad, GroundSite landing, double orbitAltitude = 100_000, bool ascentAssist = true, bool landingAssist = true)
+        /// <param name="station">The one that's up there when it leaves, if there is one.</param>
+        public Mission(Rocket rocket, CelestialBody body, GroundSite pad, GroundSite landing, double orbitAltitude = 100_000, bool ascentAssist = true, bool landingAssist = true, Station? station = null)
         {
-            OrbitAltitude = orbitAltitude;
+            OrbitAltitude = station == null ? orbitAltitude : Math.Min(orbitAltitude, station.CatchUpHeight);
+            Station = station;
             BoosterReserve = rocket.Legs(0) == null ? ReserveToDrop : ReserveToLand;
             _landing = landing;
             AscentAssist = ascentAssist;
             LandingAssist = landingAssist;
             Upper = new Flight(rocket, body, pad);
             Nose = rocket.Crewed ? new NoseHatch() : null;
-            if (Nose != null && rocket.Jets != null) Dock = new Dock(Station.Over(body, pad), Upper, Nose);
+            if (Nose != null && rocket.Jets != null) Dock = Dock.With(station, new CapsuleVisitor(Upper, Nose));
             TakeControls();
         }
 
@@ -79,7 +81,8 @@ namespace SpaceRace.Flight
         public JetPack SuitJets { get; } = JetPack.OnTheSuit();
         public Spacewalker? Outside { get; set; }
         Flight IMothership.Ship => Upper;
-        /// <summary>The station up there, and how the capsule is doing with it. Null without a crew.</summary>
+        public Station? Station { get; }
+        /// <summary>How the capsule is doing with it. Null without a crew, or a free port.</summary>
         public Dock? Dock { get; }
         /// <summary>Takes the capsule to the station and docks, or backs it off. Null while nothing does.</summary>
         public StationPilot? Meeting { get; private set; }
@@ -89,7 +92,7 @@ namespace SpaceRace.Flight
         /// <summary>The keys move the capsule sideways instead of turning it.</summary>
         public bool Moves => CanComeHome && Home == null && Meeting == null && CapsuleHandPilot.Moves(Upper, Dock);
         /// <summary>It's at the station or close to it, so that's what everything goes by.</summary>
-        public bool Beside => CanComeHome && Home == null && Dock != null && Dock.Distance < CapsuleHandPilot.MovesWithin && !Upper.State.BellyFirst && !Upper.UnderParachutes;
+        public bool Beside => CanComeHome && Home == null && Dock != null && Dock.Distance < Nudging.MovesWithin && !Upper.State.BellyFirst && !Upper.UnderParachutes;
         /// <summary>It has been to the station, so what comes next is going home.</summary>
         public bool Visited { get; private set; }
         /// <summary>Something steers the capsule by itself.</summary>
@@ -120,7 +123,11 @@ namespace SpaceRace.Flight
         /// <summary>Which of the two it's time for, and the cap over the docking ring.</summary>
         private void SeeToStation()
         {
-            if (Dock == null || Nose == null) return;
+            if (Dock == null || Nose == null)
+            {
+                Station?.Step(Flight.StepLength);
+                return;
+            }
             Dock.Advance(Flight.StepLength);
             Visited |= Dock.IsDocked;
             Nose.Docks = CanComeHome && Home == null && !_homeNext && !Upper.State.BellyFirst && !Upper.UnderParachutes && Dock.Distance < OpensWithin;
@@ -137,7 +144,7 @@ namespace SpaceRace.Flight
         /// <summary>The capsule goes round the planet and nothing pushes on it.</summary>
         public bool Coasts => CanComeHome && !Upper.State.EngineOn && !Upper.Parting && !Upper.State.BellyFirst && !Upper.UnderParachutes && Upper.Altitude > Upper.Body.Air.Top;
         /// <summary>Someone can go out, and stay out for a while.</summary>
-        public bool CanOpenNose => Coasts && !CapsuleAlone && Ascent.InOrbit(Upper) && (Dock == null || Dock.IsDocked || Dock.Free && Dock.Distance > CapsuleHandPilot.MovesWithin);
+        public bool CanOpenNose => Coasts && !CapsuleAlone && Ascent.InOrbit(Upper) && (Dock == null || Dock.Free && Dock.Distance > Nudging.MovesWithin);
         /// <summary>The hatch is open or there's no air in the cabin, so the capsule has to stay where it is.</summary>
         public bool Exposed => Nose is { Seals: false } || Outside != null;
 

@@ -17,10 +17,6 @@ def half(name, outline, a0, a1, m, q):
     """An outline of (radius, height) swept part of the way round."""
     n, k = len(outline), 96; v = [(r * math.cos(t), r * math.sin(t), z) for t in [math.radians(a0 + (a1 - a0) * i / k) for i in range(k + 1)] for r, z in outline]
     return facing(thing(name, v, [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(k) for j in range(n)] + [tuple(range(n)), tuple(k * n + j for j in range(n))], m, place=q, smooth=30))
-def stand(q, r):
-    """The cone a part rides up on."""
-    for z, e in ((.04, r), (CONE - .06, .86)): lathe('Stand ring', [(e - .08, z - .04), (e, z - .04), (e, z + .05), (e - .08, z + .05)], alu, 96, place=q, closed=True)
-    for k in range(24): a, b = math.radians(15 * k), math.radians(15 * (k + (1 if k % 2 else -1))); rod('Stand strut', ((r - .04) * math.cos(a), (r - .04) * math.sin(a), .06), (.82 * math.cos(b), .82 * math.sin(b), CONE - .07), .028, alu, 10, q)
 def nose(q, name):
     """The medium rocket's nose, cut in half, with a part in it."""
     zs = [-1.4, 0, 2, 4, 6.9] + [6.9 + 5.69 * (1 - (1 - k / 24) ** 2) for k in range(1, 25)]; wide_ = lambda z: nose_room(z) + .11

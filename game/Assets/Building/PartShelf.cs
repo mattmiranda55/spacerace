@@ -153,7 +153,7 @@ namespace SpaceRace.Building
             if (CraftPart.IsOnSide(spec)) return Boxed(spec);
             if (spec.Shape != null) return Flight.Outline.Round(spec.Shape.Select(ring => (ring[0], ring[1] / 2)).ToArray());
             // The others have pipes, rims and skirts that would make parts stick out unevenly.
-            if (spec.Kind == PartKind.Engine && !spec.Engine!.Solid || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite) return Wrapped(spec.Id, spec.Engine);
+            if (spec.Kind == PartKind.Engine && !spec.Engine!.Solid || spec.Kind == PartKind.Nose || spec.Kind == PartKind.Satellite || spec.Kind == PartKind.Station) return Wrapped(spec.Id, spec.Engine);
             return Flight.Outline.Round((0, spec.Diameter / 2), (spec.Length, spec.Diameter / 2));
         }
 
@@ -202,7 +202,7 @@ namespace SpaceRace.Building
         private Transform Find(string id)
         {
             Transform? model = _paints.Part(id);
-            return model != null ? model : throw new MissingReferenceException($"There's no model for {id}. Add it to art/outer-banks/parts.py.");
+            return model != null ? model : throw new MissingReferenceException($"There's no model for {id}. Add it to art/outer-banks/parts.py or art/station/export.py.");
         }
 
         private Transform Copy(string id, Transform parent)

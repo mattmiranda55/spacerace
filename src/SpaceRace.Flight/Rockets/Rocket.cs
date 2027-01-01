@@ -185,7 +185,7 @@ namespace SpaceRace.Flight
         public bool Crewed => Parts.Any(p => p.Spec.Seats > 0);
 
         /// <summary>The small engines of the capsule on top.</summary>
-        public JetSpec? Jets => Parts.Select(p => p.Spec.Jets).FirstOrDefault(jets => jets != null);
+        public JetSpec? Jets => Parts.Where(p => p.Stage >= PayloadStage).Select(p => p.Spec.Jets).FirstOrDefault(jets => jets != null);
 
         /// <summary>Whether a stage has a nose that opens and stays on it.</summary>
         public bool HasJaws(int stage) => Jaws(stage) != null;

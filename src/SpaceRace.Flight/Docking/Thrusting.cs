@@ -31,11 +31,11 @@ namespace SpaceRace.Flight
             }
         }
 
-        /// <summary>Holds the capsule straight for the port, and moves it past the station at some speed, along the station's axes.</summary>
+        /// <summary>Holds a visitor straight for the port, and moves it past the station at some speed, along the port's axes.</summary>
         public void Glide(Flight flight, Dock dock, Vec3d speed)
         {
             Face(flight, dock);
-            Fire(flight, dock.Station.Attitude.Rotate(speed - dock.Glide));
+            Fire(flight, dock.Held.Rotate(speed - dock.Glide));
         }
 
         public static void Face(Flight flight, Dock dock)

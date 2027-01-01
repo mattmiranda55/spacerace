@@ -75,9 +75,9 @@ namespace SpaceRace.Flying
         private Vector2? _port, _goes;
         private bool _lined;
 
-        /// <summary>A capsule next to a station: how fast it goes past it, how far its ring is from the port, and where the port is, looking along the nose.</summary>
+        /// <summary>Something next to a station: how fast it goes past it, how far its ring is from the port, and where the port is, looking along the nose.</summary>
         /// <param name="up">The way that's up on screen, along the rocket's own axes. It's across the nose.</param>
-        public void Show(Dock dock, Flight.Flight capsule, string name, string tag, Vec3d up)
+        public void Show(Dock dock, Flight.Flight visitor, string name, string tag, Vec3d up)
         {
             style.display = DisplayStyle.Flex;
             AddToClassList("flown");
@@ -89,13 +89,13 @@ namespace SpaceRace.Flying
             Vec3d side = Vec3d.Cross(Vec3d.UnitY, up);
             Vector2 Seen(Vec3d way)
             {
-                Vec3d own = capsule.State.Attitude.InverseRotate(dock.Station.Attitude.Rotate(way));
+                Vec3d own = visitor.State.Attitude.InverseRotate(dock.Held.Rotate(way));
                 return new Vector2((float)Vec3d.Dot(own, side), -(float)Vec3d.Dot(own, up));
             }
             _port = Seen(-dock.Place);
             _goes = Seen(-dock.Drift);
-            _lined = _port.Value.magnitude < Dock.MostOff && dock.Tilt < Dock.MostTilt;
-            Fuel(capsule.State.Propellant[^1] / capsule.Rocket.Stages[^1].Propellant, null);
+            _lined = _port.Value.magnitude < Dock.MostOff && dock.Tilt < Dock.MostTilt && Math.Abs(dock.Rolled) < Dock.MostTilt;
+            Fuel(visitor.JetPropellant / visitor.JetTank, null);
         }
 
         /// <summary>The port as seen along the nose: a cross in the middle to get it on, and a line for where it's going. Close by it moves faster, so small errors show.</summary>

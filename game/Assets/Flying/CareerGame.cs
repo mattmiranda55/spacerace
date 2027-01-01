@@ -96,14 +96,16 @@ namespace SpaceRace.Flying
 
         public static Contract Find(string id) => Contracts.Single(c => c.Id == id);
 
-        private static void Save()
+        private static void Save() => Write(SavePath, Career!.ToJson());
+
+        /// <summary>Puts a save on file. It's written beside the old one first, so a crash halfway can't leave half of it.</summary>
+        public static void Write(string file, string text)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(SavePath)!);
-            // Written beside the old one first, so a crash halfway can't leave half a save.
-            string next = SavePath + ".new";
-            File.WriteAllText(next, Career!.ToJson());
-            if (File.Exists(SavePath)) File.Replace(next, SavePath, null);
-            else File.Move(next, SavePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            string next = file + ".new";
+            File.WriteAllText(next, text);
+            if (File.Exists(file)) File.Replace(next, file, null);
+            else File.Move(next, file);
         }
     }
 }

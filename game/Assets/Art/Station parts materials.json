@@ -1,0 +1,325 @@
+[
+ {
+  "name": "Module aluminum",
+  "a": "#b9bdc2",
+  "b": "#b9bdc2",
+  "rough": 0.4,
+  "metal": 0.65,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module cells",
+  "a": "#0d1630",
+  "b": "#1b2a5c",
+  "rough": 0.18,
+  "metal": 0.3,
+  "glow": 0,
+  "scale": 6,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module cloth",
+  "a": "#dddad1",
+  "b": "#dddad1",
+  "rough": 0.62,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 4,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module cloth gray",
+  "a": "#a2a5a8",
+  "b": "#a2a5a8",
+  "rough": 0.62,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 4,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module cloth warm",
+  "a": "#cfc6b2",
+  "b": "#cfc6b2",
+  "rough": 0.62,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 4,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module dark cloth",
+  "a": "#3a3e44",
+  "b": "#3a3e44",
+  "rough": 0.62,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 4,
+  "bump": 0.02,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module frame",
+  "a": "#25282d",
+  "b": "#25282d",
+  "rough": 0.45,
+  "metal": 0.2,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module gold",
+  "a": "#e2a848",
+  "b": "#e2a848",
+  "rough": 0.3,
+  "metal": 1,
+  "glow": 0,
+  "scale": 9,
+  "bump": 0.05,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module gray",
+  "a": "#6f7378",
+  "b": "#6f7378",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module poppy",
+  "a": "#d8481f",
+  "b": "#d8481f",
+  "rough": 0.42,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module radiator",
+  "a": "#eceded",
+  "b": "#eceded",
+  "rough": 0.34,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module silver",
+  "a": "#cfd1d4",
+  "b": "#cfd1d4",
+  "rough": 0.32,
+  "metal": 0.9,
+  "glow": 0,
+  "scale": 9,
+  "bump": 0.05,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module soft cloth",
+  "a": "#dcd5c5",
+  "b": "#dcd5c5",
+  "rough": 0.8,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 3,
+  "bump": 0.03,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module steel",
+  "a": "#9a9da1",
+  "b": "#9a9da1",
+  "rough": 0.32,
+  "metal": 1.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module warm light",
+  "a": "#ffdcae",
+  "b": "#ffdcae",
+  "rough": 0.5,
+  "metal": 0.0,
+  "glow": 3.4,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 0
+ },
+ {
+  "name": "Module white",
+  "a": "#e4e3de",
+  "b": "#e4e3de",
+  "rough": 0.45,
+  "metal": 0.0,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ },
+ {
+  "name": "Module wing back",
+  "a": "#7d6248",
+  "b": "#7d6248",
+  "rough": 0.5,
+  "metal": 0.1,
+  "glow": 0,
+  "scale": 1.4,
+  "bump": 0,
+  "streak": 0,
+  "stretch": [
+   1,
+   1,
+   1
+  ],
+  "lo": 0.35,
+  "hi": 0.65,
+  "shaded": 1
+ }
+]

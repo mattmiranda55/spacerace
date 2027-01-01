@@ -47,6 +47,8 @@ namespace SpaceRace.Flight
         public bool Guided => _now.Guided;
         /// <summary>Halfway up what's left of it.</summary>
         public double Middle => (_now.Low + _now.High) / 2;
+        /// <summary>From its lowest point to its highest.</summary>
+        public double Tall => _now.High - _now.Low;
         internal double Low => _now.Low;
         internal double High => _now.High;
         /// <summary>Half as wide as its widest part, without fins and other things on its sides.</summary>
@@ -371,8 +373,41 @@ namespace SpaceRace.Flight
             if (!AnyCanBurn) State.EngineOn = false;
         }
 
+        /// <summary>The jets are in a guidance unit, and use what's in the tanks it came with.</summary>
+        public override JetSpec? Jets => JetsIn is int part ? Built.Parts[part].Spec.Jets : null;
+        private int? JetsIn
+        {
+            get
+            {
+                for (int i = Built.Parts.Count - 1; i >= 0; i--)
+                    if (Built.Parts[i].Spec.Jets != null && Has(i)) return i;
+                return null;
+            }
+        }
+        private bool FeedsJets(int tank) => JetsIn is int part && Built.SectionOf(tank) == Built.Sections.Of(Built.Parts[part]);
+        public override double JetPropellant
+        {
+            get
+            {
+                double left = 0;
+                for (int i = 0; i < State.Propellant.Length; i++)
+                    if (FeedsJets(i)) left += State.Propellant[i];
+                return left;
+            }
+        }
+
+        public override double JetTank => Enumerable.Range(0, State.Propellant.Length).Where(FeedsJets).Sum(Built.FullTank);
+
         private protected override void BurnPropellant(double dt)
         {
+            double jets = JetFlow * dt;
+            for (int i = 0; i < State.Propellant.Length && jets > 0; i++)
+            {
+                if (!FeedsJets(i)) continue;
+                double used = Math.Min(jets, State.Propellant[i]);
+                State.Propellant[i] -= used;
+                jets -= used;
+            }
             if (!Burning) return;
             Span<double> burned = stackalloc double[State.Propellant.Length];
             for (int i = 0; i < burned.Length; i++) burned[i] = Flow(i) * dt;
@@ -567,7 +602,7 @@ namespace SpaceRace.Flight
                 air += steering.Fins;
                 torque += Vec3d.Cross(new Vec3d(0, _now.GridFins(1, mass.Balance).arm, 0), steering.Fins);
             }
-            return (engines, air, torque + steering.Thrusters);
+            return (engines + JetPush, air, torque + steering.Thrusters);
         }
 
         /// <summary>One engine part's share of the steering.</summary>

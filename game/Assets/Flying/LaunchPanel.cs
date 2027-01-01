@@ -13,9 +13,7 @@ namespace SpaceRace.Flying
         private static readonly (Act act, string does)[] AssistKeys = { (Act.Up, "Engine on"), (Act.Down, "Engine off") }, HandKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") },
             LetGo = { (Act.LetGo, "Next stage") }, Swap = { (Act.Swap, "Swap") }, Nothing = { }, See = { (Act.View, "Inside or outside") },
             TrunkKey = { (Act.LetGo, "Drop trunk") }, HomeKey = { (Act.Autopilot, "Fly home") }, TakeOver = { (Act.Autopilot, "Take over") }, ShieldKey = { (Act.Fins, "Shield first") }, ChuteKey = { (Act.Legs, "Parachutes") }, FasterKey = { (Act.Faster, "Faster") }, AutopilotKey = { (Act.Autopilot, "Autopilot") }, GetUpKey = { (Act.Engines, "Get up") },
-            ToStation = { (Act.Autopilot, "Dock") }, UndockKey = { (Act.LetGo, "Undock") }, UpDown = { (Act.Up, "Up"), (Act.Down, "Down") }, AssistKey = { (Act.Assist, "Assist") };
-        /// <summary>The station's port has a sign on it from this far, in meters, until the capsule is this close.</summary>
-        private const double SignFrom = 60_000, SignTo = 12;
+            ToStation = { (Act.Autopilot, "Dock") }, UndockKey = { (Act.LetGo, "Undock") }, UpDown = { (Act.Up, "Up"), (Act.Down, "Down") }, AssistKey = { (Act.Assist, "Assist") }, PortKey = { (Act.Engines, "Next port") };
         private readonly Marks _marks = new Marks();
 
         /// <summary>What the autopilot does next: it takes a capsule that still has its trunk to the station, and home after that.</summary>
@@ -33,12 +31,12 @@ namespace SpaceRace.Flying
 
         public void Restart() => _booster.Restart();
 
-        /// <param name="station">Where it's drawn. The flight itself is up to a step ahead of that, and the station goes about 45 m in one.</param>
+        /// <param name="station">Where it's drawn.</param>
         public void DrawMarks(FlightView view, Mission mission, Placement station)
         {
             if (mission.Flown == MissionHalf.Booster) _booster.DrawMarks(view);
-            else if (mission.CanComeHome && mission.Home == null && mission.Dock is { Free: true } dock && dock.Distance < SignFrom && dock.Distance > SignTo && !mission.Upper.State.BellyFirst)
-                _marks.Port(station.Base, view);
+            else if (mission.CanComeHome && mission.Home == null && mission.Dock is Dock dock && !mission.Upper.State.BellyFirst)
+                _marks.Port(dock, station, view);
         }
 
         /// <param name="timeline">Belongs to this mission.</param>
@@ -63,7 +61,7 @@ namespace SpaceRace.Flying
                 else
                 {
                     overlay.Right.Hide();
-                    overlay.Docking.Show(mission.Dock!, upper, "CAPSULE", mission.Dock!.Free ? flying : "", (mission.Hands as CapsuleHandPilot)?.Upward ?? Dock.SeatUp);
+                    overlay.Docking.Show(mission.Dock!, upper, "CAPSULE", mission.Dock!.Free ? flying : "", (mission.Hands as CapsuleHandPilot)?.Upward ?? CapsuleVisitor.SeatUp);
                 }
             }
 
@@ -74,7 +72,7 @@ namespace SpaceRace.Flying
             {
                 bool docked = mission.Dock!.IsDocked, moves = mission.Moves;
                 (Act, string)[] next = docked ? HomeKey : !moves ? Nothing : GoesToStation(mission) ? ToStation : HomeKey;
-                overlay.Keys(Controls.Caps(moves ? new[] { (Controls.Lean, "Move") } : new (string, string)[] { }, moves ? UpDown : Nothing, moves ? AssistKey : Nothing,
+                overlay.Keys(Controls.Caps(moves ? new[] { (Controls.Lean, "Move") } : new (string, string)[] { }, moves ? UpDown : Nothing, moves ? AssistKey : Nothing, moves && mission.Dock.Station.Ports.Count > 1 ? PortKey : Nothing,
                     mission.Meeting != null ? TakeOver : next, docked ? UndockKey : Nothing, docked && mayGetUp ? GetUpKey : Nothing, See, faster));
             }
             else if (goingUp && mission.CanComeHome)
@@ -141,6 +139,10 @@ namespace SpaceRace.Flying
         /// <summary>What the rocket takes to orbit.</summary>
         private static string Payload(Flight.Flight upper) => upper.Rocket.Crewed ? "capsule" : "satellite";
 
+        /// <summary>When something gets to the station, or null if it isn't on its way there by itself.</summary>
+        public static string? OnTheWay(StationPilot? meeting, Flight.Flight flight) => meeting?.LeavesAt is double leaves ? $"Leaving for the station in {InClock(leaves - flight.State.Time)}."
+            : meeting?.ArrivesAt is double arrives ? $"At the station in {InClock(arrives - flight.State.Time)}." : null;
+
         private static string InClock(double seconds)
         {
             int left = Math.Max((int)seconds, 0);
@@ -151,8 +153,7 @@ namespace SpaceRace.Flying
         {
             if (mission.CanComeHome && mission.Flown == MissionHalf.Upper && (mission.CapsuleAlone || mission.Upper.HasShield || mission.Visited || mission.Beside))
             {
-                if (mission.Meeting?.LeavesAt is double leaves) return $"Leaving for the station in {InClock(leaves - mission.Upper.State.Time)}.";
-                if (mission.Meeting?.ArrivesAt is double arrives) return $"At the station in {InClock(arrives - mission.Upper.State.Time)}.";
+                if (OnTheWay(mission.Meeting, mission.Upper) is string when) return when;
                 if (!(mission.Home is { Now: WayHome.Step.Wait, BurnsAt: double at })) return "";
                 return $"Heading home in {InClock(at - mission.Upper.State.Time)}.";
             }

@@ -3,14 +3,14 @@ using System;
 namespace SpaceRace.Flight
 {
     /// <summary>
-    /// Takes a capsule from its own orbit to a station and docks. It looks for the cheapest moment to leave and time to take, keeps correcting on the way, slows down
-    /// behind the station and comes in along the line of the port. Or it takes a capsule that has just undocked away.
+    /// Takes a capsule or a station part from its own orbit to a station and docks. It looks for the cheapest moment to leave and time to take, keeps correcting on the way, slows down
+    /// behind the station and comes in along the line of the port. Or it takes one that has just undocked away.
     /// </summary>
     public sealed class StationPilot : IPilot
     {
         public enum Leg { Plans, Waits, Crosses, ComesIn, BacksOff, Done }
 
-        /// <summary>Where a capsule that crosses over is headed: this far behind the port, in meters.</summary>
+        /// <summary>Where it's headed when it crosses over: this far out from the port, in meters.</summary>
         private const double Behind = 300;
         /// <summary>It never plans on more than this many laps, or on using the last of this much change in speed, in m/s, which gets it home.</summary>
         private const double MostLaps = 40, KeepsForHome = 100;
@@ -24,6 +24,8 @@ namespace SpaceRace.Flight
         private const double NearEnough = 600, TopSpeed = 12;
         /// <summary>It stops this far out until it's lined up, and docks at this speed.</summary>
         private const double Stops = 4, DocksAt = 0.1;
+        /// <summary>How much room it leaves between itself and the station on the way round, and how far to the side still counts as in front of the port, in meters.</summary>
+        private const double Spare = 8, InFront = 2.5;
 
         private readonly Dock _dock;
         private readonly double _backs;
@@ -32,9 +34,9 @@ namespace SpaceRace.Flight
         private Vec3d _speed;
         private int _count;
 
-        public StationPilot(Dock dock) { _dock = dock; Now = dock.Distance < NearEnough ? Leg.ComesIn : Leg.Plans; }
+        public StationPilot(Dock dock) { _dock = dock; dock.Settle(); Now = dock.Distance < NearEnough ? Leg.ComesIn : Leg.Plans; }
 
-        /// <summary>One that only backs off, until the capsule is this many meters away.</summary>
+        /// <summary>One that only backs off, until it's this many meters away.</summary>
         internal StationPilot(Dock dock, double backs) { _dock = dock; _backs = backs; Now = Leg.BacksOff; }
 
         public Leg Now { get; private set; }
@@ -70,7 +72,7 @@ namespace SpaceRace.Flight
         {
             Station station = _dock.Station;
             var (r, v) = Kepler.Propagate(station.Position, station.Velocity, station.Body.Mu, after);
-            Vec3d arm = Station.Level(r, v).Rotate(new Vec3d(0, -Behind, 0) - station.Mass.Balance);
+            Vec3d arm = Station.Level(r, v).Rotate(_dock.Port.Point(new Vec3d(0, -Behind, 0)) - station.Mass.Balance);
             return (r + arm, v + Vec3d.Cross(Station.Turning(r, v), arm));
         }
 
@@ -79,10 +81,9 @@ namespace SpaceRace.Flight
         {
             FlightState s = flight.State;
             CelestialBody body = flight.Body;
-            double lap = _dock.Station.Body.CircularSpeed(Station.Height), start = 30 + _looked - _count * Flight.StepLength;
-            lap = 2 * Math.PI * (body.Radius + Station.Height) / lap;
+            double lap = _dock.Station.Lap, start = 30 + _looked - _count * Flight.StepLength;
             JetSpec jets = flight.Jets!;
-            double mass = flight.Mass.Mass, spare = jets.Isp * Constants.StandardGravity * Math.Log(mass / (mass - s.Propellant[^1])) - KeepsForHome;
+            double mass = flight.Mass.Mass, spare = jets.Isp * Constants.StandardGravity * Math.Log(mass / (mass - flight.JetPropellant)) - KeepsForHome;
             var (r, v) = Kepler.Propagate(s.Position, s.Velocity, body.Mu, start);
             Vec3d guess = v;
             for (int i = 0; i < Ways; i++)
@@ -140,19 +141,31 @@ namespace SpaceRace.Flight
         {
             Vec3d at = _dock.Place, side = Sideways(at);
             double off = side.Length, back = -at.Y;
-            // In front of the port or next to the station, it first goes out to the side, and then round behind it.
-            if (back < 20 && back > -40 && off > 0.3 + back * 0.3)
+            Pose port = _dock.Port;
+            Vec3d middle = port.Own(_dock.Station.Mass.Balance);
+            double clear = _dock.Station.Reach + _dock.Visitor.Reach + Spare;
+            // Straight out from the port, as far as it takes to be clear of everything.
+            var gate = new Vec3d(0, middle.Y - Math.Sqrt(Math.Max(clear * clear - Sideways(middle).LengthSquared, 0)) - Spare, 0);
+            if (back < 0 || off > 0.3 + back * 0.3 || back > -gate.Y + Spare)
             {
-                if (off < 25) return (off > 0.1 ? side / off : Vec3d.UnitZ) * 1.5;
-                if (off < 60) return new Vec3d(0, -Math.Min(1.5, 0.3 + Math.Abs(30 - back) / 10), 0);
-            }
-            if (at.Length > 100)
-            {
-                Vec3d to = new Vec3d(0, -60, 0) - at;
-                return to.Normalized * Math.Min(Math.Min(to.Length / 20 + 0.5, TopSpeed), Thrusting.StopsWithin(flight, to.Length));
+                Vec3d out_ = at - middle;
+                // Just in front of the port it can only go back the way it came. Anywhere else near the station, away from it.
+                if (back > 0 && off < InFront && back < -gate.Y) return new Vec3d(0, -1, 0);
+                if (out_.Length < clear) return out_.Normalized * 1.5;
+                Vec3d to = gate - at, way = to.Normalized;
+                double passes = Math.Clamp(-Vec3d.Dot(out_, way), 0, to.Length);
+                if ((out_ + way * passes).Length < clear)
+                {
+                    // The station is in between, so it goes round.
+                    Vec3d up = out_.Normalized, round = to.Without(up);
+                    if (round.Length < 1) round = (Math.Abs(up.X) < 0.9 ? Vec3d.UnitX : Vec3d.UnitZ).Without(up);
+                    double far = Math.Max(out_.Length - clear, 0), fast = Math.Min(1.5 + far / 30, TopSpeed);
+                    return (round.Normalized + up * Math.Clamp((clear + Spare - out_.Length) / Spare, -1, 1) * 0.5) * fast;
+                }
+                return way * Math.Min(Math.Min(to.Length / 20 + 0.5, TopSpeed), Thrusting.StopsWithin(flight, to.Length));
             }
             Vec3d across = off > 0 ? -side / off * Math.Min(off / 6, Thrusting.StopsWithin(flight, off)) : Vec3d.Zero;
-            bool lined = off < 0.05 && _dock.Tilt < 1 * Constants.Degree && Math.Abs(_dock.Rolled) < 1.5 * Constants.Degree && Sideways(_dock.Drift).Length < 0.03;
+            bool lined = off < 0.05 && _dock.Tilt < 1 * Constants.Degree && Math.Abs(_dock.RollsOn) < 1.5 * Constants.Degree && Sideways(_dock.Drift).Length < 0.03;
             if (back <= Stops + 0.5 && !_final) _final = lined;
             double left = _final ? back : back - Stops, slowest = _final ? DocksAt : 0;
             double ahead = off < 0.3 + back * 0.1 ? Math.Min(Math.Max(left / 25, slowest), 2) : 0;

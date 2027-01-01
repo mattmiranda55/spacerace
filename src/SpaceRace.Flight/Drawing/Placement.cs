@@ -14,6 +14,9 @@ namespace SpaceRace.Flight
 
         public static Placement Of(Flight flight) => new Placement(flight.State.Time, flight.PointAt(0), flight.State.Attitude);
 
+        /// <summary>A station's first part, and how the station is held.</summary>
+        public static Placement Of(Station station) => new Placement(station.Time, station.PointAt(Vec3d.Zero), station.Attitude);
+
         /// <summary>A crashed rocket stops flying, so the ground has to carry it along while the others fly on.</summary>
         public static Placement Carried(Flight flight, double time)
         {

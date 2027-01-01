@@ -49,6 +49,9 @@ namespace SpaceRace.Flight
             Vec3d balance = (Balance * Mass + o.Balance * o.Mass) / mass;
             return new MassProperties(mass, balance, Inertia.Away(Mass, Balance - balance).Plus(o.Inertia.Away(o.Mass, o.Balance - balance)));
         }
+
+        /// <summary>The same thing in the axes of something it's a part of.</summary>
+        public MassProperties Placed(Pose pose) => new MassProperties(Mass, pose.Point(Balance), Inertia.Turned(pose.Turn));
     }
 
     /// <summary>Resistance to turning about each axis, as a symmetric 3 by 3 matrix.</summary>
@@ -74,6 +77,15 @@ namespace SpaceRace.Flight
         public Inertia Away(double mass, Vec3d d) => new Inertia(
             XX + mass * (d.Y * d.Y + d.Z * d.Z), YY + mass * (d.X * d.X + d.Z * d.Z), ZZ + mass * (d.X * d.X + d.Y * d.Y),
             XY - mass * d.X * d.Y, XZ - mass * d.X * d.Z, YZ - mass * d.Y * d.Z);
+
+        /// <summary>About the axes that a turn takes its own ones from.</summary>
+        public Inertia Turned(Quatd turn)
+        {
+            Inertia own = this;
+            Vec3d Column(Vec3d axis) => turn.Rotate(own.Times(turn.InverseRotate(axis)));
+            Vec3d x = Column(Vec3d.UnitX), y = Column(Vec3d.UnitY), z = Column(Vec3d.UnitZ);
+            return new Inertia(x.X, y.Y, z.Z, x.Y, x.Z, y.Z);
+        }
 
         /// <summary>Spin (angular momentum) at a turn rate, or the turning force for a turn acceleration.</summary>
         public Vec3d Times(Vec3d v) => new Vec3d(XX * v.X + XY * v.Y + XZ * v.Z, XY * v.X + YY * v.Y + YZ * v.Z, XZ * v.X + YZ * v.Y + ZZ * v.Z);

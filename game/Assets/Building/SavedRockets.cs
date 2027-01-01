@@ -57,14 +57,6 @@ namespace SpaceRace.Building
 
         private static Craft Read(string file) => CraftFile.FromJson(File.ReadAllText(file), CareerGame.Parts);
 
-        private static void Write(string file, Craft craft)
-        {
-            Directory.CreateDirectory(Folder);
-            // Written beside the old one first, so a crash halfway can't leave half a rocket.
-            string next = file + ".new";
-            File.WriteAllText(next, CraftFile.ToJson(craft));
-            if (File.Exists(file)) File.Replace(next, file, null);
-            else File.Move(next, file);
-        }
+        private static void Write(string file, Craft craft) => CareerGame.Write(file, CraftFile.ToJson(craft));
     }
 }

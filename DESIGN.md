@@ -75,6 +75,15 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - A rocket needs something aboard to steer it, like a guidance unit. Without one it goes where it points.
 - The parts come from Matt's list. Solar panels, batteries, heat shields, capsules and docking gear come in when power, heat, crew and docking do something.
 
+## The station
+
+- Orbit starts empty. The first station part the player launches is the station, and what they launch stays there between flights.
+- There are ten parts: a node, a short and a long lab, a side room, a living room, a big window, a truss, a solar wing, a radiator and an arm. Each fits on a rocket, and every port is the same size, so any part goes on any port. Nothing about the shape is set.
+- A part rides on the rocket's last stage, and the player steers that in, by hand or with the autopilot. A robot arm that puts parts in place comes later.
+- It aims for the nearest free port, and a key steps to the next. A part turns in quarters and locks in straight.
+- Once docked, the player lets go of the stage. It flies itself away, burns its engine and burns up in the air. The player can still swap to it and fly it.
+- Wings, radiators and soft rooms open by themselves once the stage is gone.
+
 ## Engine and speed
 
 - Unity 6.7 LTS, URP, C#. Stay on 6.7 until Unity 7 settles.

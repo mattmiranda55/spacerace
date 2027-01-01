@@ -21,14 +21,10 @@ namespace SpaceRace.Flying
         private readonly NoseHatch _nose;
         private readonly GameObject _hatch;
         private readonly Vector3 _hatchAt;
-        private readonly StationModel? _station;
-        private readonly Dock? _dock;
-        /// <summary>What's solid in the station, from when they first float around while the capsule is docked, and its shut hatch.</summary>
-        private GameObject? _walls, _stationHatch;
 
-        public CapsuleRooms(CapsuleModel capsule, Transform rocket, NoseHatch nose, StationModel? station, Dock? dock) : base(capsule.Cabin, rocket)
+        public CapsuleRooms(CapsuleModel capsule, Transform rocket, NoseHatch nose) : base(capsule.Cabin, rocket)
         {
-            (_capsule, _nose, _station, _dock) = (capsule, nose, station, dock);
+            (_capsule, _nose) = (capsule, nose);
             Add(capsule.Solid.GetComponent<MeshFilter>());
             _hatch = Add(capsule.HatchSolid.GetComponent<MeshFilter>());
             _hatchAt = capsule.HatchSolid.localPosition;
@@ -43,41 +39,14 @@ namespace SpaceRace.Flying
         protected override bool IsWithin(Vector3 place) => new Vector2(place.x, place.z).magnitude < WayRadius && place.y > 1.5f;
         protected override IEnumerable<MeshFilter> Doors => new[] { _capsule.Cap };
 
-        public override bool Leaves(Vector3 at) => !Docked && at.y > OutFrom;
+        public override bool Leaves(Vector3 at) => at.y > OutFrom;
         public override bool Returns(Vector3 at) => at.y < InFrom && at.y > 0 && new Vector2(at.x, at.z).magnitude < WayRadius;
-        public override float Indoors(Vector3 at) => new Vector2(at.x, at.z).magnitude > 2.3f ? 0 : Docked ? 1 : Mathf.InverseLerp(Top, 2.4f, at.y);
-        private bool Docked => _dock is { IsDocked: true };
-        /// <summary>They're in the station's room once they're this far up, and out of it again below that.</summary>
-        private const float RoomFrom = 7.4f, NeckFrom = 6.8f;
-        public bool InStation { get; private set; }
-        private Quaternion _upright = Quaternion.identity;
-        public override Quaternion Upright(Vector3 at)
-        {
-            bool now = _station != null && Docked && at.y > (InStation ? NeckFrom : RoomFrom);
-            if (now && !InStation) _upright = Quaternion.LookRotation(Cabin.InverseTransformDirection(_station!.Root.up), Cabin.InverseTransformDirection(_station.Up));
-            InStation = now;
-            return now ? _upright : Quaternion.identity;
-        }
-
-        private void SeeToStation()
-        {
-            if (_station == null) return;
-            if (Docked && _walls == null)
-            {
-                _walls = Add(_station.Walls);
-                Matrix4x4 at = Cabin.worldToLocalMatrix * _station.Root.localToWorldMatrix;
-                _stationHatch = Block("Station hatch", at.MultiplyPoint3x4(StationModel.Hatch), new Vector3(1.3f, 0.1f, 1.3f));
-            }
-            if (_walls == null) return;
-            _walls.SetActive(Docked);
-            _stationHatch!.SetActive(Docked && !_nose.IsOpen);
-        }
+        public override float Indoors(Vector3 at) => new Vector2(at.x, at.z).magnitude > 2.3f ? 0 : Mathf.InverseLerp(Top, 2.4f, at.y);
         public override double ToDoor(Vector3 at) => Vector3.Distance(at, new Vector3(0, Top, 0));
 
         public override void Follow(Afloat who, bool mayLeave)
         {
             _nose.Clear = !InTheSwing(who.At);
-            SeeToStation();
             // On its way it pushes nobody around.
             _hatch.SetActive(_nose.Hatch < 0.05 || _nose.IsOpen);
             Transform drawn = _capsule.CeilingHatch;

@@ -16,6 +16,7 @@ namespace SpaceRace.Building
             public readonly PartModel[] Parts;
             public readonly Flames?[] Flames;
             public readonly Rocket.PlacedPart?[] Engines;
+            public readonly JetFlames?[] Jets;
 
             public Shared(BuiltRocket rocket, PartShelf shelf, Transform root, Paints paints)
             {
@@ -24,6 +25,7 @@ namespace SpaceRace.Building
                 Parts = parts.Select(part => shelf.Make(part.Spec, root)).ToArray();
                 Flames = new Flames?[parts.Count];
                 Engines = new Rocket.PlacedPart?[parts.Count];
+                Jets = new JetFlames?[parts.Count];
                 var lights = new HashSet<int>();
                 bool rings = parts.Any(part => part.Spec.HotStaging);
                 for (int i = 0; i < parts.Count; i++)
@@ -31,6 +33,7 @@ namespace SpaceRace.Building
                     CraftPart part = parts[i];
                     Parts[i].Place(part.Pose);
                     if (part.Spec.Kind == PartKind.Tank) Parts[i].Cap(!tanks.Any(other => other.Part != part.Id && other.Meets(part.Ends.Last())));
+                    if (part.Spec.Jets != null) Jets[i] = JetFlames.OfGuidance(Parts[i].Root, part.Spec, paints);
                     if (part.Spec.Engine == null) continue;
                     Engines[i] = new Rocket.PlacedPart(part.Spec, 0, 0, 1, 0);
                     Flames[i] = new Flames(Parts[i].Root, part.Spec.Engine.Engines, paints, part.Set == 0 || lights.Add(part.Set), rings && i > 0);
@@ -140,6 +143,7 @@ namespace SpaceRace.Building
             {
                 if (!((BuiltFlight)flight).Has(i)) continue;
                 _shared.Flames[i]?.PutOut();
+                _shared.Jets[i]?.PutOut();
                 _shared.Parts[i].Engines?.Center();
                 _folds[i] = ((BuiltFlight)flight).FoldOf(i);
             }
@@ -155,6 +159,8 @@ namespace SpaceRace.Building
                 if (!built.Has(i)) continue;
                 PartModel part = _shared.Parts[i];
                 if (part.Root.parent != Root) part.Root.SetParent(Root, false);
+                // What the station has now is drawn with the rest of it.
+                if (part.Spec.Module != null) part.Root.gameObject.SetActive(!(Launch is { Joined: true }));
                 if (part.Shell != null) part.Shell.gameObject.SetActive(state.Shells[i]);
                 part.Open(JawsSpec.Openness(now.Time - state.JawsOpenedAt));
                 if (part.Spec.Leg?.UnfoldTime > 0 || part.Spec.GridFin != null)
@@ -168,6 +174,7 @@ namespace SpaceRace.Building
                 if (part.Deck?.Airlock is { } airlock && Launch is { } launch) airlock.Show(launch.Airlock!, launch.Packs, Worn, _within || _cargo!.Door(now.Time) > 0, (float)seconds);
                 // The check is only for engines with nothing under them.
                 part.Engines?.Swing(built.Built.Parts[i].Pose.Turn.InverseRotate(built.SwingOf(i)), built.IsFree(i) ? ToGo : null, seconds);
+                if (built.Jets != null) _shared.Jets[i]?.Show(Root, built, now.Time, seconds, burning);
                 _shared.Flames[i]?.Show(_shared.Engines[i], part.Engines, burning ? Exhaust.Of(built, i, now) : (Exhaust?)null, now.Time, seconds, built.BurnsInRing(i));
             }
         }
@@ -216,6 +223,7 @@ namespace SpaceRace.Building
 
         protected override void DrawOthers()
         {
+            DrawStation(_clock.Launch.Station, _clock.Launch.Dock, _clock.Station);
             if (_clock.Launch.Cargo is CargoBay cargo) ((BuiltModel)Rockets[0]).Bay!.ShowLoad(cargo, Now.Time, Chase.Position, Placed);
         }
     }

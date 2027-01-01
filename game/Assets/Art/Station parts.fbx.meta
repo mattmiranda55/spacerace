@@ -1,0 +1,1612 @@
+fileFormatVersion: 2
+guid: a057ad0533fe34cedbb7060300bd7005
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock dark lit
+    second: {fileID: 2100000, guid: c47851b176ec5476dae41825c2caa841, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock dial lit
+    second: {fileID: 2100000, guid: 4ced92da277f24683b04be70ef1ee884, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock floor lit
+    second: {fileID: 2100000, guid: 4144b1a43e2b54622ae11453d823757f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock green
+    second: {fileID: 2100000, guid: 3bb919817e16344c1831b4313469cb18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock gun lit
+    second: {fileID: 2100000, guid: d224748bb0ded4f05aed4750ef47d96c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock light lit
+    second: {fileID: 2100000, guid: e8e7f176d63d247b0ade1131afe6aca1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock low light lit
+    second: {fileID: 2100000, guid: 1bdb43e269d5e4be19dba9b87c5b0390, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock metal lit
+    second: {fileID: 2100000, guid: 9ee0d8533ce984881b1faa6c357f442b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock poppy lit
+    second: {fileID: 2100000, guid: 2a6de776a224d42c5856a8a7c5ee850a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock quilt lit
+    second: {fileID: 2100000, guid: 1040e4263f02040cd9c425f28b96419a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock red
+    second: {fileID: 2100000, guid: f5a98c6c2162641b2905e263421749ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock rib lit
+    second: {fileID: 2100000, guid: f2832661801e842c69a11b377acca9db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Airlock white lit
+    second: {fileID: 2100000, guid: 4fd2cd90772ab4acb97f457ce88cd41f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Band white
+    second: {fileID: 2100000, guid: e793d1989a0a541ea83b6cefeb84595d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bare steel
+    second: {fileID: 2100000, guid: 3806c07b1e66d46129e2d9c4e01ebc6f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bark
+    second: {fileID: 2100000, guid: 1bb90327ddac44961b0fdd1f7df70be8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay bag lit
+    second: {fileID: 2100000, guid: 47fc0f3676df04f099a712d12e01e55d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay dark lit
+    second: {fileID: 2100000, guid: 1e3122cff999c43b29163a322538d363, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay dark steel lit
+    second: {fileID: 2100000, guid: 8b874e62e7a4c467aba308008a235b81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay floor lit
+    second: {fileID: 2100000, guid: 0019631f5d20944d0bb2047dfc4d5d37, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay hold lit
+    second: {fileID: 2100000, guid: d19ef47631b0a4c4993d203d825e9ec6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay light lit
+    second: {fileID: 2100000, guid: a9aeb556373d8460592cf284e0e45e1b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay lining
+    second: {fileID: 2100000, guid: d61db7f26ba8545fa98deb3b847a4645, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay lining lit
+    second: {fileID: 2100000, guid: ca1651c8b140b47e59a7d03ed5428156, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay quilt lit
+    second: {fileID: 2100000, guid: ccb7696fc3281452688d541d771dad79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay rib lit
+    second: {fileID: 2100000, guid: 3add4a5bb49f2418c8385bf4587646b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay steel lit
+    second: {fileID: 2100000, guid: ec0654fe5691b414dae71c61dc7c0f19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bay strap lit
+    second: {fileID: 2100000, guid: 83f6303fd68f9493b9f65aa21a1023b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bell
+    second: {fileID: 2100000, guid: c9cd72d82de2e465bbb4d13ae1c0be58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bell hoops
+    second: {fileID: 2100000, guid: c8dfa0c5ea8a94ea0bfc9f242ebfd53e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bell tubes
+    second: {fileID: 2100000, guid: 33dc995778f9e43f2a6017b3ec8f73af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Brass
+    second: {fileID: 2100000, guid: 6d85592417a1d4c2782ce18f44461d77, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Brick
+    second: {fileID: 2100000, guid: ae320059e9a98400db54b0265793daf4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Burnt steel
+    second: {fileID: 2100000, guid: b2ca712be36e14cee815a8c86645c1d3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule black
+    second: {fileID: 2100000, guid: 71f152b2cadcd47aaa56570a91228b4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule black lit
+    second: {fileID: 2100000, guid: 5d94fe7ab8dcc4b348b2b974c8879a8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule brass lit
+    second: {fileID: 2100000, guid: 3a1f23b8ddb174c179fa87e329ad6529, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule cloth lit
+    second: {fileID: 2100000, guid: a80cfdc76269c4fa0a7ef1cfa222e9e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule dark
+    second: {fileID: 2100000, guid: 2bb46f4f440384db79deb66f53380198, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule dark lit
+    second: {fileID: 2100000, guid: dcc0d53680c3b4e84886a9ac543e3083, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule glass lit
+    second: {fileID: 2100000, guid: 21c11ceefbaa14748baf5320b5ea6313, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule gray lit
+    second: {fileID: 2100000, guid: 6860b849d852d4b4bbb0cfbd2bcad567, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule light lit
+    second: {fileID: 2100000, guid: 39e7a915426c443ca9ba867cb091aae5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule navy
+    second: {fileID: 2100000, guid: d76fa12f4646b411bbdc63cbdce9def1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule orange
+    second: {fileID: 2100000, guid: f6e48a2e8f03c49a4b3f357379e1d37a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule orange lit
+    second: {fileID: 2100000, guid: ff76c57f545e7436c8e4c1399905c150, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule pad lit
+    second: {fileID: 2100000, guid: 8f8a18abb498043b4be0b5d7e5afc32e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule rubber
+    second: {fileID: 2100000, guid: 54d8064c3e21649379657b3b89105921, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule rubber lit
+    second: {fileID: 2100000, guid: afbedf62b57e14fbc91f4d8e4bc3a900, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule seam
+    second: {fileID: 2100000, guid: 1d5870d23b12b4e3189cc09beb3eefd8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule seam lit
+    second: {fileID: 2100000, guid: 4d15b387957624a77b9e714ae8d26d91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin
+    second: {fileID: 2100000, guid: 817a1ab39d7aa4128a9867ae2d26802a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin black
+    second: {fileID: 2100000, guid: b07152f3ce63e4ffbae31ce280b7f898, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin black lit
+    second: {fileID: 2100000, guid: 8c0408c251096495b9338e2605c6ea65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin gray
+    second: {fileID: 2100000, guid: 1ecf194414d734052bd0fcd3c5766345, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin gray lit
+    second: {fileID: 2100000, guid: 4efd3f0a0cd894d90bf279b8731d4d35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin lit
+    second: {fileID: 2100000, guid: a783763ec73f348f9b5a5ecfe97cf383, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin metal
+    second: {fileID: 2100000, guid: 3dc43d51e20e74523bb9d4c4d90c8ba0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin metal lit
+    second: {fileID: 2100000, guid: d94d9d035c77b4449809bfea46fec9f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin red
+    second: {fileID: 2100000, guid: a2fcf62b3387e4847a5a27a6b099688d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule skin red lit
+    second: {fileID: 2100000, guid: a9e4bf4b27d5e4db7919c81ed9cb892d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule slate lit
+    second: {fileID: 2100000, guid: a0bedeea97c8f48fd8c5e8dc2cd8d531, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule steel
+    second: {fileID: 2100000, guid: 516549c4b24df400198cf4da6ff9521e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule steel lit
+    second: {fileID: 2100000, guid: 3ca5d6ce8da2c4e03abb0a73632451d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule strap
+    second: {fileID: 2100000, guid: 8e91a26a731b24784a7e6bff236e2341, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule strap lit
+    second: {fileID: 2100000, guid: b17f703cb528148138c2e8dd72c318d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule tunnel light lit
+    second: {fileID: 2100000, guid: 66c0d4fd42387415ebc50b3c3829a95d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule white
+    second: {fileID: 2100000, guid: dcad800e0dd5c466c888c4e1a00809a4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule white lit
+    second: {fileID: 2100000, guid: add2d52c480de409eb22aef551100874, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Capsule window
+    second: {fileID: 2100000, guid: bcef73e51652e457ea2e5e27ebd0ae59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Carbon
+    second: {fileID: 2100000, guid: e0c16456acff047df8adac9d8cb84af2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chalk letters
+    second: {fileID: 2100000, guid: 34ab3dd154d4944ba975101730a85d93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Composite
+    second: {fileID: 2100000, guid: 1118fcfbd099244fc82eaa91173a6b5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Concrete
+    second: {fileID: 2100000, guid: e0f27af96cffc4fa382b731690ace98b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Control box
+    second: {fileID: 2100000, guid: e5b86dba60fc7494cb730dc9c2a5e3b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coverall
+    second: {fileID: 2100000, guid: 795c91655042f4147b2ddfde4e63d62f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coverall teal
+    second: {fileID: 2100000, guid: 07605218dd84e4312857108775242a4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cream paint
+    second: {fileID: 2100000, guid: 55e9c5ab0b53b4cac9e0cbd5a24be9fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew amber
+    second: {fileID: 2100000, guid: 22b1ebd43f4134a6194b15399b0f6c6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew amber lit
+    second: {fileID: 2100000, guid: 894c6804a890747ee909c4fb66645f05, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew black
+    second: {fileID: 2100000, guid: b50d82f8390024c40ac58591e9b1fd5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew black lit
+    second: {fileID: 2100000, guid: cdc0f3cfd7a524269b1e0c17e247d424, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew brass
+    second: {fileID: 2100000, guid: 635b7daf237824d1b890895b6484fc11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew brass lit
+    second: {fileID: 2100000, guid: bb62fced6fe574c2b9fd444ae45b6c5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew chrome
+    second: {fileID: 2100000, guid: e79c4467db0ff423db9daf5c60660be5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew chrome lit
+    second: {fileID: 2100000, guid: acb0d8b7aa9b6415db9c9b6152cb7de6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew concrete
+    second: {fileID: 2100000, guid: ba7ce266071304c029747aaaa5788a17, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew cream
+    second: {fileID: 2100000, guid: d45e8951b74c94b1e80fa98458c5af23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew cream lit
+    second: {fileID: 2100000, guid: 67a06aa152ff3484b84f6510daf2a1d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew cushion lit
+    second: {fileID: 2100000, guid: e38fe86a5c7454471a38a8fe5fbd4ca7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew dark glass
+    second: {fileID: 2100000, guid: 677328ddaa7134e34aabbb1f42f6b19a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew dial
+    second: {fileID: 2100000, guid: 20e9ba71d7a814bc5b8b9439fb5cd4e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew dial lit
+    second: {fileID: 2100000, guid: 3e47c9c43b79b449180c63ec73f57000, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew floor
+    second: {fileID: 2100000, guid: 4d5dffdbc626e4e3ba7b99c2864ddd53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew floor lit
+    second: {fileID: 2100000, guid: c9a02a1c79f8d427bbe8d541caeec4f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew gray
+    second: {fileID: 2100000, guid: 7f06c84e5660f4293abefad6c83eef62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew gray lit
+    second: {fileID: 2100000, guid: 18138c659d92a42b299d29281b6ec167, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew grille lit
+    second: {fileID: 2100000, guid: e73628d9693f343cb84543c4895b533c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew holes lit
+    second: {fileID: 2100000, guid: 5a06b7fde909f4b6b84b604bb2564caf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew lamp red
+    second: {fileID: 2100000, guid: 7b5699daa17384eb8aa455cef6b23e15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew light
+    second: {fileID: 2100000, guid: c2af582ce758540d1b19f72ae74a4494, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew light lit
+    second: {fileID: 2100000, guid: e818f5f89fc85428faba955c8c84f6e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew navy
+    second: {fileID: 2100000, guid: eac08d995921b4cd9884d9befc8cc43d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew navy lit
+    second: {fileID: 2100000, guid: 62fb0f0f874cb46fe940961b0517ae3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew orange
+    second: {fileID: 2100000, guid: dee0b86c0182d4343bc5ac2c87f361cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew orange lit
+    second: {fileID: 2100000, guid: 2e485c0c60a314756a76a1ae93835bca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew pipe
+    second: {fileID: 2100000, guid: d27959557175e4c3cbfb01d4a9526181, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew red
+    second: {fileID: 2100000, guid: 7dd87f307607a4caea4c7f31252509b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew red lit
+    second: {fileID: 2100000, guid: daeed5425a69a41858ef36b79b9f7bd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew warm
+    second: {fileID: 2100000, guid: fd6696fa9432840fa9b1ebb9650d7144, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew white
+    second: {fileID: 2100000, guid: b2db785a525ca4f3b95a536413ceedb3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew white lit
+    second: {fileID: 2100000, guid: 5359d04784527498cbe8c64f40444dbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crew window
+    second: {fileID: 2100000, guid: 99b197f817aa544f8a1a7dd1db16c4b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Deck grating
+    second: {fileID: 2100000, guid: 752349e0a9cd543fb85f1bca2e3be2c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Dome glass
+    second: {fileID: 2100000, guid: 93c2551f684e84ba9b26e2e41759c090, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Dune
+    second: {fileID: 2100000, guid: fe932158d5b6c4366b11dc1969c354e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Engine black
+    second: {fileID: 2100000, guid: b646065dd3f6e43c38d0eb9acc4db9ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Engine red
+    second: {fileID: 2100000, guid: 30d86f7efd8734b31897dd8927386283, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Flag blue
+    second: {fileID: 2100000, guid: 690b34d5aaffc4f2ca6311b31e4def9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Flag red
+    second: {fileID: 2100000, guid: eaaac97a1a6304aa785695adf05e2683, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Flood lamp
+    second: {fileID: 2100000, guid: aecb9e5a34ce24207b52f8de2b5a14b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Foil
+    second: {fileID: 2100000, guid: a5cf50bc9a0c64f8c88557c26479f4ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gravel
+    second: {fileID: 2100000, guid: 9e6f32651ed0348b9932f980fbb165e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hard hat
+    second: {fileID: 2100000, guid: 31c8cc50392ac45e2a0aca7a9681122a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Heat plate
+    second: {fileID: 2100000, guid: 6a1c4cb01489d4a178245381c2028bef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Inside a bell
+    second: {fileID: 2100000, guid: a0c5c7724a7054487a0aea252ed71200, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jaw lining
+    second: {fileID: 2100000, guid: e34a99a43e5354fcf83d87893469b5e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet dark
+    second: {fileID: 2100000, guid: e1a1e8261a9974c8eb890da5829bcd68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet lamp
+    second: {fileID: 2100000, guid: 33eed8f5c08a74c83bc26d5572b254e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet mirror
+    second: {fileID: 2100000, guid: e175d3416e89647458daa802767d3f58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet nozzle
+    second: {fileID: 2100000, guid: 1d356f17f6c524ee1ba9869ab18f35db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet orange
+    second: {fileID: 2100000, guid: 552b72b90a8ed4125aedfb4e192f38fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet plate
+    second: {fileID: 2100000, guid: 0070c0d7246f54e509d73cc5ab99acd6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jet white
+    second: {fileID: 2100000, guid: 147d5d3b231ea4539af5f721b23e26fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lantern
+    second: {fileID: 2100000, guid: 32f1e871b882d4315b2ed65ea87da2b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lens
+    second: {fileID: 2100000, guid: 61cefe7035e954d058b6dcc319d23147, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter bell
+    second: {fileID: 2100000, guid: 8c12ef63b049c4d42af28d23248b34ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter bright steel
+    second: {fileID: 2100000, guid: c2703b9fefba84a76a27dc86ad9915ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter cream
+    second: {fileID: 2100000, guid: 22a43b53d6f634bec98858085ae0578e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter dark steel
+    second: {fileID: 2100000, guid: 776eba1ae3b6f4c83a4aad5579cbc97a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter red
+    second: {fileID: 2100000, guid: c76f8ae6897484843ae57dcc6cbf119e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter steel
+    second: {fileID: 2100000, guid: c7d01709bcb5e4534bd11c85174155fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lifter window
+    second: {fileID: 2100000, guid: 22ea678594af74662adab20ba20f2069, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lighthouse black
+    second: {fileID: 2100000, guid: 028266bb860fb4ebdae1c7a0194dfe46, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lighthouse white
+    second: {fileID: 2100000, guid: a8e3d9ff4e67d4037a72b3b1550e65c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lit window
+    second: {fileID: 2100000, guid: 5e19a44d11ccd48a39823ce21ed55ea7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Machined steel
+    second: {fileID: 2100000, guid: e3a76dc7600304ae79379b39e476c9d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module aluminum
+    second: {fileID: 2100000, guid: b40a5dd3bf4134b089d6b30d259faff6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cells
+    second: {fileID: 2100000, guid: ff8f880a24f3246228b6339c7376cde7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cloth
+    second: {fileID: 2100000, guid: 438b9d471c31f48bc8baaa1727c0b0e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cloth gray
+    second: {fileID: 2100000, guid: a8d07729ad40e4324b5e28c96544a1f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module cloth warm
+    second: {fileID: 2100000, guid: ab42991fb6baa49eaa4080fb83ae7c84, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module dark cloth
+    second: {fileID: 2100000, guid: 9a59eba0087504ed08d51db204683e62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module frame
+    second: {fileID: 2100000, guid: 53ac5bcbfd5d84a0ab7c474d0261e347, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module gold
+    second: {fileID: 2100000, guid: 46e7d18ca325146e78e62424ac41c528, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module gray
+    second: {fileID: 2100000, guid: 68d86957424dc46f2a016452eee5a87f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module poppy
+    second: {fileID: 2100000, guid: c2716148d69b54f70a99d1e50fb56e30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module radiator
+    second: {fileID: 2100000, guid: a3e08e049b7554b4f91cf47620ad6bde, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module silver
+    second: {fileID: 2100000, guid: 8367e5baf001a4e0c951c87e1cbf222b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module soft cloth
+    second: {fileID: 2100000, guid: 79e2a3fbcf3254399b02f3ff6258fc89, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module steel
+    second: {fileID: 2100000, guid: a566a1bae6ed94352aab77433bde8937, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module warm light
+    second: {fileID: 2100000, guid: 3b045b7d94a764b2a8c044fab14c52cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module white
+    second: {fileID: 2100000, guid: f1c3b948595b44facb98f0b50475f59c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Module wing back
+    second: {fileID: 2100000, guid: 0449c8b542b1d4f378afbb2b49b436f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mount gray
+    second: {fileID: 2100000, guid: 60163f3c18f24497bb47742eca0a5748, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Navy letters
+    second: {fileID: 2100000, guid: 1985d651c7b8d4b7b87bf117078713e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Needles
+    second: {fileID: 2100000, guid: 8efb8b035f14d4ed6bcdbd1620d8513d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Orange paint
+    second: {fileID: 2100000, guid: 9e0a77970f73047368e057d149cfb8bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad concrete
+    second: {fileID: 2100000, guid: 220c7a955656740a0b70f8cc94b3c252, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad navy
+    second: {fileID: 2100000, guid: 710c7547a0fea4b158f86d6c6169739a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad red
+    second: {fileID: 2100000, guid: 094c0220fe494405da463e3b3e5bf0e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pad white
+    second: {fileID: 2100000, guid: 9a30563505ee14658bbd38cf026d4cf0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pale concrete
+    second: {fileID: 2100000, guid: 512303028fd514fb8a30e21da1924e54, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Red beacon
+    second: {fileID: 2100000, guid: 24af755323b1148a78684fa3b9015bcb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Red cover
+    second: {fileID: 2100000, guid: f1ae8e6f8cf6d45f8850699127e39ee4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Red lead
+    second: {fileID: 2100000, guid: 97ed507ccce28468c83a46d22048ecd0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Red line
+    second: {fileID: 2100000, guid: 1ab2d56e7b61845dcb07b07b1fa53129, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ribbed steel
+    second: {fileID: 2100000, guid: 16e7a69c5ad5d453f80b826a8fe42993, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rocket white
+    second: {fileID: 2100000, guid: 997a825032a194eaa9bc2fad991339b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Safety yellow
+    second: {fileID: 2100000, guid: b80e110264c2c4f9191e2e90476f1343, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sand
+    second: {fileID: 2100000, guid: ce1183d82799c48ecae7fac9ab1fdf1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite aluminum
+    second: {fileID: 2100000, guid: 8dbcbb9d442d44a8c9f009ac6f25148c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite back
+    second: {fileID: 2100000, guid: 73252bd4a73694cbf96b95e268f81d2a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite black
+    second: {fileID: 2100000, guid: 62492e85a814a475f967d616f72aca60, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite cells
+    second: {fileID: 2100000, guid: 0630bca78e98a4d3a9821548a7514ed9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite gold
+    second: {fileID: 2100000, guid: 79e8c31db46a14e4da2d05783b862969, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite gray
+    second: {fileID: 2100000, guid: d3e725388e2284547a52f1501cfce9da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite hull
+    second: {fileID: 2100000, guid: 5c6e84303b1a74743a626b771034d6f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite red
+    second: {fileID: 2100000, guid: 39e48fc1d99d94cc3ac747b50c4f04fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite silver
+    second: {fileID: 2100000, guid: 6bc3125e5143743d5bd803b5c94816aa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Satellite white
+    second: {fileID: 2100000, guid: 053eb8528fd2e45d886d7544a8704035, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scorched
+    second: {fileID: 2100000, guid: 599d6b154f1b1452ca5837d860456a0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scorched shield
+    second: {fileID: 2100000, guid: 91c1fc529e8d9481abf700f3abe14b6a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen attitude
+    second: {fileID: 2100000, guid: 0583f85b25684440e85c416945e97874, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen cabin
+    second: {fileID: 2100000, guid: dae054db3805543e5b9fa1bfa533187c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen deck
+    second: {fileID: 2100000, guid: 5bb6913b8fe354d21be6ec24a2b1cfa3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen orbit
+    second: {fileID: 2100000, guid: 5911a328bc1544334a39f3183cbc996c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen standby
+    second: {fileID: 2100000, guid: 35e0181aa07d54c3d906e302356a7f5a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen tablet
+    second: {fileID: 2100000, guid: 12052b132557d451090eb81c90fb6544, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen timeline
+    second: {fileID: 2100000, guid: 7d7d9837c752b4e708f7eb7f5904e998, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scrub
+    second: {fileID: 2100000, guid: f069e51af076445d185d15a2dca821e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Seam
+    second: {fileID: 2100000, guid: 8c751f986eb154d4e8a4d58e840d811f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shaft glass
+    second: {fileID: 2100000, guid: 91abd00144afc4665b8cce15d7d864ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship bag lit
+    second: {fileID: 2100000, guid: c7e84486abd704800b97d15d3b235ae1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship bedding lit
+    second: {fileID: 2100000, guid: 421e7982b0f5c404d8886dc681b0b038, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship bottle lit
+    second: {fileID: 2100000, guid: 8ec885b7e5e9e4f1d85939d2a0311cd7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship cable lit
+    second: {fileID: 2100000, guid: cca34d4146f0749d18f523e4d1523a1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship cushion lit
+    second: {fileID: 2100000, guid: 2e2669fb687724431bfeda3d10fcf21d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship dark cloth lit
+    second: {fileID: 2100000, guid: 19fbaf6f0b99846009b775c7d2e51eda, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship dark lit
+    second: {fileID: 2100000, guid: f027a9c70008647a1b8cb0844d528d57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship dark metal lit
+    second: {fileID: 2100000, guid: 3a4f01f3a2726489d9fa21bf10a4c1a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship duct lit
+    second: {fileID: 2100000, guid: ec33e98dc47cd4cc4a6464b90f9da136, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship floor lit
+    second: {fileID: 2100000, guid: 1916f5da1c7b34489a9aa999d201fd85, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship floor ring lit
+    second: {fileID: 2100000, guid: 9ff6a889fb81d468d936e71f5afa5dcd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship frame lit
+    second: {fileID: 2100000, guid: d50c50eceffa44d84b497633342f56b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship gray bag lit
+    second: {fileID: 2100000, guid: 89456b80e065b4f758e2e457563b5414, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship label lit
+    second: {fileID: 2100000, guid: 5b1df7054a24446de86579d9909d4f30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship light cable lit
+    second: {fileID: 2100000, guid: 9e710d5b60c8248268ed9db6d13ef374, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship light lit
+    second: {fileID: 2100000, guid: 98dc5fb47c21b4579a7941c0d0d86b36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship low light lit
+    second: {fileID: 2100000, guid: a4803d49d92014ab5a8eab4b636deaeb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship metal lit
+    second: {fileID: 2100000, guid: e94bf2c80df854bea8c9fe0adda554af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship poppy lit
+    second: {fileID: 2100000, guid: 41fdb125573df46529ccdbbdc9b906af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship quilt lit
+    second: {fileID: 2100000, guid: 99e2835490f454eb899f9c4f7f4cef0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship rack lit
+    second: {fileID: 2100000, guid: 5f870af02a6964fffb5e11d99b991887, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship slate lit
+    second: {fileID: 2100000, guid: c08d50ad64da0452e9ccc94a198acd7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship solid
+    second: {fileID: 2100000, guid: 1916f5da1c7b34489a9aa999d201fd85, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship strap lit
+    second: {fileID: 2100000, guid: ef31f31a52afe430f8f0a8ce31cd5d66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship webbing lit
+    second: {fileID: 2100000, guid: 2aec5555e6a46475d827e53de8b3dedc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship white lit
+    second: {fileID: 2100000, guid: 176d2391701d9447db12da6c5dada05a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship worktop lit
+    second: {fileID: 2100000, guid: 4dc8fa9b80238441c901047a0dc63aa3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Silver pipe
+    second: {fileID: 2100000, guid: 3aa134508cd1f4888bf82a3314b767e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Slat
+    second: {fileID: 2100000, guid: 730d174eee30747ca85f20b5640511f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Solar panel
+    second: {fileID: 2100000, guid: 823293bfe047140a596e48f427aa7c3c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Steel
+    second: {fileID: 2100000, guid: 59c42da22d5a74167b35c2c57dd042e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tarmac
+    second: {fileID: 2100000, guid: f4e06d89ea1e64a10b6406c65a10c47e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teal paint
+    second: {fileID: 2100000, guid: 47dedfcb6c5b44213b0b64be4c5eb0c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Thin bell
+    second: {fileID: 2100000, guid: ae490433b65014f749ee80765886cf94, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Titanium
+    second: {fileID: 2100000, guid: d9d3cae078169419cb07b72457a50b4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tower glass
+    second: {fileID: 2100000, guid: 274d538bfb826458495ecc3e000711d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tower paint
+    second: {fileID: 2100000, guid: 44ff56588a9d249d199be2d5f3d55775, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck amber
+    second: {fileID: 2100000, guid: e52b1f82ab7c84056b9f4ad68ff8c787, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck beacon lit
+    second: {fileID: 2100000, guid: 12a5a416ff79a489fa14da5ee50f1903, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck bed
+    second: {fileID: 2100000, guid: 14c716610dbb94b1eb5145068d06143b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck black
+    second: {fileID: 2100000, guid: c43c297b4db2b474983db87acae2c713, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck brake lamps lit
+    second: {fileID: 2100000, guid: f18b3dedb4a91473aae46ae35afe0185, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck card
+    second: {fileID: 2100000, guid: f79329ac0ea564b6d8431c8d9209bf19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck cloth
+    second: {fileID: 2100000, guid: c4294450bcdcd4f3281c5d5661b3070f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck dash
+    second: {fileID: 2100000, guid: 40602c7b775574a06852adc097939240, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck dial marks
+    second: {fileID: 2100000, guid: df9a98d7524294a61a68bcd9b9204773, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck frame
+    second: {fileID: 2100000, guid: 026ed771f1d344fb8b0a52fdfe0c67fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck lining
+    second: {fileID: 2100000, guid: 8f48f598023874f5ca6283b168919375, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck metal
+    second: {fileID: 2100000, guid: e286f6b700eca4dcbb101cbadbc6b695, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck mirror
+    second: {fileID: 2100000, guid: 5e628a96df3f84a269e1ba9a8955022b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck navy
+    second: {fileID: 2100000, guid: 969b5a64a667d4092a24c73938ec8ec0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck plastic
+    second: {fileID: 2100000, guid: 783eebf9fb8514ce2a06ccbde61de03f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck red
+    second: {fileID: 2100000, guid: 0e1a2fee3e494463191c327c301a5522, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck rubber
+    second: {fileID: 2100000, guid: 083c17911309544c39dffb1b0646510d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck tail red
+    second: {fileID: 2100000, guid: edae2008e0f2441f282bf65f7f464125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck vinyl
+    second: {fileID: 2100000, guid: dc73f55df959c4b75a52578ed9cc9a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck white
+    second: {fileID: 2100000, guid: be57021b8afe44f78ab6513f3512dc07, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway amber
+    second: {fileID: 2100000, guid: 2686e37206f70496da88993affd7358d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway amber lit
+    second: {fileID: 2100000, guid: e55091c078af34940816c41cca3e4ef3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway black
+    second: {fileID: 2100000, guid: a815ff0c772db414ca72b537ecc654e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway black lit
+    second: {fileID: 2100000, guid: 69ec86ba4be2b4bb3a4e50a1ff716765, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway brass
+    second: {fileID: 2100000, guid: 02bb1d276e21946a6be013199b904de5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway brass lit
+    second: {fileID: 2100000, guid: 5714beb8231df4021991fd4f50a1ab0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway chrome
+    second: {fileID: 2100000, guid: 2e8cb5dc8c75e47648b8e78bc3dbe3e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway chrome lit
+    second: {fileID: 2100000, guid: 15a2e96b8dd784ab480de7e9a4eae57f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway cream
+    second: {fileID: 2100000, guid: 7c3eece07b70b447893d88c95675ad28, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway cream lit
+    second: {fileID: 2100000, guid: adafd2f05767e4e2e9a09fecf12869e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway cushion lit
+    second: {fileID: 2100000, guid: e25508714e659447a8fd55655603088f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway dial
+    second: {fileID: 2100000, guid: eb0cddc15892041e599f2cd9325a9ec0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway dial lit
+    second: {fileID: 2100000, guid: f30e54347cf584a8e8c6d1d3f5064e75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway floor
+    second: {fileID: 2100000, guid: 16eec29d811874f48b180051aa825409, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway floor lit
+    second: {fileID: 2100000, guid: eff654e5f129a44b6b6de6c0f16ae5b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway gray
+    second: {fileID: 2100000, guid: 01fdb66d31149432faabf21b4dade56d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway gray lit
+    second: {fileID: 2100000, guid: 285e42d6ac4e14781b9467e39093974a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway grille lit
+    second: {fileID: 2100000, guid: cf9b58a8133cf44c5a44787b08f0bc31, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway holes lit
+    second: {fileID: 2100000, guid: 562f62ae2f40e4f72a01fbc8b967bcba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway light
+    second: {fileID: 2100000, guid: 571c2d2ad20de496a9afd5e12544581b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway light lit
+    second: {fileID: 2100000, guid: 5d045707decc844cd999ecaef9fce0f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway navy
+    second: {fileID: 2100000, guid: c0311c888ae484eb5a291e5c9354c445, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway navy lit
+    second: {fileID: 2100000, guid: ae853025bda0e4497b701de8a489f90e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway orange
+    second: {fileID: 2100000, guid: 4e669fbe9d2dd4ec996a964227cba9b2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway orange lit
+    second: {fileID: 2100000, guid: bd03ae7e5bfa945c2910cf06da85a44d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway pipe
+    second: {fileID: 2100000, guid: 166ad7e514d3c4ad99ccfc86996ca8ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway red
+    second: {fileID: 2100000, guid: 803865c40a3fb40f5a85dd54d1ac9abc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway red lit
+    second: {fileID: 2100000, guid: da5729f0935204a1da449b85c5fa5472, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway white
+    second: {fileID: 2100000, guid: 09463c4218e474f0a86b6cc788fc8d5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walkway white lit
+    second: {fileID: 2100000, guid: 3b74c080984414e999452e488cabe484, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Water blue
+    second: {fileID: 2100000, guid: 60cc1731628ad4871b86fca4bbb34fce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wet sand
+    second: {fileID: 2100000, guid: f8de7f90d0d424b988d0808413612a8d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White paint
+    second: {fileID: 2100000, guid: f5a9c596374df430e9e3e35b22bfd51e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn black
+    second: {fileID: 2100000, guid: 8547db4c7a56b467795f875d830e2228, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn brass
+    second: {fileID: 2100000, guid: 7d3652b60eac044629e658bffed6c548, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn cream
+    second: {fileID: 2100000, guid: 788f87ed8ca9345b5b132bfd99cdf50d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn metal
+    second: {fileID: 2100000, guid: 65e81f22708604ac9900842b76a5e25c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn orange
+    second: {fileID: 2100000, guid: 20429b15bfc79471b94966c0db3ad52d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn steel
+    second: {fileID: 2100000, guid: 4d1a4044ff29041dbba2050cc58cd2e9, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 2
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21018, guid: 0000000000000000e000000000000000, type: 0}

@@ -20,8 +20,8 @@ namespace SpaceRace.Drawing
         /// <summary>Where someone on foot has to stop to see the hatch in front of them.</summary>
         public static readonly Vector3 Doorstep = new Vector3(0, 1.3f, -2.7f);
 
-        /// <summary>How far the cap swings off the nose, in degrees, and where the ram that pushes it starts and holds on to it, seen from the cabin and from the cap's hinge.</summary>
-        private const float CapOpens = 104;
+        /// <summary>How far the cap swings off the nose, in degrees, so it clears the widest part of a station, and where the ram that pushes it starts and holds on to it, seen from the cabin and from the cap's hinge.</summary>
+        private const float CapOpens = 150;
         private static readonly Vector3 RamFrom = new Vector3(0, 3.57f, 0.90f), RamTo = new Vector3(0, -0.0947f, -0.2512f);
         /// <summary>The ceiling hatch lets go and drops this far, in meters, then turns aside with its arm and leans along the ceiling, in degrees. art/crew-cabin/way_out.py has the same numbers.</summary>
         private const float Drops = 0.23f, Swings = 104.7f, Tilts = 33, Knee = -0.092f;

@@ -45,7 +45,7 @@ public class ClimbTests
             launch.Hands.Right = launch.Time > 5 && launch.Time < 9 ? 1 : 0;
             launch.Step();
         }
-        Assert.Null(ClimbPlan.From(launch.Rocket, 0.25, default).Problem);
+        Assert.Null(ClimbPlan.From(launch.Rocket, launch.OrbitAltitude, 0.25, default).Problem);
         launch.FlyUp(0.25);
         while (launch.Autopilot && launch.Time < 1_500) launch.Step();
         Assert.True(Ascent.InOrbit(launch.Rocket));

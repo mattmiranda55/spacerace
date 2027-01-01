@@ -7,7 +7,7 @@ namespace SpaceRace.Flight
     public enum DockStep
     {
         Free,
-        /// <summary>The station's soft ring has hold of the capsule, and its springs take the last bit of speed out.</summary>
+        /// <summary>The station's soft ring has hold of the visitor, and its springs take the last bit of speed out.</summary>
         Caught,
         /// <summary>The ring pulls it in.</summary>
         PullsIn,
@@ -19,19 +19,21 @@ namespace SpaceRace.Flight
     }
 
     /// <summary>
-    /// A capsule and a station: where they are from each other, what happens when they touch, and being docked. The station's port has a soft ring on springs that sticks out.
-    /// It catches the capsule's ring if that comes slowly and straight enough. Everything else bounces off, or breaks.
+    /// A station and something that comes to dock: where they are from each other, what happens when they touch, and being docked. The port has a soft ring on springs that
+    /// sticks out. It catches the other ring if that comes slowly and straight enough. Everything else bounces off, or breaks.
     /// </summary>
     public sealed class Dock
     {
         /// <summary>How far the soft ring sticks out, in meters.</summary>
         public const double SticksOut = 0.3;
-        /// <summary>The petals steer the capsule's ring in from this far off, in meters, and from these angles. The real standard for docking ports (IDSS) has 0.1 m and 4 degrees.</summary>
+        /// <summary>The petals steer the other ring in from this far off, in meters, and from these angles. The real standard for docking ports (IDSS) has 0.1 m and 4 degrees.</summary>
         public const double MostOff = 0.12, MostTilt = 5 * Constants.Degree;
-        /// <summary>What the springs can take without hitting the end, in joules, and what breaks the port or the capsule. These are guesses.</summary>
+        /// <summary>What the springs can take without hitting the end, in joules, and what breaks the port or the visitor. These are guesses.</summary>
         private const double SpringsTake = 400, BreaksPort = 5_000, BreaksHull = 60_000;
         /// <summary>The springs and their dampers, along and round.</summary>
         private const double Stiff = 15_000, Damps = 14_000, TurnStiff = 300_000, TurnDamps = 260_000;
+        /// <summary>A hit this close to the middle of a port is on the port, in meters.</summary>
+        private const double NearPort = 1.1;
         private const double PullsFor = 10, HooksFor = 6, Still = 0.004;
         /// <summary>How big the gap between the hatches is, in cubic meters, how quickly air goes in, in kg/s, and how wide the valve is that lets it out, in meters.</summary>
         private const double Gap = 3.2, Fills = 0.4, Valve = 0.08;
@@ -41,105 +43,128 @@ namespace SpaceRace.Flight
         private const double Bounce = 0.2, Rubs = 0.2;
         /// <summary>The ring is ready to catch something again once that has been this far away.</summary>
         private const double ReadyFrom = 1;
-        /// <summary>The capsule's ring above the bottom of its own part, and how big around it is, from art/crew-cabin.</summary>
-        private const double RingUp = 4.22, RingRadius = 0.7;
-        /// <summary>The way that's up for someone in the capsule's seats, along the rocket's axes.</summary>
-        public static readonly Vec3d SeatUp = new Vec3d(Math.Sin(155 * Constants.Degree), 0, -Math.Cos(155 * Constants.Degree));
+        /// <summary>The port it aims for stays the same from this close on, in meters, until someone picks another.</summary>
+        private const double Settles = 1_000;
 
         public readonly Station Station;
+        public readonly Visitor Visitor;
         private readonly Flight _ship;
-        private readonly NoseHatch _nose;
-        private readonly double _ring;
-        private readonly List<Vec3d> _body = new List<Vec3d>(), _trunk = new List<Vec3d>(), _shutNose = new List<Vec3d>(), _openNose = new List<Vec3d>();
         private double _since;
-        private bool _ready = true;
-        /// <summary>How far the capsule is turned round from the station when it's in.</summary>
+        private bool _ready = true, _settled;
+        /// <summary>How far the visitor is turned round from the port when it's in.</summary>
         private double _turned;
+        private readonly HashSet<int> _broken = new HashSet<int>();
 
-        public Dock(Station station, Flight ship, NoseHatch nose)
+        /// <summary>Null without a station that has a port left.</summary>
+        public static Dock? With(Station? station, Visitor? visitor) => station?.Ports.Count > 0 && visitor != null ? new Dock(station, visitor) : null;
+
+        private Dock(Station station, Visitor visitor)
         {
-            (Station, _ship, _nose) = (station, ship, nose);
-            Rocket.PlacedPart capsule = ship.Rocket.Parts.First(p => p.Spec.Seats > 0), below = ship.Rocket.Parts.Last(p => p.Bottom < capsule.Bottom && p.Offset == 0);
-            _ring = capsule.Bottom + RingUp;
-            foreach (double up in new[] { 0, 1.65, 2.85 }) Around(_body, capsule.Spec.WidthAt(up) / 2, capsule.Bottom + up);
-            Around(_trunk, below.Spec.Diameter / 2, below.Bottom);
-            Around(_shutNose, 0.85, capsule.Bottom + 4.5);
-            _shutNose.Add(new Vec3d(0, capsule.Bottom + capsule.Spec.Length, 0));
-            Around(_openNose, RingRadius, _ring);
-            // The cap stands up beside the ring.
-            foreach (var (out_, up) in new[] { (1.5, 6.2), (2.4, 5.2) }) _openNose.Add(SeatUp * out_ + Vec3d.UnitY * (capsule.Bottom + up));
+            (Station, Visitor, _ship) = (station, visitor, visitor.Ship);
+            Aim();
+            Look();
         }
 
-        private static void Around(List<Vec3d> points, double radius, double up)
+        /// <summary>The port it's going for, by its number in <see cref="Station.Ports"/>.</summary>
+        public int Number { get; private set; }
+        /// <summary>The same in the station's axes, and how it's held in the world. Y points into the station.</summary>
+        public Pose Port => Station.Ports[Number];
+        public Quatd Held => Station.Attitude * Port.Turn;
+
+        /// <summary>Goes for the nearest port that has room in front of it.</summary>
+        private void Aim()
         {
-            const int count = 12;
-            for (int i = 0; i < count; i++) points.Add(new Vec3d(Math.Cos(i * 2 * Math.PI / count) * radius, up, Math.Sin(i * 2 * Math.PI / count) * radius));
+            Vec3d from = Station.PlaceOf(_ship.State.Position);
+            Number = Enumerable.Range(0, Station.Ports.Count).OrderBy(port => _broken.Contains(port)).ThenBy(port => !Station.HasRoom(Station.Ports[port])).ThenBy(port => (Station.Ports[port].At - from).LengthSquared).First();
+        }
+
+        /// <summary>Keeps to the port it's going for now.</summary>
+        internal void Settle() => _settled = true;
+
+        /// <summary>Goes for the next free port instead.</summary>
+        public void NextPort()
+        {
+            if (!Free) return;
+            _settled = true;
+            for (int i = 0; i < Station.Ports.Count; i++)
+            {
+                Number = (Number + 1) % Station.Ports.Count;
+                if (!Broken) break;
+            }
+            Look();
         }
 
         public DockStep Step { get; private set; }
         public bool Free => Step == DockStep.Free;
         /// <summary>The hooks are shut and there's air between the hatches.</summary>
         public bool IsDocked => Step == DockStep.Docked;
-        /// <summary>It came in too hard once, so nothing can dock any more.</summary>
-        public bool Broken { get; private set; }
-        /// <summary>Between the capsule's hatch and the station's.</summary>
+        /// <summary>Something came into this port too hard once, so nothing can dock there any more.</summary>
+        public bool Broken => _broken.Contains(Number);
+        /// <summary>Between the two hatches.</summary>
         public AirRoom Between { get; private set; } = new AirRoom(Gap, 0);
 
-        /// <summary>Where the capsule's ring is from the port, and how it moves, along the station's axes. On its way in Y is below 0.</summary>
+        /// <summary>Where the visitor's ring is from the port, and how it moves, along the port's axes. On its way in Y is below 0.</summary>
         public Vec3d Place { get; private set; }
         public Vec3d Drift { get; private set; }
-        /// <summary>How the whole capsule moves past the station, without its own turning.</summary>
+        /// <summary>How the whole visitor moves past the station, without its own turning.</summary>
         public Vec3d Glide { get; private set; }
-        /// <summary>How far off straight it points, and is rolled, in radians.</summary>
+        /// <summary>How far off straight it points, and how far it's rolled from the nearest way it fits, in radians.</summary>
         public double Tilt { get; private set; }
         public double Rolled { get; private set; }
+        /// <summary>How far it still has to roll to be turned the way it's wanted.</summary>
+        internal double RollsOn { get; private set; }
         public double Distance => Place.Length;
-        /// <summary>How far the soft ring sticks out now, and how the capsule's ring sits on it.</summary>
+        /// <summary>How far the soft ring sticks out now.</summary>
         public double RingOut { get; private set; } = SticksOut;
 
-        /// <summary>The way to hold the capsule so it goes in straight: its nose and its own x, in the world.</summary>
+        /// <summary>The way to hold the visitor so it goes in straight: its nose and its own x, in the world.</summary>
         internal (Vec3d nose, Vec3d side) Straight
         {
             get
             {
-                Quatd held = Station.Attitude * Quatd.FromAxisAngle(Vec3d.UnitY, Seat);
+                Quatd held = Station.Attitude * Within(Visitor.Turned).Turn;
                 return (held.Rotate(Vec3d.UnitY), held.Rotate(Vec3d.UnitX));
             }
         }
 
-        /// <summary>Turned round this far, the seats have the same way up as the station.</summary>
-        private static readonly double Seat = -Math.Atan2(SeatUp.X, SeatUp.Z);
-        /// <summary>The three petals fit in three ways.</summary>
-        private const double Third = 2 * Math.PI / 3;
+        /// <summary>The visitor's own axes in the station's, when it's in the port and turned round this far.</summary>
+        private Pose Within(double turned) => Port * new Pose(Vec3d.Zero, Quatd.FromAxisAngle(Vec3d.UnitY, turned)) * Visitor.Ring.Inverse;
+        /// <summary>The same for how it sits there now that it's docked.</summary>
+        internal Pose Sits => Within(_turned);
 
         private double Turned()
         {
-            Vec3d x = Station.Attitude.InverseRotate(_ship.State.Attitude.Rotate(Vec3d.UnitX));
+            Vec3d x = Held.InverseRotate(_ship.State.Attitude.Rotate(Visitor.Ring.Turn.Rotate(Vec3d.UnitX)));
             return Math.Atan2(-x.Z, x.X);
         }
+
+        private Vec3d RingAt => _ship.State.Position + _ship.State.Attitude.Rotate(Visitor.Ring.At - _ship.Mass.Balance);
 
         private void Look()
         {
             FlightState s = _ship.State;
-            Vec3d ring = _ship.PointAt(_ring), arm = _ship.State.Attitude.InverseRotate(ring - s.Position);
-            Place = Station.PlaceOf(ring);
-            Drift = Station.DriftOf(ring, s.Velocity + s.Attitude.Rotate(Vec3d.Cross(s.TurnRate, arm)));
-            Glide = Station.DriftOf(s.Position, s.Velocity);
-            Tilt = Vec3d.Angle(_ship.Nose, Station.Attitude.Rotate(Vec3d.UnitY));
-            Rolled = Math.IEEERemainder(Turned() - Seat, Third);
+            Vec3d ring = RingAt, arm = s.Attitude.InverseRotate(ring - s.Position);
+            Pose port = Port;
+            Place = port.Own(Station.PlaceOf(ring));
+            Drift = port.Turn.InverseRotate(Station.DriftOf(ring, s.Velocity + s.Attitude.Rotate(Vec3d.Cross(s.TurnRate, arm))));
+            Glide = port.Turn.InverseRotate(Station.DriftOf(s.Position, s.Velocity));
+            Tilt = Vec3d.Angle(s.Attitude.Rotate(Visitor.Ring.Turn.Rotate(Vec3d.UnitY)), Held.Rotate(Vec3d.UnitY));
+            double off = Turned() - Visitor.Turned;
+            Rolled = Math.IEEERemainder(off, Visitor.Fits);
+            RollsOn = Math.IEEERemainder(off, 2 * Math.PI);
         }
 
-        /// <summary>Lets the capsule go. Both hatches have to be shut.</summary>
+        /// <summary>Lets the visitor go. Its hatch has to be shut.</summary>
         public bool LetGo()
         {
-            if (!IsDocked || _nose.Opens || _nose.Hatch > 0) return false;
+            if (!IsDocked || !Visitor.MayLeave) return false;
             Go(DockStep.LettingGo);
             return true;
         }
 
         private void Go(DockStep step) => (Step, _since) = (step, 0);
 
-        /// <summary>One step for the station, after the capsule has taken its own.</summary>
+        /// <summary>One step for the station, after the visitor has taken its own.</summary>
         internal void Advance(double dt)
         {
             Station.Step(dt);
@@ -150,12 +175,17 @@ namespace SpaceRace.Flight
                 return;
             }
             if (Step >= DockStep.Hooks) HoldOn();
+            if (Free && !_settled)
+            {
+                Aim();
+                _settled = (_ship.State.Position - Station.Position).Length < Settles;
+            }
             Look();
             switch (Step)
             {
                 case DockStep.Free:
                     _ready |= Distance > ReadyFrom;
-                    if (Distance > 40) return;
+                    if ((_ship.State.Position - Station.Position).Length > Station.Reach + 2 * Visitor.Reach) return;
                     if (_ready && !Catches()) Touch();
                     else if (!_ready) Touch();
                     break;
@@ -168,9 +198,7 @@ namespace SpaceRace.Flight
                     Springs(dt);
                     if (RingOut > 0 || Drift.Length > Still) break;
                     _turned = Turned() - Rolled;
-                    // Seen from the station, the capsule is on the same line and the same way up along it.
-                    MassProperties its = _ship.Mass;
-                    Station.Carry(new MassProperties(its.Mass, its.Center - _ring, its.RollInertia, its.PitchInertia));
+                    Station.Carry(_ship.Mass.Placed(Sits));
                     Between = new AirRoom(Gap, 0);
                     Go(DockStep.Hooks);
                     HoldOn();
@@ -179,36 +207,40 @@ namespace SpaceRace.Flight
                     if (_since < HooksFor) break;
                     Between.Fill(Fills, dt);
                     if (Between.Pressure < AirRoom.Full) break;
-                    _nose.Beyond = Between;
+                    Visitor.Beyond = Between;
                     Go(DockStep.Docked);
                     break;
                 case DockStep.LettingGo:
-                    _nose.Beyond = null;
+                    Visitor.Beyond = null;
                     Between.Through(AirRoom.Holes(1, Valve), 0, dt);
                     if (Between.Pressure > 1_000 || _since < HooksFor) break;
                     Station.Carry(null);
                     _ready = false;
                     RingOut = 0;
                     Go(DockStep.Free);
-                    Push(_ship.PointAt(_ring), Station.Attitude.Rotate(Vec3d.UnitY) * -PushesOff);
+                    Push(RingAt, Held.Rotate(Vec3d.UnitY) * -PushesOff);
                     break;
             }
             if (Free && _ready) RingOut = Math.Min(RingOut + SticksOut / PullsFor * dt, SticksOut);
         }
 
-        /// <summary>The capsule is one thing with the station.</summary>
-        private void HoldOn()
+        /// <summary>The visitor is one thing with the station.</summary>
+        private void HoldOn() => Hold(_ship, Station, Sits);
+
+        /// <summary>Puts something where it is as a part of a station.</summary>
+        /// <param name="sits">Its own axes in the station's.</param>
+        internal static void Hold(Flight ship, Station station, Pose sits)
         {
-            FlightState s = _ship.State;
-            s.Attitude = (Station.Attitude * Quatd.FromAxisAngle(Vec3d.UnitY, _turned)).Normalized;
-            Vec3d arm = s.Attitude.Rotate(_ship.Mass.Balance - new Vec3d(0, _ring, 0));
-            s.Position = Station.PointAt(Vec3d.Zero) + arm;
-            s.Velocity = Station.VelocityAt(Station.PlaceOf(s.Position));
-            s.TurnRate = s.Attitude.InverseRotate(Station.Attitude.Rotate(Station.TurnRate));
+            FlightState s = ship.State;
+            Vec3d place = sits.Point(ship.Mass.Balance);
+            s.Attitude = (station.Attitude * sits.Turn).Normalized;
+            s.Position = station.PointAt(place);
+            s.Velocity = station.VelocityAt(place);
+            s.TurnRate = sits.Turn.InverseRotate(station.TurnRate);
             s.NoseTarget = s.SideTarget = Vec3d.Zero;
         }
 
-        /// <summary>How much of a push it would take to stop the capsule here, as the mass it feels like, in kg.</summary>
+        /// <summary>How much of a push it would take to stop the visitor here, as the mass it feels like, in kg.</summary>
         private double Heft(Vec3d point, Vec3d way)
         {
             MassProperties ship = _ship.Mass, station = Station.Mass;
@@ -230,9 +262,9 @@ namespace SpaceRace.Flight
         private bool Catches()
         {
             double closing = Drift.Y;
-            if (Broken || RingOut < SticksOut || _nose.Cap < 1 || Place.Y < -SticksOut || Place.Y > -SticksOut + 0.1 || closing <= 0) return false;
+            if (Broken || RingOut < SticksOut || !Visitor.Ready || Place.Y < -SticksOut || Place.Y > -SticksOut + 0.1 || closing <= 0) return false;
             if (Math.Sqrt(Place.X * Place.X + Place.Z * Place.Z) > MostOff || Tilt > MostTilt || Math.Abs(Rolled) > MostTilt) return false;
-            if (Heft(_ship.PointAt(_ring), _ship.Nose) * Drift.LengthSquared / 2 > SpringsTake) return false;
+            if (Heft(RingAt, _ship.Nose) * Drift.LengthSquared / 2 > SpringsTake) return false;
             _ship.State.NoseTarget = _ship.State.SideTarget = Vec3d.Zero;
             Go(DockStep.Caught);
             return true;
@@ -243,26 +275,24 @@ namespace SpaceRace.Flight
         {
             FlightState s = _ship.State;
             Vec3d off = Place - new Vec3d(0, -RingOut, 0);
-            Push(_ship.PointAt(_ring), Station.Attitude.Rotate(off * -Stiff - Drift * Damps) * dt);
-            Quatd here = Station.Attitude;
-            Vec3d nose = here.InverseRotate(_ship.Nose), turns = here.InverseRotate(s.Attitude.Rotate(s.TurnRate)) - Station.TurnRate;
+            Push(RingAt, Held.Rotate(off * -Stiff - Drift * Damps) * dt);
+            Quatd here = Held;
+            Vec3d nose = here.InverseRotate(_ship.Nose), turns = here.InverseRotate(s.Attitude.Rotate(s.TurnRate)) - Port.Turn.InverseRotate(Station.TurnRate);
             Vec3d twist = here.Rotate((Vec3d.Cross(nose, Vec3d.UnitY) - Vec3d.UnitY * Rolled) * TurnStiff - turns * TurnDamps) * dt;
             _ship.Twist(twist);
             Station.Twist(-twist);
         }
 
-        /// <summary>Where the capsule runs into the station, they push each other away.</summary>
+        /// <summary>Where the visitor runs into the station, they push each other away.</summary>
         private void Touch()
         {
             for (int i = 0; i < 4; i++)
             {
                 double deepest = 0;
                 Vec3d where = default, way = default;
-                IEnumerable<Vec3d> points = _body.Concat(_nose.Cap > 0.5 ? _openNose : _shutNose);
-                if (!_ship.HasShield) points = points.Concat(_trunk);
                 Quatd turned = Station.Attitude.Inverse * _ship.State.Attitude;
                 Vec3d from = Station.PlaceOf(_ship.State.Position), balance = _ship.Mass.Balance;
-                foreach (Vec3d point in points)
+                foreach (Vec3d point in Visitor.Hull)
                 {
                     Vec3d at = from + turned.Rotate(point - balance);
                     var (distance, out_) = Station.Nearest(at);
@@ -282,7 +312,7 @@ namespace SpaceRace.Flight
                     _ship.Wreck(FormattableString.Invariant($"hit the station at {into * 3.6:F0} km/h"));
                     return;
                 }
-                if (hits > BreaksPort && where.Y < 0.5) Broken = true;
+                if (hits > BreaksPort && (where - Port.At).Length < NearPort) _broken.Add(Number);
                 double push = heft * into * (1 + Bounce);
                 Vec3d along = past + way * into;
                 Push(spot, way * push - along.Normalized * Math.Min(Rubs * push, Heft(spot, along.Normalized) * along.Length));

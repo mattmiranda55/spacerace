@@ -26,7 +26,7 @@ namespace SpaceRace.Base
         {
             var thing = new GameObject("Measure");
             DontDestroyOnLoad(thing);
-            if (File.Exists(CareerGame.SavePath)) File.Delete(CareerGame.SavePath);
+            foreach (string save in new[] { CareerGame.SavePath, SavedStation.SavePath }) if (File.Exists(save)) File.Delete(save);
             string[] args = Environment.GetCommandLineArgs();
             ScreenMeasure run = args.Contains("-drive") ? thing.AddComponent<DriveMeasure>() : args.Contains("-walk") ? (ScreenMeasure)thing.AddComponent<WalkMeasure>() : args.Contains("-menus") ? thing.AddComponent<MenuMeasure>() : args.Contains("-vab") ? thing.AddComponent<WorkshopMeasure>()
                 : args.Contains("-wide") ? thing.AddComponent<WideRocketMeasure>()
@@ -40,6 +40,7 @@ namespace SpaceRace.Base
                 : args.Contains("-heavy") ? thing.AddComponent<HeavyMeasure>()
                 : args.Contains("-catch") ? thing.AddComponent<CatchMeasure>()
                 : args.Contains("-crew") || args.Contains("-crewflight") || args.Contains("-crewdown") || args.Contains("-crewhome") || args.Contains("-crewship") || args.Contains("-crewout") || args.Contains("-crewdock") ? thing.AddComponent<CrewMeasure>()
+                : args.Contains("-station") ? thing.AddComponent<StationMeasure>()
                 : args.Contains("-climb") ? thing.AddComponent<ClimbMeasure>()
                 : args.Contains("-heavypad") ? thing.AddComponent<HeavyPadMeasure>()
                 : args.Contains("-staging") ? thing.AddComponent<StagingMeasure>()

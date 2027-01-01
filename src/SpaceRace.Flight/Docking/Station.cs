@@ -1,73 +1,87 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SpaceRace.Flight
 {
+    /// <summary>A part of a station. It's launched packed, and some open once they have room.</summary>
+    public sealed class StationPart
+    {
+        /// <summary>Seconds it takes to open.</summary>
+        private const double OpensIn = 30;
+
+        public readonly PartSpec Spec;
+        /// <summary>In the station's axes.</summary>
+        public readonly Pose Pose;
+        public ModuleSpec Module => Spec.Module!;
+        /// <summary>From 0 for packed to 1.</summary>
+        public double Open { get; private set; }
+        internal bool Opens;
+        private readonly Vec3d _middle;
+        private readonly double _reach;
+
+        public StationPart(PartSpec spec, Pose pose, bool open)
+        {
+            (Spec, Pose, Opens, Open) = (spec, pose, open, open ? 1 : 0);
+            List<Vec3d> points = Module.Solids.Concat(Module.Opened ?? Enumerable.Empty<SolidSpec>()).SelectMany(solid => solid.Points()).ToList();
+            var low = new Vec3d(points.Min(p => p.X), points.Min(p => p.Y), points.Min(p => p.Z));
+            var high = new Vec3d(points.Max(p => p.X), points.Max(p => p.Y), points.Max(p => p.Z));
+            _middle = (low + high) / 2;
+            _reach = points.Max(p => (p - _middle).Length);
+        }
+
+        internal void Step(double dt) => Open = Opens ? Math.Min(Open + dt / OpensIn, 1) : Open;
+
+        internal MassProperties Mass => MassProperties.Cylinder(Spec.Mass, Spec.Diameter / 2, Spec.Length, Spec.Length / 2).Placed(Pose);
+        /// <summary>How far anything on it is from a place, at most.</summary>
+        internal double Reach(Vec3d from) => (Pose.Point(_middle) - from).Length + _reach;
+
+        /// <param name="within">It's enough to know that it's farther than this.</param>
+        public (double distance, Vec3d way) Nearest(Vec3d place, double within)
+        {
+            Vec3d own = Pose.Own(place);
+            var nearest = (distance: (own - _middle).Length - _reach, way: Vec3d.UnitY);
+            if (nearest.distance > within) return nearest;
+            nearest.distance = double.PositiveInfinity;
+            foreach (SolidSpec solid in Open > 0 && Module.Opened != null ? Module.Opened : Module.Solids)
+            {
+                var one = solid.Nearest(own);
+                if (one.distance < nearest.distance) nearest = one;
+            }
+            return (nearest.distance, Pose.Turn.Rotate(nearest.way));
+        }
+    }
+
     /// <summary>
-    /// A space station on its own orbit. Y runs along it, and its docking port is at 0 and faces the other way. Gyros keep Y pointing the way it goes and Z up,
-    /// so it turns over once every lap. Whatever bumps into it moves it.
+    /// A space station, made of parts that were launched and joined one by one. Gyros keep Y pointing the way it goes and Z up, so it turns over once every lap.
+    /// Its first part is at 0, standing along Y. Whatever bumps into it moves it.
     /// </summary>
     public sealed class Station
     {
-        /// <summary>A round piece along Y from one height to another, or a box.</summary>
-        public readonly struct Piece
-        {
-            public readonly bool Round;
-            public readonly Vec3d Middle;
-            /// <summary>For a round one X is its radius and Y half its length.</summary>
-            public readonly Vec3d Half;
-            private Piece(bool round, Vec3d middle, Vec3d half) { Round = round; Middle = middle; Half = half; }
-            internal static Piece Cylinder(double radius, double from, double to) => new Piece(true, new Vec3d(0, (from + to) / 2, 0), new Vec3d(radius, (to - from) / 2, radius));
-            internal static Piece Box(Vec3d middle, Vec3d half) => new Piece(false, middle, half);
-
-            /// <summary>How far a point is from it, below 0 inside, and which way is out.</summary>
-            internal (double distance, Vec3d way) From(Vec3d p)
-            {
-                Vec3d d = p - Middle;
-                if (Round)
-                {
-                    double out_ = Math.Sqrt(d.X * d.X + d.Z * d.Z);
-                    Vec3d side = out_ > 1e-9 ? new Vec3d(d.X / out_, 0, d.Z / out_) : Vec3d.UnitX;
-                    double a = out_ - Half.X, b = Math.Abs(d.Y) - Half.Y;
-                    Vec3d end = Vec3d.UnitY * (d.Y < 0 ? -1 : 1);
-                    if (a > 0 && b > 0) return (Math.Sqrt(a * a + b * b), (side * a + end * b).Normalized);
-                    return a > b ? (a, side) : (b, end);
-                }
-                Vec3d over = new Vec3d(Math.Abs(d.X) - Half.X, Math.Abs(d.Y) - Half.Y, Math.Abs(d.Z) - Half.Z), sign = new Vec3d(d.X < 0 ? -1 : 1, d.Y < 0 ? -1 : 1, d.Z < 0 ? -1 : 1);
-                if (over.X > 0 || over.Y > 0 || over.Z > 0)
-                {
-                    Vec3d gap = new Vec3d(Math.Max(over.X, 0) * sign.X, Math.Max(over.Y, 0) * sign.Y, Math.Max(over.Z, 0) * sign.Z);
-                    return (gap.Length, gap.Normalized);
-                }
-                if (over.X >= over.Y && over.X >= over.Z) return (over.X, Vec3d.UnitX * sign.X);
-                return over.Y >= over.Z ? (over.Y, Vec3d.UnitY * sign.Y) : (over.Z, Vec3d.UnitZ * sign.Z);
-            }
-        }
-
-        /// <summary>In meters above the ground.</summary>
+        /// <summary>How high the autopilot takes the first part, in meters above the ground.</summary>
         public const double Height = 110_000;
         /// <summary>The launch waits until the station is this far ahead of the pad along its orbit, in radians. Then a rocket that has just got to orbit is a few degrees behind it, and catches up within a lap.</summary>
-        public const double AheadOfPad = -20 * Constants.Degree;
-        /// <summary>How long and wide the neck with the port is, and the room behind it, in meters.</summary>
-        public const double NeckRadius = 0.85, Neck = 3, RoomRadius = 2.1, Length = 13;
-        /// <summary>A plain stand-in until there's a real one, so its size and weight are guesses.</summary>
-        public static readonly IReadOnlyList<Piece> Pieces = new[]
-        {
-            Piece.Cylinder(NeckRadius, 0, Neck), Piece.Cylinder(RoomRadius, Neck, Length),
-            Piece.Box(new Vec3d(3, 9, 0), new Vec3d(1, 0.1, 0.1)), Piece.Box(new Vec3d(-3, 9, 0), new Vec3d(1, 0.1, 0.1)),
-            Piece.Box(new Vec3d(9, 9, 0), new Vec3d(5, 1.6, 0.05)), Piece.Box(new Vec3d(-9, 9, 0), new Vec3d(5, 1.6, 0.05)),
-        };
-
-        private static readonly MassProperties Alone = MassProperties.Tube(2_000, NeckRadius, Neck, Neck / 2)
-            .Plus(MassProperties.Tube(17_000, RoomRadius, Length - Neck, (Neck + Length) / 2)).Plus(MassProperties.Cylinder(20_000, RoomRadius, Length - Neck, (Neck + Length) / 2))
-            .Plus(MassProperties.Cylinder(1_000, 1, 10, new Vec3d(9, 9, 0), Vec3d.UnitX)).Plus(MassProperties.Cylinder(1_000, 1, 10, new Vec3d(-9, 9, 0), Vec3d.UnitX));
-
+        private const double AheadOfPad = -20 * Constants.Degree;
+        /// <summary>How many days a launch can wait for that.</summary>
+        private const int MostDays = 60;
         /// <summary>The hardest its gyros can turn it, in newton meters, and how quickly they bring it back, in radians a second.</summary>
         private const double Gyros = 600, BringsBack = 0.05;
+        /// <summary>Two ports this close are joined, in meters.</summary>
+        private const double Together = 0.05;
+        /// <summary>A port has room in front of it when nothing else of the station is this near to the way in, for this far, in meters.</summary>
+        private const double RoomWide = 2.3, RoomFrom = 3, RoomTo = 18;
+
+        private readonly List<StationPart> _parts;
+        private MassProperties _alone;
 
         public readonly CelestialBody Body;
+        public IReadOnlyList<StationPart> Parts => _parts;
+        /// <summary>The ports nothing is joined to, in the station's axes. Y points into the station.</summary>
+        public IReadOnlyList<Pose> Ports { get; private set; } = Array.Empty<Pose>();
+        /// <summary>How far anything on it is from its center of mass, at most.</summary>
+        internal double Reach { get; private set; }
         /// <summary>With whatever is docked to it.</summary>
-        public MassProperties Mass { get; private set; } = Alone;
+        public MassProperties Mass { get; private set; }
         public double Time { get; private set; }
         /// <summary>Center of mass, like a rocket's.</summary>
         public Vec3d Position { get; private set; }
@@ -76,28 +90,88 @@ namespace SpaceRace.Flight
         /// <summary>Radians per second about its own axes.</summary>
         public Vec3d TurnRate { get; private set; }
 
-        public Station(CelestialBody body, Vec3d position, Vec3d velocity, double time = 0)
+        internal Station(CelestialBody body, IEnumerable<StationPart> parts, Vec3d position, Vec3d velocity, double time)
         {
-            (Body, Position, Velocity, Time) = (body, position, velocity, time);
+            (Body, _parts, Position, Velocity, Time) = (body, parts.ToList(), position, velocity, time);
             Attitude = Level(position, velocity);
             TurnRate = Attitude.InverseRotate(Turning(position, velocity));
+            Count();
         }
 
-        /// <summary>One whose orbit passes right over a pad, eastward, at the moment of a launch.</summary>
-        public static Station Over(CelestialBody body, GroundSite pad, double time = 0)
+        /// <summary>One that starts with parts that a rocket has just let go of.</summary>
+        internal static Station From(BuiltFlight payload, Pose first, IEnumerable<StationPart> parts)
         {
-            Vec3d up = CelestialBody.Up(body.PointAbove(pad, 0, time)), east = CelestialBody.East(up);
-            double c = Math.Cos(AheadOfPad), s = Math.Sin(AheadOfPad);
-            return new Station(body, (up * c + east * s) * (body.Radius + Height), (east * c - up * s) * body.CircularSpeed(Height), time);
+            FlightState s = payload.State;
+            return new Station(payload.Body, parts, s.Position, s.Velocity, s.Time) { Attitude = (s.Attitude * first.Turn).Normalized, TurnRate = first.Turn.InverseRotate(s.TurnRate) };
+        }
+
+        private void Count()
+        {
+            _alone = _parts.Aggregate(default(MassProperties), (sum, part) => sum.Plus(part.Mass));
+            Mass = _alone;
+            Reach = _parts.Max(part => part.Reach(_alone.Balance));
+            List<Pose> all = _parts.SelectMany(part => Enumerable.Range(0, part.Module.Ports.Length).Select(port => part.Pose * part.Module.PortIn(port))).ToList();
+            Ports = all.Where(port => !all.Any(other => (other.At - port.At).Length < Together && Vec3d.Dot(other.Turn.Rotate(Vec3d.UnitY), port.Turn.Rotate(Vec3d.UnitY)) < 0)).ToList();
+        }
+
+        /// <summary>Joins more parts to it, for good.</summary>
+        internal void Add(IEnumerable<StationPart> parts)
+        {
+            Vec3d zero = PointAt(Vec3d.Zero), speed = VelocityAt(Vec3d.Zero);
+            _parts.AddRange(parts);
+            Count();
+            Position = zero + Attitude.Rotate(Mass.Balance);
+            Velocity = speed + Attitude.Rotate(Vec3d.Cross(TurnRate, Mass.Balance));
+        }
+
+        /// <summary>The lowest it gets above the ground.</summary>
+        internal double Lowest => Orbit.FromState(Position, Velocity, Body.Mu).PeriapsisRadius - Body.Radius;
+        internal double Lap => Orbit.FromState(Position, Velocity, Body.Mu).Period;
+
+        /// <summary>How high to go first on the way to it. Lower down a lap is shorter, so whatever waits there catches up.</summary>
+        internal double CatchUpHeight => Math.Clamp(Lowest - 10_000, 80_000, 100_000);
+
+        /// <summary>Whatever brought its parts is out of the way, so they can open.</summary>
+        internal void Open()
+        {
+            foreach (StationPart part in _parts) part.Opens = true;
+        }
+
+        /// <summary>
+        /// The same station at the moment of a later launch from a pad, with the clock at 0. The launch is on the day that lines up best within <see cref="MostDays"/>,
+        /// as the pad turns under the station's orbit.
+        /// </summary>
+        public Station ForLaunch(GroundSite pad)
+        {
+            // Rockets go up due east, so the best moment is when the way east from the pad runs along the orbit.
+            Vec3d round = Vec3d.Cross(Position, Velocity).Normalized;
+            double turns = Body.SpinRate, day = 2 * Math.PI / turns, first = (Math.Atan2(-round.Y, -round.X) - pad.Longitude) / turns;
+            first += Math.Ceiling((Time - first) / day + 0.5) * day;
+            double passes = 2 * Math.PI / Lap - turns * Math.Cos(pad.Latitude), best = double.PositiveInfinity, leaves = first;
+            for (int i = 0; i < MostDays; i++)
+            {
+                double at = first + i * day, late = Behind(at) / passes;
+                if (Math.Abs(late) >= Math.Abs(best)) continue;
+                (best, leaves) = (late, at + late);
+            }
+            leaves += Behind(leaves) / passes;
+            var (r, v) = Kepler.Propagate(Position, Velocity, Body.Mu, leaves - Time);
+            Quatd back = Body.Turned(leaves).Inverse;
+            return new Station(Body, _parts, back.Rotate(r), back.Rotate(v), 0);
+
+            // How much farther along its orbit it should be by then.
+            double Behind(double at)
+            {
+                Vec3d up = CelestialBody.Up(Body.PointAbove(pad, 0, at)).Without(round).Normalized, there = Kepler.Propagate(Position, Velocity, Body.Mu, at - Time).position;
+                return Math.IEEERemainder(AheadOfPad - Math.Atan2(Vec3d.Dot(round, Vec3d.Cross(up, there)), Vec3d.Dot(up, there)), 2 * Math.PI);
+            }
         }
 
         /// <summary>How it's held at a point of its orbit.</summary>
         public static Quatd Level(Vec3d position, Vec3d velocity)
         {
             Vec3d up = CelestialBody.Up(position), ahead = velocity.Without(up).Normalized;
-            Quatd turned = Quatd.Between(Vec3d.UnitY, ahead);
-            Vec3d z = turned.InverseRotate(up);
-            return (turned * Quatd.FromAxisAngle(Vec3d.UnitY, Math.Atan2(z.X, z.Z))).Normalized;
+            return Pose.Facing(ahead, Vec3d.Cross(ahead, up));
         }
 
         /// <summary>How fast something turns that stays level all the way round, in world axes.</summary>
@@ -108,11 +182,12 @@ namespace SpaceRace.Flight
         /// <summary>The other way.</summary>
         public Vec3d PlaceOf(Vec3d point) => Attitude.InverseRotate(point - Position) + Mass.Balance;
         /// <summary>How fast something at a point moves past it, along its own axes.</summary>
-        public Vec3d DriftOf(Vec3d point, Vec3d velocity) => Attitude.InverseRotate(velocity - Velocity) - Vec3d.Cross(TurnRate, Attitude.InverseRotate(point - Position));
+        internal Vec3d DriftOf(Vec3d point, Vec3d velocity) => Attitude.InverseRotate(velocity - Velocity) - Vec3d.Cross(TurnRate, Attitude.InverseRotate(point - Position));
         internal Vec3d VelocityAt(Vec3d place) => Velocity + Attitude.Rotate(Vec3d.Cross(TurnRate, place - Mass.Balance));
 
         internal void Step(double dt)
         {
+            foreach (StationPart part in _parts) part.Step(dt);
             Vec3d r = Position, v = Velocity;
             Vec3d a = Body.Gravity(r), v2 = v + a * (dt / 2), b = Body.Gravity(r + v * (dt / 2));
             Vec3d v3 = v + b * (dt / 2), c = Body.Gravity(r + v2 * (dt / 2)), v4 = v + c * dt, d = Body.Gravity(r + v3 * dt);
@@ -143,21 +218,30 @@ namespace SpaceRace.Flight
         /// <param name="visitor">In the station's axes.</param>
         internal void Carry(MassProperties? visitor)
         {
-            MassProperties now = visitor is MassProperties more ? Alone.Plus(more) : Alone;
+            MassProperties now = visitor is MassProperties more ? _alone.Plus(more) : _alone;
             (Position, Velocity) = (PointAt(now.Balance), VelocityAt(now.Balance));
             Mass = now;
         }
 
         /// <summary>How far a place is from the nearest piece of it, below 0 inside, and which way is out.</summary>
-        internal static (double distance, Vec3d way) Nearest(Vec3d place)
+        /// <param name="within">It's enough to know that it's farther than this.</param>
+        public (double distance, Vec3d way) Nearest(Vec3d place, double within = 0)
         {
             var nearest = (distance: double.PositiveInfinity, way: Vec3d.UnitY);
-            foreach (Piece piece in Pieces)
+            foreach (StationPart part in _parts)
             {
-                var one = piece.From(place);
+                var one = part.Nearest(place, within);
                 if (one.distance < nearest.distance) nearest = one;
             }
             return nearest;
+        }
+
+        /// <summary>Something can come straight in to a port without hitting the parts around it.</summary>
+        internal bool HasRoom(Pose port)
+        {
+            for (double out_ = RoomFrom; out_ <= RoomTo; out_ += 1)
+                if (Nearest(port.Point(new Vec3d(0, -out_, 0)), RoomWide).distance < RoomWide) return false;
+            return true;
         }
     }
 }
