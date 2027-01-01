@@ -1,5 +1,5 @@
 """Inside our station: a node with a big window in its floor, a long lab behind it, and the round living room at its side.
-It lies the way the 'cross' shape in outside.py does: y runs along it, up is z. Pictures: SET="SHOW = 'lab,dome,home'" art/on-mini.sh art/station/inside.py art/shoot.py."""
+Drawn before the parts in pieces.py, so its doorways are still wider than their ports. y runs along it, up is z. Pictures: SET="SHOW = 'lab,dome,home'" art/on-mini.sh art/station/inside.py art/shoot.py."""
 exec(compile(open(ROOT + 'art/station/parts.py').read(), 'parts.py', 'exec'), globals())
 # The crew: the light suit with the helmet, gloves off, floating.
 A = {'ROOT': ROOT, '__name__': 'astronaut'}; exec(compile(open(ROOT + 'art/astronaut/build.py').read(), 'build.py', 'exec'), A)

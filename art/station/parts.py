@@ -1,4 +1,4 @@
-"""What our stations are made of: rooms, a node, the docking port, a big dome window, trusses, solar wings, radiators and an arm.
+"""What our stations are made of: rooms, a big dome window, trusses, solar wings and radiators.
 A part stands on its place and leaves along z. along() lays one down so it points the way the station flies, which is y. Up is z, away from Earth."""
 SCENE, KIND, CAP_OPEN, CREW = 'Crew cabin', 'Cabin ', True, ()  # First the small capsule, to dock with it.
 CABIN = HERE = ROOT + 'art/crew-cabin/'
@@ -16,7 +16,7 @@ def blanket(name, color, deep=.030, size=4.5, rough=.62, metal=0.):
     x = n.new('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = size; x.inputs['Detail'].default_value = 5; l.new(n.new('ShaderNodeTexCoord').outputs['Object'], x.inputs['Vector'])
     p = n.new('ShaderNodeBump'); p.inputs['Strength'].default_value = .8; p.inputs['Distance'].default_value = deep; l.new(x.outputs[0], p.inputs['Height']); l.new(below, p.inputs['Normal']); l.new(p.outputs[0], b.inputs['Normal']); return m
 cloth = [blanket('cloth', '#dddad1'), blanket('cloth warm', '#cfc6b2'), blanket('cloth gray', '#a2a5a8')]; dark_cloth = blanket('dark cloth', '#3a3e44'); soft_cloth = blanket('soft cloth', '#dcd5c5', .03, 2.2, .8)
-poppy = paint('poppy', '#d8481f', .42, edge=.002); steel = paint('steel', '#9a9da1', .32, 1., edge=.002); frame_ = paint('frame', '#25282d', .45, .2, edge=.003); warm = paint('warm light', '#ffdcae', glow=5.); lamp_ = paint('port lamp', '#fff6e6', glow=30.); red_lamp = paint('red lamp', '#ff2a12', glow=16.); green_lamp = paint('green lamp', '#2cff6a', glow=12.)
+poppy = paint('poppy', '#d8481f', .42, edge=.002); steel = paint('steel', '#9a9da1', .32, 1., edge=.002); frame_ = paint('frame', '#25282d', .45, .2, edge=.003); warm = paint('warm light', '#ffdcae', glow=5.); red_lamp = paint('red lamp', '#ff2a12', glow=16.); green_lamp = paint('green lamp', '#2cff6a', glow=12.)
 amber = paint('wing back amber', '#7d6248', .5, .1, edge=0); fins = paint('radiator', '#eceded', .34, edge=.002); glass_ = window_glass()
 
 def along(x=0, y=0, z=0): return T((x, y, z)) @ turned('X', -90)
@@ -36,10 +36,6 @@ def on(q, a, r, z): return q @ turned('Z', a) @ T((r, 0, z)) @ turned('Y', 90)  
 def porthole(q, r=.21):
     lathe('Window ring', [(r + .09, -.05), (r + .09, .03), (r + .07, .05), (r + .02, .05), (r, .02), (r, -.03)], frame_, 48, place=q); lathe('Window glow', [(r, -.02), (.0005, -.02)], warm, 40, place=q); lathe('Window glass', [(r, .012), (.0005, .012)], glass_, 40, place=q)
     for k in range(10): lathe('Window bolt', [(.010, .05), (.010, .058), (.0005, .06)], steel, 6, place=q @ turned('Z', 36 * k) @ T((r + .045, 0, 0)))
-def join(q, r=.92):
-    """Where two rooms meet."""
-    ring('Joint', r - .06, -.10, .20, .06, steel, q); ring('Joint seal', r - .05, -.015, .03, .065, frame_, q)
-    for k in range(16): block('Joint latch', (.10, .09, .15), alu, place=q @ turned('Z', 22.5 * k + 5), at=(r + .02, 0, 0), r=.01)
 
 def room(q, long, r=2.1, seed=0, cones=(.75, .75), columns=12, rails=(35, 145, 215, 325), windows=(), skip=(), band=True):
     """A round room: a shell, plates of white cloth over it in rows, a cone at each end, rails and small boxes. skip leaves plates out, as (row, column)."""
@@ -65,19 +61,6 @@ def room(q, long, r=2.1, seed=0, cones=(.75, .75), columns=12, rails=(35, 145, 2
     for k, a_ in enumerate((48, 228)):
         c = lambda t, z, e=0: q @ V(((r + .02 + e) * math.cos(math.radians(t)), (r + .02 + e) * math.sin(math.radians(t)), z))
         for j in range(3): sweep('Wire', [c(a_ + j * 1.1 + .5 * math.sin(z * 2.1 + j), z) for z in [a + .1 + (long - a - b - .2) * e / 40 for e in range(41)]], circle(.012 + .004 * j, 8), (wire, tape, wire)[j], up=(.13, .21, .97))
-
-def port(q):
-    """The way in. A visitor's ring meets it at z = 0, coming from below."""
-    lathe('Port ring', [(.53, .30), (.53, .06), (.56, .0), (.74, .0), (.76, .02), (.76, .16), (.72, .20), (.72, .34)], steel, 128, place=q); ring('Port seal', .60, -.006, .012, .05, wire, q)
-    for k in range(12): block('Port hook', (.05, .05, .05), frame_, place=q @ turned('Z', 30 * k), at=(.775, 0, .08), r=.006)
-    lathe('Neck', [(.72, .30), (.85, .52), (.85, 2.85), (.80, 3.0)], frame_, 96, place=q)
-    for k in range(8): slab('Neck cloth', q, (.85, .60), (.85, 1.62), 45 * k + 1, 45 * k + 44, .035, cloth[k % 3 == 0]); slab('Neck cloth', q, (.85, 1.72), (.85, 2.78), 45 * k + 1, 45 * k + 44, .035, cloth[2 if k % 4 == 1 else 0]); slab('Neck cone', q, (.735, .32), (.86, .56), 45 * k + 1, 45 * k + 44, .015, silver, 4)
-    ring('Port band', .87, 1.63, .08, .03, poppy, q)
-    for a in (45, 135, 225, 315): rail(q, a, .89, .70, 2.70)
-    for a in (0, 180):  # Lamps for whoever comes in, and a target to steer by.
-        p = on(q, a, .88, .62); block('Lamp box', (.16, .20, .14), frame_, place=p, at=(0, 0, .07), r=.02); lathe('Lamp', [(.055, 0), (.0005, 0)], lamp_, 24, place=q @ turned('Z', a) @ T((.97, 0, .52)) @ turned('X', 180))
-    for a, m in ((90, red_lamp), (270, green_lamp)): lathe('Side lamp', [(.03, 0), (.028, .03), (.0005, .045)], m, 20, place=on(q, a, .885, .75))
-def cap(q, r=.92): lathe('Cap', [(r + .02, -.02), (r + .02, .10), (r - .06, .16), (.30, .22), (.0005, .22)], steel, 96, place=q); [rod('Cap rib', (.25 * math.cos(t), .25 * math.sin(t), .215), ((r - .1) * math.cos(t), (r - .1) * math.sin(t), .165), .02, alu, 8, q) for t in [math.pi * k / 4 for k in range(8)]]; lathe('Cap wheel', [(.16, .22), (.16, .27), (.12, .27), (.12, .22)], poppy, 40, place=q)
 
 def dome(q, r=1.15, high=.95, lit=True):
     """A big window that bulges out, so a whole head and shoulders fit in it."""
@@ -115,28 +98,15 @@ def wing(q, long, wide=2.0, gap=.42, panel_=.80):
         for i in range(n + 1): block('Wing fold', (wide, .022, .018), alu, place=q, at=(x, bend * (i % 2 - .5) + .006, .23 + panel_ * i))
         for e in (-1, 1): rod('Wing wire', (x + e * wide / 2, 0, .14), (x + e * wide / 2, 0, tall + .32), .009, steel, 6, q)
 
-def radiator(q, n=5, wide=2.4, each=1.05):
-    """White panels that fold out like a screen and shed heat. It leaves along z and is flat against y."""
-    block('Radiator foot', (wide * .8, .30, .30), gray, place=q, at=(0, 0, 0), r=.03); y = .06
+def radiator(q, n=5, wide=2.4, each=1.05, y=.06):
+    """White panels that fold out like a screen and shed heat. It leaves along z and is flat against y. y is how far each fold sticks out: half a panel when it's packed."""
+    block('Radiator foot', (wide * .8, .30, .30), gray, place=q, at=(0, 0, 0), r=.03); up_ = max(.045, math.sqrt(max(0, each ** 2 - 4 * y ** 2)))
     for i in range(n):
-        s_ = 1 if i % 2 else -1; a, b = V((0, -y * s_, .20 + each * i)), V((0, y * s_, .20 + each * (i + 1))); m = (a + b) / 2; p = q @ T(m) @ Matrix.Rotation(math.atan2(-(b - a).y, (b - a).z), 4, 'X'); block('Radiator', (wide, .035, each - .05), fins, place=p, r=.008)
+        s_ = 1 if i % 2 else -1; a, b = V((0, -y * s_, .20 + up_ * i)), V((0, y * s_, .20 + up_ * (i + 1))); m = (a + b) / 2; p = q @ T(m) @ Matrix.Rotation(math.atan2(-(b - a).y, (b - a).z), 4, 'X'); block('Radiator', (wide, .035, each - .05), fins, place=p, r=.008)
         for k in range(9): block('Radiator pipe', (.018, .045, each - .14), alu, place=p, at=((k / 8 - .5) * wide * .92, 0, 0), r=.004)
         for e in (-1, 1): rod('Radiator hinge', q @ (a + V((e * wide * .32 - .1, 0, 0))), q @ (a + V((e * wide * .32 + .1, 0, 0))), .035, steel, 12)
     for e in (-1, 1): rod('Radiator hose', (e * wide * .30, .12, -.25), (e * wide * .30, .02, .25), .03, silver, 10, q)
 
-def arm(points, r=.13):
-    """A jointed arm through points, with a hand at the end."""
-    p = [V(x) for x in points]
-    for a, b in zip(p, p[1:]):
-        d = (b - a).normalized(); rod('Arm', a + d * .1, b - d * .1, r, cloth[0], 28)
-        for e in (.12, .50, .88): m = a.lerp(b, e); rod('Arm band', m - d * .04, m + d * .04, r + .012, poppy if e == .5 else gray, 28)
-    for k, x in enumerate(p[:-1]): d = V((0, 1, 0)) if k % 2 else V((1, 0, 0)); rod('Arm joint', x - d * r * 1.7, x + d * r * 1.7, r * 1.35, gray, 32); rod('Arm joint cap', x - d * r * 1.85, x + d * r * 1.85, r * .8, steel, 24)
-    d = (p[-1] - p[-2]).normalized(); q = frame(p[-1], d, (0, 0, 1) if abs(d.z) < .9 else (0, 1, 0)); rod('Hand', p[-1] - d * .15, p[-1] + d * .25, r * .8, gray, 24); [block('Finger', (.05, .28, .07), steel, place=q, at=(e * .08, .36, 0), r=.012) for e in (-1, 1)]
-def jets(q):
-    """A box with small thrusters round it, to hold the station up."""
-    block('Jet box', (.55, .42, .34), white, place=q, at=(0, 0, .17), r=.03)
-    for w in (0, 180): nozzle(q @ turned('Z', w) @ T((.30, 0, .18)) @ turned('Y', 90), .07)
-    nozzle(q @ T((.12, 0, .36)), .07); nozzle(q @ T((-.12, 0, .36)), .07)
 def soft_room(q, long, r):
     """A room of thick cloth that was folded for launch and blown up here, with a web of straps."""
     lobes, nz, nx = 20, 60, 240; v = []

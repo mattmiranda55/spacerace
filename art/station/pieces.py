@@ -1,0 +1,99 @@
+"""The station in parts that each go up on one rocket, packed and open. Run after parts.py.
+A part stands on its first port, at z = 0, and leaves along z. PORTS has every place another part can join, each with z pointing out of it. Every port is the same, and the small capsule's fits it."""
+PORTS, PARTS = {}, {}
+SIDE, TRUSS_SIDE, BAY = 2.40, 1.00, 5.10  # How far a middle room's and a truss's side ports are from its middle, and how far apart two are along a truss, so wings fit next to each other.
+
+def mouth(q, deep=.36, r=.94):
+    """A port, with its hatch shut. It faces -z and the part is behind it."""
+    lathe('Port ring', [(.53, .34), (.53, .06), (.56, .0), (.74, .0), (.76, .02), (.76, .16), (.72, .20), (.72, .34)], steel, 128, place=q); ring('Port seal', .60, -.006, .012, .05, wire, q); ring('Port band', .715, .215, .05, .02, poppy, q)
+    lathe('Port flange', [(.53, .28), (r - .03, .28), (r, .31), (r, deep), (.53, deep)], frame_, 128, place=q)
+    lathe('Hatch', [(.53, .25), (.50, .24), (.46, .27), (.18, .25), (.165, .235), (.14, .235), (.135, .26)], white, 96, place=q); lathe('Hatch glass', [(.135, .255), (.0005, .255)], lens, 40, place=q)
+    for k in range(12): block('Port hook', (.05, .05, .05), frame_, place=q @ turned('Z', 30 * k), at=(.775, 0, .08), r=.006)
+    for k in range(6): block('Hatch latch', (.09, .045, .03), gray, place=q @ turned('Z', 60 * k + 30), at=(.42, 0, .245), r=.008)
+def grip(q):
+    """A post for the robot arm to hold, facing z."""
+    lathe('Grip foot', [(.15, 0), (.15, .03), (.12, .045), (.05, .05)], poppy, 40, place=q); lathe('Grip', [(.04, .04), (.04, .17), (.075, .19), (.075, .235), (.06, .25), (.0005, .25)], steel, 32, place=q)
+def out_of(z, a, r): return T((0, 0, z)) @ turned('Z', a) @ turned('Y', 90) @ T((0, 0, r))  # A side port's place.
+FLIP = turned('X', 180)
+def part(name, ports, build):
+    """Packed the way it's launched, and open if that's different."""
+    PORTS[name] = [FLIP] + ports; PARTS[name] = {}
+    for state in ('packed', 'open'):
+        PARTS[name][state] = library(name + ' ' + state); build(state == 'open')
+        for p in PORTS[name]: mouth(p @ FLIP, .80 if name == 'node' and p not in (FLIP, ports[0]) else .36)
+def same(name, ports, build):
+    """A part that doesn't fold."""
+    PORTS[name] = [FLIP] + ports; c = library(name); build(); PARTS[name] = {'packed': c, 'open': c}
+    for k, p in enumerate(PORTS[name]): mouth(p @ FLIP, .80 if name == 'node' and k > 1 else .36)
+
+def node():
+    room(T((0, 0, .30)), 4.4, 2.1, 2, rails=(45, 135, 225, 315), band=False, cones=(.7, .7), skip=[(9, c) for c in (0, 2, 3, 5, 6, 8, 9, 11)])  # There's no row 9. It only keeps boxes away from the ports.
+    for a in (22, 202): grip(on(UP, a, 2.1, 4.0))
+def lab(long, seed, spots):
+    room(T((0, 0, .30)), long - .60, seed=seed, windows=[(z, a) for z in spots for a in (0, 180)]); grip(on(UP, 90, 2.1, long / 2)); grip(on(UP, 270, 2.1, long / 2))
+def side_room(): room(T((0, 0, .30)), 5.4, 1.75, 5, (.6, .6), 10, windows=((2.6, 90), (2.6, 270))); grip(on(UP, 0, 1.75, 3.0))
+def living_room(open_):
+    q, long = T((0, 0, .30)), 6.2
+    if open_: soft_room(q, long, 3.0); return
+    nz, nx = 80, 480; v = []  # The same cloth, in deep folds round the middle with belts over them.
+    for j in range(nz + 1):
+        z = long * j / nz; full = min(1, min(z, long - z) / .45); full = math.sqrt(1 - (1 - full) ** 2)
+        for i in range(nx): a = 2 * math.pi * i / nx; e = abs(math.sin(a * 14 + .5 * math.sin(z * 1.7 + 3 * a))) ** .6; k = .95 + (.55 + .12 * e + .03 * math.sin(z * 5 + 9 * a)) * full; v.append((k * math.cos(a), k * math.sin(a), z))
+    facing(thing('Packed cloth', v, [(j * nx + i, j * nx + (i + 1) % nx, (j + 1) * nx + (i + 1) % nx, (j + 1) * nx + i) for j in range(nz) for i in range(nx)], soft_cloth, place=q, smooth=80))
+    for z in (.9, 2.0, 3.1, 4.2, 5.3): ring('Belt', 1.625, z - .06, .12, .025, dark_cloth, q); [block('Belt buckle', (.05, .16, .17), poppy, place=q @ turned('Z', a), at=(1.665, 0, z), r=.01) for a in (70, 250)]
+    for z in (0, long): ring('Soft room ring', .90, z - .12, .24, .10, steel, q)
+def window():
+    lathe('Window drum', [(.90, .30), (1.36, .72), (1.36, 1.40)], frame_, 96); [slab('Cloth', UP, (1.38, .76), (1.38, 1.30), 45 * k + .6, 45 * k + 44.4, .05, cloth[k % 3 == 1]) for k in range(8)]; [slab('Cone cloth', UP, (.96, .33), (1.37, .71), 45 * k + .6, 45 * k + 44.4, .03, silver, 4) for k in range(8)]
+    dome(T((0, 0, 1.62)), 1.25, 1.05); grip(on(UP, 22, 1.42, 1.05))
+def drum(r, top, seed=0):
+    """A short round foot that turns what's on it."""
+    lathe('Foot', [(.90, .33), (r, .42), (r, top - .22), (r - .05, top - .18), (.0005, top - .18)], frame_, 96); [slab('Cloth', UP, (r, .44), (r, top - .24), 60 * k + 1, 60 * k + 59, .03, cloth[pick(k, seed) % 3]) for k in range(6)]; lathe('Turning joint', [(r - .12, top - .18), (r - .12, top - .05), (r - .16, top), (.0005, top)], steel, 96); ring('Foot band', r - .125, top - .13, .04, .02, poppy, UP)
+CELLS, START = 2.2, 3.75
+def solar(open_):
+    drum(.84, 1.10, 1); lathe('Mast can', [(.38, 1.10), (.38, 3.58), (.34, 3.62), (.0005, 3.62)], white, 64); [ring('Can hoop', .375, z, .05, .025, steel, UP) for z in (1.25, 2.3, 3.45)]; grip(on(UP, 90, .38, 1.75))
+    if open_: wing(T((0, 0, START)), 13.5, CELLS)
+    for s_ in (-1, 1):  # The boxes the cells come out of. Packed, they hang down beside the can.
+        q = T((s_ * (.21 + CELLS / 2), 0, START + .02)) if open_ else T((s_ * .60, 0, START - .08 - CELLS / 2)) @ turned('Y', 90 * s_)
+        block('Cell box', (CELLS, .86, .20), white, place=q, r=.03); [block('Cell box rib', (.05, .89, .23), alu, place=q, at=(x * CELLS, 0, 0), r=.01) for x in (-.42, 0, .42)]
+        rod('Box hinge', (s_ * .40, -.32, START - .06), (s_ * .40, .32, START - .06), .06, steel); block('Hinge arm', (.34, .40, .07), gray, at=(s_ * .28, 0, START - .10), r=.015)
+def cooler(open_): drum(.84, .90, 2); radiator(T((0, 0, 1.02)), 5, 2.4, 1.05, .06 if open_ else .5245)
+def beam():
+    truss(T((0, 0, .55)), 2 * BAY - 1.10, 1.25, 1.5, True, 4)
+    for z0, z1 in ((.34, .55), (2 * BAY - .34, 2 * BAY - .55)):
+        for a in (45, 135, 225, 315): c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); [rod('End strut', (.82 * math.cos(math.radians(a + e)), .82 * math.sin(math.radians(a + e)), z0), (.884 * c, .884 * s_, z1), .04, alu, 12) for e in (-24, 24)]
+    grip(on(UP, 90, .66, 1.3)); grip(on(UP, 270, .66, 8.9))
+BOOM, SHOULDER = 5.2, 1.32
+def robot_arm(q, a, b, c):
+    """Two long booms side by side, so they fold flat against each other. a, b and c are how far each part leans from z, in degrees."""
+    lean = lambda t: V((math.sin(math.radians(t)), 0, math.cos(math.radians(t)))); y = V((0, 1, 0)); p0 = V((0, 0, SHOULDER)); p1 = p0 + lean(a) * BOOM; p2 = p1 + lean(b) * BOOM; p3 = p2 + lean(c) * .75
+    block('Shoulder', (.44, .26, .62), gray, place=q, at=(0, -.59, SHOULDER - .12), r=.05)
+    for n, m, side, at_ in (('Arm', p0, -.24, p1), ('Arm', p1, .24, p2)):
+        d = (at_ - m).normalized(); u, w = m + y * side, at_ + y * side; rod(n, u, w, .15, cloth[0], 32, q); [rod('Arm band', u.lerp(w, e) - d * .05, u.lerp(w, e) + d * .05, .162, poppy if e == .5 else gray, 32, q) for e in (.10, .5, .90)]; sweep('Arm wire', [u.lerp(w, k / 12) + y * .165 * (1 if side > 0 else -1) for k in range(1, 12)], circle(.014, 8), wire, up=d.cross(y), place=q)
+    for m, y0, y1 in ((p0, -.74, -.04), (p1, -.44, .44), (p2, .04, .86)): rod('Arm joint', m + y * y0, m + y * y1, .215, gray, 40, q); rod('Arm joint cap', m + y * (y0 - .02), m + y * (y1 + .02), .13, steel, 32, q)
+    u = p2 + y * .66; w = p3 + y * .66; d = lean(c); rod('Hand', u, w, .12, cloth[0], 28, q); rod('Hand ring', w - d * .14, w, .17, gray, 32, q); [block('Finger', (.05, .28, .07), steel, place=q @ frame(w, d, y), at=(e * .09, .12, 0), r=.012) for e in (-1, 1)]
+def arm_part(open_): drum(.84, 1.00, 3); robot_arm(UP, *((38, 118, 172) if open_ else (0, 180, 0)))
+
+far_end = lambda long: T((0, 0, long))
+same('node', [far_end(5.0)] + [out_of(2.5, a, SIDE) for a in (0, 90, 180, 270)], node)
+same('short lab', [far_end(7.0)], lambda: lab(7.0, 11, (2.3, 4.1))); same('long lab', [far_end(9.6)], lambda: lab(9.6, 3, (3.2, 5.6)))
+same('side room', [far_end(6.0)], side_room); part('living room', [far_end(6.8)], living_room); same('window', [], window)
+same('truss', [far_end(2 * BAY)] + [out_of(z, a, TRUSS_SIDE) for z in (BAY / 2, BAY * 1.5) for a in (0, 180)] + [out_of(BAY, a, TRUSS_SIDE) for a in (90, 270)], beam)
+part('wing', [], solar); part('radiator', [], cooler); part('arm', [], arm_part)
+
+def joined(name, to, by=0, spin=0, state='open'):
+    """Puts a part's port, by, on another port, to. Gives back where its own ports are now."""
+    m = to @ turned('Z', spin) @ FLIP @ PORTS[name][by].inverted(); copy(PARTS[name][state], m); return [m @ p for p in PORTS[name]]
+
+# Does it fit? The room inside the medium rocket's nose and the large ship's bay, from data/parts.json, art/outer-banks/wide_parts.py and art/rockets/large/bay.py.
+CONE, SPARE = .70, .10  # The stand a part is launched on, and the least space there has to be round it.
+def nose_room(z):
+    """How wide the medium nose is inside, z above the release ring."""
+    u = max(0, (z - 6.90) / 5.70); w = 2.95 * max(0, 1 - min(u, 1) ** 1.9) ** .70; return w - .11 * (w / 2.95) ** .3
+BAY_WALL, BAY_LADDER, DOOR_HALF, DOOR_TOP, TURNS = 4.45, .36, 2.69, 11.15, {'node': 45, 'short lab': 45, 'long lab': 45}  # Inside the ribs, in front of the ladder, and the door, all from the bay's floor. TURNS keeps what sticks out off the ladder.
+def points(name): return [o.matrix_basis @ v.co for o in PARTS[name]['packed'].objects if o.type == 'MESH' for v in o.data.vertices]
+def fits(name):
+    p = points(name); high = max(v.z for v in p); wide = max(math.hypot(v.x, v.y) for v in p); nose = min(nose_room(v.z + CONE) - math.hypot(v.x, v.y) for v in p)
+    q = [turned('Z', TURNS.get(name, 0)) @ v for v in p]; back_ = max(v.y for v in q); y = BAY_LADDER - SPARE - back_  # As far back as the ladder lets it go.
+    bay = min(BAY_WALL - max(math.hypot(v.x, v.y + y) for v in q), DOOR_HALF - max(abs(v.x) for v in q), DOOR_TOP - CONE - high); return high, 2 * wide, nose, bay, y
+if globals().get('CHECK'):
+    for n in PARTS: high, wide, nose, bay, y = fits(n); tris = sum(len(f.vertices) - 2 for o in PARTS[n]['packed'].objects if o.type == 'MESH' for f in o.data.polygons); print(f"FIT {n:12} {high:5.2f} m long {wide:5.2f} m wide   medium nose {'yes' if nose >= SPARE else 'NO '} {nose:5.2f}   large bay {'yes' if bay >= SPARE - 1e-6 else 'NO '} {bay:5.2f}   at y {y:5.2f}   {tris} triangles")
