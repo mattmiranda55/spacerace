@@ -640,3 +640,15 @@ Then the hatch opens and you float in.
 ![Coming in](devlog/0.6.0-alpha.43-coming-in.jpg)
 ![Docked](devlog/0.6.0-alpha.43-docked.jpg)
 ![Through the hatch](devlog/0.6.0-alpha.43-hatch.jpg)
+
+## 0.6.0-alpha.44: a station you build yourself (2027-01-01)
+
+Matt didn't want one fixed station. Now orbit starts empty, and the first part you launch is the station. There are ten: a node, two labs, a side room, a living room, a big window, a truss, a solar wing, a radiator and an arm. Every port is the same size, so they go together however you like, and what you launch stays up there.
+
+A part rides up on a rocket from the VAB. You steer the last stage in with its small jets, pick a port, turn the part a quarter if you want, and dock by hand, or let P do it. Then you let the stage go. It flies off and burns up by itself, and the wing unrolls.
+
+The plain white stand-in is gone. The insides come next, so the hatch stays shut for now.
+
+![Bringing a solar wing to the node](devlog/0.6.0-alpha.44-coming-in.jpg)
+![The wing out](devlog/0.6.0-alpha.44-wing.jpg)
+![The capsule about to dock](devlog/0.6.0-alpha.44-capsule.jpg)
