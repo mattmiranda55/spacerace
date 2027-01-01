@@ -35,6 +35,8 @@ namespace SpaceRace.Drawing
         public GameObject Airlock = null!, JetPack = null!;
         /// <summary>What a station is made of, packed for launch, with the pieces that open.</summary>
         public GameObject StationParts = null!;
+        /// <summary>The insides of its rooms, with their hatches.</summary>
+        public GameObject StationRooms = null!;
         public Suit LaunchSuit = null!, SpacewalkSuit = null!;
     }
 

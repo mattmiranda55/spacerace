@@ -68,6 +68,77 @@ public class StationTests(ITestOutputHelper says)
         }
     }
 
+    private static Station Of(params (string id, Pose pose)[] parts)
+    {
+        string all = string.Join(", ", parts.Select(part => FormattableString.Invariant($"{{\"Id\": \"{part.id}\", \"At\": [{part.pose.At.X}, {part.pose.At.Y}, {part.pose.At.Z}], \"Turn\": [{part.pose.Turn.W}, {part.pose.Turn.X}, {part.pose.Turn.Y}, {part.pose.Turn.Z}]}}")));
+        return StationSave.Read($"{{\"Time\": 0, \"Position\": [747100, 0, 0], \"Velocity\": [0, 2310, 0], \"Parts\": [{all}]}}", Stock, CelestialBody.Earth);
+    }
+
+    /// <summary>A part whose first port is joined to a port of another.</summary>
+    private static Pose On(string id, Pose at, int port) => at * Stock.Part(id).Module!.PortOut(port);
+
+    private static void Wait(Station station, double seconds) { for (double t = 0; t < seconds; t += Flight.StepLength) station.Step(Flight.StepLength); }
+
+    [Fact]
+    public void Every_hatch_is_inside_its_own_room()
+    {
+        foreach (PartSpec spec in Stock.Parts.Where(part => part.Module?.Room != null))
+        {
+            RoomSpec room = spec.Module!.Room!;
+            Near(1, new Vec3d(room.Up[0], room.Up[1], room.Up[2]).Length, 1e-9);
+            Near(0, room.Up[1], 1e-9);
+            Assert.Equal(room.Hatches.Count, room.Hatches.Select(hatch => hatch.Port).Distinct().Count());
+            foreach (HatchSpec hatch in room.Hatches)
+            {
+                Assert.InRange(hatch.Port, 0, spec.Module.Ports.Length - 1);
+                Assert.InRange(hatch.In, 0.3, 1.5);
+                Assert.True(hatch.Swings != (hatch.Slides != null));
+                // It slides along the wall it's in.
+                if (hatch.Slides is double[] way) Near(0, Vec3d.Dot(new Vec3d(way[0], way[1], way[2]), spec.Module.PortIn(hatch.Port).Turn.Rotate(Vec3d.UnitY)), 1e-9);
+            }
+        }
+    }
+
+    [Fact]
+    public void Hatches_open_for_someone_close_only_where_theres_a_room_behind()
+    {
+        Pose node = Pose.Origin;
+        Station station = Of(("station_node", node), ("station_lab_short", On("station_node", node, 1)), ("station_truss", On("station_node", node, 0)));
+        Doorway In(string id, int port) => station.Doorways.Single(way => way.Part.Spec.Id == id && way.Port == port);
+        Doorway toLab = In("station_node", 1), lab = In("station_lab_short", 0), toTruss = In("station_node", 0), free = In("station_node", 2);
+        Assert.Same(lab, toLab.Other);
+        Assert.Same(toLab, lab.Other);
+        Assert.True(toTruss.Joined && toTruss.Other == null && !free.Joined);
+
+        station.Someone = new Vec3d(0, 2.5, 0);
+        Wait(station, 3);
+        Assert.Equal(0, toLab.Open);
+        station.Someone = new Vec3d(0, 3.5, 0);
+        Wait(station, 3);
+        Assert.True(toLab.Open == 1 && lab.Open == 0);
+        station.Someone = new Vec3d(0, 5.1, 0);
+        Wait(station, 3);
+        Assert.Equal(1, lab.Open);
+        foreach (Vec3d at in new[] { new Vec3d(0, 1, 0), new Vec3d(1.4, 2.5, 0) })
+        {
+            station.Someone = at;
+            Wait(station, 3);
+            Assert.True(toTruss.Open == 0 && free.Open == 0 && toLab.Open == 0);
+        }
+    }
+
+    [Fact]
+    public void Someone_is_in_one_room_at_a_time()
+    {
+        Station station = Of(("station_node", Pose.Origin), ("station_lab_short", On("station_node", Pose.Origin, 1)));
+        StationPart node = station.Parts[0], lab = station.Parts[1];
+        Assert.Same(node, station.RoomAt(new Vec3d(0, 2.5, 0), null));
+        Assert.Same(lab, station.RoomAt(new Vec3d(0, 8, 0), node));
+        Assert.Same(node, station.RoomAt(new Vec3d(0, 5.01, 0), node));
+        Assert.Same(lab, station.RoomAt(new Vec3d(0, 4.99, 0), lab));
+        Assert.Null(station.RoomAt(new Vec3d(0, -1, 0), null));
+    }
+
     [Theory]
     [InlineData("station_node")]
     [InlineData("station_lab_short")]

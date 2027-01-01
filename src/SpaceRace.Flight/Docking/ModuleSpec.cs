@@ -10,6 +10,8 @@ namespace SpaceRace.Flight
     {
         /// <summary>Where other parts join it: a place, and the way out of it. Every port is the same size.</summary>
         [JsonProperty(Required = Required.Always)] public double[][] Ports { get; set; } = { };
+        /// <summary>The room inside. Null for a part without air in it.</summary>
+        public RoomSpec? Room { get; set; }
         /// <summary>What can be bumped into.</summary>
         [JsonProperty(Required = Required.Always)] public List<SolidSpec> Solids { get; set; } = new List<SolidSpec>();
         /// <summary>The same once it's open. Null for a part that doesn't open.</summary>
@@ -28,6 +30,26 @@ namespace SpaceRace.Flight
             var out_ = new Vec3d(p[3], p[4], p[5]);
             return new Pose(new Vec3d(p[0], p[1], p[2]), Pose.Facing(out_ * sign, Math.Abs(out_.Y) > 0.5 ? Vec3d.UnitX : -Vec3d.UnitY));
         }
+    }
+
+    /// <summary>The inside of a part that people can float through. art/station/inside_export.py checks these numbers.</summary>
+    public sealed class RoomSpec
+    {
+        /// <summary>The way that's up in there.</summary>
+        [JsonProperty(Required = Required.Always)] public double[] Up { get; set; } = { };
+        /// <summary>A port without one is always open to the room.</summary>
+        [JsonProperty(Required = Required.Always)] public List<HatchSpec> Hatches { get; set; } = new List<HatchSpec>();
+    }
+
+    /// <summary>A hatch a little way in behind a port.</summary>
+    public sealed class HatchSpec
+    {
+        [JsonProperty(Required = Required.Always)] public int Port { get; set; }
+        /// <summary>How far in from the port it is.</summary>
+        [JsonProperty(Required = Required.Always)] public double In { get; set; }
+        /// <summary>Which way it slides and how far, or null for one that swings up into the room.</summary>
+        public double[]? Slides { get; set; }
+        public bool Swings { get; set; }
     }
 
     /// <summary>A round piece from one place to another, or without a radius a box with these two corners.</summary>

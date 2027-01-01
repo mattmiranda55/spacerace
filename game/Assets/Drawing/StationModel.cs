@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SpaceRace.Flight;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SpaceRace.Drawing
 {
@@ -17,6 +18,9 @@ namespace SpaceRace.Drawing
         private readonly Paints _paints;
         private readonly Transform _ring;
         private readonly List<StationPartModel> _parts = new List<StationPartModel>();
+        /// <summary>The room the camera is in, and all that show from there.</summary>
+        private StationPart? _in;
+        private readonly HashSet<StationPart> _seen = new HashSet<StationPart>(), _through = new HashSet<StationPart>();
 
         public StationModel(Paints paints)
         {
@@ -24,21 +28,61 @@ namespace SpaceRace.Drawing
             _ring = SoftRing(paints.StationParts.GetComponentsInChildren<Renderer>(true).SelectMany(one => one.sharedMaterials).First(paint => paint.name == RingPaint));
         }
 
+        /// <summary>The insides of its rooms.</summary>
+        public IEnumerable<StationRoomModel> Rooms => _parts.Where(part => part.Inside != null).Select(part => part.Inside!);
+
         /// <param name="dock">What's on its way to it. Null without that.</param>
-        public void Show(Station station, Dock? dock)
+        /// <param name="inside">The camera is in the station, or in a docked capsule with its hatch open.</param>
+        public void Show(Station station, Dock? dock, bool inside)
         {
             int same = 0;
             while (same < _parts.Count && same < station.Parts.Count && ReferenceEquals(_parts[same].Part, station.Parts[same])) same++;
             foreach (StationPartModel gone in _parts.Skip(same)) Object.Destroy(gone.Root.gameObject);
             _parts.RemoveRange(same, _parts.Count - same);
             foreach (StationPart part in station.Parts.Skip(same)) _parts.Add(new StationPartModel(part, Root, _paints));
-            foreach (StationPartModel part in _parts) part.Show();
+            LookAround(station, inside ? dock?.WayIn : null);
+            foreach (StationPartModel part in _parts)
+            {
+                part.Show();
+                // A room's own hull would be in the way inside it. The window has no hatch, so it's like a part of the room next to it.
+                bool seen = _seen.Contains(part.Part);
+                part.ShowInside(seen, seen && (part.Part == _in || part.Part.Module.Room!.Hatches.Count == 0));
+            }
+            foreach (Doorway way in station.Doorways) _parts.Find(part => part.Part == way.Part).Open(way);
 
             _ring.gameObject.SetActive(dock != null);
             if (dock == null) return;
             bool holds = dock.Step == DockStep.Caught || dock.Step == DockStep.PullsIn;
             Vec3d at = holds ? dock.Place : Vec3d.UnitY * -dock.RingOut;
             _ring.SetLocalPositionAndRotation(ToUnity.Vector(dock.Port.Point(at)), ToUnity.Rotation(dock.Port.Turn));
+        }
+
+        /// <summary>Finds the rooms that show from where the camera is.</summary>
+        /// <param name="entry">The way in from the docked capsule. Null if nobody is inside.</param>
+        private void LookAround(Station station, Doorway? entry)
+        {
+            _seen.Clear();
+            _through.Clear();
+            _in = entry != null && station.Someone is Vec3d at ? station.RoomAt(at, _in) : null;
+            if (_in != null) Into(_in);
+            else if (entry != null)
+            {
+                _seen.Add(entry.Part);
+                if (entry.Open > 0) Into(entry.Part);
+            }
+
+            void Into(StationPart room)
+            {
+                _seen.Add(room);
+                if (!_through.Add(room)) return;
+                foreach (Doorway way in station.Doorways)
+                {
+                    if (way.Part != room || way.Other == null) continue;
+                    // There's glass in the hatches, so the next room's port shows even through a shut one.
+                    _seen.Add(way.Other.Part);
+                    if (way.Open > 0 && way.Other.Open > 0) Into(way.Other.Part);
+                }
+            }
         }
 
         /// <summary>A tube that starts at 0 and goes into the port along Y.</summary>
@@ -98,6 +142,10 @@ namespace SpaceRace.Drawing
         private readonly Transform? _open, _grows;
         private readonly Transform[] _boxes = { }, _panels = { };
         private readonly Vector3 _boxOut;
+        private readonly Renderer[] _hull;
+        private bool _hullHides;
+        /// <summary>The room in it. Null for a part without one.</summary>
+        public readonly StationRoomModel? Inside;
         private float _shown = -1;
 
         public StationPartModel(StationPart part, Transform station, Paints paints)
@@ -108,18 +156,22 @@ namespace SpaceRace.Drawing
             Root.SetParent(station, false);
             Root.SetLocalPositionAndRotation(ToUnity.Vector(part.Pose.At), ToUnity.Rotation(part.Pose.Turn));
             _packed = Copy("", Root)!;
-            if (part.Module.Opened == null) return;
-            _open = Copy(" open", Root);
-            _grows = Copy(" grows", Root);
-            if (Copy(" box", Root) is Transform box)
+            if (part.Module.Opened != null)
             {
-                _boxOut = box.localPosition;
-                var other = new GameObject("Other side").transform;
-                other.SetParent(Root, false);
-                other.localRotation = Quaternion.Euler(0, 180, 0);
-                _boxes = new[] { box, Copy(" box", other)! };
+                _open = Copy(" open", Root);
+                _grows = Copy(" grows", Root);
+                if (Copy(" box", Root) is Transform box)
+                {
+                    _boxOut = box.localPosition;
+                    var other = new GameObject("Other side").transform;
+                    other.SetParent(Root, false);
+                    other.localRotation = Quaternion.Euler(0, 180, 0);
+                    _boxes = new[] { box, Copy(" box", other)! };
+                }
+                if (Copy(" panel", Root) is Transform panel) _panels = Enumerable.Range(1, Panels - 1).Select(_ => Copy(" panel", Root)!).Prepend(panel).ToArray();
             }
-            if (Copy(" panel", Root) is Transform panel) _panels = Enumerable.Range(1, Panels - 1).Select(_ => Copy(" panel", Root)!).Prepend(panel).ToArray();
+            _hull = Root.GetComponentsInChildren<Renderer>(true);
+            if (part.Module.Room != null) Inside = new StationRoomModel(part, Root, paints);
 
             Transform? Copy(string piece, Transform parent)
             {
@@ -127,6 +179,34 @@ namespace SpaceRace.Drawing
                 if (model == null) return piece != "" ? (Transform?)null : throw new MissingReferenceException($"There's no model for {id}. Add it to art/station/export.py.");
                 return Object.Instantiate(model, parent);
             }
+        }
+
+        /// <param name="hullHides">The hull only throws its shadow.</param>
+        public void ShowInside(bool shows, bool hullHides)
+        {
+            Inside?.Show(shows);
+            if (_hullHides == hullHides) return;
+            _hullHides = hullHides;
+            foreach (Renderer piece in _hull) piece.shadowCastingMode = hullHides ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        }
+
+        /// <summary>Moves the hatch behind a port, and takes the cover off the port itself once something is joined there.</summary>
+        public void Open(Doorway way)
+        {
+            Inside!.Open(way);
+            bool covered = !way.Joined && !way.Visited;
+            foreach (Transform? hull in new[] { _packed, _open })
+            {
+                if (hull == null) continue;
+                GameObject cover = Cover(hull, way.Port);
+                if (cover.activeSelf != covered) cover.SetActive(covered);
+            }
+        }
+
+        private GameObject Cover(Transform hull, int port)
+        {
+            foreach (Transform piece in hull) if (piece.name.EndsWith($" port {port}")) return piece.gameObject;
+            throw new MissingReferenceException($"{Part.Spec.Id} has no cover for port {port}. Run art/station/export.py.");
         }
 
         public void Show()

@@ -12,7 +12,7 @@ namespace SpaceRace.Editor
     /// <summary>Turns what art/crew-tower, art/crew-cabin, art/ship-cabin, art/ship-bay, art/station, art/astronaut/spacewalk and art/tower saved into towers, cabins, station parts and a jet pack the game can show.</summary>
     public static class CrewBuilder
     {
-        internal static readonly string[] Models = { "Crew tower", "Crew capsule", "Ship cabin", "Ship walkway", "Ship bay", "Satellites", "Airlock", "Jet pack", "Station parts" };
+        internal static readonly string[] Models = { "Crew tower", "Crew capsule", "Ship cabin", "Ship walkway", "Ship bay", "Satellites", "Airlock", "Jet pack", "Station parts", "Station rooms" };
         private static readonly string[] Screens = { "attitude", "orbit", "cabin", "tablet", "timeline", "deck", "standby" };
         private const float LampPower = 1.25f, ScreenPower = 1.1f;
         /// <summary>How much of the picture's height the outside fills when the lighter model takes over, and where it's gone. The rooms inside go first.</summary>
@@ -53,6 +53,7 @@ namespace SpaceRace.Editor
             paints.JetPack = Ready(ArtBuilder.ImportModel("Jet pack.fbx", all), "Jet pack", Array.Empty<string>(), 0, null);
             paints.Satellites = ArtBuilder.ImportModel("Satellites.fbx", all);
             paints.StationParts = ArtBuilder.ImportModel("Station parts.fbx", all, readable: true);
+            paints.StationRooms = ArtBuilder.ImportModel("Station rooms.fbx", all, readable: true);
         }
 
         internal static void Light(Material material, string lamps)

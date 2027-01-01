@@ -24,6 +24,8 @@ namespace SpaceRace.Flight
         internal abstract double Reach { get; }
         /// <summary>Nobody is on their way through the hatches, so it can go.</summary>
         internal virtual bool MayLeave => true;
+        /// <summary>There are people in it who can float over.</summary>
+        internal virtual bool Crewed => false;
         /// <summary>The air between the hatches once it's docked, and null again after that.</summary>
         internal virtual AirRoom? Beyond { set { } }
 
@@ -63,6 +65,7 @@ namespace SpaceRace.Flight
         internal override double Fits => 2 * Math.PI / 3;
         internal override bool Ready => _nose.Cap == 1;
         internal override bool MayLeave => !_nose.Opens && _nose.Hatch == 0;
+        internal override bool Crewed => true;
         internal override AirRoom? Beyond { set => _nose.Beyond = value; }
         internal override double Reach { get; }
         internal override IEnumerable<Vec3d> Hull

@@ -70,6 +70,7 @@ half3 Hazy(half3 color, float3 world)
     float air = high - low < 1 ? exp(-low / thick) : thick * (exp(-low / thick) - exp(-high / thick)) / (high - low);
     float haze = 1 - exp(-away * air / HazeLength);
     half3 far = SAMPLE_TEXTURE2D_LOD(_ClearSky, sky_trilinear_repeatU_clampV_sampler, OnPicture(float2(Around(way).x, 0.51)), 0).rgb;
-    return lerp(color, lerp(far, LowAir * 0.75, FromAbove() * 0.9), haze);
+    float plain = lerp(0.9, 1, smoothstep(0.4, 0.9, -way.z)); // Straight down has no compass direction to take a color from.
+    return lerp(color, lerp(far, LowAir * 0.75, FromAbove() * plain), haze);
 }
 #endif

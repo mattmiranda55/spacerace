@@ -170,6 +170,7 @@ namespace SpaceRace.Flying
         /// <summary>Out of the seat, so the keys that fly the capsule move them instead.</summary>
         private bool Floating => Seated && Cockpit!.Afloat != null;
         private bool Outside => Floating && Cockpit!.Flies;
+        private bool InStation => Floating && Cockpit!.Afloat!.Rooms is CapsuleRooms { InStation: true };
         protected override bool AtTheStick => !Floating;
 
         private static readonly (Act act, string does)[] Nothing = { }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, SitKey = { (Act.Engines, "Sit down") }, SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") },
@@ -197,14 +198,14 @@ namespace SpaceRace.Flying
             {
                 _saidUntil = 0;
                 bool shut = nose.Breathes;
-                if (Cockpit.Afloat == null) Cockpit.GetUp((_, root) => new CapsuleRooms(capsule, root, nose), Mission);
+                if (Cockpit.Afloat == null) Cockpit.GetUp((_, root) => new CapsuleRooms(capsule, root, nose, Scenery, Mission.Dock), Mission);
                 else if (Cockpit.Flies) { }
                 else if (Cockpit.Afloat.Suited && !shut) Say("Shut the nose and wait for the air first.");
                 else if (Cockpit.Afloat.AtLockers) Overlay.Blink(() => Cockpit.ChangeSuit(new[] { capsule.Skin }));
                 else if (Cockpit.AtSeat && Cockpit.Afloat.Suited) Say("Change suits by the side hatch first.");
                 else if (Cockpit.AtSeat) Cockpit.SitDown(slowly: true);
             }
-            if (Floating && !Outside && keys.Pressed(Act.Cargo))
+            if (Floating && !Outside && !InStation && keys.Pressed(Act.Cargo))
             {
                 _saidUntil = 0;
                 if (nose.Opens) nose.Opens = false;
@@ -231,7 +232,7 @@ namespace SpaceRace.Flying
             {
                 bool shut = nose.Breathes;
                 (Act, string)[] here = me.Suited && !shut ? Nothing : me.AtLockers ? me.Suited ? UnsuitKey : SuitKey : Cockpit.AtSeat && !me.Suited ? SitKey : Nothing;
-                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, here, nose.Opens ? Docked ? ShutHatchKey : ShutKey : !Mission.CanOpenNose ? Nothing : Docked ? OpenHatchKey : me.Suited ? OpenKey : Nothing, ViewKey));
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, here, InStation ? Nothing : nose.Opens ? Docked ? ShutHatchKey : ShutKey : !Mission.CanOpenNose ? Nothing : Docked ? OpenHatchKey : me.Suited ? OpenKey : Nothing, ViewKey));
             }
             string air = nose.Hatch > 0 || nose.Air.Pressure > AirRoom.Full - 1 || nose.Opens && nose.Air.Pressure < 500 ? "" : $"{(nose.Opens ? "Letting the air out" : "Letting the air in")}: {nose.Air.Pressure / 1000:F0} kPa";
             Overlay.Message(Time.unscaledTime < _saidUntil ? _said : air);

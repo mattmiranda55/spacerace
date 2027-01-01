@@ -98,6 +98,8 @@ namespace SpaceRace.Flight
         public bool Free => Step == DockStep.Free;
         /// <summary>The hooks are shut and there's air between the hatches.</summary>
         public bool IsDocked => Step == DockStep.Docked;
+        /// <summary>Into the room behind this port. Null if there's none.</summary>
+        public Doorway? WayIn => Station.WayIn(Port);
         /// <summary>Something came into this port too hard once, so nothing can dock there any more.</summary>
         public bool Broken => _broken.Contains(Number);
         /// <summary>Between the two hatches.</summary>
@@ -208,10 +210,12 @@ namespace SpaceRace.Flight
                     Between.Fill(Fills, dt);
                     if (Between.Pressure < AirRoom.Full) break;
                     Visitor.Beyond = Between;
+                    if (Visitor.Crewed && WayIn != null) WayIn.Visited = true;
                     Go(DockStep.Docked);
                     break;
                 case DockStep.LettingGo:
                     Visitor.Beyond = null;
+                    if (WayIn != null) WayIn.Visited = false;
                     Between.Through(AirRoom.Holes(1, Valve), 0, dt);
                     if (Between.Pressure > 1_000 || _since < HooksFor) break;
                     Station.Carry(null);

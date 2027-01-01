@@ -1,6 +1,7 @@
 """Makes the station's parts light enough for the game, and saves them for Unity. Run it with art/on-mini.sh, then pick Space Race > Build art in Unity.
 Each is called what it's called in data/parts.json and stands the way it's launched. One with a single port stands on its far end, because it docks with what's on top.
-What opens comes in pieces: 'open' stands still, 'grows' gets longer or wider, and a 'box' or a 'panel' is copied and turned."""
+What opens comes in pieces: 'open' stands still, 'grows' gets longer or wider, and a 'box' or a 'panel' is copied and turned.
+The cover over each of a room's ports is a 'port' of its own under the part, because it's gone once something is joined there. The insides are in inside_export.py."""
 import bpy, math, time, json, collections
 exec(compile(open(ROOT + 'art/station/parts.py').read(), 'parts.py', 'exec'), globals()); exec(compile(open(ROOT + 'art/station/pieces.py').read(), 'pieces.py', 'exec'), globals())
 MINE = pick; exec(compile(open(ROOT + 'art/game/lighter.py').read(), 'lighter.py', 'exec'), globals())
@@ -31,11 +32,20 @@ PIECES['station_living_room grows'] = (pick(bits('living room', 'open'), *GROWS[
 PIECES['station_wing box'] = ([q for q in pick(bits('wing', 'open'), *BOX) if (q[1] @ V(q[0].bound_box[0])).x > 0], box_at, 0)
 PIECES['station_radiator panel'] = (own('panel for the game'), ZERO, 0); PIECES['station_stand_46'] = (own('stand for the game'), ZERO, 0)
 
+COVER_ = ('Port hatch', 'Port hatch glass', 'Port latch'); UNDER_ = {}
+for name in (n for n, short in IDS.items() if 'room' in DATA['station_' + short]['module']):
+    for whole in (f'station_{IDS[name]}', f'station_{IDS[name]} open'):
+        if whole not in PIECES: continue
+        found = PIECES[whole][0]; PIECES[whole] = (drop(found, *COVER_), ZERO, 0)
+        for k, p in enumerate(PORTS[name]):
+            at = stands(name) @ p.translation; mine = [q for q in pick(found, *COVER_) if (q[1] @ (sum((V(c) for c in q[0].bound_box), V()) / 8) - at).length < .8]; PIECES[f'{whole} port {k}'] = (mine, ZERO, 0); UNDER_[f'{whole} port {k}'] = whole
+            if len(mine) != 8: raise ValueError(f'Port {k} of the {name} has {len(mine)} pieces of cover.')
+
 S_ = KIND_; GLASS = {S_ + 'window glass': 'Crew window'}
 PAINTS = Paints('Module', {'cloth': (dict(bump=.02, scale=4), S_ + 'cloth'), 'cloth warm': (dict(bump=.02, scale=4), S_ + 'cloth warm'), 'cloth gray': (dict(bump=.02, scale=4), S_ + 'cloth gray'), 'dark cloth': (dict(bump=.02, scale=4), S_ + 'dark cloth'), 'soft cloth': (dict(bump=.03, scale=3), S_ + 'soft cloth'),
     'poppy': ({}, S_ + 'poppy'), 'steel': ({}, S_ + 'steel'), 'aluminum': ({}, S_ + 'aluminum'), 'frame': ({}, S_ + 'frame', S_ + 'lens', S_ + 'wire'), 'gray': ({}, S_ + 'gray paint'), 'white': ({}, S_ + 'white paint'), 'silver': (dict(rough=.32, metal=.9, bump=.05, scale=9), S_ + 'silver foil'),
     'gold': (dict(rough=.30, metal=1, bump=.05, scale=9), S_ + 'gold foil', S_ + 'foil tape'), 'radiator': ({}, S_ + 'radiator'), 'wing back': ({}, S_ + 'wing back amber'), 'cells': (dict(a='#0d1630', b='#1b2a5c', rough=.18, metal=.3, scale=6), S_ + 'solar cells'), 'warm light': (dict(glow=3.4), S_ + 'warm light')})
-RATIOS = {'Port ring': .35, 'Port seal': .2, 'Port band': .3, 'Port flange': .35, 'Hatch': .35, 'Hatch glass': .5, 'Port hook': .1, 'Hatch latch': .1, 'Unit': .12, 'Unit foot': .1, 'Truss knot': .1, 'Radiator pipe': .1, 'Belt buckle': .1, 'Wire': .25, 'Truss wire': .25, 'Hoop': .3, 'Stitch': .2, 'Bolts': .3, 'Room': .6, 'Packed cloth': .12, 'Soft room': .35, 'Strap': .2, 'Belt': .3, 'Soft room ring': .4, 'Dome glass': .4, 'Dome rib': .35, 'Dome foot': .4, 'Dome band': .3, 'Dome bolt': .5,
+RATIOS = {'Port ring': .35, 'Port seal': .2, 'Port band': .3, 'Port flange': .35, 'Port hatch': .35, 'Port hatch glass': .5, 'Port hook': .1, 'Port latch': .1, 'Way out': .35, 'Way out band': .3, 'Way out hatch': .35, 'Way out glass': .5, 'Way out rib': .1, 'Hatch latch': .1, 'Window collar': .5, 'Unit': .12, 'Unit foot': .1, 'Truss knot': .1, 'Radiator pipe': .1, 'Belt buckle': .1, 'Wire': .25, 'Truss wire': .25, 'Hoop': .3, 'Stitch': .2, 'Bolts': .3, 'Room': .6, 'Packed cloth': .12, 'Soft room': .35, 'Strap': .2, 'Belt': .3, 'Soft room ring': .4, 'Dome glass': .4, 'Dome rib': .35, 'Dome foot': .4, 'Dome band': .3, 'Dome bolt': .5,
     'Can hoop': .3, 'Foot': .5, 'Foot band': .3, 'Turning joint': .5, 'Mast can': .5, 'Window ring': .5, 'Window bolt': .5, 'Window drum': .5, 'Handrail': .6, 'Rail foot': .5, 'Grip': .4, 'Grip foot': .4, 'Arm wire': .4, 'Band': .4, 'Stand ring': .4, 'Stand base': .6, 'Stand band': .3}
 light_ = lighten(PIECES, RATIOS, (), 1.); shelf = bpy.data.scenes.new('Station parts for the game'); made = {}
 for n, (found, _, _) in PIECES.items():
@@ -44,6 +54,7 @@ for n, (found, _, _) in PIECES.items():
     print('MOST', n, sum(count.values()), dict(count.most_common(6)), flush=True)
 for n, (found, pivot, far) in PIECES.items(): made[n] = join(n, found, pivot, far, light_, PAINTS, shelf, GLASS, (0, 0), False, ())
 if not globals().get('ONLY_COUNT'):
-    for n, o in made.items(): shade([o], [o], GLASS, 24)
+    for n, o in made.items(): shade([o], [o, made[UNDER_[n]]] if n in UNDER_ else [o] + [made[k] for k, whole in UNDER_.items() if whole == n], GLASS, 24)
+    for n, whole in UNDER_.items(): made[n].parent = made[whole]
     write(shelf, list(made.values()), 'Station parts', PAINTS, '')
 print('PLACES wing starts', tuple(mast_at), 'box', tuple(box_at), 'cells', CELLS, 'radiator', EACH)

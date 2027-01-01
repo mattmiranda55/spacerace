@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using SpaceRace.Building;
@@ -12,10 +13,11 @@ using SpaceRace.Walking;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Debug = UnityEngine.Debug;
+using Pose = SpaceRace.Flight.Pose;
 
 namespace SpaceRace.Base
 {
-    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. With -crewship it goes up to the large ship, through its cabin and into a seat, and lifts off. With -crewdown it skips the climb and falls back from orbit, engine first. With -crewout it goes out through the nose in orbit and back in. Saves pictures and quits.</summary>
+    /// <summary>Rides the lift, crosses the walkway, and takes a seat. With -crewflight it launches in first person instead, up to 30 km, or to orbit with -orbit. With -crewship it goes up to the large ship, through its cabin and into a seat, and lifts off. With -crewdown it skips the climb and falls back from orbit, engine first. With -crewout it goes out through the nose in orbit and back in. With -crewdock it docks with a station and floats through all its rooms. Saves pictures and quits.</summary>
     public sealed class CrewMeasure : ScreenMeasure
     {
         private sealed class Boarded : RunInfo
@@ -670,23 +672,37 @@ namespace SpaceRace.Base
             Finish(results, results.Passed);
         }
 
-        /// <summary>A station with one node, 110 km up.</summary>
-        private const string JustANode = "{\"Time\": 0, \"Position\": [747100, 0, 0], \"Velocity\": [0, 1865, 1361], \"Parts\": [{\"Id\": \"station_node\", \"At\": [0, 0, 0], \"Turn\": [1, 0, 0, 0]}]}";
+        /// <summary>A station with every kind of room, 110 km up. The port at the bottom of the node is free.</summary>
+        private static Station EveryRoom(out Dictionary<string, Pose> at)
+        {
+            var places = new Dictionary<string, Pose> { ["node"] = Pose.Origin };
+            // Each goes in with its first port.
+            void Join(string part, string on, int port) => places[part] = places[on] * CareerGame.Parts.Part("station_" + on).Module!.PortOut(port) * CareerGame.Parts.Part("station_" + part).Module!.PortIn(0).Inverse;
+            Join("lab_short", "node", 1);
+            Join("living_room", "lab_short", 1);
+            Join("side_room", "node", 2);
+            Join("lab_long", "node", 4);
+            Join("window", "node", 3);
+            at = places;
+            string all = string.Join(", ", places.Select(part => FormattableString.Invariant($"{{\"Id\": \"station_{part.Key}\", \"At\": [{part.Value.At.X}, {part.Value.At.Y}, {part.Value.At.Z}], \"Turn\": [{part.Value.Turn.W}, {part.Value.Turn.X}, {part.Value.Turn.Y}, {part.Value.Turn.Z}]}}")));
+            return StationSave.Read($"{{\"Time\": 0, \"Position\": [747100, 0, 0], \"Velocity\": [0, 1865, 1361], \"Parts\": [{all}]}}", CareerGame.Parts, CelestialBody.Earth);
+        }
 
         private sealed class AtStation : RunInfo
         {
-            public FrameTimer.Speed Near = new FrameTimer.Speed();
+            public FrameTimer.Speed Near = new FrameTimer.Speed(), InNode = new FrameTimer.Speed(), InLab = new FrameTimer.Speed();
             public double HeldStill, GasUsed, DockTook, HardestHit, BackedOff;
-            public bool MovedByHand, Docked, Undocked, Passed;
+            public int RoomsSeen;
+            public bool MovedByHand, Docked, BackInTheSeat, Undocked, Passed;
         }
 
-        /// <summary>Next to the station by hand, docked by the autopilot, and off again.</summary>
+        /// <summary>Next to the station by hand, docked by the autopilot, through every room and back to the seat, and off again.</summary>
         private IEnumerator DockWithStation()
         {
             var results = new AtStation();
             LaunchFlight.Design = RocketPlan.Crew;
             LaunchFlight.Aboard = false;
-            SavedStation.Save(StationSave.Read(JustANode, CareerGame.Parts, CelestialBody.Earth));
+            SavedStation.Save(EveryRoom(out Dictionary<string, Pose> at));
             LoadingScreen.Go(LaunchFlight.Scene);
             yield return Until("the flight", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
             yield return Frames(20);
@@ -704,8 +720,9 @@ namespace SpaceRace.Base
                 (state.Position, state.Velocity) = (dock.Station.PointAt(dock.Port.Point(place)), dock.Station.Velocity);
                 (state.Attitude, state.TurnRate) = (dock.Held * Quatd.FromAxisAngle(Vec3d.UnitY, -Math.Atan2(CapsuleVisitor.SeatUp.X, CapsuleVisitor.SeatUp.Z)), Vec3d.Zero);
             }
-            // The booster can't be next to the station when it's let go, so that comes first.
+            // The booster can't be next to the station when it's let go, so that comes first. From down there the bottom port is the nearest.
             Beside(new Vec3d(0, -3_000, 0));
+            state.Position = dock.Station.PointAt(new Vec3d(0, -3_000, 0));
             mission.Separate();
             yield return Until("a free capsule", () => mission.CanComeHome, 30);
             mission.Autopilot = false;
@@ -753,13 +770,92 @@ namespace SpaceRace.Base
             yield return Picture("96 docked");
             results.GasUsed = gas - state.Propellant[^1];
 
+            // Out of the seat, through every room, and back.
+            CapsuleRooms Rooms() => (CapsuleRooms)Seat.Afloat!.Rooms;
+            Vector3 On(string room, double x, double y, double z) => Rooms().OnStation(at[room].Point(new Vec3d(x, y, z)));
+            IEnumerator Head(string name, Vector3 toward)
+            {
+                Vector3 way = Quaternion.Inverse(Seat.Afloat!.Stands) * (toward - Seat.Afloat.At).normalized;
+                (Seat.Afloat.Turn, Seat.Afloat.Up) = (Mathf.Atan2(way.x, way.z), Mathf.Asin(way.y));
+                yield return Frames(3);
+                yield return Picture(name);
+            }
+            IEnumerator To(params Vector3[] path)
+            {
+                foreach (Vector3 place in path)
+                {
+                    float started = Time.time;
+                    while (Vector3.Distance(Seat.Afloat!.At, place) > 0.25f)
+                    {
+                        if (Steering.Toward(Seat.Afloat, place, 1.7f, 1)) Hold(Key.W);
+                        else Hold();
+                        yield return null;
+                        if (Time.time - started < 60) continue;
+                        yield return Picture("99 stuck");
+                        throw new InvalidOperationException($"They got stuck at {Seat.Afloat.At:F2} on the way to {place:F2}.");
+                    }
+                    Hold();
+                    yield return Wait(0.4);
+                }
+            }
+            var seen = new HashSet<string>();
+            IEnumerator See(string room, string name, double x, double y, double z)
+            {
+                // In the middle of a room there's nothing to hold on to, so they drift on.
+                if (Rooms().InStation) seen.Add(dock.Station.RoomAt(dock.Station.Someone!.Value, null)!.Spec.Id);
+                yield return Head(name, On(room, x, y, z));
+            }
+            NoseHatch nose = mission.Nose!;
+            yield return Press(Key.V);
+            yield return Press(Key.E);
+            yield return Wait(1.2);
+            yield return Press(Key.C);
+            yield return Until("the hatch", () => nose.IsOpen, 60);
+            yield return To(new Vector3(-0.35f, 1.6f, -0.45f), new Vector3(-0.15f, 1.95f, -0.15f), new Vector3(0, 2.4f, 0));
+            yield return Head("97 in the tunnel", new Vector3(0, 9, 0));
+            yield return To(new Vector3(0, 3.4f, 0), On("node", 0, 0.4, 0), On("node", 0, 2.5, 0));
+            yield return See("node", "98 node", 0, 5, 0);
+            yield return Head("99 node, a side hatch", On("node", 2.5, 2.5, 0));
+            RealTime(true);
+            yield return Timed(3, timer => results.InNode = timer);
+            RealTime(false);
+            double shortLab = CareerGame.Parts.Part("station_lab_short").Length, longLab = CareerGame.Parts.Part("station_lab_long").Length, dome = CareerGame.Parts.Part("station_window").Length, living = CareerGame.Parts.Part("station_living_room").Length;
+            yield return To(On("node", 0, 3.3, 0));
+            yield return Wait(2);
+            yield return Head("100 through a hatch", On("lab_short", 0, 0.5, 0));
+            yield return To(On("lab_short", 0, 0, 0), On("lab_short", 0, 2.2, 0));
+            yield return See("lab_short", "101 short lab", 0, shortLab, 0);
+            yield return To(On("lab_short", 0, shortLab, 0), On("living_room", 0, 1.7, 0.5));
+            yield return See("living_room", "102 living room", 0, living, -0.3);
+            yield return Head("103 living room, a window", On("living_room", 2.5, living / 2, 0.5));
+            yield return To(On("living_room", 0, 0.4, 0), On("lab_short", 0, shortLab - 2, 0), On("lab_short", 0, 1, 0), On("node", 0, 2.5, 0), On("side_room", 0, 0.2, 0), On("side_room", 0, 2.6, 0));
+            yield return See("side_room", "104 airlock", 0, 6, 0);
+            yield return Head("105 airlock, the suits", On("side_room", -1.0, 4, 0));
+            yield return Head("106 airlock, the jet packs", On("side_room", 1.0, 4, 0));
+            yield return To(On("side_room", 0, 0.2, 0), On("node", 0, 2.5, 0), On("lab_long", 0, 0.2, 0), On("lab_long", 0, 3, 0));
+            yield return See("lab_long", "107 long lab", 0, longLab, 0);
+            yield return Head("108 long lab, looking back", On("lab_long", 0, 0, 0));
+            RealTime(true);
+            yield return Timed(3, timer => results.InLab = timer);
+            RealTime(false);
+            yield return To(On("lab_long", 0, 0.2, 0), On("node", 0, 2.5, 0), On("window", 0, dome - 0.2, 0), On("window", 0, dome - 1.5, 0));
+            yield return See("window", "109 window", 0, 0, 0);
+            yield return Head("110 window, to the side", On("window", 1.2, dome - 2.2, 0));
+            results.RoomsSeen = seen.Count;
+            yield return To(On("node", 0, 2.5, 0), On("node", 0, 0.4, 0), new Vector3(0, 3.4f, 0), new Vector3(0, 2.4f, 0), new Vector3(-0.15f, 1.95f, -0.15f), new Vector3(-0.35f, 1.6f, -0.45f), new Vector3(-0.3f, 1.25f, -0.7f));
+            yield return Press(Key.C);
+            yield return Until("a shut hatch", () => nose.Hatch == 0, 60);
+            yield return Press(Key.E);
+            yield return Wait(1.2);
+            results.BackInTheSeat = Seat.Afloat == null;
+            yield return Press(Key.V);
             yield return Press(Key.X);
             yield return Until("free", () => dock.Free, 90);
             yield return Wait(6);
             yield return Picture("102 leaving");
             results.Undocked = true;
             results.BackedOff = dock.Distance;
-            results.Passed = results.MovedByHand && results.HeldStill < 0.1 && results.HardestHit == 0 && results.BackedOff > 0.4;
+            results.Passed = results.MovedByHand && results.HeldStill < 0.1 && results.HardestHit == 0 && results.RoomsSeen == 6 && results.BackInTheSeat && results.BackedOff > 0.4;
             Finish(results, results.Passed);
         }
 

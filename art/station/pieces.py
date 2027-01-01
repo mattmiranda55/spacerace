@@ -7,9 +7,9 @@ def mouth(q, deep=.36, r=.94):
     """A port, with its hatch shut. It faces -z and the part is behind it."""
     lathe('Port ring', [(.53, .34), (.53, .06), (.56, .0), (.74, .0), (.76, .02), (.76, .16), (.72, .20), (.72, .34)], steel, 128, place=q); ring('Port seal', .60, -.006, .012, .05, wire, q); ring('Port band', .715, .215, .05, .02, poppy, q)
     lathe('Port flange', [(.53, .28), (r - .03, .28), (r, .31), (r, deep), (.53, deep)], frame_, 128, place=q)
-    lathe('Hatch', [(.53, .25), (.50, .24), (.46, .27), (.18, .25), (.165, .235), (.14, .235), (.135, .26)], white, 96, place=q); lathe('Hatch glass', [(.135, .255), (.0005, .255)], lens, 40, place=q)
+    lathe('Port hatch', [(.53, .25), (.50, .24), (.46, .27), (.18, .25), (.165, .235), (.14, .235), (.135, .26)], white, 96, place=q); lathe('Port hatch glass', [(.135, .255), (.0005, .255)], lens, 40, place=q)
     for k in range(12): block('Port hook', (.05, .05, .05), frame_, place=q @ turned('Z', 30 * k), at=(.775, 0, .08), r=.006)
-    for k in range(6): block('Hatch latch', (.09, .045, .03), gray, place=q @ turned('Z', 60 * k + 30), at=(.42, 0, .245), r=.008)
+    for k in range(6): block('Port latch', (.09, .045, .03), gray, place=q @ turned('Z', 60 * k + 30), at=(.42, 0, .245), r=.008)
 def grip(q):
     """A post for the robot arm to hold, facing z."""
     lathe('Grip foot', [(.15, 0), (.15, .03), (.12, .045), (.05, .05)], poppy, 40, place=q); lathe('Grip', [(.04, .04), (.04, .17), (.075, .19), (.075, .235), (.06, .25), (.0005, .25)], steel, 32, place=q)
@@ -29,6 +29,13 @@ def same(name, ports, build):
 def node():
     room(T((0, 0, .30)), 4.4, 2.1, 2, rails=(45, 135, 225, 315), band=False, cones=(.7, .7), skip=[(9, c) for c in (0, 2, 3, 5, 6, 8, 9, 11)])  # There's no row 9. It only keeps boxes away from the ports.
     for a in (22, 202): grip(on(UP, a, 2.1, 4.0))
+    own = bpy.context.scene.collection; own.children.link(INTO)  # Blender only cuts what's in the scene.
+    for p in PORTS['node'][2:]:  # The way in through the sides, behind each port's cover.
+        for o in list(INTO.objects):
+            if o.type != 'MESH': continue
+            at = [p.inverted() @ o.matrix_basis @ V(c) for c in o.bound_box]; low, high = ([f(c[i] for c in at) for i in range(3)] for f in (min, max))
+            if max(low[0], low[1]) < .55 and min(high[0], high[1]) > -.55 and low[2] < -.28 and high[2] > -1.9: carve(o, [lathe('Hole', [(.55, -1.9), (.55, -.28)], frame_, 64, place=p, caps=True)])
+    own.children.unlink(INTO)
 def lab(long, seed, spots):
     room(T((0, 0, .30)), long - .60, seed=seed, windows=[(z, a) for z in spots for a in (0, 180)]); grip(on(UP, 90, 2.1, long / 2)); grip(on(UP, 270, 2.1, long / 2))
 def side_room():

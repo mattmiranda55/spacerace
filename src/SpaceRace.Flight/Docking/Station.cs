@@ -17,6 +17,8 @@ namespace SpaceRace.Flight
         /// <summary>From 0 for packed to 1.</summary>
         public double Open { get; private set; }
         internal bool Opens;
+        /// <summary>There's a room in it that's ready for people.</summary>
+        public bool Livable => Module.Room != null && (Module.Opened == null || Open == 1);
         private readonly Vec3d _middle;
         private readonly double _reach;
 
@@ -68,6 +70,8 @@ namespace SpaceRace.Flight
         private const double Gyros = 600, BringsBack = 0.05;
         /// <summary>Two ports this close are joined, in meters.</summary>
         private const double Together = 0.05;
+        /// <summary>Someone this close to a room's port is in it, and they have to be this much farther into another to be in that, in meters.</summary>
+        private const double AtDoor = 0.05, Lingers = 0.15;
         /// <summary>A port has room in front of it when nothing else of the station is this near to the way in, for this far, in meters.</summary>
         private const double RoomWide = 2.3, RoomFrom = 3, RoomTo = 18;
 
@@ -90,6 +94,11 @@ namespace SpaceRace.Flight
         /// <summary>Radians per second about its own axes.</summary>
         public Vec3d TurnRate { get; private set; }
 
+        /// <summary>Every way out of every room.</summary>
+        public IReadOnlyList<Doorway> Doorways { get; private set; } = Array.Empty<Doorway>();
+        /// <summary>Where someone is who floats around in it, in its axes. Null for nobody.</summary>
+        public Vec3d? Someone;
+
         internal Station(CelestialBody body, IEnumerable<StationPart> parts, Vec3d position, Vec3d velocity, double time)
         {
             (Body, _parts, Position, Velocity, Time) = (body, parts.ToList(), position, velocity, time);
@@ -111,7 +120,28 @@ namespace SpaceRace.Flight
             Mass = _alone;
             Reach = _parts.Max(part => part.Reach(_alone.Balance));
             List<Pose> all = _parts.SelectMany(part => Enumerable.Range(0, part.Module.Ports.Length).Select(port => part.Pose * part.Module.PortIn(port))).ToList();
-            Ports = all.Where(port => !all.Any(other => (other.At - port.At).Length < Together && Vec3d.Dot(other.Turn.Rotate(Vec3d.UnitY), port.Turn.Rotate(Vec3d.UnitY)) < 0)).ToList();
+            Ports = all.Where(port => !all.Any(other => Meet(port, other))).ToList();
+            Doorways = _parts.Where(part => part.Module.Room != null).SelectMany(part => Enumerable.Range(0, part.Module.Ports.Length).Select(port => new Doorway(part, port))).ToList();
+            foreach (Doorway one in Doorways) (one.Joined, one.Other) = (all.Any(port => Meet(one.Place, port)), Doorways.FirstOrDefault(other => Meet(one.Place, other.Place)));
+        }
+
+        /// <summary>Two ports are joined: they're in the same place and face each other.</summary>
+        private static bool Meet(Pose a, Pose b) => (a.At - b.At).Length < Together && Vec3d.Dot(a.Turn.Rotate(Vec3d.UnitY), b.Turn.Rotate(Vec3d.UnitY)) < 0;
+
+        /// <summary>The way in through one of its ports, or null if there's no room behind it.</summary>
+        public Doorway? WayIn(Pose port) => Doorways.FirstOrDefault(one => (one.Place.At - port.At).Length < Together);
+
+        /// <summary>The room that someone at a place on it is in, or null. They stay in the one they're in until they're well into another.</summary>
+        public StationPart? RoomAt(Vec3d place, StationPart? now)
+        {
+            (StationPart? part, double distance) best = (null, AtDoor);
+            foreach (StationPart part in _parts)
+            {
+                if (part.Module.Room == null) continue;
+                double distance = part.Nearest(place, double.PositiveInfinity).distance - (part == now ? Lingers : 0);
+                if (distance < best.distance) best = (part, distance);
+            }
+            return best.part;
         }
 
         /// <summary>Joins more parts to it, for good.</summary>
@@ -185,9 +215,10 @@ namespace SpaceRace.Flight
         internal Vec3d DriftOf(Vec3d point, Vec3d velocity) => Attitude.InverseRotate(velocity - Velocity) - Vec3d.Cross(TurnRate, Attitude.InverseRotate(point - Position));
         internal Vec3d VelocityAt(Vec3d place) => Velocity + Attitude.Rotate(Vec3d.Cross(TurnRate, place - Mass.Balance));
 
-        internal void Step(double dt)
+        public void Step(double dt)
         {
             foreach (StationPart part in _parts) part.Step(dt);
+            foreach (Doorway way in Doorways) way.Step(dt, Someone);
             Vec3d r = Position, v = Velocity;
             Vec3d a = Body.Gravity(r), v2 = v + a * (dt / 2), b = Body.Gravity(r + v * (dt / 2));
             Vec3d v3 = v + b * (dt / 2), c = Body.Gravity(r + v2 * (dt / 2)), v4 = v + c * dt, d = Body.Gravity(r + v3 * dt);

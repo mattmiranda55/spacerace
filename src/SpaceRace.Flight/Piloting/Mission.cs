@@ -143,8 +143,8 @@ namespace SpaceRace.Flight
 
         /// <summary>The capsule goes round the planet and nothing pushes on it.</summary>
         public bool Coasts => CanComeHome && !Upper.State.EngineOn && !Upper.Parting && !Upper.State.BellyFirst && !Upper.UnderParachutes && Upper.Altitude > Upper.Body.Air.Top;
-        /// <summary>Someone can go out, and stay out for a while.</summary>
-        public bool CanOpenNose => Coasts && !CapsuleAlone && Ascent.InOrbit(Upper) && (Dock == null || Dock.Free && Dock.Distance > Nudging.MovesWithin);
+        /// <summary>Someone can go out and stay out for a while, or float over to the station.</summary>
+        public bool CanOpenNose => Coasts && !CapsuleAlone && Ascent.InOrbit(Upper) && (Dock == null || (Dock.IsDocked ? Dock.WayIn != null && Dock.WayIn.Part.Livable : Dock.Free && Dock.Distance > Nudging.MovesWithin));
         /// <summary>The hatch is open or there's no air in the cabin, so the capsule has to stay where it is.</summary>
         public bool Exposed => Nose is { Seals: false } || Outside != null;
 

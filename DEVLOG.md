@@ -652,3 +652,13 @@ The plain white stand-in is gone. The insides come next, so the hatch stays shut
 ![Bringing a solar wing to the node](devlog/0.6.0-alpha.44-coming-in.jpg)
 ![The wing out](devlog/0.6.0-alpha.44-wing.jpg)
 ![The capsule about to dock](devlog/0.6.0-alpha.44-capsule.jpg)
+
+## 0.6.0-alpha.45: inside the station (2027-01-01)
+
+The hatch opens now, and you can float from the capsule through the whole station. Every room has an inside: a node with a way out on each side, two labs full of racks, a living room with beds and a table, a window to look down from, and an airlock where the spacewalk suits and jet packs hang.
+
+Hatches open by themselves when you float up to them, as long as there's a room on the other side, and shut behind you. Each room has its own up, so you roll over a little on the way in. However you put the parts together, you can get through them.
+
+![Looking along the long lab](devlog/0.6.0-alpha.45-lab.jpg)
+![The living room](devlog/0.6.0-alpha.45-living-room.jpg)
+![The airlock](devlog/0.6.0-alpha.45-airlock.jpg)

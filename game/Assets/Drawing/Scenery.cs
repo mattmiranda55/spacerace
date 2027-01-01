@@ -24,6 +24,8 @@ namespace SpaceRace.Drawing
         public readonly CraterModel Craters;
         public readonly Daylight Daylight;
         private StationModel? _station;
+        /// <summary>The station, from the first time it's near.</summary>
+        public StationModel? Station => _station;
         public readonly Camera Lens;
         public readonly Paints Paints;
         private readonly double _nearest;
@@ -44,12 +46,13 @@ namespace SpaceRace.Drawing
 
         /// <summary>Shows a station. Null hides it.</summary>
         /// <param name="dock">What's on its way to it. Null without that.</param>
-        internal Transform? ShowStation(Station? station, Dock? dock)
+        /// <param name="inside">The camera is in it, or in a docked capsule with its hatch open.</param>
+        internal Transform? ShowStation(Station? station, Dock? dock, bool inside)
         {
             if (station != null) _station ??= new StationModel(Paints);
             if (_station == null) return null;
             if (_station.Root.gameObject.activeSelf != (station != null)) _station.Root.gameObject.SetActive(station != null);
-            if (station != null) _station.Show(station, dock);
+            if (station != null) _station.Show(station, dock, inside);
             return _station.Root;
         }
 

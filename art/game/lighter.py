@@ -121,13 +121,40 @@ def shade(objects, around, glass, rays=40, reach=1.6, through=.35):
             colors += (0, seen[key], 0, 1)
         me.color_attributes.new('Shade', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', colors)
 
-def bake(lit, shelf, file, size, samples, also=()):
-    """The light that lamps throw on everything, as a picture that all the lit pieces share. also is what shines on them without being in it."""
+def islands(me):
+    """The faces that hang together in the picture of the lamps."""
+    uv = me.uv_layers['Lamps'].data; of = list(range(len(me.polygons))); first = {}
+    def top(i):
+        while of[i] != i: of[i] = of[of[i]]; i = of[i]
+        return i
+    for p in me.polygons:
+        for i in p.loop_indices: k = (me.loops[i].vertex_index, round(uv[i].uv.x, 6), round(uv[i].uv.y, 6)); of[top(p.index)] = top(first.setdefault(k, p.index))
+    found = {}
+    for p in me.polygons: found.setdefault(top(p.index), []).append(p)
+    return found.values()
+
+def bake(lit, shelf, file, size, samples, also=(), often=None, even=.004):
+    """The light that lamps throw on everything, as a picture that all the lit pieces share. also is what shines on them without being in it.
+    often tells how many times each face of a piece is seen, so the picture's room goes to what shows. even is how big a difference is still grain where it's dark."""
     window = bpy.context.window_manager.windows[0]; window.scene = shelf; shelf.view_layers[0].update(); bpy.ops.object.select_all(action='DESELECT')
     # The simpler models stand in the same places and would block the lamps.
     for o in shelf.objects: o.hide_render = o not in lit and o not in also
     for o in lit: o.data.uv_layers.new(name='Lamps'); o.select_set(True)
     bpy.context.view_layer.objects.active = lit[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.5 / size, area_weight=0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    if often:
+        groups = []
+        for o in lit: seen = often(o); groups += [(o, g, sum(seen[p.index] for p in g) / max(sum(p.area for p in g), 1e-9), sum(p.area for p in g)) for g in islands(o.data)]
+        shown = sorted((d, a) for _, _, d, a in groups if d); half = sum(a for _, a in shown) / 2; usual = next(d for k, (d, _) in enumerate(shown) if sum(a for _, a in shown[:k + 1]) >= half)
+        for o, g, d, _ in groups:
+            uv = o.data.uv_layers['Lamps'].data; much = min(max(math.sqrt(d / usual), .35), 1.3) if d else .15
+            for p in g:
+                for i in p.loop_indices: uv[i].uv = uv[i].uv * much
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=1.5 / size, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
+        for o in lit:
+            uv, seen, total, area = o.data.uv_layers['Lamps'].data, often(o), 0, 0
+            for p in o.data.polygons:
+                if seen[p.index]: q = [uv[i].uv for i in p.loop_indices]; total += abs(sum(q[i - 1].x * q[i].y - q[i].x * q[i - 1].y for i in range(len(q)))) / 2; area += p.area
+            print('FINE', o.name, round((total / max(area, 1e-9)) ** .5 * size), 'texels per meter', flush=True)
     if not samples: return
     picture_ = bpy.data.images.new(file, size, size, float_buffer=True, alpha=False); picture_.generated_color = (0, 0, 0, 1)
     for m in {m for o in lit for m in o.data.materials}:
@@ -145,7 +172,7 @@ def bake(lit, shelf, file, size, samples, also=()):
         if unlit(o, picture_) > .9: print('AGAIN on the processor', o.name, flush=True); c.device = 'CPU'; bpy.ops.object.bake(type='DIFFUSE', use_clear=False)
         print('baked', file, o.name, size, samples, f'{unlit(o, picture_):.0%} dark', round(time.time() - began), 's', flush=True)
         if unlit(o, picture_) > .9: raise RuntimeError(f'The bake of {o.name} came out dark. Is the graphics memory full?')
-    smooth_out(picture_, s, ART + file + '.exr')
+    smooth_out(picture_, s, ART + file + '.exr', even)
 
 def unlit(o, picture_):
     """How much of a baked piece got no light at all, from 0 to 1."""
@@ -154,7 +181,7 @@ def unlit(o, picture_):
     starts, counts, areas = (np.empty(len(o.data.polygons), t) for t in (np.int32, np.int32, np.float32)); o.data.polygons.foreach_get('loop_start', starts); o.data.polygons.foreach_get('loop_total', counts); o.data.polygons.foreach_get('area', areas)
     middle = np.add.reduceat(at, starts) / counts[:, None]; seen = raw[np.clip((middle[:, 1] * h).astype(int), 0, h - 1), np.clip((middle[:, 0] * w).astype(int), 0, w - 1)]; return float(areas[seen < .001].sum() / areas.sum())
 
-def smooth_out(picture_, s, path):
+def smooth_out(picture_, s, path, even=.004):
     """Takes the grain out of a baked picture and saves it."""
     import numpy as np
     w, h = picture_.size; raw = np.empty(w * h * 4, np.float32); picture_.pixels.foreach_get(raw); raw = raw.reshape(h, w, 4); q = raw[..., :3]
@@ -165,7 +192,7 @@ def smooth_out(picture_, s, path):
         for dy in (-step_, 0, step_):
             for dx in (-step_, 0, step_):
                 if not dx and not dy: continue
-                o = np.roll(q, (dy, dx), (0, 1)); k = np.exp(-(np.abs(o.sum(2, keepdims=True) - size_) / (size_ * .16 + .004)) ** 2) * .7; total += o * k; weight += k
+                o = np.roll(q, (dy, dx), (0, 1)); k = np.exp(-(np.abs(o.sum(2, keepdims=True) - size_) / (size_ * .16 + even)) ** 2) * .7; total += o * k; weight += k
         q = total / weight
     raw[..., :3] = q; picture_.pixels.foreach_set(raw.ravel()); f = s.render.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '16'; f.exr_codec = 'ZIP'; f.color_mode = 'RGB'; picture_.save_render(path, scene=s); print('light', 'middle', float(np.median(q[q.sum(2) > 0])), 'most', float(q.max()))
 

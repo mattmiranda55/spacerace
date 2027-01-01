@@ -136,10 +136,17 @@ public class DockingTests(ITestOutputHelper says)
         Mission m = Beside(new Vec3d(0, -3, 0));
         m.Meet(true);
         Until(m, () => m.Dock!.IsDocked, 300);
-        Assert.True(m.Dock!.IsDocked);
+        Assert.True(m.Dock!.IsDocked && m.CanOpenNose);
         m.Nose!.Opens = true;
         Until(m, () => m.Nose.IsOpen, 30);
         Assert.True(m.Nose.IsOpen && m.Nose.Breathes);
+        // The station's own hatch opens for whoever floats up to it.
+        Doorway way = m.Dock.WayIn!;
+        Assert.True(way.Visited && way.Open == 0);
+        m.Dock.Station.Someone = m.Dock.Port.At;
+        Until(m, () => way.Open == 1, 5);
+        Assert.Equal(1, way.Open);
+        m.Dock.Station.Someone = null;
         Assert.False(m.Undock());
         m.Nose.Opens = false;
         Until(m, () => m.Nose.Hatch == 0, 30);

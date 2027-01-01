@@ -37,11 +37,11 @@ def rim(q, hole=PORT, wide=.19):
     lathe('Hatch rim', [(hole, -.12), (hole, .018), (hole + .015, .03), (hole + wide - .02, .03), (hole + wide, .018), (hole + wide, 0)], rack_dark, 96, place=q); lathe('Hatch rim band', [(hole + wide + .002, .002), (hole + wide + .017, .002), (hole + wide + .017, .018), (hole + wide + .002, .018)], poppy, 96, place=q, closed=True)
     for k in range(20): lathe('Rim bolt', [(.011, .03), (.011, .038), (.0005, .04)], steel, 6, place=q @ turned('Z', 18 * k + 9) @ T((hole + wide * .68, 0, 0)))
 def neck(y, far=None):
-    """The padded way in from a port to the room's end wall."""
-    a, b = (0, y) if far is None else (y, far); lathe('Neck', [(PORT + .005, a), (PORT + .005, b)], padded, 96, place=along()); k = a + .33 if far is None else b - .40; lathe('Neck lamp', [(PORT - .002, k), (PORT - .02, k), (PORT - .02, k + .07), (PORT - .002, k + .07)], soft_glow, 64, place=along(), closed=True)
+    """The padded way in from a port to the room's end wall. It's a bit narrower than the hull's port ring, so that never shows through."""
+    a, b = (0, y) if far is None else (y, far); lathe('Neck', [(PORT - .008, a), (PORT - .008, b)], padded, 96, place=along()); k = a + .33 if far is None else b - .40; lathe('Neck lamp', [(PORT - .004, k), (PORT - .022, k), (PORT - .022, k + .07), (PORT - .004, k + .07)], soft_glow, 64, place=along(), closed=True)
 def end_wall(y, way, open_, slide=UP_, wide=2.04):
     """A round wall across the room with a port in it. way is where the port leads."""
-    q = faces((0, y, 0), way); lathe('Bulkhead', [(PORT, 0), (wide, 0), (wide, -.05), (PORT, -.05)], rack_white, 96, place=q, closed=True); rim(q)
+    q = faces((0, y, 0), way); lathe('Bulkhead', [(PORT + .02, 0), (wide, 0), (wide, -.05), (PORT + .02, -.05)], rack_white, 96, place=q, closed=True); rim(q)
     if slide is not None: door(q, slide, open_); [rod('Hatch track', V((x, y, 0)) - V(way) * .012 + V(slide) * .64, V((x, y, 0)) - V(way) * .012 + V(slide) * 1.72, .012, steel, 10) for x in (-.50, .50)]
     return q
 def hull(y0, y1, holes=(), r=2.02):
@@ -95,7 +95,7 @@ for side_, (slide, open_, a, b) in SIDES.items():
     carve(block('Node wall', (x1 - x0, .06, TALL + .02), rack_white, place=p, at=((x0 + x1) / 2, .03, 0)), [lathe('Hole', [(HOLE, -.3), (HOLE, .3)], rack_white, 96, place=p @ turned('X', 90), caps=True)]); q = p @ turned('X', 90)
     lathe('Node rim', [(HOLE + .11, -.004), (HOLE + .10, .035), (HOLE + .02, .045), (HOLE - .01, .03), (HOLE - .01, -.10)], rack_dark, 96, place=q); lathe('Node rim band', [(HOLE + .112, 0), (HOLE + .127, 0), (HOLE + .127, .014), (HOLE + .112, .014)], poppy, 96, place=q, closed=True)
     for k in range(24): lathe('Node bolt', [(.011, .043), (.011, .050), (.0005, .052)], steel, 6, place=q @ turned('Z', 15 * k) @ T((HOLE + .06, 0, 0)))
-    f = faces(V((0, MID, 0)) + out * DEEP, out); lathe('Port wall', [(PORT, 0), (.95, 0), (.95, -.04), (PORT, -.04)], rack_gray, 96, place=f, closed=True); rim(f, PORT, .10); door(f, slide, open_); lathe('Neck', [(PORT + .005, 0), (PORT + .005, DEEP - SIDE)], padded, 96, place=f); lathe('Neck lamp', [(PORT - .002, -.50), (PORT - .02, -.50), (PORT - .02, -.57), (PORT - .002, -.57)], soft_glow, 64, place=f, closed=True)
+    f = faces(V((0, MID, 0)) + out * DEEP, out); lathe('Port wall', [(PORT + .02, 0), (.95, 0), (.95, -.04), (PORT + .02, -.04)], rack_gray, 96, place=f, closed=True); rim(f, PORT, .10); door(f, slide, open_); lathe('Neck', [(PORT - .008, 0), (PORT - .008, DEEP - SIDE)], padded, 96, place=f); lathe('Neck lamp', [(PORT - .004, -.50), (PORT - .022, -.50), (PORT - .022, -.57), (PORT - .004, -.57)], soft_glow, 64, place=f, closed=True)
     for e, x_ in ((-1, x0), (1, x1)):  # Padding, bags and screens in what is left beside the opening.
         c0, c1 = e * (HOLE + .16), x_ - e * .03; wide_ = abs(c1 - c0); m_ = (c0 + c1) / 2
         for z in (-.45, .45): block('Pad', (wide_, .05, .86), padded, place=p, at=(m_, -.018, z), r=.022)
@@ -106,8 +106,8 @@ corners(N0, N1, 3); hull(N0, N1, [(frame((0, MID, 0), *WAYS[w]) @ turned('X', -9
 
 # The big window: a small padded room that ends in glass.
 begin('window'); WALL, GLASS_Y = 1.20, 1.62
-lathe('Neck', [(PORT + .005, 0), (PORT + .005, .48)], padded, 96, place=along()); lathe('Neck lamp', [(PORT - .002, .33), (PORT - .02, .33), (PORT - .02, .40), (PORT - .002, .40)], soft_glow, 64, place=along(), closed=True)
-lathe('Window cone', [(PORT, .47), (.58, .49), (1.13, .86), (WALL, .95), (WALL, 1.36), (WALL + .03, 1.38), (WALL + .03, GLASS_Y)], padded, 128, place=along()); lathe('Hull', [(.62, .30), (1.38, .74), (1.38, 1.50)], seam, 96, place=along())
+lathe('Neck', [(PORT - .008, 0), (PORT - .008, .48)], padded, 96, place=along()); lathe('Neck lamp', [(PORT - .004, .33), (PORT - .022, .33), (PORT - .022, .40), (PORT - .004, .40)], soft_glow, 64, place=along(), closed=True)
+lathe('Window cone', [(PORT, .47), (.58, .49), (1.13, .86), (WALL, .95), (WALL, 1.36), (WALL + .015, 1.38), (WALL + .015, GLASS_Y)], padded, 128, place=along()); lathe('Hull', [(.62, .30), (1.38, .74), (1.38, 1.50)], seam, 96, place=along())
 q = along(0, .47) ; lathe('Hatch rim', [(PORT - .01, -.06), (PORT - .01, .03), (PORT + .02, .05), (PORT + .10, .07), (PORT + .12, .05)], rack_dark, 96, place=q); lathe('Hatch rim band', [(PORT + .122, .055), (PORT + .136, .065), (PORT + .136, .080), (PORT + .122, .075)], poppy, 96, place=q, closed=True)
 for k in range(8):
     a = math.radians(45 * k); c, s_ = math.cos(a), math.sin(a); sweep('Window seam', [along() @ V((r * c, r * s_, z)) for r, z in ((.66, .55), (1.12, .86), (WALL - .006, .96), (WALL - .006, 1.35))], round_rect(.035, .022, .006), rack_dark, up=(c, 0, -s_))
