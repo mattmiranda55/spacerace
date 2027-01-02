@@ -34,6 +34,8 @@ function box(x, y, w, h, r, color, fill, width = 2) {
 function say(text, x, y, size, color = white, align = 'left', weight = 600, spread = 0) {
   g.font = `${weight} ${size}px J`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.letterSpacing = spread + 'px'; g.fillText(text, x, y); g.letterSpacing = '0px'
 }
+const pictures = {}
+function seen(name) { const p = pictures[name], k = Math.max(W / p.width, H / p.height); g.drawImage(p, (W - p.width * k) / 2, (H - p.height * k) / 2, p.width * k, p.height * k) }
 const at = (x, y, r, a) => [x + r * Math.cos(rad(a)), y + r * Math.sin(rad(a))]
 
 function back() {
@@ -164,6 +166,22 @@ const show = {
     })
     foot(2, 'Coasting', 'Prograde')
   },
+  // The three screens by the station's big window, for its robot arm.
+  arm() {
+    back(); const wide = W * .66, X = wide + 62, w = W - X - 46; g.save(); g.beginPath(); g.roundRect(30, 30, wide, H - 126, 26); g.clip(); g.fillStyle = '#14254c'; g.fillRect(0, 0, W, H)
+    for (let k = 0; k < 24; k++) { line([[k * 62 - 6, 0], [k * 62 - 6, H]], '#1d3263', 2); line([[0, k * 62 - 6], [wide + 40, k * 62 - 6]], '#1d3263', 2) }
+    // The station from the side, the arm on it, and the part in its hand with the port it goes to.
+    const hull = (x, y, a, b) => box(x, y, a, b, 26, '#7d97cc', '#22376f', 4); hull(60, 742, 330, 190); hull(410, 762, 180, 150); hull(610, 742, 320, 190); line([[40, 690], [1150, 690]], '#7d97cc', 4); line([[40, 732], [1150, 732]], '#7d97cc', 4); for (let x = 40; x < 1140; x += 42) line([[x, x / 42 % 2 < 1 ? 690 : 732], [x + 42, x / 42 % 2 < 1 ? 732 : 690]], '#4b67a6', 3)
+    const base = [300, 640], yaw = [300, 588], elbow = [520, 196], wrist = [902, 392], hold = [902, 470]
+    box(230, 642, 140, 48, 8, '#7d97cc', '#22376f', 4); line([base, yaw], white, 22); line([yaw, elbow], white, 22); line([elbow, wrist], white, 22); line([wrist, hold], white, 22); for (const q of [yaw, elbow, wrist]) ring(...q, 25, white, 6, 0, 360, '#22376f')
+    box(826, 486, 152, 84, 12, gold, 'rgba(255,192,77,.22)', 5); line([[860, 570], [860, 590], [944, 590], [944, 570]], gold, 5); g.setLineDash([12, 12]); line([[902, 600], [902, 676]], green, 4); g.setLineDash([]); line([[846, 690], [958, 690]], green, 10)
+    g.restore(); box(30, 30, wide, H - 126, 26, '#5877b4')
+    say('TO THE PORT', X, 62, 23, dim, 'left', 600, 2); say('1.72 m', X, 116, 62); say('SPEED', X, 196, 23, dim, 'left', 600, 2); say('4 cm/s', X, 246, 50, blue); say('JOINTS', X, 336, 23, dim, 'left', 600, 2)
+    ;[-63, -41, -23, 92, -63, 28, 0].forEach((v, i) => { const y = 386 + i * 76, mid = X + w * .42, half = w * .42 - 4; box(X, y - 13, half * 2 + 8, 26, 6, '#5877b4', '#0b1a45'); box(Math.min(mid, mid + v / 180 * half), y - 9, Math.max(6, Math.abs(v) / 180 * half), 18, 3, null, i === 3 ? gold : blue); line([[mid, y - 20], [mid, y + 20]], white, 3); say(v + '°', W - 46, y, 34, white, 'right') })
+    say('Placing', 66, H - 41, 34, gold); say('Solar wing', 210, H - 41, 34); say('By itself', W - 46, H - 41, 34, green, 'right')
+  },
+  'arm-hand'() { seen('hand-camera.jpg'); const x = W / 2, y = H / 2; ring(x, y, H * .17, green, 5); for (const a of [0, 90, 180, 270]) line([at(x, y, H * .11, a), at(x, y, H * .25, a)], green, 5); tag('HAND', 40, 54, 40, white); tag('0.42 m', W - 40, 54, 48, green, 'right', 700) },
+  'arm-elbow'() { seen('elbow-camera.jpg'); tag('ELBOW', 40, 54, 40, white); tag('1.72 m', W - 40, 54, 48, green, 'right', 700) },
   tablet() {
     g.fillStyle = '#0c1220'; g.fillRect(0, 0, W, H); g.fillStyle = '#e9e4d6'; g.fillRect(0, 0, W, 74); say('Going home', 34, 39, 38, '#1c2230', 'left', 700); say('3 of 11', W - 34, 39, 30, '#6a6f7c', 'right')
     ;['Visors down', 'Straps tight', 'Cargo tied down', 'Point retrograde', 'Burn', 'Drop the trunk', 'Heat shield first', 'Seats back', 'Small parachutes', 'Main parachutes', 'Splashdown'].forEach((k, i) => { const y = 132 + i * 76; box(34, y - 20, 40, 40, 8, i < 3 ? green : '#76829c', null, 4); if (i < 3) line([[43, y], [52, y + 9], [66, y - 10]], green, 5); say(k, 98, y, 34, i < 3 ? '#8b95ab' : i === 3 ? gold : white); line([[34, y + 38], [W - 34, y + 38]], '#263046', 2) })
@@ -209,5 +227,6 @@ const show = {
   },
   standby() { g.fillStyle = '#071022'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.rotate(rad(-11)); g.fillStyle = '#37639f'; g.fillRect(-W, -H, 2 * W, H + 12); g.fillStyle = '#9a6a2c'; g.fillRect(-W, 12, 2 * W, H); line([[-W, 12], [W, 12]], white, 5); g.restore(); line([[W * .22, H / 2], [W * .4, H / 2], [W * .5, H * .57], [W * .6, H / 2], [W * .78, H / 2]], gold, 9); say('100.2', W / 2, H - 40, 52, white, 'center', 700) },
 }
-document.fonts.load('600 20px J').then(() => document.fonts.load('700 20px J')).then(() => { show[which](); document.body.dataset.png = canvas.toDataURL('image/png') })
+const load = name => new Promise(done => { const p = pictures[name] = new Image(); p.onload = done; p.src = name })
+load('hand-camera.jpg').then(() => load('elbow-camera.jpg')).then(() => document.fonts.load('600 20px J')).then(() => document.fonts.load('700 20px J')).then(() => { show[which](); document.body.dataset.png = canvas.toDataURL('image/png') })
 </script>

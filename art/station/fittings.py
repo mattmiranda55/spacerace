@@ -7,7 +7,7 @@ paper = paint('paper', '#eceadf', .8, edge=0); rubber_ = paint('rubber', '#1d1e2
 def picture(name, glow, rough=.13):
     m = paint('display ' + name, '#030508', rough, coat=1., edge=0); n, l = m.node_tree.nodes, m.node_tree.links; t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(ROOT + 'art/crew-cabin/displays/' + name + '.png', check_existing=True); t.extension = 'EXTEND'
     b = shader(m, 'BSDF_PRINCIPLED'); l.new(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = glow; return m
-SHOWN = {n: picture(n, 1.3) for n in ('attitude', 'cabin', 'orbit', 'timeline', 'land')}
+SHOWN = {n: picture(n, 1.3) for n in ('attitude', 'cabin', 'orbit', 'timeline', 'land', 'arm', 'arm-hand', 'arm-elbow')}
 def tone(*n): return pick(*n)
 
 # A wall's place: x runs along the room, z across the wall, and y points out through it.

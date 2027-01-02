@@ -13,7 +13,7 @@ def crew(name, pose):
     w = bpy.context.window_manager.windows[0]; w.scene = A['scene'](); pose.show(); bpy.context.view_layer.update(); g = bpy.context.evaluated_depsgraph_get()
     hidden = {o.name for o in bpy.data.collections['Astronaut helmet'].objects if not o.name.startswith('Neck')}
     parts = [(o.name, bpy.data.meshes.new_from_object(o.evaluated_get(g), depsgraph=g)) for o in A['RIG'].children if o.name not in hidden]; w.scene = scene(); c = library(name); [c.objects.link(bpy.data.objects.new(n, m)) for n, m in parts]; return c
-loose = A['loose']; REST = crew('rest', loose([(.24, .36, -.16), (.27, .30, -.20)], t=.1)); REACH = crew('reach', loose([(.10, .46, -.05), (.16, .42, -.14)], bend=(22, 34), knees=(40, 62), grip=.45, head=2, t=.4)); LOOK = crew('look', loose([(.30, .28, -.05), (.34, .22, .02)], bend=(10, 20), knees=(38, 50), head=-26, apart=14, t=.7))
+loose = A['loose']; REST = crew('rest', loose([(.24, .36, -.16), (.27, .30, -.20)], t=.1)); REACH = crew('reach', loose([(.10, .46, -.05), (.16, .42, -.14)], bend=(22, 34), knees=(40, 62), grip=.45, head=2, t=.4)); LOOK = crew('look', loose([(.30, .28, -.05), (.34, .22, .02)], bend=(10, 20), knees=(38, 50), head=-26, apart=14, t=.7)); FLYING = crew('flying', loose([(.12, .37, -.40), (.12, .37, -.40)], bend=(12, 20), knees=(24, 36), grip=.75, head=8, apart=7, wander=.3, t=.3))
 
 def still(name, pose, keep):
     """Someone in the spacewalk suit, or only some of what they wear."""
@@ -117,7 +117,38 @@ ring_ = lambda r, y: [(r * math.cos(math.radians(3 * k)), y, r * math.sin(math.r
 sweep('Window lamp', ring_(WALL - .012, 1.16), round_rect(.030, .018, .006), soft_glow, up=(0, 1, 0), closed=True); sweep('Window rail', ring_(1.10, 1.44), circle(.014, 12), poppy, up=(0, 1, 0), closed=True)
 for k in range(8): a = math.radians(45 * k + 22.5); rod('Window rail foot', (1.10 * math.cos(a), 1.44, 1.10 * math.sin(a)), (1.22 * math.cos(a), 1.44, 1.22 * math.sin(a)), .010, steel, 10)
 dome(along(0, GLASS_Y), 1.25, 1.05, False)
-p = frame((-1.02, 1.20, .42), (-.92, 0, .38)); reach_arm(p @ V((0, .17, .10)), p @ V((0, -.06, .02))); laptop(p @ T((0, -.10, 0)) @ turned('X', 8), 'orbit'); loose_camera((.66, 1.30, .52), (1.10, 1.44, .30))
+# The arm's controls, round one side of the glass: three screens, a panel of switches, the left hand's knob that moves the arm and the right hand's stick that turns it.
+# Whoever flies it stands up into the window. From them x is right, y is ahead and z is up, out through the glass.
+FLIES = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1))); EYE_AT = V((0, .02, 1.80))
+def round_(a, r, z): return V((r * math.sin(math.radians(a)), r * math.cos(math.radians(a)), z))
+def facing_eye(at): return FLIES @ frame(at, V(at) - EYE_AT)
+def arm_screen(a, show):
+    at = round_(a, .93, 1.27); p = facing_eye(at); prism('Screen back', round_rect(.40, .25, .02), .012, .050, rack_gray, place=p); prism('Screen edge', round_rect(.475, .330, .022), -.010, .014, rack_dark, place=p @ T((0, 0, -.012))); pane('Arm screen', .435, .262, SHOWN[show], p @ T((0, 0, .006)), -.0108)
+    for k in range(7): block('Screen key', (.036, .008, .014), (rack_gray, poppy)[k == 6], place=p @ T((-.168 + .056 * k, -.012, -.152)), r=.003)
+    for x in (-.12, .12): b = p @ V((x, .045, -.05)); c = FLIES @ round_(a + math.degrees(x / .93), 1.02, 1.03); rod('Screen arm', b, c, .011, steel, 12)
+arc = lambda r, z, a, n=40: [FLIES @ round_(-a + 2 * a * k / n, r, z) for k in range(n + 1)]
+sweep('Console tube', arc(1.02, 1.03, 66), circle(.019, 16), rack_gray, up=(0, 1, 0))
+for a in (-64, -22, 22, 64): rod('Console foot', FLIES @ round_(a, 1.02, 1.03), FLIES @ round_(a, 1.19, 1.03), .015, steel, 14); lathe('Console foot plate', [(.045, 0), (.045, .012), (.036, .018), (.0005, .018)], rack_dark, 28, place=T(FLIES @ round_(a, 1.196, 1.03)) @ (FLIES.to_3x3() @ -round_(a, 1, 0)).to_track_quat('Z', 'Y').to_matrix().to_4x4()); lathe('Console joint', [(.0005, -.032), (.028, -.032), (.028, .032), (.0005, .032)], rack_dark, 24, place=T(FLIES @ round_(a, 1.02, 1.03)) @ turned('X', -90))
+for a, n in ((-37, 'arm-hand'), (0, 'arm'), (37, 'arm-elbow')): arm_screen(a, n)
+p = facing_eye((0, .80, 1.00)); prism('Panel', round_rect(.52, .190, .016), -.012, .050, rack_gray, place=p); prism('Panel face', round_rect(.50, .170, .012), -.016, -.010, rack_dark, place=p)
+for x in (-.20, .20): rod('Panel arm', p @ V((x, .045, .03)), FLIES @ round_(x * 62, 1.02, 1.03), .012, steel, 12)
+for i in range(7):  # A light and a switch for each joint.
+    q = p @ T((-.222 + .040 * i, -.016, .035)) @ turned('X', 90); lathe('Switch', [(.010, 0), (.010, .005), (.0045, .007), (.0045, .026), (.0005, .029)], steel, 12, place=q); prism('Switch light', round_rect(.016, .007, .002), -.0185, -.015, (green_lamp, soft_glow)[i == 3], place=p @ T((-.222 + .040 * i, 0, .066)))
+for i, x in enumerate((-.205, -.125, -.045)):
+    q = p @ T((x, -.016, -.038)) @ turned('X', 90); lathe('Knob', [(.030, 0), (.030, .004), (.021, .006), (.019, .026), (.016, .029), (.0005, .029)], (rack_gray, white, rack_gray)[i], 28, place=q); block('Knob mark', (.004, .016, .003), poppy, place=q @ turned('Z', 50 - 55 * i), at=(0, .010, .029))
+for i in range(6): block('Panel key', (.030, .010, .024), (soft_glow, rack_gray, rack_gray, rack_gray, green_lamp, rack_gray)[i], place=p @ T((.083 + .040 * (i % 3), -.018, .046 - .034 * (i // 3))), r=.004)
+q = p @ T((.215, -.016, -.010)) @ turned('X', 90); lathe('Stop plate', [(.0005, .002), (.036, .002), (.036, 0)], yellow, 36, place=q); lathe('Stop', [(.014, 0), (.014, .016), (.026, .018), (.027, .026), (.020, .032), (.0005, .034)], red_, 32, place=q); sweep('Stop guard', rounded([(-.040, -.022, 0), (-.040, -.022, .044), (.040, -.022, .044), (.040, -.022, 0)], .008, 4, False), circle(.0035, 8), steel, up=(0, 1, 0), place=q)
+block('Panel key', (.085, .010, .018), poppy, place=p @ T((.12, -.018, -.055)), r=.004)
+HANDS = [V((x, .50, 1.06)) for x in (-.30, .30)]
+for h in HANDS:
+    k = 1 if h.x > 0 else -1; q = FLIES @ T(h); a, b, c = round_(40 * k, 1.02, 1.03), V((.50 * k, .62, .965)), h + V((0, .0, -.075)); [rod('Control arm', FLIES @ x, FLIES @ y, .017, rack_gray, 16) for x, y in ((a, b), (b, c))]
+    for x in (a, b): lathe('Control joint', [(.0005, -.030), (.027, -.030), (.030, -.026), (.030, .026), (.027, .030), (.0005, .030)], rack_dark, 24, place=FLIES @ T(x))
+    block('Control box', (.125, .125, .080), rack_gray, place=q, at=(0, 0, -.060), r=.012); block('Control lid', (.105, .105, .010), rack_dark, place=q, at=(0, 0, -.019), r=.004); lathe('Control boot', [(.040, -.016), (.038, -.006), (.030, 0), (.032, .006), (.023, .012), (.024, .018), (.014, .024)], rubber_, 32, place=q); prism('Control light', round_rect(.05, .007, .002), -.0655, -.060, soft_glow, place=q @ T((0, 0, -.060)))
+q = FLIES @ T(HANDS[0]); rod('Knob stalk', (0, 0, .02), (0, 0, .055), .010, steel, 16, q); block('Move knob', (.062, .062, .040), rubber_, place=q, at=(0, 0, .072), r=.012); [block('Move mark', (.006 if k % 2 else .020, .020 if k % 2 else .006, .003), poppy, place=q @ turned('Z', 90 * k), at=(0, .021, .0925), r=.001) for k in (0, 2)]
+q = FLIES @ T(HANDS[1]) @ turned('X', 8); sweep('Turn stick', curve([(0, 0, .018), (0, .002, .05), (0, .004, .085), (0, -.002, .125)], 8), rounded(round_rect(.034, .046, .014), .006, 3), rubber_, up=(0, 1, 0), place=q); block('Turn stick top', (.044, .056, .034), rubber_, place=q, at=(0, .002, .137), r=.012)
+lathe('Thumb button', [(.009, 0), (.009, .006), (.0005, .008)], poppy, 20, place=q @ T((-.006, -.012, .154))); lathe('Thumb hat', [(.007, 0), (.005, .008), (.008, .011), (.0005, .013)], steel, 16, place=q @ T((.009, .010, .154))); block('Trigger', (.014, .014, .032), poppy, place=q, at=(0, .032, .104), r=.005)
+for k in (-1, 1): h = HANDS[(k + 1) // 2]; hang([FLIES @ (h + V((.05 * k, .05, -.08))), FLIES @ V((.56 * k, .66, .84)), FLIES @ round_(44 * k, 1.05, .93), FLIES @ round_(44 * k, 1.17, 1.02)], .008)
+p = frame((-1.00, 1.14, .42), (-.92, 0, .38), (0, 1, 0)); reach_arm(p @ V((0, .15, .10)), p @ V((0, .01, .10))); laptop(p @ T((0, -.10, 0)) @ turned('X', 8), 'orbit'); loose_camera((.66, 1.30, .52), (1.10, 1.44, .30))
 
 # The living room: thick cloth held up by air, with a table in the middle, beds round the wall and a window on each side.
 begin('living room'); LONG, BIG, CX, PANE, LOOKS = 6.2, 2.72, 3.1, .30, (9, 171)
@@ -213,7 +244,8 @@ def someone(view, who, room_, m): piece('people ' + view); [copy(w, PLACED[r] @ 
 someone('long lab', (REACH, REST), ('long lab',) * 2, (T((-.10, 4.35, -1.02)) @ turned('Z', -88), T((.30, 7.0, -.85)) @ turned('Z', 160) @ turned('X', 14)))
 someone('short lab', (REACH,), ('short lab',), (T((.05, 4.0, -1.02)) @ turned('Z', 92),))
 someone('node', (LOOK,), ('window',), (T((.12, .62, .10)) @ turned('X', -90),))
-someone('window', (REST,), ('window',), (T((.35, 1.55, -.95)) @ turned('Z', 205),))
+someone('window', (FLYING,), ('window',), (FLIES @ T((0, 0, .06)) @ turned('Z', 180),))
+piece('work outside'); w_ = PLACED['window'] @ FLIES; m_ = w_ @ T((1.5, 6.0, 4.6)) @ turned('Z', 25) @ turned('Y', 65); foot_ = w_ @ T((-4.6, 3.6, -1.2)); copy(PARTS['wing']['packed'], m_); robot_arm(foot_, reach(foot_, m_ @ on(UP, 90, .84, .70)))  # What the arm is doing out there.
 someone('living room', (REST, REACH), ('living room',) * 2, [LAID.copy() @ m for m in (T((CX + .75, .78, FLOOR + .04)) @ turned('Z', 14), T((CX + .10, -.98, FLOOR + .06)) @ turned('Z', 172))])
 someone('side room', (LEAVING,), ('side room',), (T((.02, OUT_Y + .05, -2.25)) @ turned('Z', 200),))
 
@@ -222,12 +254,12 @@ piece('hulls'); copy(PARTS['living room']['open'], T((64, 0, 0)) @ turned('Z', 9
 
 VIEWS = {  # The room, then eye and target in it, lens, brightness, shape, and the sun.
     'long lab': ('long lab', (-.30, 1.45, .30), (.12, 6.0, -.10), 15, .05, (16, 10), (-.6, -.5, .62)), 'short lab': ('short lab', (.30, 1.55, .30), (-.15, 5.2, -.12), 15, .05, (16, 10), (-.6, -.5, .62)),
-    'node': ('node', (-.78, 1.58, .80), (.20, 3.05, -.70), 12, .30, (16, 10), (-.35, .2, .92)), 'lab window': ('long lab', (.62, 3.05, .22), (-1.30, 3.80, -.06), 16, .25, (16, 10), (-.6, -.5, .62)), 'window': ('window', (-.40, .60, .38), (.25, 2.1, -.20), 12, .45, (16, 10), (-.35, .2, .92)),
+    'node': ('node', (-.78, 1.58, .80), (.20, 3.05, -.70), 12, .30, (16, 10), (-.35, .2, .92)), 'lab window': ('long lab', (.62, 3.05, .22), (-1.30, 3.80, -.06), 16, .25, (16, 10), (-.6, -.5, .62)), 'window': ('window', (.88, 1.50, .40), (-.16, 1.34, -.60), 14, .45, (16, 10), (-.35, .2, .92)), 'window seat': ('window', (0, 1.80, .34), (0, 1.66, -.85), 13, .45, (16, 10), (-.35, .2, .92)), 'window controls': ('window', (-.10, 1.52, .02), (.06, 1.06, -.78), 20, .45, (16, 10), (-.35, .2, .92)),
     'living room': ('living room', (-.45, 1.20, .62), (.25, 4.6, -.45), 13, .95, (16, 10), (.85, -.4, .3)), 'living side': ('living room', (1.9, 4.9, .45), (-1.4, 2.6, -.20), 14, .95, (16, 10), (.85, -.4, .3)),
     'side room': ('side room', (.10, 1.06, .78), (-.05, 3.6, -.72), 13, .25, (16, 10), (-.35, .2, .92)), 'side back': ('side room', (-.05, 4.62, .80), (.05, 2.0, -.75), 13, .25, (16, 10), (-.35, .2, .92)), 'hulls': (None, (62.0, -14.5, 1.2), (64.3, 0, -.1), 34, .6, (16, 10), (-.55, -.70, .35))}
 def shoot(view, wide=1200, samples=48):
     import os
-    os.makedirs(ROOT + 'out/station', exist_ok=True); room_, eye, to, lens_, bright, (a, b), sun = VIEWS[view]; m = PLACED.get(room_, Matrix()); s.camera = camera(view, m @ V(eye), m @ V(to), lens_); sky(sun, 3.5, bright)
+    os.makedirs(ROOT + 'out/station', exist_ok=True); room_, eye, to, lens_, bright, (a, b), sun = VIEWS[view]; m = PLACED.get(room_, Matrix()); s.camera = camera(view, m @ V(eye), m @ V(to), lens_, math.pi if view.startswith('window') else 0); sky(sun, 3.5, bright)
     for c in bpy.data.collections:
         if c.name.startswith(KIND + 'people '): c.hide_render = c.name != KIND + 'people ' + view
     bpy.data.collections[KIND + 'rooms'].hide_render = view == 'hulls'; bpy.data.collections[KIND + 'hulls'].hide_render = view != 'hulls'

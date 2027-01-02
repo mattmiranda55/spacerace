@@ -66,6 +66,7 @@ def living_room(open_):
         for i in range(nx): a = 2 * math.pi * i / nx; e = abs(math.sin(a * 14 + .5 * math.sin(z * 1.7 + 3 * a))) ** .6; k = .95 + (.55 + .12 * e + .03 * math.sin(z * 5 + 9 * a)) * full; v.append((k * math.cos(a), k * math.sin(a), z))
     facing(thing('Packed cloth', v, [(j * nx + i, j * nx + (i + 1) % nx, (j + 1) * nx + (i + 1) % nx, (j + 1) * nx + i) for j in range(nz) for i in range(nx)], soft_cloth, place=q, smooth=80))
     for z in (.9, 2.0, 3.1, 4.2, 5.3): ring('Belt', 1.625, z - .06, .12, .025, dark_cloth, q); [block('Belt buckle', (.05, .16, .17), poppy, place=q @ turned('Z', a), at=(1.665, 0, z), r=.01) for a in (70, 250)]
+    grip(on(UP, 0, 1.665, 3.4))
     for z in (0, long): ring('Soft room ring', .90, z - .12, .24, .10, steel, q)
 def window():
     lathe('Window drum', [(.90, .30), (1.36, .72), (1.36, 1.40)], frame_, 96); [slab('Cloth', UP, (1.38, .76), (1.38, 1.30), 45 * k + .6, 45 * k + 44.4, .05, cloth[k % 3 == 1]) for k in range(8)]; [slab('Cone cloth', UP, (.96, .33), (1.37, .71), 45 * k + .6, 45 * k + 44.4, .03, silver, 4) for k in range(8)]
@@ -75,28 +76,73 @@ def drum(r, top, seed=0):
     lathe('Foot', [(.90, .33), (r, .42), (r, top - .22), (r - .05, top - .18), (.0005, top - .18)], frame_, 96); [slab('Cloth', UP, (r, .44), (r, top - .24), 60 * k + 1, 60 * k + 59, .03, cloth[pick(k, seed) % 3]) for k in range(6)]; lathe('Turning joint', [(r - .12, top - .18), (r - .12, top - .05), (r - .16, top), (.0005, top)], steel, 96); ring('Foot band', r - .125, top - .13, .04, .02, poppy, UP)
 CELLS, START = 2.2, 3.75
 def solar(open_):
-    drum(.84, 1.10, 1); lathe('Mast can', [(.38, 1.10), (.38, 3.58), (.34, 3.62), (.0005, 3.62)], white, 64); [ring('Can hoop', .375, z, .05, .025, steel, UP) for z in (1.25, 2.3, 3.45)]; grip(on(UP, 90, .38, 1.75))
+    drum(.84, 1.10, 1); lathe('Mast can', [(.38, 1.10), (.38, 3.58), (.34, 3.62), (.0005, 3.62)], white, 64); [ring('Can hoop', .375, z, .05, .025, steel, UP) for z in (1.25, 2.3, 3.45)]; grip(on(UP, 90, .84, .70))
     if open_: wing(T((0, 0, START)), 13.5, CELLS)
     for s_ in (-1, 1):  # The boxes the cells come out of. Packed, they hang down beside the can.
         q = T((s_ * (.21 + CELLS / 2), 0, START + .02)) if open_ else T((s_ * .60, 0, START - .08 - CELLS / 2)) @ turned('Y', 90 * s_)
         block('Cell box', (CELLS, .86, .20), white, place=q, r=.03); [block('Cell box rib', (.05, .89, .23), alu, place=q, at=(x * CELLS, 0, 0), r=.01) for x in (-.42, 0, .42)]
         rod('Box hinge', (s_ * .40, -.32, START - .06), (s_ * .40, .32, START - .06), .06, steel); block('Hinge arm', (.34, .40, .07), gray, at=(s_ * .28, 0, START - .10), r=.015)
-def cooler(open_): drum(.84, .90, 2); radiator(T((0, 0, 1.02)), 5, 2.4, 1.05, .06 if open_ else .5245)
+def cooler(open_): drum(.84, .90, 2); grip(on(UP, 90, .84, .62)); radiator(T((0, 0, 1.02)), 5, 2.4, 1.05, .06 if open_ else .5245)
 def beam():
     truss(T((0, 0, .55)), 2 * BAY - 1.10, 1.25, 1.5, True, 4)
     for z0, z1 in ((.34, .55), (2 * BAY - .34, 2 * BAY - .55)):
         for a in (45, 135, 225, 315): c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); [rod('End strut', (.82 * math.cos(math.radians(a + e)), .82 * math.sin(math.radians(a + e)), z0), (.884 * c, .884 * s_, z1), .04, alu, 12) for e in (-24, 24)]
     grip(on(UP, 90, .66, 1.3)); grip(on(UP, 270, .66, 8.9))
-BOOM, SHOULDER = 5.2, 1.32
-def robot_arm(q, a, b, c):
-    """Two long booms side by side, so they fold flat against each other. a, b and c are how far each part leans from z, in degrees."""
-    lean = lambda t: V((math.sin(math.radians(t)), 0, math.cos(math.radians(t)))); y = V((0, 1, 0)); p0 = V((0, 0, SHOULDER)); p1 = p0 + lean(a) * BOOM; p2 = p1 + lean(b) * BOOM; p3 = p2 + lean(c) * .75
-    block('Shoulder', (.44, .26, .62), gray, place=q, at=(0, -.59, SHOULDER - .12), r=.05)
-    for n, m, side, at_ in (('Arm', p0, -.24, p1), ('Arm', p1, .24, p2)):
-        d = (at_ - m).normalized(); u, w = m + y * side, at_ + y * side; rod(n, u, w, .15, cloth[0], 32, q); [rod('Arm band', u.lerp(w, e) - d * .05, u.lerp(w, e) + d * .05, .162, poppy if e == .5 else gray, 32, q) for e in (.10, .5, .90)]; sweep('Arm wire', [u.lerp(w, k / 12) + y * .165 * (1 if side > 0 else -1) for k in range(1, 12)], circle(.014, 8), wire, up=d.cross(y), place=q)
-    for m, y0, y1 in ((p0, -.74, -.04), (p1, -.44, .44), (p2, .04, .86)): rod('Arm joint', m + y * y0, m + y * y1, .215, gray, 40, q); rod('Arm joint cap', m + y * (y0 - .02), m + y * (y1 + .02), .13, steel, 32, q)
-    u = p2 + y * .66; w = p3 + y * .66; d = lean(c); rod('Hand', u, w, .12, cloth[0], 28, q); rod('Hand ring', w - d * .14, w, .17, gray, 32, q); [block('Finger', (.05, .28, .07), steel, place=q @ frame(w, d, y), at=(e * .09, .12, 0), r=.012) for e in (-1, 1)]
-def arm_part(open_): drum(.84, 1.00, 3); robot_arm(UP, *((38, 118, 172) if open_ else (0, 180, 0)))
+# The robot arm: two long booms and seven joints, with a hand at both ends, so it can walk from post to post. Its shape is the one in src/SpaceRace.Flight/Docking/ArmJoints.cs.
+WRIST, NECK, BOOM, BESIDE, ACROSS = .70, .40, 5.2, .35, .48
+SHUT, REACHING = (0, 0, 0, 180, 0, 0, 0), (0, 0, 34, 82, 58, 0, 0)
+OVER = turned('Y', 180)  # A hand that holds a post faces it.
+yaw_ = lambda a: turned('Y', -a)
+def arm_hand(foot, a):
+    """Where the free hand is, for the seven angles in degrees. z points out of it."""
+    return foot @ turned('Z', a[0]) @ T((0, 0, WRIST)) @ yaw_(a[1]) @ T((0, 0, NECK)) @ turned('X', a[2]) @ T((BESIDE, 0, BOOM)) @ turned('X', a[3]) @ T((ACROSS, 0, BOOM)) @ turned('X', a[4]) @ T((BESIDE, 0, NECK)) @ yaw_(a[5]) @ T((0, 0, WRIST)) @ turned('Z', a[6])
+def barrel(q, a, b, r):
+    """Half of a joint, round z: from where it turns, a, to its closed end, b."""
+    d = 1 if b > a else -1; lathe('Arm joint', [(.0005, a), (r - .012, a), (r - .012, a + .045 * d), (r, a + .05 * d), (r, b - .035 * d), (r - .010, b - .012 * d), (r - .035, b)], white, 64, place=q); ring('Arm joint edge', r - .013, min(a, a + .034 * d), .034, .022, frame_, q, 64)
+    lathe('Arm joint cap', [(r - .034, b - .002 * d), (r - .040, b + .010 * d), (r * .50, b + .010 * d), (r * .44, b + .024 * d), (.0005, b + .024 * d)], gray, 48, place=q)
+    for k in range(10): lathe('Arm bolt', [(.008, b + .010 * d), (.008, b + .017 * d), (.0005, b + .018 * d)], steel, 6, place=q @ turned('Z', 36 * k) @ T((r * .64, 0, 0)))
+def camera_box(q):
+    """A small camera with its lamps, looking along z."""
+    block('Camera', (.115, .100, .17), white, place=q, r=.014); lathe('Camera hood', [(.040, .08), (.046, .08), (.046, .135), (.040, .135), (.036, .09)], frame_, 28, place=q, closed=True); lathe('Camera lens', [(.038, .095), (.02, .103), (.0005, .105)], lens, 24, place=q)
+    for x in (-.088, .088): lathe('Camera lamp', [(.0005, -.02), (.030, -.02), (.034, .0), (.034, .07), (.028, .07)], gray, 20, place=q @ T((x, 0, 0))); lathe('Camera light', [(.029, .064), (.0005, .064)], warm, 20, place=q @ T((x, 0, 0)))
+def hand(q):
+    """Closes round the post at q. It doesn't turn: the joint above it does."""
+    lathe('Hand', [(.150, .435), (.198, .425), (.205, .41), (.205, .15)], white, 64, place=q); lathe('Hand mouth', [(.205, .155), (.226, .145), (.230, .135), (.230, .082), (.220, .066), (.160, .066), (.148, .085), (.128, .20), (.120, .30), (.0005, .30)], frame_, 64, place=q); ring('Hand band', .204, .325, .045, .010, poppy, q, 64)
+    for k in range(3): u = q @ turned('Z', 120 * k + 30); block('Hand claw', (.048, .040, .085), steel, place=u, at=(.112, 0, .165), r=.010); block('Hand latch', (.034, .070, .150), gray, place=u @ turned('Z', 60), at=(.226, 0, .165), r=.008); block('Hand latch tip', (.046, .044, .035), steel, place=u @ turned('Z', 60), at=(.224, 0, .083), r=.006)
+    u = q @ turned('Z', 90); block('Camera arm', (.13, .045, .05), gray, place=u, at=(.255, 0, .40), r=.010); camera_box(u @ T((.345, 0, .37)) @ turned('Z', 90) @ turned('X', 180))
+def arm_end(q, a):
+    """A hand, its three joints and the boom as far as the elbow. The arm is two of these, held together there."""
+    hand(q); q = q @ turned('Z', a[0]); lathe('Arm neck', [(.14, .428), (.165, .436), (.165, .500), (.13, .512), (.0005, .512)], gray, 48, place=q); block('Arm knuckle', (.25, .19, .26), white, place=q, at=(0, -.125, .605), r=.035)
+    along_y, along_x = turned('X', -90), turned('Y', 90); q = q @ T((0, 0, WRIST)); barrel(q @ along_y, -.008, -.235, .185); q = q @ yaw_(a[1]); barrel(q @ along_y, .008, .235, .185); block('Arm knuckle', (.19, .25, .30), white, place=q, at=(-.125, .06, .25), r=.035)
+    q = q @ T((0, 0, NECK)); barrel(q @ along_x, -.008, -.235, .195); q = q @ turned('X', a[2]); barrel(q @ along_x, .008, .535, .195); q = q @ T((BESIDE, 0, 0)); r = .168
+    lathe('Arm', [(r, .10), (r, BOOM - .10)], cloth[0], 64, place=q)
+    for k in range(9): z = .46 + (BOOM - .92) * k / 8; ring('Arm seam', r - .004, z - .010, .020, .010, cloth[2], q, 64)
+    for z in (.24, BOOM - .24): ring('Arm collar', r - .002, z - .06, .12, .020, gray, q, 64); [block('Arm collar lug', (.03, .05, .09), steel, place=q @ turned('Z', 60 * k), at=(r + .018, 0, z), r=.006) for k in range(6)]
+    ring('Arm band', r - .002, BOOM * .5 - .09, .18, .010, poppy, q, 64)
+    for a_ in (128, 140): c, s_ = math.cos(math.radians(a_)), math.sin(math.radians(a_)); sweep('Arm wire', [((r + .016) * c, (r + .016) * s_, .28 + (BOOM - .56) * k / 12) for k in range(13)], circle(.013, 8), wire, up=(c, s_, 0), place=q)
+    for k in range(8): u = q @ turned('Z', 134) @ T((r + .012, 0, .73 + (BOOM - .92) * k / 8)); block('Wire clip', (.040, .085, .035), steel, place=u, r=.006)
+    rail(q, 232, r, .95, 2.15); rail(q, 232, r, 3.05, 4.25); u = on(q, 180, r, BOOM - .62); lathe('Camera foot', [(.055, -.01), (.055, .03), (.030, .04), (.030, .11), (.0005, .11)], gray, 28, place=u); camera_box(u @ T((0, 0, .155)) @ turned('Y', -70))
+    barrel(q @ T((0, 0, BOOM)) @ along_x, ACROSS / 2 - .008, -.205, .215)
+def robot_arm(foot, a):
+    """Holds on to the post at foot. a is how far each of its seven joints is turned, in degrees."""
+    arm_end(foot, a[:3]); arm_end(arm_hand(foot, a) @ OVER, (a[6], -a[5], a[4]))
+def reach(foot, post):
+    """The seven angles that put the free hand on a post, with the elbow as far from the station as it can be."""
+    import numpy as np
+    goal = post @ OVER; found = []
+    def off(x): m = arm_hand(foot, x); return np.array([*(goal.translation - m.translation), *(V(goal.col[2][:3]) - V(m.col[2][:3])) * 2.])
+    for roll in range(0, 360, 30):
+        for side in (-1, 1):
+            a = np.array((roll, 0, 30 * side, 90 * side, 50 * side, 0, 0), float)
+            for _ in range(80): e = off(a); j = np.array([(off(a + d) - e) / .01 for d in np.eye(7) * .01]).T; a += np.clip(-j.T @ np.linalg.solve(j @ j.T + 1e-4 * np.eye(6), e), -8, 8)
+            if np.linalg.norm(off(a)) < .002 and abs(a[3]) < 178 and max(abs(a[k]) for k in (1, 2, 4, 5)) < 130: found.append(((turned('Z', a[0]) @ T((0, 0, WRIST)) @ yaw_(a[1]) @ T((0, 0, NECK)) @ turned('X', a[2]) @ V((BESIDE, 0, BOOM))).z - .02 * max(abs(a[1]), abs(a[5])), a))
+    best = max(found, key=lambda f: f[0]); print('arm', [round(float(x)) for x in best[1]], 'elbow', round(best[0], 2), 'of', len(found), flush=True); return [float(x) for x in best[1]]
+ARM_POSTS = [T((0, y, 1.0)) @ turned('Z', 90) for y in (-.59, .59)]
+def arm_foot():
+    """What the arm goes up on. It can walk away from it."""
+    lathe('Foot', [(.90, .33), (.84, .42), (.84, .78), (.86, .84), (.86, .97), (.83, 1.0), (.0005, 1.0)], frame_, 96); [slab('Cloth', UP, (.84, .44), (.84, .76), 60 * k + 1, 60 * k + 59, .03, cloth[pick(k, 3) % 3]) for k in range(6)]; ring('Foot band', .855, .885, .04, .016, poppy, UP)
+    [grip(p) for p in ARM_POSTS]; grip(on(UP, 0, .84, .70)); unit(.34, .26, .10, white, T((.38, 0, 1.0))); unit(.30, .22, .07, gray, T((-.38, 0, 1.0)))
+def arm_part(open_): arm_foot(); robot_arm(ARM_POSTS[0], REACHING if open_ else SHUT)
 
 far_end = lambda long: T((0, 0, long))
 same('node', [far_end(5.0)] + [out_of(2.5, a, SIDE) for a in (0, 90, 180, 270)], node)
@@ -104,6 +150,7 @@ same('short lab', [far_end(7.0)], lambda: lab(7.0, 11, (1.655, 4.745))); same('l
 same('side room', [far_end(6.0)], side_room); part('living room', [far_end(6.8)], living_room); same('window', [], window)
 same('truss', [far_end(2 * BAY)] + [out_of(z, a, TRUSS_SIDE) for z in (BAY / 2, BAY * 1.5) for a in (0, 180)] + [out_of(BAY, a, TRUSS_SIDE) for a in (90, 270)], beam)
 part('wing', [], solar); part('radiator', [], cooler); part('arm', [], arm_part)
+BARE = library('arm foot'); arm_foot(); mouth(UP)  # What the arm stands on, without it.
 
 def joined(name, to, by=0, spin=0, state='open'):
     """Puts a part's port, by, on another port, to. Gives back where its own ports are now."""
