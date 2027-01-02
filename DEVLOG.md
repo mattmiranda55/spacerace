@@ -695,3 +695,7 @@ The lamps on the spacewalk helmet shine now. They're on whenever you're outside 
 
 ![Light on the station from someone riding the arm](devlog/0.6.0-alpha.48-helmet-lights.jpg)
 ![The airlock's hatch in the helmet lights](devlog/0.6.0-alpha.48-hatch.jpg)
+
+The Mac app has an icon too, with the Cape Hatteras lighthouse in the style of the menus.
+
+![The app's icon](devlog/0.6.0-alpha.48-icon.png)

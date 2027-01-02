@@ -73,6 +73,8 @@ Edit the scripts in `art/outer-banks/`: `scene.py` for the launch site, `parts.p
 
 For the astronauts, edit the scripts in `art/astronaut/`. In Blender, run `build.py` and then `light.py`. For the spacewalk suit, run the same two in `spacewalk/`. Do one suit at a time, because each needs about 4 GB of memory. Then pick Space Race > Build astronauts in Unity.
 
+For the app's icon, edit the two SVG files in `art/icon/` and run `draw.sh` there.
+
 ## Where things are
 
 - `art/`: the Blender scripts that make the models, sky and textures.
