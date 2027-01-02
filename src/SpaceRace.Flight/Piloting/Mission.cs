@@ -126,7 +126,7 @@ namespace SpaceRace.Flight
         {
             if (Dock == null || Nose == null)
             {
-                Station?.Step(Flight.StepLength);
+                Station?.StepAlone(Flight.StepLength);
                 return;
             }
             Dock.Advance(Flight.StepLength);

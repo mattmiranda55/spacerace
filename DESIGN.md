@@ -79,7 +79,8 @@ What's decided. When a decision changes, replace it here instead of adding to it
 
 - Orbit starts empty. The first station part the player launches is the station, and what they launch stays there between flights.
 - There are ten parts: a node, a short and a long lab, a side room, a living room, a big window, a truss, a solar wing, a radiator and an arm. Each fits on a rocket, and every port is the same size, so any part goes on any port. Nothing about the shape is set.
-- A part rides on the rocket's last stage, and the player steers that in, by hand or with the autopilot. A robot arm that puts parts in place comes later.
+- A part rides on the rocket's last stage, and the player steers that in, by hand or with the autopilot.
+- The robot arm catches a new part and puts it on a port, and carries people along on spacewalks. The player steers its hand with the docking keys, or the autopilot does the whole job. It's run from the ship, or from controls in the station's window. It has a hand at both ends and walks along the station from post to post. It doesn't move parts that are already joined, and it doesn't catch the crew capsule.
 - It aims for the nearest free port, and a key steps to the next. A part turns in quarters and locks in straight.
 - Once docked, the player lets go of the stage. It flies itself away, burns its engine and burns up in the air. The player can still swap to it and fly it.
 - Wings, radiators and soft rooms open by themselves once the stage is gone.

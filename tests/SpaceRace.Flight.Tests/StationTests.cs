@@ -8,7 +8,7 @@ namespace SpaceRace.Flight.Tests;
 public class StationTests(ITestOutputHelper says)
 {
     /// <summary>The medium launcher with station parts on a stand in place of its satellites.</summary>
-    private static BuiltRocket With(params string[] parts)
+    internal static BuiltRocket With(params string[] parts)
     {
         Craft stock = CraftFile.FromDesign(Stock.Design("OR-2"), Stock, 3);
         CraftPart ring = stock.Parts.Single(part => part.Spec.Id == "release_ring_46");
@@ -25,7 +25,7 @@ public class StationTests(ITestOutputHelper says)
         return new BuiltRocket(new Craft("Station launcher", all));
     }
 
-    private static BuiltLaunch Up(Station? station, params string[] parts)
+    internal static BuiltLaunch Up(Station? station, params string[] parts)
     {
         var launch = new BuiltLaunch(With(parts), CelestialBody.Earth, GroundSite.LandingPad, station: station);
         launch.FlyUp(0.2);

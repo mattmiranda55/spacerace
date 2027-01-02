@@ -21,6 +21,8 @@ namespace SpaceRace.Flight
         public bool Livable => Module.Room != null && (Module.Opened == null || Open == 1);
         /// <summary>What lets people out into space. Null for every other part.</summary>
         public readonly StationAirlock? Airlock;
+        /// <summary>It's launched with a robot arm.</summary>
+        internal bool HasArm => Module.Arm;
         /// <summary>People can float in.</summary>
         internal bool HasAir => Livable && Airlock?.LetsIn != false;
         private readonly Vec3d _middle;
@@ -99,6 +101,8 @@ namespace SpaceRace.Flight
         public IReadOnlyList<StationPart> Parts => _parts;
         /// <summary>The ports nothing is joined to, in the station's axes. Y points into the station.</summary>
         public IReadOnlyList<Pose> Ports { get; private set; } = Array.Empty<Pose>();
+        /// <summary>What a robot arm can hold on to, in the station's axes. Y points away from the station.</summary>
+        public IReadOnlyList<Pose> Posts { get; private set; } = Array.Empty<Pose>();
         /// <summary>How far anything on it is from its center of mass, at most.</summary>
         internal double Reach { get; private set; }
         /// <summary>With whatever is docked to it.</summary>
@@ -113,6 +117,9 @@ namespace SpaceRace.Flight
 
         /// <summary>Every way out of every room.</summary>
         public IReadOnlyList<Doorway> Doorways { get; private set; } = Array.Empty<Doorway>();
+        /// <summary>Its robot arms.</summary>
+        public IReadOnlyList<RobotArm> Arms => _arms;
+        private readonly List<RobotArm> _arms = new List<RobotArm>();
         /// <summary>Who floats around in it. Null for nobody.</summary>
         public Guest? Someone;
 
@@ -138,6 +145,9 @@ namespace SpaceRace.Flight
             Reach = _parts.Max(part => part.Reach(_alone.Balance));
             List<Pose> all = _parts.SelectMany(part => Enumerable.Range(0, part.Module.Ports.Length).Select(port => part.Pose * part.Module.PortIn(port))).ToList();
             Ports = all.Where(port => !all.Any(other => Meet(port, other))).ToList();
+            foreach (StationPart part in _parts)
+                if (part.HasArm && _arms.All(arm => arm.Home != part)) _arms.Add(new RobotArm(this, part));
+            Posts = _parts.SelectMany(part => Enumerable.Range(0, part.Module.Posts.Length).Select(post => part.Pose * part.Module.Post(post))).ToList();
             Doorways = _parts.Where(part => part.Module.Room != null).SelectMany(part => Enumerable.Range(0, part.Module.Ports.Length).Select(port => new Doorway(part, port))).ToList();
             foreach (Doorway one in Doorways) (one.Joined, one.Other) = (all.Any(port => Meet(one.Place, port)), Doorways.FirstOrDefault(other => Meet(one.Place, other.Place)));
         }
@@ -204,7 +214,9 @@ namespace SpaceRace.Flight
             leaves += Behind(leaves) / passes;
             var (r, v) = Kepler.Propagate(Position, Velocity, Body.Mu, leaves - Time);
             Quatd back = Body.Turned(leaves).Inverse;
-            return new Station(Body, _parts, back.Rotate(r), back.Rotate(v), 0);
+            var later = new Station(Body, _parts, back.Rotate(r), back.Rotate(v), 0);
+            foreach (RobotArm arm in _arms) later.Put(arm.Home, arm.Foot, arm.Angles);
+            return later;
 
             // How much farther along its orbit it should be by then.
             double Behind(double at)
@@ -230,7 +242,7 @@ namespace SpaceRace.Flight
         public Vec3d PlaceOf(Vec3d point) => Attitude.InverseRotate(point - Position) + Mass.Balance;
         /// <summary>How fast something at a point moves past it, along its own axes.</summary>
         internal Vec3d DriftOf(Vec3d point, Vec3d velocity) => Attitude.InverseRotate(velocity - Velocity) - Vec3d.Cross(TurnRate, Attitude.InverseRotate(point - Position));
-        internal Vec3d VelocityAt(Vec3d place) => Velocity + Attitude.Rotate(Vec3d.Cross(TurnRate, place - Mass.Balance));
+        public Vec3d VelocityAt(Vec3d place) => Velocity + Attitude.Rotate(Vec3d.Cross(TurnRate, place - Mass.Balance));
 
         public void Step(double dt)
         {
@@ -279,6 +291,85 @@ namespace SpaceRace.Flight
             MassProperties now = visitor is MassProperties more ? _alone.Plus(more) : _alone;
             (Position, Velocity) = (PointAt(now.Balance), VelocityAt(now.Balance));
             Mass = now;
+        }
+
+        // --- What an arm carries ---
+
+        /// <summary>Puts the arm that came with a part where it was left.</summary>
+        internal void Put(StationPart home, Pose foot, double[] angles) => _arms[_arms.FindIndex(arm => arm.Home == home)] = new RobotArm(this, home, foot, angles);
+
+        /// <summary>One step with nothing near it that wants to dock.</summary>
+        public void StepAlone(double dt)
+        {
+            Step(dt);
+            StepArms(dt, null);
+        }
+
+        internal void StepArms(double dt, Dock? dock)
+        {
+            foreach (RobotArm arm in _arms) arm.Step(dt, dock);
+        }
+
+        /// <summary>How much the load turns and moves past the station, in the station's axes and newton meter seconds.</summary>
+        private Vec3d _swings;
+
+        /// <summary>An arm has caught something. From here on the two are one, and keep the speed and the turning they had together.</summary>
+        internal void Takes(Flight ship, Pose sits)
+        {
+            MassProperties other = ship.Mass.Placed(sits), all = _alone.Plus(other);
+            FlightState s = ship.State;
+            Vec3d middle = PointAt(all.Balance), speed = (Velocity * _alone.Mass + s.Velocity * other.Mass) / all.Mass;
+            Vec3d turning = Attitude.Rotate(_alone.Inertia.Times(TurnRate)) + s.Attitude.Rotate(ship.Mass.Inertia.Times(s.TurnRate))
+                + Vec3d.Cross(Position - middle, Velocity * _alone.Mass) + Vec3d.Cross(s.Position - middle, s.Velocity * other.Mass);
+            (Mass, Position, Velocity, TurnRate, _swings) = (all, middle, speed, all.Inertia.Solve(Attitude.InverseRotate(turning)), Vec3d.Zero);
+            Dock.Hold(ship, this, sits);
+        }
+
+        /// <summary>An arm has moved what it carries. Nothing pushed on the two from outside, so the middle of both stays where it is, and the station swings the other way.</summary>
+        internal void Brings(Flight ship, Pose sits, double dt)
+        {
+            FlightState s = ship.State;
+            Vec3d from = _was ?? sits.Point(ship.Mass.Balance);
+            MassProperties other = ship.Mass.Placed(sits), all = _alone.Plus(other);
+            Vec3d drift = (other.Balance - from) / dt;
+            _was = other.Balance;
+            _drift = drift * (other.Mass / all.Mass);
+            Quatd turned = (sits.Turn * (_turned ?? sits.Turn).Inverse).Normalized;
+            _turned = sits.Turn;
+            Vec3d spin = new Vec3d(turned.X, turned.Y, turned.Z) * ((turned.W < 0 ? -2 : 2) / dt);
+            Vec3d swings = other.Inertia.Times(spin) + Vec3d.Cross(other.Balance - _alone.Balance, drift) * (_alone.Mass * other.Mass / all.Mass);
+            Vec3d turning = Mass.Inertia.Times(TurnRate) + _swings - swings;
+            (Mass, TurnRate, _swings) = (all, all.Inertia.Solve(turning), swings);
+            Dock.Hold(ship, this, sits);
+            // The middle of both keeps its speed, so each of them has its own.
+            s.Velocity += Attitude.Rotate(drift * (_alone.Mass / all.Mass));
+            s.TurnRate += sits.Turn.InverseRotate(spin);
+        }
+
+        private Vec3d? _was;
+        /// <summary>How fast the station moves the other way, in its own axes.</summary>
+        private Vec3d _drift;
+        private Quatd? _turned;
+
+        /// <summary>The arm has let go of it again.</summary>
+        internal void Drops()
+        {
+            (Position, Velocity) = (PointAt(_alone.Balance), VelocityAt(_alone.Balance) - Attitude.Rotate(_drift));
+            (Mass, _swings, _drift, _was, _turned) = (_alone, Vec3d.Zero, Vec3d.Zero, null, null);
+        }
+
+        /// <summary>The same as <see cref="Nearest"/>, with the robot arms.</summary>
+        /// <param name="but">Leaves out this one.</param>
+        public (double distance, Vec3d way) NearestWithArms(Vec3d place, double within = 0, RobotArm? but = null)
+        {
+            var nearest = Nearest(place, within);
+            foreach (RobotArm arm in _arms)
+            {
+                if (arm == but) continue;
+                var one = arm.Nearest(place);
+                if (one.distance < nearest.distance) nearest = one;
+            }
+            return nearest;
         }
 
         /// <summary>How far a place is from the nearest piece of it, below 0 inside, and which way is out.</summary>

@@ -20,6 +20,10 @@ namespace SpaceRace.Flight
         internal virtual bool Ready => true;
         /// <summary>What sticks out of it, in its own axes.</summary>
         internal abstract IEnumerable<Vec3d> Hull { get; }
+        /// <summary>What a robot arm can take hold of, in its own axes. Empty for something that flies itself in.</summary>
+        internal virtual IEnumerable<Pose> Posts => Enumerable.Empty<Pose>();
+        /// <summary>Rough shapes of everything on it, in its own axes, for a robot arm to keep away from.</summary>
+        internal virtual IEnumerable<(Pose at, SolidSpec solid)> Solids => Enumerable.Empty<(Pose, SolidSpec)>();
         /// <summary>How far any of that is from the ring, at most.</summary>
         internal abstract double Reach { get; }
         /// <summary>Nobody is on their way through the hatches, so it can go.</summary>
@@ -122,6 +126,9 @@ namespace SpaceRace.Flight
         internal IEnumerable<StationPart> Parts(Pose from) => _payload.Select(part => new StationPart(part.Spec, from * part.Pose, false));
         internal Pose First => _payload[0].Pose;
 
+        internal override IEnumerable<Pose> Posts => _payload.SelectMany(part => Enumerable.Range(0, part.Spec.Module!.Posts.Length).Select(post => part.Pose * part.Spec.Module.Post(post)));
+        internal override IEnumerable<(Pose at, SolidSpec solid)> Solids => _ship.Built.Parts.Where((part, i) => _ship.Has(i)).SelectMany(part =>
+            (part.Spec.Module?.Solids ?? (IEnumerable<SolidSpec>)new[] { new SolidSpec { From = new[] { 0, 0.0, 0 }, To = new[] { 0, part.Spec.Length, 0 }, Radius = part.Spec.Diameter / 2 } }).Select(solid => (part.Pose, solid)));
         internal override IEnumerable<Vec3d> Hull { get { Look(); return _hull; } }
         internal override double Reach { get { Look(); return _reach; } }
 

@@ -131,6 +131,8 @@ namespace SpaceRace.Flight
 
         /// <summary>The visitor's own axes in the station's, when it's in the port and turned round this far.</summary>
         private Pose Within(double turned) => Port * new Pose(Vec3d.Zero, Quatd.FromAxisAngle(Vec3d.UnitY, turned)) * Visitor.Ring.Inverse;
+        /// <summary>The same for the way it's meant to go in.</summary>
+        internal Pose Sitting => Within(Visitor.Turned);
         /// <summary>The same for how it sits there now that it's docked.</summary>
         internal Pose Sits => Within(_turned);
 
@@ -170,6 +172,7 @@ namespace SpaceRace.Flight
         internal void Advance(double dt)
         {
             Station.Step(dt);
+            Station.StepArms(dt, this);
             _since += dt;
             if (_ship.State.Phase != FlightPhase.Flying)
             {
@@ -188,8 +191,8 @@ namespace SpaceRace.Flight
                 case DockStep.Free:
                     _ready |= Distance > ReadyFrom;
                     if ((_ship.State.Position - Station.Position).Length > Station.Reach + 2 * Visitor.Reach) return;
-                    if (_ready && !Catches()) Touch();
-                    else if (!_ready) Touch();
+                    // An arm keeps what it carries away from everything by itself.
+                    if (!(_ready && Catches()) && !Carried) Touch();
                     break;
                 case DockStep.Caught:
                     Springs(dt);
@@ -227,6 +230,9 @@ namespace SpaceRace.Flight
             }
             if (Free && _ready) RingOut = Math.Min(RingOut + SticksOut / PullsFor * dt, SticksOut);
         }
+
+        /// <summary>A robot arm has it.</summary>
+        public bool Carried => Station.Arms.Any(arm => arm.Load == Visitor);
 
         /// <summary>The visitor is one thing with the station.</summary>
         private void HoldOn() => Hold(_ship, Station, Sits);
@@ -299,7 +305,7 @@ namespace SpaceRace.Flight
                 foreach (Vec3d point in Visitor.Hull)
                 {
                     Vec3d at = from + turned.Rotate(point - balance);
-                    var (distance, out_) = Station.Nearest(at);
+                    var (distance, out_) = Station.NearestWithArms(at);
                     if (distance >= deepest) continue;
                     (deepest, where, way) = (distance, at, Station.Attitude.Rotate(out_));
                 }

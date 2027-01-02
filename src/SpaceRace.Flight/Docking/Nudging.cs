@@ -14,7 +14,7 @@ namespace SpaceRace.Flight
         private Vec3d _stays;
         private (int port, double at) _last = (-1, 0);
 
-        public static bool Within(Dock? dock) => dock is { Free: true } && dock.Distance < MovesWithin;
+        public static bool Within(Dock? dock) => dock is { Free: true, Carried: false } && dock.Distance < MovesWithin;
 
         /// <summary>Along a way that nobody steers it, it stops and then stays right there.</summary>
         private static (double speed, double stays) Hold(double asked, double at, double stays, double moves)

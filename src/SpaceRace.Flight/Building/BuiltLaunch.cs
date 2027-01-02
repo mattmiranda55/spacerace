@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SpaceRace.Flight
 {
@@ -107,6 +108,7 @@ namespace SpaceRace.Flight
         public bool SwitchTo(int craft)
         {
             if (craft == Flown) return false;
+            SwitchToArm(false);
             Planned();
             Flown = craft;
             if (craft == 0) Meeting = null;
@@ -118,6 +120,10 @@ namespace SpaceRace.Flight
         // --- Station parts ---
 
         private readonly PartVisitor? _payload;
+        /// <summary>The arm can be asked for help from this near to the port, in meters.</summary>
+        private const double ArmFrom = 40;
+        /// <summary>Keeps the rocket where it is while the player is with the arm.</summary>
+        private BuiltHandPilot? _waits;
         /// <summary>The stage that brought them, by its number. 0 until it's let go.</summary>
         private int _carrier;
         /// <summary>The rocket's own axes in the station's, once what it carried is a part of that.</summary>
@@ -131,16 +137,34 @@ namespace SpaceRace.Flight
         public Dock? Dock { get; private set; }
         /// <summary>What it carried is a part of the station now.</summary>
         public bool Joined { get; private set; }
-        /// <summary>The station has hold of it.</summary>
-        public bool Attached => Dock is { Free: false };
+        /// <summary>The station or its robot arm has hold of it.</summary>
+        public bool Attached => Dock != null && (!Dock.Free || Dock.Carried);
         /// <summary>Flies it to the station and docks. Null while nothing does.</summary>
         public StationPilot? Meeting { get; private set; }
         /// <summary>It can go to the station from here.</summary>
-        public bool CanMeet => Dock is { Free: true, Broken: false } && Home == null && Rocket.Guided && Rocket.Jets != null && !Rocket.Parting && !_payload!.Alone && Rocket.State.Phase == FlightPhase.Flying && Ascent.InOrbit(Rocket);
+        public bool CanMeet => Dock is { Free: true, Broken: false, Carried: false } && Home == null && Rocket.Guided && Rocket.Jets != null && !Rocket.Parting && !_payload!.Alone && Rocket.State.Phase == FlightPhase.Flying && Ascent.InOrbit(Rocket);
         /// <summary>The keys move the rocket sideways instead of turning it.</summary>
         public bool Moves => Flown == 0 && _climb == null && Home == null && Meeting == null && BuiltHandPilot.Moves(Rocket, Dock);
         /// <summary>It's at the station or close to it, so that's what everything goes by.</summary>
         public bool Beside => Flown == 0 && Dock != null && Dock.Distance < Nudging.MovesWithin;
+
+        /// <summary>The robot arm that can help with what it carries, or that the player is with. Null if there's none, or nothing is near enough.</summary>
+        public RobotArm? Arm => Station?.Arms.FirstOrDefault(arm => arm.Ready && (AtArm || Flown == 0 && Dock is { IsDocked: false, Broken: false } && Dock.Distance < ArmFrom && arm.InReach(_payload!)));
+        /// <summary>The player has the arm instead of the rocket, which waits where it is.</summary>
+        public bool AtArm { get; private set; }
+
+        public void SwitchToArm(bool on)
+        {
+            if (on == AtArm || on && Arm == null) return;
+            Meeting = null;
+            AtArm = on;
+            _waits = on && Dock != null ? new BuiltHandPilot { Assist = true, Dock = Dock } : null;
+            if (!on)
+            {
+                foreach (RobotArm arm in Station!.Arms) arm.Move(Vec3d.Zero);
+                Hands = NewHands();
+            }
+        }
 
         public void Meet(bool on)
         {
@@ -157,7 +181,7 @@ namespace SpaceRace.Flight
         }
 
         /// <summary>The next stage can go. While the station is still pulling it in, it has to wait.</summary>
-        public bool CanStage => Dock == null || Dock.Free || Dock.IsDocked;
+        public bool CanStage => Dock == null || Dock.Free && !Dock.Carried || Dock.IsDocked;
         public void NextStage()
         {
             if (!CanStage) return;
@@ -194,7 +218,7 @@ namespace SpaceRace.Flight
         private void SeeToStation()
         {
             if (Dock != null) Dock.Advance(Flight.StepLength);
-            else Station?.Step(Flight.StepLength);
+            else Station?.StepAlone(Flight.StepLength);
             if (Joined)
             {
                 Dock.Hold(Rocket, Station!, Sits);
@@ -286,6 +310,11 @@ namespace SpaceRace.Flight
             if (craft == 0 && (Joined || Attached))
             {
                 flight.Step();
+                return;
+            }
+            if (craft == 0 && AtArm)
+            {
+                flight.Step(_waits);
                 return;
             }
             if (craft == 0 && Meeting != null)

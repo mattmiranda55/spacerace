@@ -10,6 +10,10 @@ namespace SpaceRace.Flight
     {
         /// <summary>Where other parts join it: a place, and the way out of it. Every port is the same size.</summary>
         [JsonProperty(Required = Required.Always)] public double[][] Ports { get; set; } = { };
+        /// <summary>What a robot arm can hold on to: the foot of each post, and the way out of it.</summary>
+        [JsonProperty(Required = Required.Always)] public double[][] Posts { get; set; } = { };
+        /// <summary>A robot arm stands on its first post.</summary>
+        public bool Arm { get; set; }
         /// <summary>The room inside. Null for a part without air in it.</summary>
         public RoomSpec? Room { get; set; }
         /// <summary>What can be bumped into.</summary>
@@ -24,9 +28,13 @@ namespace SpaceRace.Flight
         /// <summary>The same with Y pointing into the part, which is the way something comes in.</summary>
         public Pose PortIn(int port) => Port(port, -1);
 
-        private Pose Port(int port, double sign)
+        /// <summary>The foot of a post, with Y pointing out of the part.</summary>
+        public Pose Post(int post) => Place(Posts[post], 1);
+
+        private Pose Port(int port, double sign) => Place(Ports[port], sign);
+
+        private static Pose Place(double[] p, double sign)
         {
-            double[] p = Ports[port];
             var out_ = new Vec3d(p[3], p[4], p[5]);
             return new Pose(new Vec3d(p[0], p[1], p[2]), Pose.Facing(out_ * sign, Math.Abs(out_.Y) > 0.5 ? Vec3d.UnitX : -Vec3d.UnitY));
         }
