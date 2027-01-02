@@ -160,8 +160,10 @@ namespace SpaceRace.Flying
         public bool Strapped { get; private set; }
         /// <summary>They have the plate in their hands.</summary>
         public bool Carries { get; private set; }
-        /// <summary>They carry it this far in front of their eyes, in meters, and can turn this far to the side with their boots in it, in radians.</summary>
-        private const float InFront = 0.6f, TurnsAside = 125 * Mathf.Deg2Rad;
+        /// <summary>They carry it this far in front of their eyes, in meters.</summary>
+        public const float InFront = 0.6f;
+        /// <summary>How far they can turn to the side with their boots in it, in radians.</summary>
+        private const float TurnsAside = 125 * Mathf.Deg2Rad;
         private Vector3 _rideAt;
         /// <summary>How far the picture is from the last step but one to the last, for what goes along with the plate.</summary>
         public double Part { get; private set; } = 1;

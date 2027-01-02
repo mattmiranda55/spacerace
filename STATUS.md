@@ -1,6 +1,6 @@
 # Status
 
-**Now:** `0.6.0-alpha.47`, with a station players build from parts they launch and dock, can float through, and can leave through its airlock, and a robot arm that docks parts and carries people (2027-01-01). **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
+**Now:** `0.6.0-alpha.48`, with a station players build from parts they launch and dock, can float through, and can leave through its airlock, and a robot arm that docks parts and carries people (2027-01-01). Spacewalk helmets light up what's ahead. **Next:** Matt picks, from the full vision in DESIGN.md and what was already planned: a finished hall, more parts, and real recordings for the engines, crashes and stages parting. Matt hasn't walked around or flown a catch yet.
 
 **Test machine:** M5 MacBook Pro (120 Hz screen) or M5 MacBook Air (60 Hz screen, no fan), both 16 GB, until told otherwise. The target is 60 fps, so a frame is too slow above 17.5 ms. Results saved before 2026-12-26 counted from 11.1 ms. The M4 Mac mini is in use elsewhere (since 2026-12-22), so don't wait for it: use the M5 stand-in target in DESIGN.md and list the version below.
 
@@ -158,7 +158,7 @@ One person, two suits, the same skeleton. The player wears the launch suit on fo
 - In the spacewalk suit the head turns inside a fixed helmet. It can tilt back about 18 degrees before the cap touches the helmet.
 - `AstronautModel` puts one in a scene, sets its pose and opens the visor. `AstronautMover` makes it walk, run, jump and look around. `FloatingBody` uses the moves for floating and for flying a jet pack.
 - On the M5 MacBook Air, eight of them up close at 1920 × 1080 keep a steady 60 fps. The graphics chip takes 13.1 ms a frame, 9.7 ms with nobody there. Run `-astronauts -measure` to repeat it.
-- In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights glow. Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
+- In the surface textures red is metal, green is shade, blue is what glows and alpha is smoothness. Only the helmet lights glow, and outside they shine too (`HelmetLamps`). Matt dropped the working chest screen for now, since nobody sees it in single player, so it stays a painted detail.
 
 ## Kei truck
 

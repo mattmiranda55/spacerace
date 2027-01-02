@@ -31,6 +31,7 @@ namespace SpaceRace.Flying
         /// <summary>The jets on the spacewalk suit, and the jet pack on its back, from the first time they wear them.</summary>
         private Transform? _smallJets;
         private JetPackModel? _jetPack;
+        private HelmetLamps? _lamps;
         private FloatingBody? _floating;
         /// <summary>The body isn't in their view while they're this much of the way in or out of the seat.</summary>
         private const float Arrives = 0.85f;
@@ -147,6 +148,17 @@ namespace SpaceRace.Flying
             if (_afloat?.Walker is { } walker && wears) _jetPack.Read(walker.Pack);
         }
 
+        /// <summary>The helmet's lamps are on as long as they're outside.</summary>
+        private void ShowLamps(float seconds)
+        {
+            if (Out) _lamps ??= new HelmetLamps(_cabin.Cabin);
+            if (_lamps == null) return;
+            _lamps.On = Out;
+            if (!Out) return;
+            float far = _afloat!.Carries ? Afloat.InFront : _afloat.Rooms.Free(_afloat.At, _afloat.Looks * Vector3.forward, 0.1f, HelmetLamps.Reach);
+            _lamps.Aim(_afloat.At, _worn.Model.Root.localRotation, _afloat.Looks, far, seconds);
+        }
+
         /// <param name="slowly">False to be back in the seat right away.</param>
         public void SitDown(bool slowly)
         {
@@ -185,6 +197,7 @@ namespace SpaceRace.Flying
             if (!Inside)
             {
                 chase.Eyes = null;
+                if (_lamps != null) _lamps.On = false;
                 return;
             }
             // Pressed back into the seat, away from the nose.
@@ -204,6 +217,7 @@ namespace SpaceRace.Flying
                 _crew.Sit(_cabin);
                 _hands.Show(steers, seconds);
             }
+            ShowLamps(seconds);
             if (_since < Gets)
             {
                 float there = Mathf.SmoothStep(0, 1, _since / Gets);

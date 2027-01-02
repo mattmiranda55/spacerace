@@ -89,6 +89,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Crews float from the docked capsule through every room. Hatches open by themselves for someone close, as long as there's a room on the other side, and shut behind them. Each room has its own up.
 - The side room is the airlock. The whole room lets its air out, and a wide hatch in its floor goes outside, big enough for someone wearing a jet pack. E lets the air out and in, like in the large ship, and it takes about 25 seconds.
 - Outside the station people pull themselves along it by hand, which uses no gas, or fly on the suit's jets or a jet pack.
+- The lamps on the spacewalk helmet are on whenever someone is outside, and shine where they look. They dim for close work and get stronger and narrower for what's farther away, like good headlamps.
 - The living room has a port at each end, so its two windows are in its sides. Two labs of the same size look the same inside. Different kinds can come later.
 
 ## Engine and speed
@@ -137,6 +138,7 @@ What's decided. When a decision changes, replace it here instead of adding to it
 - Title, loading, settings, keys and pause use the poster look. The VAB uses it too. The base keeps its plain look for now.
 - Everything in flight stops while paused, sound too. Each way out of a flight says what it costs.
 - Full screen draws 1,080 lines whatever the screen has, because that's the size the speed target is for.
+- **Not built yet (Matt, 2027-01-01):** the changing list of keys in the top right corner goes away. Instead a prompt pops up at the thing itself when someone gets close: E to open at a door, E to put on at a jet pack. Still to ask Matt: where the keys go that don't belong to a thing, like moving or flying the arm.
 - A setting counts at once. There's no button to apply it.
 - A menu shape that moves is drawn once and then moved. Unity can show a half-finished copy of one that's redrawn every frame, and it flickers.
 - Two controls never share a key. Picking one that's in use swaps the two.

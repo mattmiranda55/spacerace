@@ -27,13 +27,8 @@ namespace SpaceRace.Drawing
             _lamps = Child("Lamps").gameObject;
             for (int side = 0; side < 2; side++)
             {
-                Light light = _lights[side] = new GameObject("Jet pack light").AddComponent<Light>();
-                light.transform.SetParent(Root, false);
+                Light light = _lights[side] = HelmetLamps.Lamp("Jet pack light", Root, LampReach, LampWide, LampPower);
                 light.transform.SetLocalPositionAndRotation(new Vector3(side == 0 ? -Lamp.x : Lamp.x, Lamp.y, Lamp.z), Quaternion.Euler(12, 180, 0));
-                light.type = LightType.Spot;
-                (light.range, light.spotAngle, light.innerSpotAngle, light.intensity) = (LampReach, LampWide, LampWide * 0.4f, LampPower);
-                light.color = new Color(1, 0.97f, 0.92f);
-                light.shadows = LightShadows.None;
             }
             _all = Root.GetComponentsInChildren<MeshRenderer>(true);
             Lit(false);

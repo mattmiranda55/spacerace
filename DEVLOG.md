@@ -688,3 +688,10 @@ How fast it goes depends on what it holds. Its joints are as strong as the ones 
 ![The arm with a solar wing it has caught](devlog/0.6.0-alpha.47-carrying.jpg)
 ![The controls by the window](devlog/0.6.0-alpha.47-controls.jpg)
 ![Riding on the arm](devlog/0.6.0-alpha.47-riding.jpg)
+
+## 0.6.0-alpha.48: helmet lights (2027-01-01)
+
+The lamps on the spacewalk helmet shine now. They're on whenever you're outside and point where you look. They measure how far off things are, so your gloves don't turn white and you can still see the hull a few meters away.
+
+![Light on the station from someone riding the arm](devlog/0.6.0-alpha.48-helmet-lights.jpg)
+![The airlock's hatch in the helmet lights](devlog/0.6.0-alpha.48-hatch.jpg)
