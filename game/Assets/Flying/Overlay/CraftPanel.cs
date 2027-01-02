@@ -73,6 +73,17 @@ namespace SpaceRace.Flying
             Fuel(jets.Left, null);
         }
 
+        /// <summary>A robot arm: how fast its hand goes, and how far it is from what it's for.</summary>
+        public void Show(double speed, double away, string name, string tag)
+        {
+            style.display = DisplayStyle.Flex;
+            AddToClassList("flown");
+            Say(name, tag);
+            _slot.style.display = _circle.style.display = DisplayStyle.None;
+            _speed.ShowSpeed(speed);
+            _height.ShowHeight(away, null);
+        }
+
         private Vector2? _port, _goes;
         private bool _lined;
 

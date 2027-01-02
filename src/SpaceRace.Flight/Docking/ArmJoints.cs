@@ -75,6 +75,16 @@ namespace SpaceRace.Flight
 
         public static Shape At(Pose foot, double[] angles) => new Shape(foot, angles);
 
+        /// <summary>The pieces of one end, each where it starts and turned with it: the hand at the foot, the wrist, the neck between yaw and pitch, and the boom. <see cref="Swapped"/> gives the other end.</summary>
+        public static (Pose hand, Pose wrist, Pose neck, Pose boom) End(Pose foot, double[] angles)
+        {
+            Pose wrist = Turned(foot, Vec3d.UnitY, angles[0]), neck = Turned(Along(wrist, Wrist), Vec3d.UnitZ, angles[1]);
+            return (foot, wrist, neck, Turned(Along(neck, Neck), Vec3d.UnitX, angles[2]));
+
+            static Pose Along(Pose from, double far) => new Pose(from.Point(Vec3d.UnitY * far), from.Turn);
+            static Pose Turned(Pose at, Vec3d axis, double angle) => new Pose(at.At, (at.Turn * Quatd.FromAxisAngle(axis, angle)).Normalized);
+        }
+
         private static readonly Quatd Over = Quatd.FromAxisAngle(Vec3d.UnitZ, Math.PI);
 
         /// <summary>The same arm in the same place, seen from the other hand, for when that one holds on and the first lets go.</summary>

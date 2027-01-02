@@ -36,6 +36,20 @@ public class ArmTests(ITestOutputHelper says)
     }
 
     [Fact]
+    public void Its_pieces_meet_at_the_elbow_from_both_ends()
+    {
+        ArmJoints.Shape arm = ArmJoints.At(Foot, Some);
+        var near = ArmJoints.End(Foot, Some);
+        var (foot, angles) = ArmJoints.Swapped(Foot, Some);
+        var far = ArmJoints.End(foot, angles);
+        Near(arm.LowerFrom, near.boom.Point(new Vec3d(ArmJoints.Beside, 0, 0)), 1e-9);
+        Near(arm.LowerTo, near.boom.Point(new Vec3d(ArmJoints.Beside, ArmJoints.Boom, 0)), 1e-9);
+        Near(arm.UpperTo, far.boom.Point(new Vec3d(ArmJoints.Beside, 0, 0)), 1e-9);
+        Near(arm.UpperFrom, far.boom.Point(new Vec3d(ArmJoints.Beside, ArmJoints.Boom, 0)), 1e-9);
+        Near(arm.Hand.At, far.hand.At, 1e-9);
+    }
+
+    [Fact]
     public void It_finds_the_angles_for_a_place()
     {
         Pose goal = ArmJoints.At(Foot, Some).Hand;
@@ -182,6 +196,13 @@ public class ArmTests(ITestOutputHelper says)
         Assert.Equal(0, dock.HardestHit);
     }
 
+    [Fact]
+    public void Folded_on_its_part_the_free_hand_is_over_the_second_post()
+    {
+        RobotArm arm = Example().Arms[0];
+        Near((arm.Home.Pose * arm.Home.Module.Post(1)).At, arm.Shape.Hand.At, 1e-6);
+    }
+
     private static void Wait(Station station, RobotArm arm, double seconds = 2_000)
     {
         for (double t = 0; t < seconds && arm.Busy; t += Flight.StepLength) station.StepAlone(Flight.StepLength);
@@ -231,6 +252,115 @@ public class ArmTests(ITestOutputHelper says)
             Assert.True(nearest > ArmJoints.Thick);
             Near(0, arm.Speed, 1e-3);
         }
+    }
+
+    /// <summary>The game's own test station too, with the arm on top of the node and a part on every other side.</summary>
+    private static Station Round()
+    {
+        Pose node = Pose.Origin;
+        return Of(("station_node", node), ("station_lab_short", On("station_node", node, 1)), ("station_side_room", On("station_node", node, 2)), ("station_lab_long", On("station_node", node, 4)),
+            ("station_window", Under("station_window", On("station_node", node, 3))), ("station_arm", Under("station_arm", On("station_node", node, 5))));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void It_comes_to_the_airlock_and_takes_someone_for_a_ride(bool round)
+    {
+        Station station = round ? Round() : Example();
+        RobotArm arm = station.Arms[0];
+        FootPlate plate = station.Plate!;
+        StationPart airlock = station.Parts.Single(part => part.Airlock != null);
+        Assert.Equal(airlock, plate.By);
+        Assert.InRange(airlock.Nearest(plate.Stowed.At, 2).distance, 0.05, 0.3);
+        // Someone holds on next to the plate.
+        station.Someone = new Guest(plate.Stowed.At + plate.Out * 0.6, true);
+        var clock = Stopwatch.StartNew();
+        double began = station.Time;
+        arm.Fetch(plate);
+        Wait(station, arm);
+        for (int i = 0; i < 50; i++) station.StepAlone(Flight.StepLength);
+        says.WriteLine($"came in {station.Time - began:F0} s, {clock.ElapsedMilliseconds} ms, hand {(arm.Shape.Hand.At - plate.Stowed.At).Length:F2} m from the plate, foot {(arm.Foot.At - plate.Stowed.At).Length:F1} m");
+        Assert.False(arm.Stuck);
+        Assert.True(arm.CanTake(plate));
+
+        arm.Take(plate);
+        Assert.False(arm.CanTake(plate) || arm.CanGiveBack);
+        Vec3d last = plate.At(1).At;
+        for (int i = 0; i < 5 * 50; i++)
+        {
+            station.StepAlone(Flight.StepLength);
+            Assert.InRange((plate.At(1).At - last).Length / Flight.StepLength, 0, 2);
+            last = plate.At(1).At;
+        }
+        Assert.True(plate.Held && !plate.Moves);
+        Near(arm.Shape.Hand.At, last, 1e-9);
+        Vec3d head = -plate.At(1).Turn.Rotate(Vec3d.UnitY);
+        Near(arm.Shape.Hand.Turn.Rotate(Vec3d.UnitY), head, 1e-9);
+
+        // Steered every way they stay upright and clear of everything, and some ways they get far.
+        double farthest = 0, nearest = 9, tilted = 0, fastest = 0;
+        foreach (Vec3d way in new[] { plate.Out, Vec3d.UnitY, -Vec3d.UnitY, Vec3d.UnitZ, Vec3d.UnitX, -Vec3d.UnitZ, -Vec3d.UnitX })
+        {
+            Vec3d from = arm.Shape.Hand.At;
+            arm.Move(way);
+            for (int i = 0; i < 25 * 50; i++)
+            {
+                station.StepAlone(Flight.StepLength);
+                Pose under = plate.At(1);
+                fastest = Math.Max(fastest, arm.Speed);
+                tilted = Math.Max(tilted, Vec3d.Angle(head, -under.Turn.Rotate(Vec3d.UnitY)));
+                foreach (double up in new[] { 0.1, 1, 1.9 }) nearest = Math.Min(nearest, station.Nearest(under.Point(-Vec3d.UnitY * up), 9).distance);
+            }
+            says.WriteLine($"{way}: {(arm.Shape.Hand.At - from).Length:F2} m");
+            farthest = Math.Max(farthest, (arm.Shape.Hand.At - from).Length);
+        }
+        arm.Move(Vec3d.Zero);
+        for (int i = 0; i < 5 * 50; i++) station.StepAlone(Flight.StepLength);
+        says.WriteLine($"{farthest:F1} m at most, {fastest:F2} m/s, {tilted / Constants.Degree:F1} degrees, {nearest:F2} m from the hull");
+        Assert.InRange(farthest, 3, 20);
+        Assert.InRange(tilted, 0, 6 * Constants.Degree);
+        Assert.True(nearest > 0.42);
+        Near(0, arm.Speed, 1e-3);
+
+        arm.Fetch(plate);
+        Wait(station, arm);
+        for (int i = 0; i < 50; i++) station.StepAlone(Flight.StepLength);
+        Assert.True(!arm.Stuck && arm.CanGiveBack);
+        arm.GiveBack();
+        for (int i = 0; i < 5 * 50; i++) station.StepAlone(Flight.StepLength);
+        Assert.True(plate.On == null && arm.Plate == null);
+        Near(plate.Stowed.At, plate.At(1).At, 1e-9);
+        arm.WalkTo(station.Posts[0]);
+        Assert.True(arm.Busy);
+    }
+
+    /// <summary>Folded up it can hardly move, so it opens its elbow before it goes where it's sent.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void By_hand_it_goes_most_ways_from_where_it_waits(bool round)
+    {
+        int goes = 0;
+        foreach (Vec3d way in new[] { Vec3d.UnitX, -Vec3d.UnitX, Vec3d.UnitY, -Vec3d.UnitY, Vec3d.UnitZ, -Vec3d.UnitZ })
+        {
+            Station station = round ? Round() : Example();
+            RobotArm arm = station.Arms[0];
+            Vec3d from = arm.Shape.Hand.At;
+            arm.Move(way);
+            for (int i = 0; i < 12 * 50; i++) station.StepAlone(Flight.StepLength);
+            Vec3d open = arm.Shape.Hand.At;
+            for (int i = 0; i < 20 * 50; i++) station.StepAlone(Flight.StepLength);
+            double gone = Vec3d.Dot(arm.Shape.Hand.At - open, way);
+            arm.Move(Vec3d.Zero);
+            int rest = 0;
+            for (; rest < 90 * 50 && arm.Speed > 0; rest++) station.StepAlone(Flight.StepLength);
+            says.WriteLine($"{way}: opened {(open - from).Length:F2} m, then {gone:F2} m that way, still after {rest / 50.0:F1} s");
+            Assert.InRange((open - from).Length, 1, 4);
+            Assert.Equal(0, arm.Speed);
+            if (gone > 1) goes++;
+        }
+        Assert.InRange(goes, 4, 6);
     }
 
     /// <summary>Nothing outside pushes on a station and what its arm carries, so together they keep their speed and their turning. Only the gyros take some of that away.</summary>

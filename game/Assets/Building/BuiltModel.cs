@@ -223,7 +223,7 @@ namespace SpaceRace.Building
 
         protected override void DrawOthers()
         {
-            DrawStation(_clock.Launch.Station, _clock.Launch.Dock, _clock.Station);
+            DrawStation(_clock.Launch.Station, _clock.Launch.Dock, _clock.Station, _clock.Part);
             if (_clock.Launch.Cargo is CargoBay cargo) ((BuiltModel)Rockets[0]).Bay!.ShowLoad(cargo, Now.Time, Chase.Position, Placed);
         }
     }

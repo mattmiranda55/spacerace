@@ -12,7 +12,7 @@ draw() {
 }
 jobs=()
 for one in attitude:1800:1084 orbit:1800:1084 cabin:1800:1084 tablet:680:980 timeline:680:980 earth:2048:2048 deck:3600:255 standby:420:420 arm:1800:1084 arm-hand:1200:723 arm-elbow:1200:723 \
-    attitude-back:1800:1084:1 orbit-back:1800:1084:1 cabin-back:1800:1084:1 cabin-seated-back:1800:1084:2 land:2048:1024; do
+    attitude-back:1800:1084:1 orbit-back:1800:1084:1 cabin-back:1800:1084:1 cabin-seated-back:1800:1084:2 arm-back:1800:1084:1 land:2048:1024; do
   IFS=: read -r name wide tall live <<< "$one"
   if [[ $# -eq 0 || " $* " == *" $name "* ]]; then draw "$name" "$wide" "$tall" "$live" & jobs+=($!); fi
 done

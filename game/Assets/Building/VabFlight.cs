@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SpaceRace.Drawing;
@@ -44,7 +45,7 @@ namespace SpaceRace.Building
             ThrottleKeys = { (Act.Up, "Throttle up"), (Act.Down, "Throttle down") }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, GetUpKey = { (Act.Engines, "Get up") }, SitKey = { (Act.Engines, "Sit down") },
             SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") }, PackKey = { (Act.Assist, "Assist") }, AirOutKey = { (Act.Engines, "Let the air out") }, AirInKey = { (Act.Engines, "Let the air in") }, GetInKey = { (Act.Engines, "Jet pack") }, HangKey = { (Act.Engines, "Hang it back") },
             OpenKey = { (Act.Cargo, "Cargo door") }, ShutKey = { (Act.Cargo, "Shut the door") }, TrayKey = { (Act.LetGo, "Next tray") }, LetGoKey = { (Act.LetGo, "Let go") },
-            DockKey = { (Act.Autopilot, "Dock") }, PortKey = { (Act.Engines, "Next port") }, TurnKey = { (Act.Fins, "Turn") };
+            DockKey = { (Act.Autopilot, "Dock") }, PortKey = { (Act.Engines, "Next port") }, TurnKey = { (Act.Fins, "Turn") }, ArmKey = { (Act.Swap, "Robot arm") }, RocketKey = { (Act.Swap, "Rocket") };
 
         private BuiltRocket _rocket = null!;
         private FlyingModel[] _models = null!;
@@ -68,6 +69,10 @@ namespace SpaceRace.Building
         private bool _wantsAutopilot;
         private Timeline _timeline = null!;
         private Flying.Marks _marks = null!;
+        /// <summary>The player has the station's robot arm. Null while they're with the rocket or a piece of it.</summary>
+        private ArmControls? _arm;
+        /// <summary>Where the camera was before that.</summary>
+        private (double yaw, double pitch, double distance) _wasAt;
         /// <summary>The station with the new parts is on file.</summary>
         private bool _saved;
 
@@ -76,7 +81,7 @@ namespace SpaceRace.Building
         public BuiltLaunch Built { get; private set; } = null!;
         protected override HandControls Pilot => Built.Hands;
         protected override int MostRockets => _models.Length;
-        protected override double Pace => !_fast ? 1 : Waiting ? WaitingPace : FastPace;
+        protected override double Pace => !_fast ? 1 : _arm != null ? ArmControls.Pace : Waiting ? WaitingPace : FastPace;
         /// <summary>How much faster it goes with nothing to do but wait in orbit for the moment to come home.</summary>
         private const double WaitingPace = 50;
         /// <summary>Seconds before the burn that it slows down again.</summary>
@@ -181,13 +186,13 @@ namespace SpaceRace.Building
         private static string Cant(string problem) => $"The autopilot can't get to orbit: {problem}.";
 
         /// <summary>The crew only sees the ship's own flight from their seats.</summary>
-        private bool Seated => Cockpit != null && Cockpit.Inside && Built.Flown == 0;
+        private bool Seated => Cockpit != null && Cockpit.Inside && Built.Flown == 0 && _arm == null;
 
         /// <summary>Out of the seat, so the keys that fly the ship move them instead.</summary>
         private bool Floating => Seated && Cockpit!.Afloat != null;
         /// <summary>On jets of their own, outside the ship or on the way there.</summary>
         private bool Outside => Floating && Cockpit!.Flies;
-        protected override bool AtTheStick => !Floating;
+        protected override bool AtTheStick => !Floating && _arm == null;
         /// <summary>The cargo bay of the ship the player is with.</summary>
         private CargoBay? Cargo => Built.Flown == 0 ? Built.Cargo : null;
 
@@ -239,7 +244,7 @@ namespace SpaceRace.Building
             if (Cockpit == null) return;
             BuiltFlight ship = Built.Rocket;
             // After a blast there's nothing left to sit in.
-            if (Built.Flown != 0 || ship.State.Exploded || !ship.Has(_cabinIn)) Cockpit.Inside = false;
+            if (Built.Flown != 0 || _arm != null || ship.State.Exploded || !ship.Has(_cabinIn)) Cockpit.Inside = false;
             else if (Cockpit.Flies)
             {
                 Cockpit.Inside = true;
@@ -260,6 +265,7 @@ namespace SpaceRace.Building
 
         protected override FlightView NewView()
         {
+            LeaveArm();
             _timeline = new Timeline(Array.Empty<Milestone>());
             _booster.Restart(GroundSite.LandingPad);
             _saidUntil = 0;
@@ -290,6 +296,14 @@ namespace SpaceRace.Building
         {
             BuiltFlight rocket = Built.Rocket;
             if (keys.Pressed(Act.Swap)) Swap();
+            if (_arm != null)
+            {
+                _arm.Press(keys, View.Chase.Attitude, Vec3d.UnitZ);
+                _fast = keys.Held(Act.Faster) && _arm.Waits;
+                Sit(keys);
+                SeeToStation();
+                return;
+            }
             if (Seated) PressPanel(keys);
             if (OnThePad)
             {
@@ -344,8 +358,9 @@ namespace SpaceRace.Building
         /// <summary>Holds the camera behind the rocket while it's there, and keeps what it brought.</summary>
         private void SeeToStation()
         {
-            Bolt(Built.Beside, Vec3d.UnitZ, Math.Max(Built.Rocket.Tall * SeenFromLengths, SeenFromAway));
+            if (_arm == null) Bolt(Built.Beside, Vec3d.UnitZ, Math.Max(Built.Rocket.Tall * SeenFromLengths, SeenFromAway));
             if (Pilot is BuiltHandPilot by) by.Upward = new Vec3d(Math.Sin(View.Chase.Yaw), 0, Math.Cos(View.Chase.Yaw));
+            if (_arm != null && _arm.CameToRest()) SavedStation.Save(Built.Station!);
             if (_saved || !Built.Joined) return;
             SavedStation.Save(Built.Station!);
             _saved = true;
@@ -372,8 +387,40 @@ namespace SpaceRace.Building
             }
         }
 
+        /// <summary>Goes to the station's robot arm, if it can help with what the rocket carries.</summary>
+        private void TakeArm()
+        {
+            Built.SwitchToArm(true);
+            ChaseCamera chase = View.Chase;
+            _wasAt = (chase.Yaw, chase.Pitch, chase.Distance);
+            _arm = new ArmControls(Built.Station!, Built.Arm!, () => Built.Dock, Built.TurnPart);
+            _arm.Watch(chase, () => (_clock.Station, _clock.Part));
+            WriteTextNow();
+        }
+
+        private void LeaveArm()
+        {
+            if (_arm == null) return;
+            Built.SwitchToArm(false);
+            _arm = null;
+            ChaseCamera chase = View.Chase;
+            chase.Other = null;
+            (chase.Yaw, chase.Pitch, chase.Distance) = _wasAt;
+            WriteTextNow();
+        }
+
         private void Swap()
         {
+            if (_arm == null && Built.Flown == 0 && !Floating && Built.Arm != null)
+            {
+                TakeArm();
+                return;
+            }
+            if (_arm != null)
+            {
+                LeaveArm();
+                if (Built.Next == Built.Flown) return;
+            }
             if (!Built.SwitchTo(Built.Next))
             {
                 if (Built.Pieces.Count > 0) Say("Nothing aboard to steer it with.");
@@ -397,7 +444,8 @@ namespace SpaceRace.Building
 
         protected override void DrawMarks()
         {
-            if (Built.Flown == 0 && Built.Dock != null && Ascent.InOrbit(Built.Rocket)) _marks.Port(Built.Dock, _clock.Station, View);
+            if (_arm != null) _arm.DrawMark(_marks, _clock.Station, View);
+            else if (Built.Flown == 0 && Built.Dock != null && Ascent.InOrbit(Built.Rocket)) _marks.Port(Built.Dock, _clock.Station, View);
             if (Pilot is BoosterHandPilot) _booster.DrawMarks(View);
             else if (Built.Flown == 0 && Built.Home == null && Built.ComesDown != null && Built.Rocket.Altitude < BoosterPanel.LongFallAbove && Built.SpotOf(0) is GroundSite spot) _booster.DrawPad(View, spot);
         }
@@ -420,6 +468,18 @@ namespace SpaceRace.Building
             int beside = Beside;
             double now = SecondsIn ?? -Countdown.Left;
             bool docking = Built.Beside && !Outside;
+            if (_arm != null)
+            {
+                Overlay.Left.Hide();
+                Overlay.Right.Hide();
+                Overlay.Path.style.display = DisplayStyle.None;
+                _arm.Write(Overlay, View.Chase.Attitude.Rotate(Vec3d.UnitY));
+                Overlay.Timeline.Show(_timeline.Read(rocket, now), now, !_fast ? "" : FormattableString.Invariant($"{ArmControls.Pace:F0}x"));
+                Overlay.Keys(_arm.Keys.Concat(Controls.Caps(new (string, string)[] { }, Built.Next == Built.Flown ? RocketKey : SwapKey)).ToArray());
+                Overlay.Message(_arm.Message);
+                return;
+            }
+            Overlay.Arm.Hide();
             if (!docking)
             {
                 Overlay.Docking.Hide();
@@ -466,7 +526,7 @@ namespace SpaceRace.Building
             BuiltFlight flown = Built.Current;
             FlightState s = flown.State;
             bool flying = s.Phase == FlightPhase.Flying, alone = Built.Flown == 0 && (Built.Home != null || Built.Autopilot || Built.Meeting != null);
-            (Act, string)[] swap = Built.Next == Built.Flown ? Nothing : SwapKey, view = Cockpit != null && Built.Flown == 0 ? ViewKey : Nothing, faster = NothingToDo ? FasterKey : Nothing;
+            (Act, string)[] swap = Built.Flown == 0 && Built.Arm != null ? ArmKey : Built.Next == Built.Flown ? Nothing : SwapKey, view = Cockpit != null && Built.Flown == 0 ? ViewKey : Nothing, faster = NothingToDo ? FasterKey : Nothing;
             if (Built.Beside && Built.Dock is Dock dock)
             {
                 bool moves = Built.Moves;

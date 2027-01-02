@@ -3,6 +3,7 @@ using System.Linq;
 using SpaceRace.Flight;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Pose = SpaceRace.Flight.Pose;
 
 namespace SpaceRace.Drawing
 {
@@ -18,6 +19,9 @@ namespace SpaceRace.Drawing
         private readonly Paints _paints;
         private readonly Transform _ring;
         private readonly List<StationPartModel> _parts = new List<StationPartModel>();
+        private readonly List<RobotArmModel> _arms = new List<RobotArmModel>();
+        /// <summary>What someone rides an arm on.</summary>
+        private Transform? _plate;
         /// <summary>The room the camera is in, and all that show from there.</summary>
         private StationPart? _in;
         private readonly HashSet<StationPart> _seen = new HashSet<StationPart>(), _through = new HashSet<StationPart>();
@@ -34,15 +38,32 @@ namespace SpaceRace.Drawing
         /// <summary>Everything that someone outside can bump into or hold on to, but what slides out of an airlock's way.</summary>
         public IEnumerable<MeshFilter> Outside => _parts.SelectMany(part => part.Outside);
 
+        /// <summary>For a camera outside while the player is in there: hulls that are left out for them show again, and the rooms don't.</summary>
+        public void FromOutside(bool outside)
+        {
+            foreach (StationPartModel part in _parts) part.FromOutside(outside);
+        }
+
         /// <param name="dock">What's on its way to it. Null without that.</param>
         /// <param name="inside">The camera is in the station, or in a docked capsule with its hatch open.</param>
-        public void Show(Station station, Dock? dock, bool inside)
+        /// <param name="between">How far the picture is from the last step but one to the last.</param>
+        public void Show(Station station, Dock? dock, bool inside, double between)
         {
             int same = 0;
             while (same < _parts.Count && same < station.Parts.Count && ReferenceEquals(_parts[same].Part, station.Parts[same])) same++;
             foreach (StationPartModel gone in _parts.Skip(same)) Object.Destroy(gone.Root.gameObject);
             _parts.RemoveRange(same, _parts.Count - same);
             foreach (StationPart part in station.Parts.Skip(same)) _parts.Add(new StationPartModel(part, Root, _paints));
+            while (_arms.Count > 0 && (_arms.Count > station.Arms.Count || !_arms.Select(arm => arm.Arm).SequenceEqual(station.Arms.Take(_arms.Count)))) { _arms[^1].Remove(); _arms.RemoveAt(_arms.Count - 1); }
+            foreach (RobotArm arm in station.Arms.Skip(_arms.Count)) _arms.Add(new RobotArmModel(arm, Root, _paints));
+            foreach (RobotArmModel arm in _arms) arm.Show(between);
+            if (station.Plate is FootPlate plate)
+            {
+                if (_plate == null) _plate = Object.Instantiate(_paints.Part("station_arm plate") ?? throw new MissingReferenceException("There's no model for the arm's foot plate. Run art/station/export.py."), Root);
+                Pose now = plate.At(between);
+                _plate.SetLocalPositionAndRotation(ToUnity.Vector(now.At), ToUnity.Rotation(now.Turn));
+            }
+            if (_plate != null) _plate.gameObject.SetActive(station.Plate != null);
             LookAround(station, inside ? dock?.WayIn : null);
             foreach (StationPartModel part in _parts)
             {
@@ -203,7 +224,19 @@ namespace SpaceRace.Drawing
             Inside?.Show(shows);
             if (_hullHides == hullHides) return;
             _hullHides = hullHides;
-            foreach (Renderer piece in _hull) piece.shadowCastingMode = hullHides ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+            HideHull(hullHides);
+        }
+
+        private void HideHull(bool hides)
+        {
+            foreach (Renderer piece in _hull) piece.shadowCastingMode = hides ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        }
+
+        internal void FromOutside(bool outside)
+        {
+            if (!_hullHides) return;
+            HideHull(!outside);
+            Inside?.Leave(outside);
         }
 
         public IEnumerable<MeshFilter> Outside => _hull.Where(piece => piece.transform != _lid && piece.gameObject.activeInHierarchy).Select(piece => piece.GetComponent<MeshFilter>());

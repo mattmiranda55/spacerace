@@ -170,6 +170,7 @@ const show = {
   arm() {
     back(); const wide = W * .66, X = wide + 62, w = W - X - 46; g.save(); g.beginPath(); g.roundRect(30, 30, wide, H - 126, 26); g.clip(); g.fillStyle = '#14254c'; g.fillRect(0, 0, W, H)
     for (let k = 0; k < 24; k++) { line([[k * 62 - 6, 0], [k * 62 - 6, H]], '#1d3263', 2); line([[0, k * 62 - 6], [wide + 40, k * 62 - 6]], '#1d3263', 2) }
+    if (live) { g.restore(); box(30, 30, wide, H - 126, 26, '#5877b4'); say('SPEED', X, 196, 23, dim, 'left', 600, 2); say('JOINTS', X, 336, 23, dim, 'left', 600, 2); for (let i = 0; i < 7; i++) box(X, 373 + i * 76, w * .84, 26, 6, '#5877b4', '#0b1a45'); return }
     // The station from the side, the arm on it, and the part in its hand with the port it goes to.
     const hull = (x, y, a, b) => box(x, y, a, b, 26, '#7d97cc', '#22376f', 4); hull(60, 742, 330, 190); hull(410, 762, 180, 150); hull(610, 742, 320, 190); line([[40, 690], [1150, 690]], '#7d97cc', 4); line([[40, 732], [1150, 732]], '#7d97cc', 4); for (let x = 40; x < 1140; x += 42) line([[x, x / 42 % 2 < 1 ? 690 : 732], [x + 42, x / 42 % 2 < 1 ? 732 : 690]], '#4b67a6', 3)
     const base = [300, 640], yaw = [300, 588], elbow = [520, 196], wrist = [902, 392], hold = [902, 470]

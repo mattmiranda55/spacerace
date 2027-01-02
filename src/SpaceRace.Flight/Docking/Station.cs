@@ -120,6 +120,8 @@ namespace SpaceRace.Flight
         /// <summary>Its robot arms.</summary>
         public IReadOnlyList<RobotArm> Arms => _arms;
         private readonly List<RobotArm> _arms = new List<RobotArm>();
+        /// <summary>What someone stands on to ride an arm. Null without an arm and an airlock.</summary>
+        public FootPlate? Plate { get; private set; }
         /// <summary>Who floats around in it. Null for nobody.</summary>
         public Guest? Someone;
 
@@ -147,6 +149,7 @@ namespace SpaceRace.Flight
             Ports = all.Where(port => !all.Any(other => Meet(port, other))).ToList();
             foreach (StationPart part in _parts)
                 if (part.HasArm && _arms.All(arm => arm.Home != part)) _arms.Add(new RobotArm(this, part));
+            if (Plate == null && _arms.Count > 0 && _parts.Find(part => part.Airlock != null) is StationPart airlock) Plate = new FootPlate(airlock, airlock.Module.Room!.Out!.Plate);
             Posts = _parts.SelectMany(part => Enumerable.Range(0, part.Module.Posts.Length).Select(post => part.Pose * part.Module.Post(post))).ToList();
             Doorways = _parts.Where(part => part.Module.Room != null).SelectMany(part => Enumerable.Range(0, part.Module.Ports.Length).Select(port => new Doorway(part, port))).ToList();
             foreach (Doorway one in Doorways) (one.Joined, one.Other) = (all.Any(port => Meet(one.Place, port)), Doorways.FirstOrDefault(other => Meet(one.Place, other.Place)));
@@ -308,6 +311,7 @@ namespace SpaceRace.Flight
         internal void StepArms(double dt, Dock? dock)
         {
             foreach (RobotArm arm in _arms) arm.Step(dt, dock);
+            Plate?.Step(dt);
         }
 
         /// <summary>How much the load turns and moves past the station, in the station's axes and newton meter seconds.</summary>

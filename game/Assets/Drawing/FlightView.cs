@@ -63,10 +63,11 @@ namespace SpaceRace.Drawing
         private const double StationSeenWithin = 60_000;
         /// <summary>Draws the station, if there is one near enough.</summary>
         /// <param name="inside">The camera is in it, or in a docked capsule with its hatch open.</param>
-        protected void DrawStation(Station? station, Dock? dock, Placement at, bool inside = false)
+        /// <param name="between">How far the picture is from the last step but one to the last.</param>
+        protected void DrawStation(Station? station, Dock? dock, Placement at, double between, bool inside = false)
         {
             bool near = station != null && (at.Base - Chase.Position).Length < StationSeenWithin;
-            if (_scenery.ShowStation(near ? station : null, dock, inside) is Transform drawn && near) Place(drawn, at);
+            if (_scenery.ShowStation(near ? station : null, dock, inside, between) is Transform drawn && near) Place(drawn, at);
         }
 
         /// <summary>Its launch pad has hold of the first rocket.</summary>
@@ -214,7 +215,7 @@ namespace SpaceRace.Drawing
         public MissionView(MissionClock clock, RocketModel upper, RocketModel booster, RocketModel? trunk, Scenery scenery)
             : base(scenery, trunk == null ? new[] { upper, booster } : new[] { upper, booster, trunk }) { _clock = clock; }
 
-        protected override void DrawOthers() => DrawStation(_clock.Mission.Station, _clock.Mission.Dock, _clock.Station, Inside && _clock.Mission.Nose is { Hatch: > 0 });
+        protected override void DrawOthers() => DrawStation(_clock.Mission.Station, _clock.Mission.Dock, _clock.Station, _clock.Part, Inside && _clock.Mission.Nose is { Hatch: > 0 });
 
         private const int Trunk = 2;
 

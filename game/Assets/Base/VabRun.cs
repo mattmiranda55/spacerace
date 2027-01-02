@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using SpaceRace.Building;
@@ -33,6 +34,22 @@ namespace SpaceRace.Base
             yield return Until("the VAB", () => FindAnyObjectByType<Workshop>() != null && !LoadingScreen.Covering);
             Shop = FindAnyObjectByType<Workshop>();
             yield return Frames(30);
+        }
+
+        /// <summary>The medium launcher with station parts on a stand in place of its satellites.</summary>
+        protected static Craft StationLauncher(params string[] parts)
+        {
+            Craft stock = CraftFile.FromDesign(CareerGame.Parts.Design(RocketPlan.Medium), CareerGame.Parts, 3);
+            CraftPart ring = stock.Parts.Single(part => part.Spec.Id == "release_ring_46");
+            List<CraftPart> all = stock.Parts.Except(stock.Branch(ring.Id)).ToList();
+            int on = ring.On!.Value, id = stock.Parts.Max(part => part.Id);
+            Vec3d at = ring.Pose.At;
+            foreach (PartSpec spec in parts.Prepend("station_stand_46").Select(CareerGame.Parts.Part))
+            {
+                all.Add(new CraftPart(++id, spec, on, new SpaceRace.Flight.Pose(at, Quatd.Identity), Quatd.Identity, 0));
+                (on, at) = (id, at + new Vec3d(0, spec.Length, 0));
+            }
+            return new Craft("Station launcher", all);
         }
 
         protected IEnumerator ToThePad()

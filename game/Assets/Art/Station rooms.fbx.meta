@@ -1162,6 +1162,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Screen arm
+    second: {fileID: 2100000, guid: c6bda5f573c584467bd40c8d389c751b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen arm-elbow
+    second: {fileID: 2100000, guid: 372acbf3698a24c68bf40cb4af22c5d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Screen arm-hand
+    second: {fileID: 2100000, guid: 80340679525a8437ebb30aba0136ac84, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Screen attitude
     second: {fileID: 2100000, guid: 0583f85b25684440e85c416945e97874, type: 2}
   - first:

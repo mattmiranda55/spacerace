@@ -1,6 +1,7 @@
 using System;
 using SpaceRace.Flight;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace SpaceRace.Drawing
 {
@@ -47,12 +48,13 @@ namespace SpaceRace.Drawing
         /// <summary>Shows a station. Null hides it.</summary>
         /// <param name="dock">What's on its way to it. Null without that.</param>
         /// <param name="inside">The camera is in it, or in a docked capsule with its hatch open.</param>
-        internal Transform? ShowStation(Station? station, Dock? dock, bool inside)
+        /// <param name="between">How far the picture is from the last step but one to the last.</param>
+        internal Transform? ShowStation(Station? station, Dock? dock, bool inside, double between)
         {
             if (station != null) _station ??= new StationModel(Paints);
             if (_station == null) return null;
             if (_station.Root.gameObject.activeSelf != (station != null)) _station.Root.gameObject.SetActive(station != null);
-            if (station != null) _station.Show(station, dock, inside);
+            if (station != null) _station.Show(station, dock, inside, between);
             return _station.Root;
         }
 
@@ -99,6 +101,27 @@ namespace SpaceRace.Drawing
             Lens.farClipPlane = _looks;
             Lens.projectionMatrix = Through(_sees);
             Lens.cullingMatrix = Through(_looks) * Lens.worldToCameraMatrix;
+        }
+
+        /// <summary>Another camera, for a picture on a screen in the game. It's off at first.</summary>
+        /// <param name="sees">How far up and down it sees, in degrees.</param>
+        public Camera Another(string name, RenderTexture picture, float sees)
+        {
+            var camera = new GameObject(name).AddComponent<Camera>();
+            camera.enabled = false;
+            (camera.targetTexture, camera.fieldOfView, camera.clearFlags, camera.cullingMask) = (picture, sees, CameraClearFlags.Skybox, Lens.cullingMask);
+            UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
+            (data.renderPostProcessing, data.renderShadows, data.requiresDepthTexture) = (false, true, false);
+            return camera;
+        }
+
+        /// <summary>Lets another camera near this one see as far.</summary>
+        /// <param name="nearest">In meters.</param>
+        public void Lend(Camera other, float nearest)
+        {
+            (other.nearClipPlane, other.farClipPlane) = (nearest, _looks);
+            other.projectionMatrix = Matrix4x4.Perspective(other.fieldOfView, other.aspect, nearest, _sees);
+            other.cullingMatrix = Matrix4x4.Perspective(other.fieldOfView, other.aspect, nearest, _looks) * other.worldToCameraMatrix;
         }
 
         private Matrix4x4 Through(float farthest)

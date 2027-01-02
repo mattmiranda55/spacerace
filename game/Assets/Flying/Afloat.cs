@@ -36,7 +36,7 @@ namespace SpaceRace.Flying
         private readonly Rooms.FromTheRocket _hull;
         private readonly Queue<Glide> _glides = new Queue<Glide>();
         private Vector3 _glidesFrom;
-        private float _glided, _turnsFrom, _upFrom, _turnsTo;
+        private float _glided, _turnsFrom, _upFrom, _turnsTo, _upTo;
         private Vector3 _outAt, _outVelocity;
 
         public Floater Floater { get; private set; }
@@ -96,7 +96,7 @@ namespace SpaceRace.Flying
         /// <summary>They're outside the ship.</summary>
         public bool Out { get; private set; }
         /// <summary>They hold on to something, or could.</summary>
-        public bool Holds => !Flies && !Gliding && Floater.Holds;
+        public bool Holds => !Flies && !Gliding && Ride == null && Floater.Holds;
         /// <summary>They're getting into a jet pack or out of it.</summary>
         public bool Gliding => _glides.Count > 0;
         /// <summary>1 where the lamps inside reach them, and 0 out in space.</summary>
@@ -134,9 +134,111 @@ namespace SpaceRace.Flying
                 if (takes) Fly(packs[pack], place, Vector3.zero);
             }));
             if (!takes) _glides.Enqueue(new Glide(front, IntoPlace, null));
-            _turnsTo = Mathf.Atan2(way.x, way.z);
+            (_turnsTo, _upTo) = (Mathf.Atan2(way.x, way.z), 0);
             StartGlide(At);
         }
+
+        /// <summary>The robot arm's controls, while they hold those. They stay where they are then.</summary>
+        public Rooms.Console? Console { get; private set; }
+        /// <summary>At first they look a little down, at the screens, in radians.</summary>
+        private const float ToScreens = -0.22f;
+
+        /// <summary>Goes to the controls that are in reach and takes hold of them, or lets go again.</summary>
+        public void TakeControls(Rooms.Console? console)
+        {
+            Console = console;
+            if (console == null) return;
+            StandBy(console.Stands, 0);
+            _glides.Enqueue(new Glide(console.Eyes, ToFront, null));
+            (_turnsTo, _upTo) = (0, ToScreens);
+            StartGlide(At);
+        }
+
+        /// <summary>The robot arm they ride on, from when they reach for its plate until that hangs on the hull again.</summary>
+        public ArmRide? Ride { get; private set; }
+        /// <summary>Their boots are in its straps.</summary>
+        public bool Strapped { get; private set; }
+        /// <summary>They have the plate in their hands.</summary>
+        public bool Carries { get; private set; }
+        /// <summary>They carry it this far in front of their eyes, in meters, and can turn this far to the side with their boots in it, in radians.</summary>
+        private const float InFront = 0.6f, TurnsAside = 125 * Mathf.Deg2Rad;
+        private Vector3 _rideAt;
+        /// <summary>How far the picture is from the last step but one to the last, for what goes along with the plate.</summary>
+        public double Part { get; private set; } = 1;
+        /// <summary>They're getting off.</summary>
+        private bool _leaves;
+
+        /// <summary>Takes the plate off the hull, brings it to the arm's hand, and gets on.</summary>
+        public void GetOn(ArmRide ride)
+        {
+            if (Flies) StopFlying();
+            Ride = ride;
+            var (at, up, _) = ride.Place(1);
+            (_turnsTo, _upTo) = Toward(-up);
+            _glides.Enqueue(new Glide(at + up * InFront, ToFront, () =>
+            {
+                ride.Take();
+                Carries = true;
+            }));
+            StartGlide(At);
+        }
+
+        /// <summary>Gets off again and hangs the plate back.</summary>
+        public void GetOff()
+        {
+            if (Ride == null || !Strapped) return;
+            var (at, up, _) = Ride.Place(1);
+            Floater = new Floater(Rooms, Rooms.Of(At));
+            (Strapped, _leaves) = (false, true);
+            StandBy(Rooms.Upright(At), 0);
+            (_turnsTo, _upTo) = Toward(-up);
+            _glides.Enqueue(new Glide(at + up * InFront, IntoPlace, () =>
+            {
+                Ride.GiveBack();
+                Carries = true;
+            }));
+            StartGlide(At);
+        }
+
+        /// <summary>How to look some way, as <see cref="Turn"/> and <see cref="Up"/>.</summary>
+        private (float turn, float up) Toward(Vector3 way)
+        {
+            way = Quaternion.Inverse(_upright) * way.normalized;
+            return (Mathf.Atan2(way.x, way.z), Mathf.Clamp(Mathf.Asin(Mathf.Clamp(way.y, -1, 1)), -LooksUp, LooksUp));
+        }
+
+        /// <summary>Goes wherever the plate goes, in front of it or on it.</summary>
+        private void GoWithPlate(double part)
+        {
+            Part = part;
+            var (at, up, ahead) = Ride!.Place(part);
+            if (Strapped)
+            {
+                _rideAt = Eyes(at, up, ahead, Turn, Up);
+                return;
+            }
+            Floater = new Floater(Rooms, Rooms.Of(at + up * InFront));
+            (Turn, Up) = Toward(-up);
+            if (Ride.Moves) return;
+            Carries = false;
+            if (!Ride.Held)
+            {
+                (Ride, _leaves) = (null, false);
+                return;
+            }
+            StandBy(Quaternion.LookRotation(ahead, up), 0);
+            (_turnsTo, _upTo) = (0, 0);
+            _glides.Enqueue(new Glide(Eyes(at, up, ahead, 0, 0), ToFront, () =>
+            {
+                Strapped = true;
+                GoWithPlate(1);
+            }));
+            StartGlide(At);
+        }
+
+        /// <summary>Where the eyes are of someone who stands on the plate.</summary>
+        private static Vector3 Eyes(Vector3 at, Vector3 up, Vector3 ahead, float turn, float looksUp) =>
+            at + Quaternion.LookRotation(ahead, up) * (AstronautMover.NeckAtRest + Quaternion.Euler(0, turn * Mathf.Rad2Deg, 0) * AstronautMover.EyesFromNeck(looksUp));
 
         private void StartGlide(Vector3 from) => (_glidesFrom, _glided, _turnsFrom, _upFrom) = (from, 0, Turn, Up);
 
@@ -146,12 +248,23 @@ namespace SpaceRace.Flying
             _glided += seconds;
             float there = Mathf.SmoothStep(0, 1, _glided / now.Takes);
             Turn = Mathf.LerpAngle(_turnsFrom * Mathf.Rad2Deg, _turnsTo * Mathf.Rad2Deg, there) * Mathf.Deg2Rad;
-            Up = Mathf.Lerp(_upFrom, 0, there);
+            Up = Mathf.Lerp(_upFrom, _upTo, there);
             Floater = new Floater(Rooms, Rooms.Of(Vector3.Lerp(_glidesFrom, now.To, there)));
             if (_glided < now.Takes) return;
             _glides.Dequeue();
             now.Then?.Invoke();
             StartGlide(now.To);
+        }
+
+        /// <summary>How they stand on the plate, or are about to. Null if they don't.</summary>
+        private Quaternion? OnPlate
+        {
+            get
+            {
+                if (Ride == null || !Ride.Held || Carries || !(Strapped || Gliding) || _leaves) return null;
+                var (_, up, ahead) = Ride.Place(1);
+                return Quaternion.LookRotation(ahead, up);
+            }
         }
 
         /// <param name="part">How far the picture is from the last step of the flight but one to the last.</param>
@@ -164,11 +277,17 @@ namespace SpaceRace.Flying
             Out = Out ? !Rooms.Returns(At) : (Flies || holdsOn && Suited && mayLeave) && Rooms.Leaves(At);
             _ship.Away = Out;
             Rooms.Follow(this, mayLeave);
-            StandBy(Rooms.Upright(At), seconds);
+            StandBy(Console?.Stands ?? OnPlate ?? Rooms.Upright(At), seconds);
             if (Gliding)
             {
                 Wanted = Vector3.zero;
                 GlideOn(seconds);
+                return;
+            }
+            if (Console != null || Ride != null)
+            {
+                Wanted = Vector3.zero;
+                if (Ride != null) GoWithPlate(part);
                 return;
             }
             Wanted = wanted;
@@ -213,15 +332,16 @@ namespace SpaceRace.Flying
         /// <param name="looked">How far they looked right and up since the last frame, in radians.</param>
         public void Look(Vector2 looked)
         {
-            if (Gliding) return;
+            if (Gliding || Carries) return;
             Turn += looked.x;
+            if (Strapped) Turn = Mathf.Clamp(Turn, -TurnsAside, TurnsAside);
             Up = Mathf.Clamp(Up + looked.y, -LooksUp, LooksUp);
         }
 
         /// <summary>Where they're pulling themselves, the way it was asked for.</summary>
         public Vector3 Wanted { get; private set; }
-        public Vector3 At => Flies ? _outAt : Rooms.Of(Floater.Middle);
-        public Vector3 Velocity => Flies ? _outVelocity : Rooms.Of(Floater.Velocity);
+        public Vector3 At => Strapped ? _rideAt : Flies ? _outAt : Rooms.Of(Floater.Middle);
+        public Vector3 Velocity => Ride != null ? Vector3.zero : Flies ? _outVelocity : Rooms.Of(Floater.Velocity);
         public Quaternion Looks => Stands * Quaternion.Euler(-Up * Mathf.Rad2Deg, Turn * Mathf.Rad2Deg, 0);
 
         public void Dispose()

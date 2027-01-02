@@ -53,6 +53,8 @@ def side_room():
     # The other side of the hatch in the floor. It slides away with it.
     lathe('Way out hatch', [(.82, 1.405), (.82, 1.425), (.72, 1.445), (.26, 1.45), (.24, 1.464), (.17, 1.464), (.16, 1.44)], white, 96, place=q); lathe('Way out glass', [(.16, 1.445), (.0005, 1.445)], lens, 40, place=q)
     for k in range(6): u = q @ turned('Z', 60 * k); block('Way out rib', (.40, .04, .02), gray, place=u, at=(.49, 0, 1.452), r=.006); block('Way out latch', (.09, .06, .02), steel, place=u @ turned('Z', 30), at=(.68, 0, 1.452), r=.006)
+    # The foot plate for riding the robot arm hangs in this by its post. Its place is in data/parts.json.
+    lathe('Plate socket', [(.15, -.01), (.15, .05), (.12, .065), (.105, .07), (.105, .21), (.085, .21), (.085, .02), (.0005, .02)], gray, 40, place=on(UP, 134, 1.75, 2.05))
     for a in (0, 180): sweep('Handrail', [q @ turned('Z', a) @ V(x) for x in rounded([(1.02, -.35, 1.45), (1.02, -.35, 1.92), (1.02, .35, 1.92), (1.02, .35, 1.45)], .05, 6, False)], circle(.017, 10), poppy, up=(0, 0, 1))
 def living_room(open_):
     q, long = T((0, 0, .30)), 6.2
@@ -110,11 +112,17 @@ def hand(q):
     lathe('Hand', [(.150, .435), (.198, .425), (.205, .41), (.205, .15)], white, 64, place=q); lathe('Hand mouth', [(.205, .155), (.226, .145), (.230, .135), (.230, .082), (.220, .066), (.160, .066), (.148, .085), (.128, .20), (.120, .30), (.0005, .30)], frame_, 64, place=q); ring('Hand band', .204, .325, .045, .010, poppy, q, 64)
     for k in range(3): u = q @ turned('Z', 120 * k + 30); block('Hand claw', (.048, .040, .085), steel, place=u, at=(.112, 0, .165), r=.010); block('Hand latch', (.034, .070, .150), gray, place=u @ turned('Z', 60), at=(.226, 0, .165), r=.008); block('Hand latch tip', (.046, .044, .035), steel, place=u @ turned('Z', 60), at=(.224, 0, .083), r=.006)
     u = q @ turned('Z', 90); block('Camera arm', (.13, .045, .05), gray, place=u, at=(.255, 0, .40), r=.010); camera_box(u @ T((.345, 0, .37)) @ turned('Z', 90) @ turned('X', 180))
-def arm_end(q, a):
-    """A hand, its three joints and the boom as far as the elbow. The arm is two of these, held together there."""
-    hand(q); q = q @ turned('Z', a[0]); lathe('Arm neck', [(.14, .428), (.165, .436), (.165, .500), (.13, .512), (.0005, .512)], gray, 48, place=q); block('Arm knuckle', (.25, .19, .26), white, place=q, at=(0, -.125, .605), r=.035)
-    along_y, along_x = turned('X', -90), turned('Y', 90); q = q @ T((0, 0, WRIST)); barrel(q @ along_y, -.008, -.235, .185); q = q @ yaw_(a[1]); barrel(q @ along_y, .008, .235, .185); block('Arm knuckle', (.19, .25, .30), white, place=q, at=(-.125, .06, .25), r=.035)
-    q = q @ T((0, 0, NECK)); barrel(q @ along_x, -.008, -.235, .195); q = q @ turned('X', a[2]); barrel(q @ along_x, .008, .535, .195); q = q @ T((BESIDE, 0, 0)); r = .168
+# What lies between two joints, each in its own place: where the joint before it turns. The game has the same four pieces, for both ends.
+along_y, along_x = turned('X', -90), turned('Y', 90)
+def arm_wrist(q):
+    """From the joint that turns round the post to the yaw joint."""
+    lathe('Arm neck', [(.14, .428), (.165, .436), (.165, .500), (.13, .512), (.0005, .512)], gray, 48, place=q); block('Arm knuckle', (.25, .19, .26), white, place=q, at=(0, -.125, .605), r=.035); barrel(q @ T((0, 0, WRIST)) @ along_y, -.008, -.235, .185)
+def arm_neck(q):
+    """From the yaw joint to the pitch joint."""
+    barrel(q @ along_y, .008, .235, .185); block('Arm knuckle', (.19, .25, .30), white, place=q, at=(-.125, .06, .25), r=.035); barrel(q @ T((0, 0, NECK)) @ along_x, -.008, -.235, .195)
+def arm_boom(q):
+    """From the pitch joint to half of the elbow."""
+    barrel(q @ along_x, .008, .535, .195); q = q @ T((BESIDE, 0, 0)); r = .168
     lathe('Arm', [(r, .10), (r, BOOM - .10)], cloth[0], 64, place=q)
     for k in range(9): z = .46 + (BOOM - .92) * k / 8; ring('Arm seam', r - .004, z - .010, .020, .010, cloth[2], q, 64)
     for z in (.24, BOOM - .24): ring('Arm collar', r - .002, z - .06, .12, .020, gray, q, 64); [block('Arm collar lug', (.03, .05, .09), steel, place=q @ turned('Z', 60 * k), at=(r + .018, 0, z), r=.006) for k in range(6)]
@@ -123,6 +131,9 @@ def arm_end(q, a):
     for k in range(8): u = q @ turned('Z', 134) @ T((r + .012, 0, .73 + (BOOM - .92) * k / 8)); block('Wire clip', (.040, .085, .035), steel, place=u, r=.006)
     rail(q, 232, r, .95, 2.15); rail(q, 232, r, 3.05, 4.25); u = on(q, 180, r, BOOM - .62); lathe('Camera foot', [(.055, -.01), (.055, .03), (.030, .04), (.030, .11), (.0005, .11)], gray, 28, place=u); camera_box(u @ T((0, 0, .155)) @ turned('Y', -70))
     barrel(q @ T((0, 0, BOOM)) @ along_x, ACROSS / 2 - .008, -.205, .215)
+def arm_end(q, a):
+    """A hand, its three joints and the boom as far as the elbow. The arm is two of these, held together there."""
+    hand(q); q = q @ turned('Z', a[0]); arm_wrist(q); q = q @ T((0, 0, WRIST)) @ yaw_(a[1]); arm_neck(q); arm_boom(q @ T((0, 0, NECK)) @ turned('X', a[2]))
 def robot_arm(foot, a):
     """Holds on to the post at foot. a is how far each of its seven joints is turned, in degrees."""
     arm_end(foot, a[:3]); arm_end(arm_hand(foot, a) @ OVER, (a[6], -a[5], a[4]))
@@ -137,6 +148,10 @@ def reach(foot, post):
             for _ in range(80): e = off(a); j = np.array([(off(a + d) - e) / .01 for d in np.eye(7) * .01]).T; a += np.clip(-j.T @ np.linalg.solve(j @ j.T + 1e-4 * np.eye(6), e), -8, 8)
             if np.linalg.norm(off(a)) < .002 and abs(a[3]) < 178 and max(abs(a[k]) for k in (1, 2, 4, 5)) < 130: found.append(((turned('Z', a[0]) @ T((0, 0, WRIST)) @ yaw_(a[1]) @ T((0, 0, NECK)) @ turned('X', a[2]) @ V((BESIDE, 0, BOOM))).z - .02 * max(abs(a[1]), abs(a[5])), a))
     best = max(found, key=lambda f: f[0]); print('arm', [round(float(x)) for x in best[1]], 'elbow', round(best[0], 2), 'of', len(found), flush=True); return [float(x) for x in best[1]]
+def foot_plate(q):
+    """What someone rides on. The hand holds it by the post underneath."""
+    grip(q); u = q @ OVER; prism('Foot plate', round_rect(.62, .46, .07), 0, .035, gray, place=u @ turned('X', 90) @ T((0, -.035, 0)))
+    for x in (-.14, .14): block('Foot pad', (.15, .34, .012), frame_, place=u, at=(x, 0, .040), r=.005); sweep('Foot strap', rounded([(x - .085, -.05, .03), (x - .085, -.05, .17), (x + .085, -.05, .17), (x + .085, -.05, .03)], .05, 6, False), round_rect(.05, .010, .004, 2), poppy, up=(0, 1, 0), place=u)
 ARM_POSTS = [T((0, y, 1.0)) @ turned('Z', 90) for y in (-.59, .59)]
 def arm_foot():
     """What the arm goes up on. It can walk away from it."""

@@ -45,6 +45,13 @@ namespace SpaceRace.Flying
         /// <summary>The station's hatches with what's solid of them, from when the way to it first opens. Without one a port is solid until there's a room behind it.</summary>
         private readonly List<(Doorway way, GameObject solid, Transform? drawn, Quaternion turn)> _doors = new List<(Doorway, GameObject, Transform?, Quaternion)>();
         private readonly List<WayOut> _waysOut = new List<WayOut>();
+        /// <summary>The robot arm's controls, with the room that each are in, and the working screens there once someone has been in.</summary>
+        private readonly List<(StationRoomModel room, Console console)> _consoles = new List<(StationRoomModel, Console)>();
+        private readonly Dictionary<StationRoomModel, ArmScreens> _screens = new Dictionary<StationRoomModel, ArmScreens>();
+        /// <summary>From how close those are in reach, in meters.</summary>
+        private const float ControlsReach = 0.9f;
+        /// <summary>What the player does with the arm, while they do.</summary>
+        public ArmControls? Works;
         /// <summary>What's solid inside the rooms, and the hulls. The rooms have thicker walls than the hulls, so it's always one or the other.</summary>
         private readonly List<GameObject> _walls = new List<GameObject>(), _hulls = new List<GameObject>();
         private readonly Dictionary<StationPart, Quaternion> _upright = new Dictionary<StationPart, Quaternion>();
@@ -65,6 +72,10 @@ namespace SpaceRace.Flying
         public JetPack[] Packs => _waysOut.SelectMany(way => way.Airlock.Packs).ToArray();
         /// <summary>A place on the station, in its own axes.</summary>
         public Vector3 OnStation(Vec3d place) => _fromStation.MultiplyPoint3x4(ToUnity.Vector(place));
+        /// <summary>A way in the cabin, along the station's axes.</summary>
+        public Vec3d AlongStation(Vector3 way) => ToUnity.Back(_toStation.MultiplyVector(way));
+        /// <summary>And a way along the station's axes, in the cabin's.</summary>
+        public Vector3 FromStation(Vec3d way) => _fromStation.MultiplyVector(ToUnity.Vector(way));
         private Vec3d Place(Vector3 at) => ToUnity.Back(_toStation.MultiplyPoint3x4(at));
 
         /// <summary>Outside they keep the airlock's up.</summary>
@@ -83,6 +94,26 @@ namespace SpaceRace.Flying
         }
 
         public override double ToDoor(Vector3 at) => Docked && _waysOut.Count > 0 ? _waysOut.Min(way => Vector3.Distance(at, way.To.MultiplyPoint3x4(way.At + way.Out * OutFrom))) : base.ToDoor(at);
+
+        /// <summary>The robot arm that can be worked from in here. Null without one.</summary>
+        public RobotArm? Arm => _dock.Station.Arms.FirstOrDefault(arm => arm.Ready);
+        private ArmRide? _ride;
+        /// <summary>What someone outside can do with the arm. Null without one, or without the plate to ride it on.</summary>
+        public ArmRide? Ride => _ride ??= Docked && _doors.Count > 0 && Arm is RobotArm arm && _dock.Station.Plate is FootPlate plate ? new ArmRide(arm, plate, this) : null;
+        public override Console? ControlsNear(Vector3 at) => Arm == null ? null : _consoles.Where(one => one.room.Part == _room && Vector3.Distance(at, one.console.Eyes) < ControlsReach).Select(one => one.console).FirstOrDefault();
+
+        /// <summary>Draws the arm's screens for whoever is in the room with them.</summary>
+        private void ShowScreens()
+        {
+            foreach (var (room, _) in _consoles)
+            {
+                bool seen = room.Part == _room && Arm != null;
+                if (seen && !_screens.ContainsKey(room)) _screens[room] = new ArmScreens(room.ArmScreens!, _scenery);
+                if (!_screens.TryGetValue(room, out ArmScreens screens)) continue;
+                screens.On = seen;
+                if (seen) screens.Show(_dock.Station, Arm!, Works?.Target);
+            }
+        }
 
         /// <summary>The suit that hangs closest in the airlock they're in, and how far it is.</summary>
         private (int suit, float far) NearestSuit(Vector3 at)
@@ -143,6 +174,12 @@ namespace SpaceRace.Flying
                     solid.transform.rotation = turned * turn;
                     _doors.Add((way, solid, room.Hatch(way.Port), turn));
                 }
+                if (room.ArmScreens != null)
+                {
+                    var (eyes, ahead, up, left, right) = room.Controls;
+                    Vector3 Here(Vector3 own) => OnStation(part.Pose.Point(ToUnity.Back(own)));
+                    _consoles.Add((room, new Console { Eyes = Here(eyes), Left = Here(left), Right = Here(right), Stands = turned * Quaternion.LookRotation(ahead, up) }));
+                }
                 if (part.Airlock == null) continue;
                 double[] at = part.Module.Room!.Out!.At;
                 Matrix4x4 to = _fromStation * Matrix4x4.TRS(ToUnity.Vector(part.Pose.At), ToUnity.Rotation(part.Pose.Turn), Vector3.one);
@@ -185,6 +222,7 @@ namespace SpaceRace.Flying
             _dock.Station.Someone = open ? new Guest(place, _out, who.Pack >= 0) : (Guest?)null;
             _room = open && !_out ? _dock.Station.RoomAt(place, _room) : null;
             if (Here is WayOut here) _last = here;
+            ShowScreens();
             foreach (WayOut way in _waysOut) Work(way, who);
             foreach (var (way, solid, drawn, turn) in _doors)
             {
@@ -239,6 +277,7 @@ namespace SpaceRace.Flying
         public override void Dispose()
         {
             _dock.Station.Someone = null;
+            foreach (ArmScreens screens in _screens.Values) screens.Dispose();
             foreach (WayOut way in _waysOut)
             {
                 (way.Airlock.Empties, way.Airlock.Near, way.Airlock.Clear) = (false, false, true);

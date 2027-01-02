@@ -13,7 +13,7 @@ namespace SpaceRace.Editor
     public static class CrewBuilder
     {
         internal static readonly string[] Models = { "Crew tower", "Crew capsule", "Ship cabin", "Ship walkway", "Ship bay", "Satellites", "Airlock", "Jet pack", "Station parts", "Station rooms" };
-        private static readonly string[] Screens = { "attitude", "orbit", "cabin", "tablet", "timeline", "deck", "standby" };
+        private static readonly string[] Screens = { "attitude", "orbit", "cabin", "tablet", "timeline", "deck", "standby", "arm", "arm-hand", "arm-elbow" };
         private const float LampPower = 1.25f, ScreenPower = 1.1f;
         /// <summary>How much of the picture's height the outside fills when the lighter model takes over, and where it's gone. The rooms inside go first.</summary>
         private const float OutsideFar = 0.3f, OutsideGone = 0.002f;
@@ -39,7 +39,7 @@ namespace SpaceRace.Editor
                 all["Screen " + screen] = material;
             }
             Texture Back(string name) => ArtBuilder.ImportFlat($"Displays/{name}.png", 2048, TextureImporterFormat.BC7, srgb: true, repeats: false);
-            (paints.AttitudeBack, paints.OrbitBack, paints.CabinBack, paints.CabinSeatedBack) = (Back("attitude-back"), Back("orbit-back"), Back("cabin-back"), Back("cabin-seated-back"));
+            (paints.AttitudeBack, paints.OrbitBack, paints.CabinBack, paints.CabinSeatedBack, paints.ArmBack) = (Back("attitude-back"), Back("orbit-back"), Back("cabin-back"), Back("cabin-seated-back"), Back("arm-back"));
             paints.Globe = ArtBuilder.Make("Globe", "Space Race/Globe");
             paints.Globe.SetTexture("_Land", ArtBuilder.ImportFlat("Displays/land.png", 2048, TextureImporterFormat.R8));
             all["Ship solid"] = made["Ship floor lit"];

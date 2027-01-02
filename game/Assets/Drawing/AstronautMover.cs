@@ -17,7 +17,7 @@ namespace SpaceRace.Drawing
         private static readonly string[] AroundTheEyes = { "Neck", "Head", "Visor" };
 
         /// <summary>The base of the neck on someone who stands still, in meters from the feet.</summary>
-        private static readonly Vector3 NeckAtRest = new Vector3(0, 1.503f, -0.017f);
+        public static readonly Vector3 NeckAtRest = new Vector3(0, 1.503f, -0.017f);
         /// <summary>How far the eyes are ahead of and above the base of the neck.</summary>
         private const float EyesAhead = 0.112f, EyesAbove = 0.197f;
         /// <summary>How much of a look up or down comes from the neck. The rest is the eyes turning.</summary>
@@ -199,6 +199,28 @@ namespace SpaceRace.Drawing
             Model.Wears();
         }
 
+        /// <summary>Stands still, and turns to look around without moving the feet.</summary>
+        /// <param name="seconds">How long they've been standing there.</param>
+        /// <param name="aside">How far to the right of the toes they look, in radians.</param>
+        /// <param name="up">How far up they look, in radians.</param>
+        public void Stand(double seconds, float aside, float up)
+        {
+            _moves[(int)FootMove.Idle].SetTime(seconds);
+            Only((int)FootMove.Idle);
+            LookAround(aside, up);
+        }
+
+        /// <summary>Turns the back and the head to where they look.</summary>
+        private void LookAround(float aside, float up)
+        {
+            Transform root = Model.Root;
+            float degrees = aside * Mathf.Rad2Deg;
+            Turn(_spine, degrees * SpineTurns, root.up);
+            Turn(_chest, degrees * ChestTurns, root.up);
+            Turn(_head, degrees * (1 - SpineTurns - ChestTurns), root.up);
+            Turn(_head, -up * Mathf.Rad2Deg * FromTheNeck, Quaternion.AngleAxis(degrees, root.up) * root.right);
+        }
+
         private void Only(int input)
         {
             for (int i = 0; i < _mixer.GetInputCount(); i++) _mixer.SetInputWeight(i, i == input ? 1 : 0);
@@ -225,12 +247,8 @@ namespace SpaceRace.Drawing
             Transform root = Model.Root;
             Vector3 swayed = root.InverseTransformPoint(_neck.position) - NeckAtRest;
             Neck = NeckAtRest + Vector3.Scale(swayed, Sways);
-            float degrees = aside * Mathf.Rad2Deg;
-            Turn(_spine, degrees * SpineTurns, root.up);
-            Turn(_chest, degrees * ChestTurns, root.up);
-            Turn(_head, degrees * (1 - SpineTurns - ChestTurns), root.up);
+            LookAround(aside, up);
             if (_inside == true) LiftHands(stride, up);
-            Turn(_head, -up * Mathf.Rad2Deg * FromTheNeck, Quaternion.AngleAxis(degrees, root.up) * root.right);
         }
 
         private void LiftHands(Stride stride, float up)

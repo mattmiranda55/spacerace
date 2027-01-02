@@ -674,3 +674,17 @@ The walls inside are smoother too. The lamps used to leave dark specks and ragge
 ![Holding on outside the airlock](devlog/0.6.0-alpha.46-by-hand.jpg)
 ![On a jet pack next to the station](devlog/0.6.0-alpha.46-jet-pack.jpg)
 ![The airlock with its hatch open](devlog/0.6.0-alpha.46-hatch.jpg)
+
+## 0.6.0-alpha.47: the robot arm (2027-01-01)
+
+The station's robot arm works. Launch one, dock it, and the next part doesn't have to dock itself: bring it close, press Tab, and catch it with the arm. Steer the hand yourself, or press P and watch it find a post to stand on, catch the part and put it on its port. It has a hand at both ends, so it can walk along the station from post to post.
+
+In the room with the big window there are controls for it, with a map of the arm and live pictures from its two cameras.
+
+It carries people too. Outside the airlock, call it over, take the foot plate off the hull, put it on the arm's hand and step in. Then you steer it from where you stand.
+
+How fast it goes depends on what it holds. Its joints are as strong as the ones on the real station's arm, and it has to be able to stop in time.
+
+![The arm with a solar wing it has caught](devlog/0.6.0-alpha.47-carrying.jpg)
+![The controls by the window](devlog/0.6.0-alpha.47-controls.jpg)
+![Riding on the arm](devlog/0.6.0-alpha.47-riding.jpg)

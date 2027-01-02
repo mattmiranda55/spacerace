@@ -32,6 +32,9 @@ namespace SpaceRace.Flying
             if (dock.Free && dock.Distance < PortFrom && dock.Distance > PortTo) Draw(_ring, LandingColor, station.PointAt(dock.Port.At), view);
         }
 
+        /// <summary>What a robot arm's hand is on its way to.</summary>
+        public void Spot(Vec3d spot, FlightView view) => Draw(_ring, LandingColor, spot, view);
+
         private static void Draw(Texture2D sign, Color color, Vec3d spot, FlightView view)
         {
             Vector3 seen = view.Lens.transform.InverseTransformPoint(ToUnity.Position(spot, view.Chase.Position));

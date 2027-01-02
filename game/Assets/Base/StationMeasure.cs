@@ -35,7 +35,7 @@ namespace SpaceRace.Base
             RealTime(false);
             yield return ClickWithMouse("Sandbox");
             yield return AtVab();
-            Shop.Open(With("station_node"));
+            Shop.Open(StationLauncher("station_node"));
             yield return ClickWithMouse("Station");
             results.PartsOnTheShelf = CareerGame.Parts.Parts.Count(part => part.Module != null);
             yield return Frames(100);
@@ -58,7 +58,7 @@ namespace SpaceRace.Base
             yield return Frames(20);
             yield return Click("Back to the VAB");
             yield return AtVab();
-            Shop.Open(With("station_wing"));
+            Shop.Open(StationLauncher("station_wing"));
             yield return Frames(100);
             yield return Picture("06 wing in the VAB");
             yield return ToThePad();
@@ -138,22 +138,6 @@ namespace SpaceRace.Base
             results.Save(SavePath);
             Debug.Log($"The station {(results.Passed ? "worked" : "FAILED")}: {SavePath}");
             Application.Quit(results.Passed ? 0 : 1);
-        }
-
-        /// <summary>The medium launcher with station parts on a stand in place of its satellites.</summary>
-        private static Craft With(params string[] parts)
-        {
-            Craft stock = CraftFile.FromDesign(CareerGame.Parts.Design(RocketPlan.Medium), CareerGame.Parts, 3);
-            CraftPart ring = stock.Parts.Single(part => part.Spec.Id == "release_ring_46");
-            List<CraftPart> all = stock.Parts.Except(stock.Branch(ring.Id)).ToList();
-            int on = ring.On!.Value, id = stock.Parts.Max(part => part.Id);
-            Vec3d at = ring.Pose.At;
-            foreach (PartSpec spec in parts.Prepend("station_stand_46").Select(CareerGame.Parts.Part))
-            {
-                all.Add(new CraftPart(++id, spec, on, new SpaceRace.Flight.Pose(at, Quatd.Identity), Quatd.Identity, 0));
-                (on, at) = (id, at + new Vec3d(0, spec.Length, 0));
-            }
-            return new Craft("Station launcher", all);
         }
     }
 }

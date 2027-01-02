@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SpaceRace.Flight;
 using UnityEngine;
+using Pose = SpaceRace.Flight.Pose;
 
 namespace SpaceRace.Drawing
 {
@@ -16,6 +17,9 @@ namespace SpaceRace.Drawing
         /// <summary>A suit's chest over its feet, and someone's eyes in a jet pack, which looks along -Z.</summary>
         private static readonly Vector3 Chest = new Vector3(0, 1.3f, 0), EyesInPack = new Vector3(0, 1.70f, -0.095f);
 
+        /// <summary>For a room with the robot arm's controls, seen from its port: how far in the eyes of whoever works there are, and the two things they hold, which are ahead of them and to both sides. In meters.</summary>
+        private const float EyesIn = 1.80f, HandsIn = 1.14f, HandsAhead = 0.50f, HandsAside = 0.30f;
+
         private sealed class HatchModel
         {
             public int Port;
@@ -24,6 +28,8 @@ namespace SpaceRace.Drawing
         }
 
         public readonly StationPart Part;
+        /// <summary>The panes of its working screens, in a room with the robot arm's controls. Null for every other room.</summary>
+        public readonly Renderer? ArmScreens;
         /// <summary>Simple shapes to bump into, which are never drawn.</summary>
         public readonly MeshFilter Solid;
         private readonly Transform _root;
@@ -35,6 +41,7 @@ namespace SpaceRace.Drawing
         /// <summary>The hatch to space and the air panel, in an airlock.</summary>
         private readonly Transform? _lid;
         private readonly AirPanel? _panel;
+        private readonly List<Renderer> _drawn = new List<Renderer>();
         /// <summary>The suit and the jet pack that someone has taken from here, or -1.</summary>
         public int SuitTaken = -1, PackTaken = -1;
 
@@ -45,7 +52,7 @@ namespace SpaceRace.Drawing
             _inside = new GameObject("Inside");
             _inside.transform.SetParent(root, false);
             Copy("room", _inside.transform);
-            if (Find("screens") != null) Copy("screens", _inside.transform);
+            if (Find("screens") != null && Copy("screens", _inside.transform).GetComponent<Renderer>() is Renderer panes && panes.sharedMaterials.Any(paint => paint.name == "Screen arm")) ArmScreens = panes;
             Transform solid = Copy("solid", root);
             solid.gameObject.SetActive(false);
             Solid = solid.GetComponent<MeshFilter>();
@@ -82,6 +89,17 @@ namespace SpaceRace.Drawing
         /// <summary>A suit's chest, and where someone's eyes are in a jet pack that hangs there and which way they look. In the part's axes.</summary>
         public Vector3 SuitAt(int suit) => SuitFeet(suit) + Hung * Chest;
         public (Vector3 eyes, Vector3 ahead) InPack(int pack) => (PackFeet(pack) + Hung * EyesInPack, Hung * Vector3.back);
+
+        /// <summary>Where someone is who works the robot arm, in the part's axes: their eyes, the way they face, which way is up for them, and what their hands hold. They stand with their head in the window.</summary>
+        public (Vector3 eyes, Vector3 ahead, Vector3 up, Vector3 left, Vector3 right) Controls
+        {
+            get
+            {
+                Pose port = Part.Module.PortIn(0);
+                Vector3 from = ToUnity.Vector(port.At), up = ToUnity.Vector(port.Turn.Rotate(Vec3d.UnitY)), ahead = -Up, aside = Vector3.Cross(up, ahead), hands = from + up * HandsIn + ahead * HandsAhead;
+                return (from + up * EyesIn, ahead, up, hands - aside * HandsAside, hands + aside * HandsAside);
+            }
+        }
 
         /// <summary>Which way is up in there, in the part's axes.</summary>
         public Vector3 Up { get { double[] up = Part.Module.Room!.Up; return ToUnity.Vector(new Vec3d(up[0], up[1], up[2])); } }
@@ -124,6 +142,13 @@ namespace SpaceRace.Drawing
                 _packs[i].Read(airlock.Packs[i]);
                 _packs[i].InRoom(up);
             }
+        }
+
+        /// <summary>Leaves out the whole room for one picture, and puts it back after that.</summary>
+        internal void Leave(bool out_)
+        {
+            _inside.GetComponentsInChildren(_drawn);
+            foreach (Renderer piece in _drawn) piece.forceRenderingOff = out_;
         }
 
         /// <summary>The suits face the jet packs across the room.</summary>

@@ -13,6 +13,8 @@ namespace SpaceRace.Flying
 
         private readonly VisualElement _root;
         private readonly VisualElement _keys = Widgets.Box("overlay-keys"), _darker = Widgets.Box("overlay-shade");
+        /// <summary>All that's along the bottom.</summary>
+        private readonly VisualElement _dials = Widgets.Box("overlay");
         private readonly Label _message = Widgets.Text("", "overlay-message");
         private string _keysShown = "";
 
@@ -21,6 +23,8 @@ namespace SpaceRace.Flying
         public readonly CraftPanel Walker = new CraftPanel(false, "TO DOOR");
         /// <summary>For a capsule close to a station, in the right one's place.</summary>
         public readonly CraftPanel Docking = new CraftPanel(true, "TO PORT");
+        /// <summary>For a station's robot arm with an empty hand, in the same place.</summary>
+        public readonly CraftPanel Arm = new CraftPanel(true, "TO POST"), Ride = new CraftPanel(true, "TO HATCH");
         private readonly VisualElement _black = Widgets.Box("overlay-black");
         /// <summary>How long it takes to go black, in seconds.</summary>
         private const float Blinks = 0.25f;
@@ -36,8 +40,9 @@ namespace SpaceRace.Flying
             VisualElement shade = Widgets.Box("overlay-shade"), top = Widgets.Box("overlay-top", _message);
             shade.style.backgroundImage = _darker.style.backgroundImage = Shade();
             Busy = false;
-            VisualElement page = Widgets.Box("overlay", _darker, shade, Left, Walker, Right, Docking, Path, Timeline, _keys, top);
-            foreach (VisualElement box in new[] { page, shade, _darker, top, _keys }) box.pickingMode = PickingMode.Ignore;
+            VisualElement page = Widgets.Box("overlay", _dials, _keys, top);
+            foreach (VisualElement part in new[] { _darker, shade, Left, Walker, Right, Docking, Arm, Ride, Path, Timeline }) _dials.Add(part);
+            foreach (VisualElement box in new[] { page, _dials, shade, _darker, top, _keys }) box.pickingMode = PickingMode.Ignore;
             _root.Add(_black);
             _black.pickingMode = PickingMode.Ignore;
             _black.style.position = Position.Absolute;
@@ -50,12 +55,17 @@ namespace SpaceRace.Flying
             Right.Hide();
             Walker.Hide();
             Docking.Hide();
+            Arm.Hide();
+            Ride.Hide();
             Path.style.display = DisplayStyle.None;
             Timeline.Name(name.ToUpperInvariant());
             Message("");
         }
 
         public bool Visible { set => _root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
+
+        /// <summary>Everything along the bottom. It's in the way of screens in the game that tell the same.</summary>
+        public bool Dials { set => _dials.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
 
         /// <summary>It's on its way to black.</summary>
         public bool Blinking { get; private set; }

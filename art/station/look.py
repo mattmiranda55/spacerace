@@ -13,10 +13,6 @@ LONG = row('packed', [(n, 'packed', t) for n, t in (('node', 20), ('window', 20)
 OPENED = row('open', [('living room', 'packed', 0), ('living room', 'open', 0), ('radiator', 'packed', 15), ('radiator', 'open', 25), ('arm', 'packed', 60), ('arm', 'open', 12), ('wing', 'packed', 10), ('wing', 'open', 10)]); copy(person, T((8.2, -2.6, 9.0)) @ turned('Z', 160))
 
 # The arm: packed, reaching, a hand about to close on a post, and someone riding on it.
-def foot_plate(q):
-    """What someone rides on. The hand holds it by the post underneath."""
-    grip(q); u = q @ OVER; prism('Foot plate', round_rect(.62, .46, .07), 0, .035, gray, place=u @ turned('X', 90) @ T((0, -.035, 0)))
-    for x in (-.14, .14): block('Foot pad', (.15, .34, .012), frame_, place=u, at=(x, 0, .040), r=.005); sweep('Foot strap', rounded([(x - .085, -.05, .03), (x - .085, -.05, .17), (x + .085, -.05, .17), (x + .085, -.05, .03)], .05, 6, False), round_rect(.05, .010, .004, 2), poppy, up=(0, 1, 0), place=u)
 piece('arm'); copy(PARTS['arm']['packed'], turned('Z', 65)); copy(PARTS['arm']['open'], T((4.2, 0, 0))); copy(person, T((-2.6, -.6, 2.0)) @ turned('Z', 160))
 at_ = T((24, 0, 0)); copy(PARTS['arm']['open'], at_); m_ = at_ @ arm_hand(ARM_POSTS[0], REACHING) @ T((0, 0, .42)) @ OVER; copy(PARTS['wing']['packed'], m_ @ on(UP, 90, .84, .70).inverted())
 HELD = at_ @ arm_hand(ARM_POSTS[0], REACHING)

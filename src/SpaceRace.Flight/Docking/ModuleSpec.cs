@@ -33,7 +33,7 @@ namespace SpaceRace.Flight
 
         private Pose Port(int port, double sign) => Place(Ports[port], sign);
 
-        private static Pose Place(double[] p, double sign)
+        internal static Pose Place(double[] p, double sign)
         {
             var out_ = new Vec3d(p[3], p[4], p[5]);
             return new Pose(new Vec3d(p[0], p[1], p[2]), Pose.Facing(out_ * sign, Math.Abs(out_.Y) > 0.5 ? Vec3d.UnitX : -Vec3d.UnitY));
@@ -59,6 +59,8 @@ namespace SpaceRace.Flight
         /// <summary>Which way it slides and how far.</summary>
         [JsonProperty(Required = Required.Always)] public double[] Slides { get; set; } = { };
         [JsonProperty(Required = Required.Always)] public double Radius { get; set; }
+        /// <summary>Where the plate that someone rides a robot arm on hangs next to it: the foot of its post, and the way out of that, into the hull.</summary>
+        [JsonProperty(Required = Required.Always)] public double[] Plate { get; set; } = { };
         /// <summary>How much air the room holds, in cubic meters.</summary>
         [JsonProperty(Required = Required.Always)] public double Volume { get; set; }
     }

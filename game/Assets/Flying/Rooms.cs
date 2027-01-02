@@ -62,6 +62,16 @@ namespace SpaceRace.Flying
         /// <summary>The jet pack that hangs in reach, or -1, and where someone's eyes are who hangs in one of them and which way they look.</summary>
         public virtual int PackNear(Vector3 at) => -1;
         public virtual (Vector3 at, Vector3 ahead) Hanger(int pack) => throw new InvalidOperationException("No jet packs hang here.");
+        /// <summary>Where someone is who works a robot arm, in the cabin's axes: their eyes, how they're turned with their head up and their face to the controls, and what each hand holds.</summary>
+        public sealed class Console
+        {
+            public Vector3 Eyes, Left, Right;
+            public Quaternion Stands;
+            public Vector3 Up => Stands * Vector3.up;
+        }
+
+        /// <summary>The controls that are in reach, or null.</summary>
+        public virtual Console? ControlsNear(Vector3 at) => null;
         /// <summary>There are things to hold on to all over the outside.</summary>
         public virtual bool HasHandholds => false;
         /// <summary>They change from one suit into the other here.</summary>

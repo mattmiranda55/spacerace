@@ -51,7 +51,7 @@ namespace SpaceRace.Base
         {
             RunInfo.RunFlatOut();
             for (float t = 0; t < 1; t += Time.unscaledDeltaTime) yield return null;
-            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Environment.GetCommandLineArgs().Contains("-crewhome") ? ComeHome() : Environment.GetCommandLineArgs().Contains("-crewout") ? GoOut() : Environment.GetCommandLineArgs().Contains("-crewdock") ? DockWithStation() : Environment.GetCommandLineArgs().Contains("-stationwalk") ? WalkFromStation() : Environment.GetCommandLineArgs().Contains("-crewship") ? BoardShip() : Board();
+            yield return Environment.GetCommandLineArgs().Contains("-crewflight") ? Fly() : Environment.GetCommandLineArgs().Contains("-crewdown") ? ComeDown() : Environment.GetCommandLineArgs().Contains("-crewhome") ? ComeHome() : Environment.GetCommandLineArgs().Contains("-crewout") ? GoOut() : Environment.GetCommandLineArgs().Contains("-crewdock") ? DockWithStation() : Environment.GetCommandLineArgs().Contains("-stationwalk") ? WalkFromStation() : Environment.GetCommandLineArgs().Contains("-armroom") ? WorkTheArm() : Environment.GetCommandLineArgs().Contains("-armride") ? RideTheArm() : Environment.GetCommandLineArgs().Contains("-crewship") ? BoardShip() : Board();
         }
 
         private IEnumerator Board()
@@ -672,32 +672,17 @@ namespace SpaceRace.Base
             Finish(results, results.Passed);
         }
 
-        /// <summary>A station with every kind of room, 110 km up. The port at the bottom of the node is free.</summary>
-        private static Station EveryRoom(out Dictionary<string, Pose> at)
-        {
-            var places = new Dictionary<string, Pose> { ["node"] = Pose.Origin };
-            // Each goes in with its first port.
-            void Join(string part, string on, int port) => places[part] = places[on] * CareerGame.Parts.Part("station_" + on).Module!.PortOut(port) * CareerGame.Parts.Part("station_" + part).Module!.PortIn(0).Inverse;
-            Join("lab_short", "node", 1);
-            Join("living_room", "lab_short", 1);
-            Join("side_room", "node", 2);
-            Join("lab_long", "node", 4);
-            Join("window", "node", 3);
-            at = places;
-            string all = string.Join(", ", places.Select(part => FormattableString.Invariant($"{{\"Id\": \"station_{part.Key}\", \"At\": [{part.Value.At.X}, {part.Value.At.Y}, {part.Value.At.Z}], \"Turn\": [{part.Value.Turn.W}, {part.Value.Turn.X}, {part.Value.Turn.Y}, {part.Value.Turn.Z}]}}")));
-            return StationSave.Read($"{{\"Time\": 0, \"Position\": [747100, 0, 0], \"Velocity\": [0, 1865, 1361], \"Parts\": [{all}]}}", CareerGame.Parts, CelestialBody.Earth);
-        }
-
         /// <summary>Where each part of the station is that the capsule flies to.</summary>
         private Dictionary<string, Pose> _places = new Dictionary<string, Pose>();
 
         /// <summary>Launches the small capsule and puts it next to a station with every room.</summary>
         /// <param name="place">Where from the port at the bottom, along that port's axes.</param>
-        private IEnumerator NextToStation(Vec3d place)
+        /// <param name="withArm">There's a robot arm on top of the node.</param>
+        private IEnumerator NextToStation(Vec3d place, bool withArm = false)
         {
             LaunchFlight.Design = RocketPlan.Crew;
             LaunchFlight.Aboard = false;
-            SavedStation.Save(EveryRoom(out _places));
+            SavedStation.Save(TestStation.EveryRoom(withArm, out _places));
             LoadingScreen.Go(LaunchFlight.Scene);
             yield return Until("the flight", () => (_flight = FindAnyObjectByType<LaunchFlight>()) != null && _flight.Mission != null && !LoadingScreen.Covering);
             yield return Frames(20);
@@ -996,6 +981,163 @@ namespace SpaceRace.Base
             yield return BackToTheSeat();
             results.BackInTheSeat = Seat.Afloat == null;
             results.Passed = results.NeedsTheSuit && results.HeldOn && results.GasByHand == 0 && results.LetGo && results.TookHoldAgain && results.CameBackIn && results.WoreThePack && results.PackStayedOn && results.HungItBack && results.BackInTheSeat;
+            Finish(results, results.Passed);
+        }
+
+        private sealed class OnArm : RunInfo
+        {
+            public FrameTimer.Speed Riding = new FrameTimer.Speed();
+            public double CameIn, Moved;
+            public bool Came, GotOn, WentBack, GotOff, HoldsAgain, CameBackIn, Passed;
+        }
+
+        /// <summary>Out through the airlock. The robot arm comes for them, they ride around on it, and it brings them back.</summary>
+        private IEnumerator RideTheArm()
+        {
+            var results = new OnArm();
+            yield return NextToStation(new Vec3d(0, -3, 0), withArm: true);
+            Mission mission = _flight.Mission!;
+            yield return Press(Key.P);
+            yield return Until("docked", () => mission.Dock!.IsDocked, 200);
+            yield return IntoTheNode();
+            Station station = mission.Station!;
+            StationAirlock room = station.Plate!.By.Airlock!;
+            RobotArm arm = station.Arms[0];
+            Vector3 Lock(double x, double y, double z) => On("side_room", x, y, z);
+            yield return To(Lock(0, 0.2, 0), Lock(0, 2.2, 0.2), Lock(-0.2, 3.4, 0));
+            yield return Press(Key.E);
+            yield return Wait(1);
+            yield return To(Lock(0, 2.2, 0.2));
+            yield return Press(Key.E);
+            yield return Until("the hatch", () => room.Open == 1, 90);
+            yield return To(Lock(0, 2.05, -1.0), Lock(-0.2, 2.05, -2.3));
+            Vector3 plate = Station.OnStation(station.Plate.Stowed.At);
+            yield return Head("140 the foot plate by the hatch", plate);
+
+            double began = mission.Time;
+            yield return Press(Key.P);
+            Hold(Key.T);
+            yield return Until("the arm", () => !arm.Busy && mission.Time - began > 2, 120);
+            Hold();
+            (results.CameIn, results.Came) = (mission.Time - began, !arm.Stuck);
+            yield return Wait(1);
+            yield return Head("141 the arm is here", Station.OnStation(arm.Shape.Hand.At));
+            yield return Press(Key.E);
+            yield return Until("the plate in hand", () => Seat.Afloat!.Carries, 10);
+            yield return Wait(1.6);
+            yield return Picture("142 carrying the plate");
+            yield return Press(Key.V);
+            yield return Wait(0.3);
+            yield return Picture("143 carrying it, from behind");
+            yield return Until("on the arm", () => Seat.Afloat!.Strapped, 20);
+            results.GotOn = true;
+            yield return Wait(1);
+            yield return Picture("144 on the arm, from behind");
+            yield return Press(Key.V);
+            Seat.Afloat!.Up = -1.2f;
+            yield return Wait(0.3);
+            yield return Picture("145 looking down at the boots");
+            Seat.Afloat.Up = 0;
+            Vec3d from = arm.Shape.Hand.At;
+            Hold(Key.Space);
+            yield return Wait(14);
+            yield return Picture("146 riding");
+            Hold(Key.D);
+            yield return Wait(8);
+            Hold();
+            yield return Wait(3);
+            results.Moved = (arm.Shape.Hand.At - from).Length;
+            yield return Head("147 the station from the arm", On("node", 0, 2, 0));
+            yield return Press(Key.V);
+            yield return Wait(0.3);
+            yield return Picture("148 on the arm with the station");
+            RealTime(true);
+            yield return Timed(3, timer => results.Riding = timer);
+            RealTime(false);
+            yield return Press(Key.V);
+
+            yield return Press(Key.P);
+            Hold(Key.T);
+            yield return Until("the airlock", () => !arm.Busy, 90);
+            Hold();
+            yield return Wait(1);
+            results.WentBack = arm.CanGiveBack;
+            yield return Press(Key.E);
+            yield return Until("off the arm", () => Seat.Afloat.Ride == null, 20);
+            yield return Wait(0.5);
+            results.GotOff = station.Plate.On == null;
+            results.HoldsAgain = Seat.Out && !Seat.Flies;
+            yield return Head("149 the plate is back", plate);
+            yield return To(Lock(0, 2.05, -2.3), Lock(0, 2.05, -1.2), Lock(0, 2.2, 0.1));
+            results.CameBackIn = !Seat.Out;
+            results.Passed = results.Came && results.GotOn && results.Moved > 1 && results.WentBack && results.GotOff && results.HoldsAgain && results.CameBackIn;
+            Finish(results, results.Passed);
+        }
+
+        private sealed class AtArm : RunInfo
+        {
+            public FrameTimer.Speed Looking = new FrameTimer.Speed(), Working = new FrameTimer.Speed();
+            public double Moved, WalkTook;
+            public bool TookHold, Walked, OnFile, LetGo, BackInTheSeat, Passed;
+        }
+
+        /// <summary>To the controls by the big window: the robot arm by hand, and a walk to another post by itself.</summary>
+        private IEnumerator WorkTheArm()
+        {
+            var results = new AtArm();
+            yield return NextToStation(new Vec3d(0, -3, 0), withArm: true);
+            Mission mission = _flight.Mission!;
+            yield return Press(Key.P);
+            yield return Until("docked", () => mission.Dock!.IsDocked, 200);
+            yield return IntoTheNode();
+            RobotArm arm = mission.Station!.Arms[0];
+            double dome = CareerGame.Parts.Part("station_window").Length;
+            yield return To(On("window", 0, dome - 0.2, 0), On("window", 0, dome - 1.2, 0));
+            yield return Head("130 the window room", On("window", 0, 0, 0));
+            yield return Press(Key.E);
+            yield return Until("the controls", () => Seat.Afloat!.Console != null && !Seat.Afloat.Gliding, 10);
+            results.TookHold = true;
+            yield return Wait(1);
+            yield return Picture("131 at the controls");
+            RealTime(true);
+            yield return Timed(3, timer => results.Looking = timer);
+            RealTime(false);
+            Vec3d from = arm.Shape.Hand.At;
+            Hold(Key.Space);
+            yield return Wait(12);
+            yield return Picture("132 moving it by hand");
+            Hold();
+            yield return Wait(4);
+            results.Moved = (arm.Shape.Hand.At - from).Length;
+            Seat.Afloat!.Up = 0.45f;
+            yield return Wait(0.5);
+            yield return Picture("133 out of the window");
+            yield return Press(Key.V);
+            yield return Wait(0.3);
+            if (!Seat.Inside) throw new InvalidOperationException("V left the controls.");
+
+            Vec3d foot = arm.Foot.At;
+            double began = mission.Time;
+            yield return Press(Key.P);
+            RealTime(true);
+            yield return Timed(3, timer => results.Working = timer);
+            RealTime(false);
+            Hold(Key.T);
+            yield return Until("halfway", () => mission.Time - began > 60 || !arm.Busy, 60);
+            Seat.Afloat.Up = -0.22f;
+            yield return Picture("134 walking");
+            yield return Until("the other post", () => !arm.Busy, 120);
+            Hold();
+            (results.WalkTook, results.Walked) = (mission.Time - began, !arm.Stuck && (arm.Foot.At - foot).Length > 1);
+            yield return Wait(1);
+            yield return Picture("135 on the other post");
+            results.OnFile = (StationSave.Read(System.IO.File.ReadAllText(SavedStation.SavePath), CareerGame.Parts, CelestialBody.Earth).Arms[0].Foot.At - arm.Foot.At).Length < 0.01;
+            yield return Press(Key.Tab);
+            results.LetGo = Seat.Afloat.Console == null;
+            yield return To(On("window", 0, dome - 0.2, 0));
+            yield return BackToTheSeat();
+            results.BackInTheSeat = Seat.Afloat == null;
+            results.Passed = results.TookHold && results.Moved > 0.3 && results.Walked && results.OnFile && results.LetGo && results.BackInTheSeat;
             Finish(results, results.Passed);
         }
 

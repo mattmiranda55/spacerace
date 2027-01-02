@@ -27,7 +27,7 @@ namespace SpaceRace.Drawing
         /// <summary>The inside of the large ship's crew section, and the walkway to it from the heavy pad's tower.</summary>
         public GameObject ShipCabin = null!, ShipWalkway = null!;
         /// <summary>What never changes on the screens in front of a crew, and what draws the globe on one of them.</summary>
-        public Texture AttitudeBack = null!, OrbitBack = null!, CabinBack = null!, CabinSeatedBack = null!;
+        public Texture AttitudeBack = null!, OrbitBack = null!, CabinBack = null!, CabinSeatedBack = null!, ArmBack = null!;
         public Material Globe = null!;
         /// <summary>The inside of its cargo bay, and the pieces of the satellites in there.</summary>
         public GameObject ShipBay = null!, Satellites = null!;

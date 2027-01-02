@@ -13,6 +13,7 @@ namespace SpaceRace.Flight
         private const double Apart = 0.65;
         /// <summary>This near to the hand the load can't be in the arm's way, because that's where it's held.</summary>
         private const double NearHand = 1.6;
+        private readonly double _nearHand;
         /// <summary>The foot of a post can be this deep in the rough shape of its part, in meters.</summary>
         private const double InPosts = 0.2;
 
@@ -27,8 +28,9 @@ namespace SpaceRace.Flight
 
         /// <param name="corners">As seen from the hand, like the solids.</param>
         /// <param name="inTheWay">In the station's axes.</param>
-        public ArmRoom(Station station, RobotArm? arm, Pose foot, IEnumerable<Vec3d>? corners = null, IEnumerable<(Pose held, SolidSpec solid)>? solids = null, IEnumerable<(Pose at, SolidSpec solid)>? inTheWay = null) =>
-            (_station, _arm, _foot, _corners, _solids, _beside) = (station, arm, foot, corners?.ToArray() ?? new Vec3d[0], solids?.ToArray() ?? new (Pose, SolidSpec)[0], inTheWay?.ToArray() ?? new (Pose, SolidSpec)[0]);
+        /// <param name="rider">It carries a person, and the arm stays clear of all of them.</param>
+        public ArmRoom(Station station, RobotArm? arm, Pose foot, IEnumerable<Vec3d>? corners = null, IEnumerable<(Pose held, SolidSpec solid)>? solids = null, IEnumerable<(Pose at, SolidSpec solid)>? inTheWay = null, bool rider = false) =>
+            (_station, _arm, _foot, _nearHand, _corners, _solids, _beside) = (station, arm, foot, rider ? 0 : NearHand, corners?.ToArray() ?? new Vec3d[0], solids?.ToArray() ?? new (Pose, SolidSpec)[0], inTheWay?.ToArray() ?? new (Pose, SolidSpec)[0]);
 
         /// <summary>How much more room there is than it needs, in meters. Below 0 it's too near something.</summary>
         /// <param name="enough">It doesn't look for more than this.</param>
@@ -82,7 +84,7 @@ namespace SpaceRace.Flight
                 for (int k = 0; k <= steps; k++)
                 {
                     Vec3d own = shape.Hand.Own(ends[i] + (ends[i + 1] - ends[i]) * ((double)k / steps));
-                    if (own.Length < NearHand) continue;
+                    if (own.Length < _nearHand) continue;
                     foreach (var (held, solid) in _solids)
                         left = Math.Min(left, solid.Nearest(held.Own(own)).distance - ArmJoints.Thick - Spare);
                     if (left < 0) return left;

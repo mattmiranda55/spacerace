@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SpaceRace.Drawing;
@@ -50,7 +51,12 @@ namespace SpaceRace.Flying
 
         public Mission? Mission { get; private set; }
         protected override HandControls Pilot => Mission!.Hands;
-        protected override double Pace => !_fast ? 1 : Waiting ? WaitingPace : FastPace;
+        /// <summary>The player works the station's robot arm from its big window.</summary>
+        private ArmControls? _arm;
+        /// <summary>The arm, for someone outside who's near enough to get on it, or on it.</summary>
+        private ArmRide? Riding => Outside && Cockpit!.Afloat! is { Rooms: StationRooms { Ride: ArmRide ride } } me && ride.InReach(me) ? ride : null;
+        private bool ArmWorks => _arm is { Waits: true } || Riding is { Waits: true };
+        protected override double Pace => !_fast ? 1 : ArmWorks ? ArmControls.Pace : Waiting ? WaitingPace : FastPace;
         /// <summary>How much faster it goes with nothing to do but wait in orbit for the moment to come home, and when it slows down again, in seconds before the burn.</summary>
         private const double WaitingPace = 50, SlowBeforeHome = 95;
         private bool Waiting => Mission!.Booster?.State.Phase != FlightPhase.Flying && (Mission.Meeting is { Quiet: true } || WaitsForHome);
@@ -85,6 +91,7 @@ namespace SpaceRace.Flying
         protected override FlightView NewView()
         {
             _panel.Restart();
+            LeaveArm();
             Cockpit?.SitDown(slowly: false);
             _saidUntil = 0;
             _timeline = new Timeline(_plan);
@@ -179,11 +186,11 @@ namespace SpaceRace.Flying
         private bool CanChange => Cockpit!.Afloat! is { AtLockers: true } me && (!me.Suited || HasAir);
 
         /// <summary>What there is to do for someone out of their seat, where they are.</summary>
-        private (Act, string)[] HereKey => Cockpit!.Afloat! is var me && (me.Gliding || me.Out) ? Nothing : me.PackNear >= 0 ? me.Pack >= 0 ? HangKey : GetInKey : CanChange ? me.Suited ? UnsuitKey : SuitKey
+        private (Act, string)[] HereKey => Cockpit!.Afloat! is var me && (me.Gliding || me.Out) ? Nothing : me.PackNear >= 0 ? me.Pack >= 0 ? HangKey : GetInKey : CanChange ? me.Suited ? UnsuitKey : SuitKey : me.Rooms.ControlsNear(me.At) != null ? ArmKey
             : InAirlock is StationAirlock room ? room.Empties ? AirInKey : AirOutKey : Cockpit.AtSeat && !me.Suited ? SitKey : Nothing;
         protected override bool AtTheStick => !Floating;
 
-        private static readonly (Act act, string does)[] Nothing = { }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, SitKey = { (Act.Engines, "Sit down") }, SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") },
+        private static readonly (Act act, string does)[] Nothing = { }, ArmKey = { (Act.Engines, "Robot arm") }, LeaveKey = { (Act.Swap, "Let go") }, FloatKeys = { (Act.Up, "Up"), (Act.Down, "Down") }, SitKey = { (Act.Engines, "Sit down") }, SuitKey = { (Act.Engines, "Spacewalk suit") }, UnsuitKey = { (Act.Engines, "Launch suit") },
             AirOutKey = { (Act.Engines, "Let the air out") }, AirInKey = { (Act.Engines, "Let the air in") }, GetInKey = { (Act.Engines, "Jet pack") }, HangKey = { (Act.Engines, "Hang it back") },
             OpenHatchKey = { (Act.Cargo, "Open the hatch") }, ShutHatchKey = { (Act.Cargo, "Shut the hatch") }, OpenKey = { (Act.Cargo, "Open the nose") }, ShutKey = { (Act.Cargo, "Shut the nose") }, PackKey = { (Act.Assist, "Assist") }, ViewKey = { (Act.View, "Inside or outside") };
         /// <summary>Seconds that a reason for not doing something stays up.</summary>
@@ -204,7 +211,12 @@ namespace SpaceRace.Flying
             if (Cockpit == null || !(Mission!.Nose is NoseHatch nose)) return;
             CapsuleModel capsule = _upper.Capsule!;
             // Someone has to sit down before the engines or the air push on the capsule.
-            if (!Mission.Coasts) Cockpit.SitDown(slowly: false);
+            if (!Mission.Coasts)
+            {
+                LeaveArm();
+                Cockpit.SitDown(slowly: false);
+            }
+            else if (_arm != null) { }
             else if (Seated && keys.Pressed(Act.Engines) && !(Mission.Moves && !Floating))
             {
                 _saidUntil = 0;
@@ -217,6 +229,7 @@ namespace SpaceRace.Flying
                     else Say("Put on the spacewalk suit first.");
                 }
                 else if (Cockpit.Flies) { }
+                else if (Cockpit.Afloat.Rooms.ControlsNear(Cockpit.Afloat.At) is Rooms.Console console) TakeArm(console);
                 else if (Cockpit.Afloat.Suited && !HasAir) Say("Shut the nose and wait for the air first.");
                 else if (Cockpit.Afloat.AtLockers) Overlay.Blink(() => Cockpit.ChangeSuit(new[] { capsule.Skin }));
                 else if (Cockpit.AtSeat && Cockpit.Afloat.Suited) Say("Change suits first.");
@@ -234,6 +247,38 @@ namespace SpaceRace.Flying
             if (Floating) Cockpit.Afloat!.Move(_clock.Part, nose.IsOpen && nose.Opens, new Vector3((float)keys.Between(Act.Left, Act.Right), (float)keys.Between(Act.Down, Act.Up), (float)keys.Between(Act.Back, Act.Forward)), Time.deltaTime);
         }
 
+        private void TakeArm(Rooms.Console console)
+        {
+            var rooms = (StationRooms)Cockpit!.Afloat!.Rooms;
+            Cockpit.Afloat.TakeControls(console);
+            // The capsule comes in by itself, so there's nothing to catch.
+            rooms.Works = _arm = new ArmControls(Mission!.Station!, rooms.Arm!, () => null);
+        }
+
+        private void LeaveArm()
+        {
+            if (_arm == null) return;
+            _arm.Arm.Move(Vec3d.Zero);
+            _arm = null;
+            if (!(Cockpit?.Afloat is { Rooms: StationRooms rooms } me)) return;
+            rooms.Works = null;
+            me.TakeControls(null);
+        }
+
+        /// <summary>The keys go to the robot arm.</summary>
+        private void WorkArm(Keyboard keys)
+        {
+            if (keys.Pressed(Act.Swap))
+            {
+                LeaveArm();
+                return;
+            }
+            if (Cockpit!.Afloat!.Gliding) return;
+            var rooms = (StationRooms)Cockpit.Afloat.Rooms;
+            _arm!.Press(keys, View.Chase.Attitude, rooms.AlongStation(Cockpit.Afloat.Console!.Up));
+            if (_arm.CameToRest()) SavedStation.Save(Mission!.Station!);
+        }
+
         private static string Air(bool goes, AirRoom air) => $"{(goes ? "Letting the air out" : "Letting the air in")}: {air.Pressure / 1000:F0} kPa";
 
         /// <summary>For someone out of their seat.</summary>
@@ -241,11 +286,28 @@ namespace SpaceRace.Flying
         {
             Afloat me = Cockpit!.Afloat!;
             NoseHatch nose = Mission!.Nose!;
+            if (_arm != null)
+            {
+                Overlay.Keys(_arm.Keys.Concat(Controls.Caps(new (string, string)[] { }, LeaveKey)).ToArray());
+                Overlay.Message(_arm.Message);
+                return;
+            }
             if (Outside)
             {
                 Overlay.Left.Hide();
+                if (Riding is ArmRide ride && (me.Ride != null || ride.Waits))
+                {
+                    Overlay.Walker.Hide();
+                    Overlay.Docking.Hide();
+                    Overlay.Right.Hide();
+                    Overlay.Ride.Show(ride.Speed, ride.Away, "ROBOT ARM", ride.Waits ? "AUTO" : "");
+                    Overlay.Keys(ride.Keys(me).Concat(Controls.Caps(new (string, string)[] { }, ViewKey)).ToArray());
+                    Overlay.Message(ride.Message);
+                    return;
+                }
+                Overlay.Ride.Hide();
                 Overlay.Walker.Show(me.Walker, me.Velocity.magnitude, me.Walker?.Pack ?? Mission.SuitJets, me.Pack >= 0 ? "JET PACK" : "SUIT JETS", me.ToDoor);
-                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, HereKey, me.Flies ? PackKey : Nothing, ViewKey));
+                Overlay.Keys(Controls.Caps(new[] { (Controls.Lean, "Move") }, FloatKeys, HereKey, me.Flies ? PackKey : Nothing, ViewKey).Concat(Riding?.Keys(me) ?? new (string, string)[] { }).ToArray());
             }
             else
             {
@@ -253,7 +315,7 @@ namespace SpaceRace.Flying
             }
             string air = nose.Hatch > 0 || nose.Air.Pressure > AirRoom.Full - 1 || nose.Opens && nose.Air.Pressure < 500 ? "" : Air(nose.Opens, nose.Air);
             if (InAirlock is { Flows: not 0 } room) air = Air(room.Flows < 0, room.Air);
-            Overlay.Message(Time.unscaledTime < _saidUntil ? _said : air);
+            Overlay.Message(Riding is { Message: not "" } arm ? arm.Message : Time.unscaledTime < _saidUntil ? _said : air);
         }
 
         /// <summary>Which eyes to see through. After this the camera follows whatever it's on.</summary>
@@ -267,7 +329,7 @@ namespace SpaceRace.Flying
                 Cockpit.Inside = true;
                 if (keys.Pressed(Act.View)) Cockpit.FromBehind = !Cockpit.FromBehind;
             }
-            else if (keys.Pressed(Act.View)) Cockpit.Inside = !Cockpit.Inside;
+            else if (keys.Pressed(Act.View) && _arm == null) Cockpit.Inside = !Cockpit.Inside;
             Overlay.Busy = Cockpit.Inside && !Cockpit.Out;
             Readings felt = Mission.Upper.Read();
             Cockpit.Follow(View.Chase, Vec3d.Dot(felt.ThrustAcceleration + felt.AirAcceleration, Mission.Upper.Nose), Mission.Autopilot || Mission.CapsuleAlone || Floating ? Vector2.zero : new Vector2((float)Pilot.Right, (float)Pilot.Forward), Time.deltaTime);
@@ -283,6 +345,25 @@ namespace SpaceRace.Flying
         protected override void Press(Keyboard keys)
         {
             Mission mission = Mission!;
+            if (_arm != null)
+            {
+                WorkArm(keys);
+                _fast = keys.Held(Act.Faster) && _arm is { Waits: true };
+                FloatAround(keys);
+                Sit(keys);
+                return;
+            }
+            if (Riding is ArmRide ride)
+            {
+                ride.Press(keys, Cockpit!.Afloat!, View.Chase.Attitude, mission.Station!.Attitude);
+                if (ride.CameToRest()) SavedStation.Save(mission.Station);
+                // Someone on their own jets has an orbit of their own, and would be gone by then.
+                _fast = keys.Held(Act.Faster) && ride.Waits && !Cockpit.Flies;
+                if (keys.Pressed(Act.Assist) && mission.Outside != null) mission.Outside.Assist = !mission.Outside.Assist;
+                FloatAround(keys);
+                Sit(keys);
+                return;
+            }
             if (keys.Pressed(Act.Swap)) Swap();
             bool capsule = mission.Flown == MissionHalf.Upper && mission.CanComeHome;
             if (keys.Pressed(Act.Autopilot))
@@ -395,7 +476,11 @@ namespace SpaceRace.Flying
             return boosterWaits && upperWaits;
         }
 
-        protected override void DrawMarks() => _panel.DrawMarks(View, Mission!, _clock.Station);
+        protected override void DrawMarks()
+        {
+            // The screens by the station's window show where the arm is going.
+            if (_arm == null) _panel.DrawMarks(View, Mission!, _clock.Station);
+        }
 
         protected override void DrawInstruments()
         {
@@ -406,8 +491,13 @@ namespace SpaceRace.Flying
                 _timeline = new Timeline(_plan);
             }
             _timeline.Watch(Mission!.Upper, Mission.Booster);
-            _panel.Write(Mission, _timeline, Countdown.Left, Countdown.Running, Overlay, !_fast ? "" : Waiting ? "50x" : FastText, NothingToDo(Mission), Question != "" ? Question : Time.unscaledTime < _saidUntil ? _said : "", Seated && Mission.Coasts && Mission.Home == null);
-            if (!Outside) Overlay.Walker.Hide();
+            _panel.Write(Mission, _timeline, Countdown.Left, Countdown.Running, Overlay, !_fast ? "" : ArmWorks ? FormattableString.Invariant($"{ArmControls.Pace:F0}x") : Waiting ? "50x" : FastText, NothingToDo(Mission), Question != "" ? Question : Time.unscaledTime < _saidUntil ? _said : "", Seated && Mission.Coasts && Mission.Home == null);
+            if (!Outside)
+            {
+                Overlay.Walker.Hide();
+                Overlay.Ride.Hide();
+            }
+            Overlay.Dials = _arm == null;
             if (Floating) WriteFloating();
         }
     }

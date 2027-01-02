@@ -27,6 +27,11 @@ namespace SpaceRace.Flight
         /// <summary>How much more room than it needs it wants to have on the last straight bit, in meters.</summary>
         private const double SpareIn = 0.03;
         private const int LooksAtOnce = 40;
+        /// <summary>And how many angles it tries in one step while it works out where to stand.</summary>
+        private const int TriesAtOnce = 6;
+        private int _tried;
+        /// <summary>It has tried enough for one step, so the game doesn't wait for it.</summary>
+        private bool Rests => ++_tried % TriesAtOnce == 0;
 
         private readonly Station _station;
         private IEnumerator<bool>? _job;
@@ -36,6 +41,8 @@ namespace SpaceRace.Flight
         /// <summary>What it's bringing its load to.</summary>
         private Dock? _dock;
         private Pose _held;
+        /// <summary>Its angles one step ago, from the same foot.</summary>
+        private double[] _before;
 
         /// <summary>The part it came with.</summary>
         public readonly StationPart Home;
@@ -59,10 +66,20 @@ namespace SpaceRace.Flight
         internal RobotArm(Station station, StationPart home, Pose? foot = null, double[]? angles = null)
         {
             (_station, Home) = (station, home);
-            Foot = foot ?? home.Pose * home.Module.Post(0);
-            Angles = angles ?? ArmJoints.Folded;
+            Foot = foot ?? home.Pose * Starts(home.Module);
+            Angles = _before = angles ?? ArmJoints.Folded;
             Shape = ArmJoints.At(Foot, Angles);
         }
+
+        /// <summary>Its part comes with two posts side by side. It holds on to the first and lies folded over the second.</summary>
+        private static Pose Starts(ModuleSpec module)
+        {
+            Pose first = module.Post(0);
+            return new Pose(first.At, Pose.Facing(first.Turn.Rotate(Vec3d.UnitY), (module.Post(1).At - first.At).Normalized));
+        }
+
+        /// <summary>Its angles between the last two steps. 1 is now.</summary>
+        public double[] At(double part) => Angles.Select((angle, i) => _before[i] + (angle - _before[i]) * part).ToArray();
 
         // --- What it can hold ---
 
@@ -91,7 +108,18 @@ namespace SpaceRace.Flight
         private bool OwnFoot(Pose post) => (post.At - Foot.At).Length < 0.1;
 
         /// <summary>Something's post is where the hand can close round it.</summary>
-        public bool CanGrab(Visitor? visitor) => Load == null && (visitor != null && PostsOf(visitor).Any(Round) || _station.Posts.Any(post => !OwnFoot(post) && Round(post)));
+        public bool CanGrab(Visitor? visitor) => Load == null && Plate == null && (visitor != null && PostsOf(visitor).Any(Round) || _station.Posts.Any(post => !OwnFoot(post) && Round(post)));
+
+        /// <summary>The post that the free hand is nearest to, in the station's axes, and how far that is. The visitor's count first, because that's what it's there for. Null while it carries something.</summary>
+        public (Pose post, double far)? Nearest(Visitor? visitor)
+        {
+            if (Load != null) return null;
+            IEnumerable<Pose> all = visitor != null && visitor.Posts.Any() ? PostsOf(visitor) : _station.Posts.Where(post => !OwnFoot(post));
+            (Pose post, double far)? best = null;
+            foreach (Pose post in all)
+                if ((post.At - Shape.Hand.At).Length is var far && !(far >= best?.far)) best = (post, far);
+            return best;
+        }
 
         /// <summary>The middle of the nearest thing it could take hold of is this near, stretched out.</summary>
         public bool InReach(Visitor visitor) => _station.Posts.Any(foot => PostsOf(visitor).Any(post => (post.At - foot.At).Length < ArmJoints.Longest));
@@ -99,7 +127,7 @@ namespace SpaceRace.Flight
         /// <summary>Closes the hand round whatever post it's at, or opens it. Round one of the station's, the other hand lets go and the arm stands there.</summary>
         public void Grab(Visitor? visitor)
         {
-            if (Busy) return;
+            if (Busy || Plate != null) return;
             if (Load != null) { LetGo(); return; }
             if (visitor != null && PostsOf(visitor).Any(Round)) _job = Take(visitor).GetEnumerator();
             else if (_station.Posts.Any(post => !OwnFoot(post) && Round(post))) _job = Step().GetEnumerator();
@@ -132,6 +160,7 @@ namespace SpaceRace.Flight
         {
             foreach (bool _ in Close(1)) yield return true;
             (Foot, Angles) = ArmJoints.Swapped(Foot, Angles);
+            _before = Angles;
             Shape = ArmJoints.At(Foot, Angles);
             foreach (bool _ in Close(0)) yield return true;
         }
@@ -154,6 +183,7 @@ namespace SpaceRace.Flight
             get
             {
                 double heavy = Weight * ArmJoints.Longest * ArmJoints.Longest / 3, far = ArmJoints.Longest;
+                if (Plate != null) heavy += (Spacewalker.Person + FootPlate.Mass) * far * far;
                 if (Load != null)
                 {
                     MassProperties mass = Load.Ship.Mass;
@@ -165,8 +195,14 @@ namespace SpaceRace.Flight
             }
         }
 
-        private ArmRoom Room(Visitor? beside) => new ArmRoom(_station, this, Foot, Load == null ? null : Load.Hull.Select(_held.Point), Load?.Solids.Select(one => (_held * one.at, one.solid)),
-            beside == null || beside == Load ? null : Around(beside));
+        private ArmRoom Room(Visitor? beside)
+        {
+            if (Plate != null) return new ArmRoom(_station, this, Foot, Rider.Points(), new[] { (Pose.Origin, Rider) }, rider: true);
+            IEnumerable<(Pose, SolidSpec)> inTheWay = beside == null || beside == Load ? Enumerable.Empty<(Pose, SolidSpec)>() : Around(beside);
+            // Someone outside is in its way too.
+            if (_station.Someone is { Out: true } who) inTheWay = inTheWay.Append((new Pose(who.At, Quatd.Identity), Person));
+            return new ArmRoom(_station, this, Foot, Load == null ? null : Load.Hull.Select(_held.Point), Load?.Solids.Select(one => (_held * one.at, one.solid)), inTheWay);
+        }
 
         private IEnumerable<(Pose at, SolidSpec solid)> Around(Visitor visitor)
         {
@@ -186,13 +222,29 @@ namespace SpaceRace.Flight
         /// <summary>Moves the free hand at some speed, along the station's axes, and turns it to fit what it's for. It stops before anything it could hit.</summary>
         /// <param name="wanted">In m/s. More than it can do is as fast as it can.</param>
         /// <param name="facing">How the hand should be turned.</param>
+        /// <param name="either">It may move without turning or turn without moving, if it can't do both.</param>
         /// <returns>False if it has to stay where it is.</returns>
-        private bool Steer(Vec3d wanted, Pose facing, bool anyRoll, ArmRoom room)
+        private bool Steer(Vec3d wanted, Pose facing, bool anyRoll, ArmRoom room, bool either = false)
         {
             var (speedsUp, fastest) = Limits;
             double far = Load == null ? ArmJoints.Longest : Math.Max((Shape.Hand.At - Foot.At).Length, 3);
             Vec3d turn = ArmJoints.Off(Shape.Hand, new Pose(Shape.Hand.At, facing.Turn), anyRoll).turn;
-            double[] rates = ArmJoints.Rates(Shape, wanted.ClampedTo(fastest * far), (turn * 0.5).ClampedTo(fastest * 2), anyRoll);
+            (wanted, turn) = (wanted.ClampedTo(fastest * far), (turn * 0.5).ClampedTo(fastest * 2));
+            if (Goes(wanted, turn, anyRoll, room) || either && (wanted.LengthSquared > 0 && Goes(wanted, Vec3d.Zero, anyRoll, room) || turn.LengthSquared > 0 && Goes(Vec3d.Zero, turn, anyRoll, room))) return true;
+            Turn(Slowed(speedsUp));
+            return Speed > 1e-4;
+        }
+
+        /// <summary>Does that for one step, if nothing is in the way.</summary>
+        private bool Goes(Vec3d wanted, Vec3d turn, bool anyRoll, ArmRoom room)
+        {
+            return Goes(ArmJoints.Rates(Shape, wanted, turn, anyRoll), room);
+        }
+
+        /// <param name="rates">How fast each joint should turn. It may be more than they can.</param>
+        private bool Goes(double[] rates, ArmRoom room)
+        {
+            var (speedsUp, fastest) = Limits;
             double most = rates.Max(Math.Abs);
             var next = new double[rates.Length];
             for (int i = 0; i < rates.Length; i++)
@@ -205,11 +257,7 @@ namespace SpaceRace.Flight
             var ahead = new double[rates.Length];
             for (int i = 0; i < rates.Length; i++) ahead[i] = next[i] + (next[i] - Angles[i]) / Flight.StepLength * stops * 0.5;
             double left = room.Left(ahead);
-            if (left < 0 && left < room.Left(Angles) || !ArmJoints.Allowed(next))
-            {
-                Turn(Slowed(speedsUp));
-                return Speed > 1e-4;
-            }
+            if (left < 0 && left < room.Left(Angles) || !ArmJoints.Allowed(next)) return false;
             Turn(next);
             return true;
         }
@@ -218,29 +266,53 @@ namespace SpaceRace.Flight
 
         // --- By hand ---
 
+        /// <summary>The elbow's number, and how far it's folded before anything else can move, in radians.</summary>
+        private const int Elbow = 3;
+        private const double Opens = 155 * Constants.Degree, Turned = 0.5 * Constants.Degree;
+        /// <summary>It was moved by hand, and may still have to turn to fit the post it's near.</summary>
+        private bool _fits;
+
         /// <summary>The player moves it, this much along the station's axes, from -1 to 1. The hand turns itself to fit what it's closest to, or its load to fit the port it's for.</summary>
         public void Move(Vec3d keys) => _asked = keys.ClampedTo(1);
 
         private void ByHand(Dock? dock)
         {
+            bool asked = _asked.LengthSquared > 0;
+            _fits |= asked;
             Visitor? visitor = dock?.Visitor;
             Pose facing = Shape.Hand;
-            bool anyRoll = Load == null;
+            bool anyRoll = Load == null && Plate == null;
             double near = 2;
-            if (Load != null && dock != null) facing = dock.Sitting * _held.Inverse;
+            Vec3d to = Shape.Hand.At;
+            // Whoever rides on it keeps the way up that they got on with.
+            if (Plate != null) facing = new Pose(Shape.Hand.At, _upright);
+            else if (Load != null && dock != null) facing = dock.Sitting * _held.Inverse;
             else
                 foreach (Pose post in (visitor == null ? Enumerable.Empty<Pose>() : PostsOf(visitor)).Concat(_station.Posts.Where(post => !OwnFoot(post))))
-                    if ((post.At - Shape.Hand.At).Length < near) (facing, near) = (ArmJoints.Holding(post), (post.At - Shape.Hand.At).Length);
+                    if ((post.At - Shape.Hand.At).Length < near) (facing, near, to) = (ArmJoints.Holding(post), (post.At - Shape.Hand.At).Length, post.At);
             var (_, fastest) = Limits;
-            // Close to what it's for, it goes slower.
-            double left = Load != null && dock != null ? Math.Max(dock.Distance - Dock.SticksOut, 0) : near < 2 ? near : 10;
+            // With its booms side by side it can hardly go anywhere, so it opens first.
+            double elbow = Angles[Elbow];
+            if (asked && anyRoll && Math.Abs(elbow) > Opens && Goes(Opening(-Math.Sign(elbow) * fastest), Room(visitor))) return;
+            // Close to what it's for, it goes slower on its way there.
+            double left = Load != null && dock != null ? Math.Max(dock.Distance - Dock.SticksOut, 0) : Vec3d.Dot(_asked, to - Shape.Hand.At) > 0 ? near : 10;
             Vec3d wanted = _asked * Math.Min(fastest * ArmJoints.Longest, GoesIn + left / 10);
-            if (_asked.LengthSquared == 0 && (Load != null || near >= 2))
+            // Let go of near a post, it still finishes its turn to fit that.
+            _fits &= asked || Load == null && Plate == null && near < 2 && ArmJoints.Off(Shape.Hand, new Pose(Shape.Hand.At, facing.Turn), anyRoll).turn.Length > Turned;
+            if (!_fits)
             {
                 if (_rates.All(rate => Math.Abs(rate) < 1e-6)) { Speed = 0; return; }
                 facing = Shape.Hand;
             }
-            Steer(wanted, facing, anyRoll, Room(visitor));
+            if (!Steer(wanted, facing, anyRoll, Room(visitor), true)) _fits = asked;
+        }
+
+        /// <summary>Opens the elbow and keeps the hand turned the way it is.</summary>
+        private static double[] Opening(double rate)
+        {
+            var rates = new double[ArmJoints.Count];
+            (rates[Elbow], rates[Elbow + 1]) = (rate, -rate);
+            return rates;
         }
 
         // --- By itself ---
@@ -248,6 +320,7 @@ namespace SpaceRace.Flight
         /// <summary>Catches what wants to dock, puts it on the port it's for, and folds up again. Called off, it stays where it is.</summary>
         public void Place(Dock? dock)
         {
+            if (Plate != null) return;
             Stuck = false;
             _job = dock == null ? null : PlaceIt(dock).GetEnumerator();
         }
@@ -255,6 +328,7 @@ namespace SpaceRace.Flight
         /// <summary>Goes and stands on another post.</summary>
         public void WalkTo(Pose post)
         {
+            if (Plate != null) return;
             Stuck = false;
             _job = Walk(post).GetEnumerator();
         }
@@ -287,13 +361,20 @@ namespace SpaceRace.Flight
             {
                 // From where can it reach both the part and the port? The fewest steps away comes first.
                 (List<int> route, Pose grip)? best = null;
-                foreach (List<int> route in Routes())
+                foreach (List<int>? route in Routes())
                 {
+                    if (Rests) yield return true;
+                    if (route == null) continue;
                     Pose foot = route.Count == 0 ? Foot : _station.Posts[route[^1]];
                     foreach (Pose own in visitor.Posts)
                     {
-                        yield return true;
-                        if (Fits(foot, dock, own)) { best = (route, own); break; }
+                        bool fits = false;
+                        foreach (bool found in Fits(foot, dock, own))
+                        {
+                            if (Rests) yield return true;
+                            fits = found;
+                        }
+                        if (fits) { best = (route, own); break; }
                     }
                     if (best != null) break;
                 }
@@ -304,7 +385,7 @@ namespace SpaceRace.Flight
                     if (Stuck) yield break;
                 }
                 Pose Post() => Seen(visitor) * best.Value.grip;
-                foreach (bool _ in GoNear(() => ArmJoints.Holding(Post()), true, visitor, angles => Places(Foot, angles, dock, Post()).Any())) yield return true;
+                foreach (bool _ in GoNear(() => ArmJoints.Holding(Post()), true, visitor, angles => Places(Foot, angles, dock, Post()).Any(way => way != null))) yield return true;
                 if (Stuck) yield break;
                 foreach (bool _ in GoIn(() => ArmJoints.Holding(Post()), visitor)) yield return true;
                 if (Stuck) yield break;
@@ -333,7 +414,14 @@ namespace SpaceRace.Flight
 
         private IEnumerable<bool> Walk(Pose to)
         {
-            List<int>? route = Routes().FirstOrDefault(way => way.Count > 0 && (_station.Posts[way[^1]].At - to.At).Length < 0.1);
+            List<int>? route = null;
+            foreach (List<int>? way in Routes())
+            {
+                if (Rests) yield return true;
+                if (way == null || way.Count == 0 || (_station.Posts[way[^1]].At - to.At).Length >= 0.1) continue;
+                route = way;
+                break;
+            }
             if (route == null) { Stuck = true; yield break; }
             foreach (int post in route)
             {
@@ -354,8 +442,8 @@ namespace SpaceRace.Flight
             foreach (bool _ in Back(Shape.Hand, beside)) yield return true;
         }
 
-        /// <summary>Every post it can get to, as the posts to step on, nearest first. The first one is to stay where it is.</summary>
-        private IEnumerable<List<int>> Routes()
+        /// <summary>Every post it can get to, as the posts to step on, nearest first. The first one is to stay where it is. Null while it's still looking for the next.</summary>
+        private IEnumerable<List<int>?> Routes()
         {
             var been = new HashSet<int>(Enumerable.Range(0, _station.Posts.Count).Where(i => OwnFoot(_station.Posts[i])));
             var next = new Queue<List<int>>();
@@ -368,24 +456,31 @@ namespace SpaceRace.Flight
                 var room = new ArmRoom(_station, this, foot);
                 for (int i = 0; i < _station.Posts.Count; i++)
                 {
-                    if (been.Contains(i) || !CanStepTo(_station.Posts[i])) continue;
-                    been.Add(i);
-                    next.Enqueue(route.Append(i).ToList());
+                    if (been.Contains(i)) continue;
+                    Pose hand = ArmJoints.Holding(_station.Posts[i]);
+                    foreach (double[]? way in Ways(foot, hand, BackFrom(hand), true, room, 1))
+                    {
+                        if (way == null) { yield return null; continue; }
+                        been.Add(i);
+                        next.Enqueue(route.Append(i).ToList());
+                    }
                 }
-
-                bool CanStepTo(Pose post) { Pose hand = ArmJoints.Holding(post); return Ways(foot, hand, BackFrom(hand), true, room, 1).Any(); }
             }
         }
 
-        /// <summary>Angles that bring the hand to just in front of a place, from where it can go straight in, without touching anything.</summary>
+        /// <summary>Angles that bring the hand to just in front of a place, from where it can go straight in, without touching anything. Null for every try that doesn't work.</summary>
         /// <param name="back">From the place to where it lines up.</param>
-        private IEnumerable<double[]> Ways(Pose foot, Pose place, Vec3d back, bool anyRoll, ArmRoom room, int enough)
+        private IEnumerable<double[]?> Ways(Pose foot, Pose place, Vec3d back, bool anyRoll, ArmRoom room, int enough)
         {
             var goal = new Pose(place.At + back, place.Turn);
             if ((goal.At - foot.At).Length > ArmJoints.Longest) yield break;
             for (int i = 0; i <= Tries && enough > 0; i++)
             {
-                if (!(ArmJoints.Reach(foot, i == 0 ? Angles : ArmPlan.Try(i), goal, anyRoll) is double[] angles) || room.Left(angles) < 0 || !StraightIn(angles)) continue;
+                if (!(ArmJoints.Reach(foot, i == 0 ? Angles : ArmPlan.Try(i), goal, anyRoll) is double[] angles) || room.Left(angles) < 0 || !StraightIn(angles))
+                {
+                    yield return null;
+                    continue;
+                }
                 enough--;
                 yield return angles;
             }
@@ -410,17 +505,26 @@ namespace SpaceRace.Flight
         /// <summary>The same for a load and the port it's for.</summary>
         private static Vec3d BackFrom(Dock dock) => dock.Port.Turn.Rotate(-Vec3d.UnitY) * (LinesUp + Dock.SticksOut);
 
-        /// <summary>Standing on a post it can catch the visitor by one of its own and bring it to its port.</summary>
-        private bool Fits(Pose foot, Dock dock, Pose own)
+        /// <summary>Standing on a post it can catch the visitor by one of its own and bring it to its port. The last answer counts.</summary>
+        private IEnumerable<bool> Fits(Pose foot, Dock dock, Pose own)
         {
             Pose post = Seen(dock.Visitor) * own;
             var room = new ArmRoom(_station, this, foot, inTheWay: Around(dock.Visitor));
             Pose hand = ArmJoints.Holding(post);
-            return Ways(foot, hand, BackFrom(hand), true, room, 3).Any(angles => Places(foot, angles, dock, post).Any());
+            foreach (double[]? angles in Ways(foot, hand, BackFrom(hand), true, room, 3))
+            {
+                yield return false;
+                if (angles == null) continue;
+                foreach (double[]? place in Places(foot, angles, dock, post))
+                {
+                    yield return place != null;
+                    if (place != null) yield break;
+                }
+            }
         }
 
         /// <summary>Angles for having it in front of its port, if it's caught with the hand turned as it is at some others.</summary>
-        private IEnumerable<double[]> Places(Pose foot, double[] catches, Dock dock, Pose post)
+        private IEnumerable<double[]?> Places(Pose foot, double[] catches, Dock dock, Pose post)
         {
             Pose hand = ArmJoints.At(foot, catches).Hand, held = new Pose(post.At, hand.Turn).Inverse * Seen(dock.Visitor), goal = dock.Sitting * held.Inverse;
             var room = new ArmRoom(_station, this, foot, dock.Visitor.Hull.Select(held.Point), dock.Visitor.Solids.Select(one => (held * one.at, one.solid)));
@@ -433,10 +537,10 @@ namespace SpaceRace.Flight
             ArmRoom room = Room(beside);
             Pose place = goal();
             var ends = new List<double[]>();
-            foreach (double[] angles in Ways(Foot, place, Load == null ? BackFrom(place) : BackFrom(_dock!), anyRoll, room, Enough))
+            foreach (double[]? angles in Ways(Foot, place, Load == null ? BackFrom(place) : BackFrom(_dock!), anyRoll, room, Enough))
             {
-                if (good?.Invoke(angles) != false) ends.Add(angles);
-                yield return true;
+                if (angles != null && good?.Invoke(angles) != false) ends.Add(angles);
+                if (angles != null || Rests) yield return true;
             }
             foreach (bool _ in Go(ends, room)) yield return true;
         }
@@ -500,12 +604,99 @@ namespace SpaceRace.Flight
             Stuck = true;
         }
 
+        // --- With someone on it ---
+
+        /// <summary>What someone on the plate takes up, as seen from the hand, and someone who isn't on it.</summary>
+        private static readonly SolidSpec Rider = new SolidSpec { From = new[] { 0, FootPlate.Thick, 0 }, To = new[] { 0, 2.05, 0 }, Radius = 0.42 },
+            Person = new SolidSpec { From = new[] { 0, -0.7, 0 }, To = new[] { 0, 0.7, 0 }, Radius = 0.7 };
+        /// <summary>The plate can be carried this far at most, in meters. The arm waits this far off the hull, or farther to have room underneath it.</summary>
+        private const double Carried = 3.2, WaitsOff = 1.5, WaitsHigh = 2.4;
+
+        /// <summary>The plate that someone stands on, or is just bringing or taking back.</summary>
+        public FootPlate? Plate { get; private set; }
+        /// <summary>How the hand was turned when they got on, and the angles it had then.</summary>
+        private Quatd _upright;
+        private double[] _gotOn = ArmJoints.Folded;
+
+        private bool IsBy(FootPlate plate) => (Shape.Hand.At - plate.Stowed.At).Length < Carried;
+
+        /// <summary>The hand is near enough to put the plate on it and get on.</summary>
+        public bool CanTake(FootPlate plate) => Ready && !Busy && Load == null && Closed == 0 && Speed < 0.01 && Plate == null && plate.On == null && IsBy(plate) && RoomFor(Foot, Angles);
+
+        private bool RoomFor(Pose foot, double[] angles) => new ArmRoom(_station, this, foot, Rider.Points(), new[] { (Pose.Origin, Rider) }, rider: true).Left(angles) >= 0;
+
+        /// <summary>Someone brings the plate to the hand.</summary>
+        public void Take(FootPlate plate)
+        {
+            if (!CanTake(plate)) return;
+            (Plate, plate.On, plate.Goes) = (plate, this, true);
+            (_upright, _gotOn) = (Shape.Hand.Turn, Angles);
+            _asked = Vec3d.Zero;
+        }
+
+        /// <summary>They can get off here and hang the plate back.</summary>
+        public bool CanGiveBack => Plate is { Held: true } plate && !Busy && Speed < 0.01 && IsBy(plate);
+
+        public void GiveBack()
+        {
+            if (CanGiveBack) Plate!.Goes = false;
+        }
+
+        /// <summary>The plate hangs on the hull again.</summary>
+        internal void Gives() => (Plate!.On, Plate) = (null, null);
+
+        /// <summary>Comes to the plate, for someone to get on. With someone on it, it goes back to where they did. Called off, it stays where it is.</summary>
+        public void Fetch(FootPlate? plate)
+        {
+            Stuck = false;
+            _job = plate == null ? null : Plate != null ? Go(new List<double[]> { _gotOn }, Room(null)).GetEnumerator() : ComeFor(plate).GetEnumerator();
+        }
+
+        private IEnumerable<bool> ComeFor(FootPlate plate)
+        {
+            Vec3d out_ = plate.Out, along = plate.Stowed.Turn.Rotate(Vec3d.UnitX), round = Vec3d.Cross(out_, along);
+            // First with their head over the hatch, and then any other way that's not into the hull.
+            (Vec3d at, Vec3d up)[] places = { (out_ * WaitsOff, round), (out_ * WaitsOff, -round), (out_ * WaitsOff, along), (out_ * WaitsOff, -along), (out_ * WaitsHigh, out_) };
+            foreach (List<int>? route in Routes())
+            {
+                if (Rests) yield return true;
+                if (route == null) continue;
+                Pose foot = route.Count == 0 ? Foot : _station.Posts[route[^1]];
+                foreach (var (at, up) in places)
+                {
+                    var goal = new Pose(plate.Stowed.At + at, Pose.Facing(up, Math.Abs(Vec3d.Dot(up, along)) > 0.5 ? out_ : along));
+                    yield return true;
+                    if (Waiting(foot, goal, new ArmRoom(_station, this, foot), 1).Count == 0) continue;
+                    foreach (int post in route)
+                    {
+                        foreach (bool _ in StepTo(_station.Posts[post], null)) yield return true;
+                        if (Stuck) yield break;
+                    }
+                    ArmRoom room = Room(null);
+                    foreach (bool _ in Go(Waiting(Foot, goal, room, Enough), room)) yield return true;
+                    yield break;
+                }
+            }
+            Stuck = true;
+        }
+
+        /// <summary>Angles that hold the hand somewhere with room for someone on it.</summary>
+        private List<double[]> Waiting(Pose foot, Pose goal, ArmRoom room, int enough)
+        {
+            var found = new List<double[]>();
+            if ((goal.At - foot.At).Length > ArmJoints.Longest) return found;
+            for (int i = 0; i <= Tries && found.Count < enough; i++)
+                if (ArmJoints.Reach(foot, i == 0 ? Angles : ArmPlan.Try(i), goal, true) is double[] angles && room.Left(angles) >= 0 && RoomFor(foot, angles)) found.Add(angles);
+            return found;
+        }
+
         // --- Every step ---
 
         /// <summary>One step, after the station's own.</summary>
         internal void Step(double dt, Dock? dock)
         {
             _dock = dock;
+            _before = Angles;
             if (!Ready) return;
             if (Load != null && dock?.Free != true)
             {
@@ -516,6 +707,7 @@ namespace SpaceRace.Flight
             }
             if (_job != null)
             {
+                _fits = false;
                 if (!_job.MoveNext()) _job = null;
             }
             else ByHand(dock);
